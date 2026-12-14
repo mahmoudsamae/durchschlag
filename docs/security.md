@@ -1,0 +1,43 @@
+# Security
+
+Approach: think like an attacker first, then add the cheapest control that closes each path, and prove the control with a test.
+
+## Assets
+
+1. Invoice data of every tenant (financial and personal data)
+2. Integrity of finalized invoices (legal documents)
+3. Seller payment details (IBAN)
+4. Secrets (API keys, database credentials, signing keys)
+5. The AI budget
+
+## Threat model and controls
+
+| # | Threat | Control | Proof |
+|---|--------|---------|-------|
+| T1 | **Malicious upload**: zip bomb, XXE inside DOCX/XLSX, macro documents, exploit for the converter | Magic-byte check (not file extension); size limit; limits on ZIP entry count and uncompressed size; macro files rejected; external entities disabled in every XML parser; converter runs in an isolated container (no network egress, non-root, read-only filesystem, memory/CPU limit, timeout) | Test fixtures for each case in CI |
+| T2 | **Cross-tenant access (IDOR)** | `tenant_id` on every table; Postgres Row Level Security; storage paths per tenant; short-lived signed URLs; the service-role key never reaches the browser | Negative tests in CI: user of tenant A tries to read data and files of tenant B, which must fail |
+| T3 | **Prompt injection / invoice fraud** | See [ai-strategy.md](ai-strategy.md#4-prompt-injection-defence) | Adversarial fixtures in the eval suite |
+| T4 | **Tampering with finalized invoices** | Database trigger blocks `UPDATE`/`DELETE` once finalized; corrections only through a cancellation invoice (Stornorechnung); append-only audit log with a hash chain; sha256 stored for every final file | Test that tries to modify a finalized row; audit-chain verification job |
+| T5 | **Account takeover** | Magic-link login with rate limits; short session lifetime; optional TOTP for owners; generic responses (no account enumeration) | Rate-limit tests |
+| T6 | **Privilege misuse** (e.g. tax advisor role) | Role-based access: owner, member, advisor (read-only); advisor access through an explicit grant with an expiry date; every access logged | Permission matrix tests |
+| T7 | **Denial of wallet** (burning the AI budget) | Cloudflare Turnstile on upload; per-IP and per-tenant rate limits; daily caps; WAF kill switch | Load test shows caps hold |
+| T8 | **Leaked secrets** | No secrets in repo, logs or command lines; `.env` mode 600 on the server; secret scanning and Dependabot on GitHub; separate secrets per environment | GitHub secret scanning enabled |
+| T9 | **Supply chain** | Pinned versions (no `latest`); lockfiles; `npm audit` in CI; minimal base images | CI job |
+| T10 | **Infrastructure exposure** | No open inbound ports; admin only over Tailscale; public traffic only through Cloudflare Tunnel with a path allowlist | External `nmap` shows all ports closed |
+| T11 | **Data loss** | Nightly encrypted (age) offsite backups; regular restore drill; rebuild-from-repository drill | Times recorded in `docs/evidence.md` |
+
+## Secure defaults
+
+- Deny by default: a new table without an RLS policy is unreadable.
+- Validate at the boundary: zod schemas for every API input.
+- Security headers (CSP, HSTS, X-Content-Type-Options, frame-ancestors).
+- Logs carry `trace_id` and `tenant_id`, never invoice content, IBANs or tokens.
+- OWASP ASVS Level 2 used as the checklist for reviews.
+
+## References
+
+- OWASP ASVS: https://owasp.org/www-project-application-security-verification-standard/
+- OWASP XXE Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+- OWASP File Upload Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- OWASP Top 10 for LLM Applications: https://genai.owasp.org/
+- PostgreSQL Row Security Policies: https://www.postgresql.org/docs/current/ddl-rowsecurity.html

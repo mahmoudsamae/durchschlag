@@ -1,0 +1,54 @@
+# German legal requirements
+
+> Engineering summary from secondary sources (IHK, BMF summaries). **Not legal or tax advice.** Items marked **[VERIFY]** must be checked against the primary text (UStG, UStDV, AO, BMF letters) before they are relied on.
+
+## 1. The e-invoice obligation (Wachstumschancengesetz, § 14 UStG)
+
+| Date | Rule |
+|------|------|
+| since 1 Jan 2025 | Every domestic business must be able to **receive** e-invoices. |
+| until 31 Dec 2026 | Paper invoices are still allowed. Other electronic formats (e.g. plain PDF) are allowed with the recipient's consent. |
+| 1 Jan 2027 | Businesses with prior-year total turnover **above €800,000** must **issue** e-invoices for domestic B2B supplies. |
+| until 31 Dec 2027 | Businesses at or below €800,000 may continue the transition rules. EDI formats are allowed with consent. |
+| 1 Jan 2028 | Only e-invoices in a format compliant with **EN 16931**. |
+
+Exempt from issuing (may keep "other invoices"): small-business owners under § 19 UStG (Kleinunternehmer), invoices up to €250 (Kleinbetragsrechnungen) and travel tickets (§§ 33, 34 UStDV).
+
+Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und-steuern/fokus-erechnung/uebergangsregelung-6246184), [IHK Schwerin, changes 2027](https://www.ihk.de/schwerin/recht/gesetzliche-aenderungen-2027-was-auf-unternehmen-zukommt-7205372)
+
+**Product consequence:** the system targets EN 16931. It outputs **XRechnung** (pure XML) and **ZUGFeRD** (PDF/A-3 with embedded XML) in an EN 16931-compliant profile.
+**[VERIFY]** BMF letter of 15 Oct 2024: ZUGFeRD from version 2.0.1 qualifies, but **not the MINIMUM and BASIC-WL profiles**, because they do not carry all mandatory EN 16931 fields.
+
+## 2. What the structured data must contain
+
+- The mandatory invoice details of § 14 Abs. 4 UStG must be in the **structured (XML) part**.
+- The information essential for VAT must be in the structured part. Details may go into an embedded attachment referenced from the structured part (BMF letter as summarised by [IHK Köln](https://www.ihk.de/koeln/hauptnavigation/recht-steuern/steuern/bmf-schreiben-zur-e-rechnung-vom-15-10-2025-6774012)). **[VERIFY]** the date of that letter against the BMF original.
+- A failed technical validation does not automatically mean the input-tax deduction is lost (same source). The product still treats **a passing KoSIT validation as the release condition**, because that is the stricter and safer rule.
+
+## 3. Archiving (GoBD, § 147 AO, § 14b UStG)
+
+- **Retention:** accounting vouchers, including invoices, **8 years** since 1 Jan 2025 (was 10), changed by the Fourth Bureaucracy Relief Act (BEG IV). The period starts at the end of the calendar year. ([IHK Südlicher Oberrhein](https://www.ihk.de/freiburg/unternehmen-beraten/recht-steuern/steuerrecht/aufbewahrung-von-geschaeftsunterlagen-6784604))
+- **The structured XML is what must be archived.** Storing only a PDF is not enough. For a hybrid (ZUGFeRD) invoice, the PDF part must be kept only if it contains tax-relevant information beyond the XML. ([IHK Ostthüringen](https://www.ihk.de/gera/recht-und-steuern/aktuelles-rechtundsteuern/aufbewahrung-von-e-rechnungen-6636974))
+- Data must stay **complete, unchanged and machine-readable** (same source). The GoBD change of the BMF letter of 14 Jul 2025 applies without a transition period. ([EY](https://www.ey.com/de_de/technical/steuernachrichten/konkretisierung-der-gobd-mit-blick-auf-e-rechnungen))
+
+**Product consequence:**
+
+- The XML is stored as the primary artefact, together with the PDF/A-3, both with a sha256.
+- Finalized invoices are immutable (database trigger). Corrections are made only by issuing a cancellation invoice (Stornorechnung) and a new invoice.
+- Deletion is possible only after the retention period ends, calculated from the end of the calendar year.
+- An append-only audit log with a hash chain records who did what and when (traceability, "Nachvollziehbarkeit").
+- A procedure documentation (Verfahrensdokumentation) template is part of the docs.
+
+## 4. Invoice numbers
+
+§ 14 Abs. 4 Nr. 4 UStG requires a unique, consecutive invoice number. **Product consequence:** the number is assigned only at finalization, from a per-tenant counter locked inside the same transaction, so concurrent finalizations cannot produce duplicates or gaps. Drafts carry no number.
+
+## 5. Other rules that affect the product
+
+| Topic | Rule | Consequence |
+|-------|------|-------------|
+| Data protection | GDPR (DSGVO) and BDSG | See [data-protection.md](data-protection.md) |
+| Imprint | § 5 DDG (Digitale-Dienste-Gesetz, replaced the TMG in 2024) | Impressum on the public demo |
+| Cookies / device access | § 25 TDDDG | No non-essential cookies, so no consent banner needed |
+| Accessibility | Barrierefreiheitsstärkungsgesetz (BFSG), since 28 Jun 2025, mainly for consumer-facing services | WCAG 2.1 AA as a quality goal, although this is a B2B tool **[VERIFY]** whether it applies |
+| AI | EU AI Act: invoice extraction is not a high-risk use; Art. 4 requires AI literacy of deployers **[VERIFY]** | AI use disclosed in the UI and the docs |
