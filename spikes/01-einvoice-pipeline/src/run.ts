@@ -1,7 +1,7 @@
 // Spike 01: typed invoice → CII XML → PDF/A-3b → ZUGFeRD → validation, with timings.
 // Prerequisite: `wsl docker compose up -d` in this folder (see README.md).
 import { execFile } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -308,8 +308,9 @@ const stats = (xs: number[]) => {
 };
 
 async function main() {
-  rmSync(OUT, { recursive: true, force: true });
+  // Empty out/ but keep the directory itself: it is bind-mounted into java-tools as /work.
   mkdirSync(OUT, { recursive: true });
+  for (const entry of readdirSync(OUT)) rmSync(join(OUT, entry), { recursive: true, force: true });
   mkdirSync(SAMPLES, { recursive: true });
 
   const totals = computeTotals(fixture);
