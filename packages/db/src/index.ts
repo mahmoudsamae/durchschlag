@@ -1,2 +1,12 @@
-// Skeleton only. No product logic yet.
+// Public API of @durchschlag/db (ADR-0008). Server code only. The one way to query is `withTenant`; no pool, client
+// or connection string is exported. Migrations and bootstrap are operator commands (src/cli.ts), not exported.
+
 export const PACKAGE_NAME = '@durchschlag/db';
+
+export { closeDb, createDb, withTenant } from './db.js';
+export type { Db, TenantContext, Tx } from './db.js';
+
+export { getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
+export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
+
+export { APP_ROLE, MIGRATOR_ROLE } from './roles.js';
