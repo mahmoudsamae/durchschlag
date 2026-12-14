@@ -7,8 +7,8 @@ Lanes: **CC** = Claude Code, **CU** = Cursor, **CX** = Codex. "After" lists the 
 | # | Prompt | Tool | After | Status |
 |---|--------|------|-------|--------|
 | 01 | Spike: JSON → XML → PDF/A-3 → Mustang → KoSIT, end to end; go/no-go recorded in evidence | CC | – | done (GO, [report](spikes/01-einvoice-pipeline.md)) |
-| 02 | Repo foundation: monorepo, AGENTS.md as single rules source, CI skeleton, license, Conventional Commits | CC | 01 | in progress |
-| 03 | `packages/core`: money, VAT, rounding, state machine, zod contracts, property tests (**contracts freeze**) | CX | 02 | planned |
+| 02 | Repo foundation: monorepo, AGENTS.md as single rules source, CI skeleton, license, Conventional Commits | CC | 01 | done |
+| 03 | `packages/core`: money, VAT, rounding, state machine, zod contracts, property tests (**contracts freeze**) | CX | 02 | in progress |
 | 04 | `packages/db`: schema, RLS, immutability triggers, invoice numbering | CC | 03 + **Mahmud: ADR-0005** | planned |
 | 05 | `packages/ui`: design tokens, fonts, base components, style-guide page | CU | 02 | planned |
 | 06 | `services/java-tools`: KoSIT daemon + Mustang in one image, HTTP wrapper | CC | 01 | planned |

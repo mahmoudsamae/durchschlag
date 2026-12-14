@@ -1,2 +1,132 @@
-// Skeleton only. No product logic yet.
+// Public API of @durchschlag/core. FROZEN after prompt 03 (ADR-0007): later prompts may add exports, never remove
+// or change them without an ADR. Explicit names only, no `export *`, so nothing leaks by accident.
+// Internal helpers (parseScaledDecimal, formatScaledDecimal, formatFixedDecimal, test-fixtures) are not exported.
+
 export const PACKAGE_NAME = '@durchschlag/core';
+
+export { err, ok } from './result.js';
+export type { Err, Ok, Result } from './result.js';
+
+export {
+  divRoundHalfAwayFromZero,
+  formatPrice,
+  formatQuantity,
+  formatVatRate,
+  parsePrice,
+  parseQuantity,
+  parseVatRate,
+  PRICE_SCALE,
+  QUANTITY_SCALE,
+  VAT_RATE_SCALE,
+  ZERO_VAT_RATE,
+} from './decimal.js';
+export type { DecimalError, DecimalErrorCode, Quantity, UnitPrice, VatRate } from './decimal.js';
+
+export {
+  addCents,
+  cents,
+  formatCents,
+  formatCentsDe,
+  lineNetCents,
+  negateCents,
+  parseCents,
+  subCents,
+  sumCents,
+  ZERO_CENTS,
+} from './money.js';
+export type { Cents } from './money.js';
+
+export { isRateAllowed, VAT_CATEGORIES, VAT_CATEGORY_CODES, vatAmountCents } from './vat.js';
+export type { RateRule, VatCategoryCode, VatCategoryInfo } from './vat.js';
+
+export { DOCUMENT_TYPE_CODES, DOCUMENT_TYPES, isCreditNote } from './document-types.js';
+export type { DocumentTypeCode, DocumentTypeInfo } from './document-types.js';
+
+export { computeTotals, lineNetAmount } from './totals.js';
+
+export { checkInvoice, checkTotals, RULE_IDS, runChecks } from './checks.js';
+export type { Finding, RuleId, Severity } from './checks.js';
+
+export {
+  allowedEvents,
+  INVOICE_EVENT_TYPES,
+  INVOICE_STATES,
+  isImmutable,
+  isTerminal,
+  SIMPLE_EVENT_TYPES,
+  TRANSITIONS,
+  transition,
+} from './state-machine.js';
+export type {
+  InvoiceEvent,
+  InvoiceEventType,
+  InvoiceState,
+  SimpleEventType,
+  Transition,
+  TransitionError,
+} from './state-machine.js';
+
+export {
+  AddressSchema,
+  CentsSchema,
+  CountryCodeSchema,
+  DeliverySchema,
+  DocumentAdjustmentSchema,
+  DocumentTypeCodeSchema,
+  InvoiceEventSchema,
+  InvoiceLineSchema,
+  InvoiceSchema,
+  InvoiceStateSchema,
+  isValidIsoDate,
+  IsoDateSchema,
+  LineAdjustmentSchema,
+  PartySchema,
+  PeriodSchema,
+  QuantitySchema,
+  TotalsSchema,
+  UnitPriceSchema,
+  VatBreakdownSchema,
+  VatCategoryCodeSchema,
+  VatExemptionSchema,
+  VatInfoSchema,
+  VatRateSchema,
+} from './contracts.js';
+export {
+  BicSchema,
+  IbanSchema,
+  isValidIban,
+  normalizeIban,
+  PAYMENT_MEANS_CODES,
+  PaymentInfoSchema,
+} from './payment.js';
+export type { PaymentInfo, PaymentMeansCode } from './payment.js';
+
+export { buildInvoice, InvoiceDraftSchema, TenantMasterDataSchema } from './draft.js';
+export type { InvoiceDraft, TenantMasterData } from './draft.js';
+
+export {
+  ExtractedAdjustmentSchema,
+  ExtractedBuyerSchema,
+  ExtractedLineSchema,
+  ExtractionResultSchema,
+} from './extraction.js';
+export type {
+  ExtractedAdjustment,
+  ExtractedBuyer,
+  ExtractedLine,
+  ExtractionResult,
+} from './extraction.js';
+
+export type {
+  Address,
+  DocumentAdjustment,
+  Invoice,
+  InvoiceInput,
+  InvoiceLine,
+  LineAdjustment,
+  Party,
+  Totals,
+  VatBreakdown,
+  VatExemption,
+  VatInfo,
+} from './contracts.js';
