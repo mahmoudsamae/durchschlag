@@ -54,7 +54,8 @@ jobs:
             --data-binary "@$FIXTURES/negative-en16931-cii.xml" http://127.0.0.1:8081/negative.xml)
           echo "negative -> HTTP $code"
           test "$code" = 406
-          grep -q 'id="BR-CO-15"' kosit-negative.xml
+          # The daemon report lists each finding as <rep:message ... level="error" ... code="BR-CO-15">.
+          grep -Eq '<rep:message[^>]*level="error"[^>]*code="BR-CO-15"' kosit-negative.xml
 
       - name: Mustang wrapper accepts the ZUGFeRD PDF (PDF/A and XML)
         run: |

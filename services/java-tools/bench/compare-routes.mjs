@@ -93,10 +93,20 @@ async function kosit(body, name) {
   const report = await res.text();
   const scenario =
     /<rep:scenarioMatched>[\s\S]*?<s:name>([^<]+)<\/s:name>/.exec(report)?.[1] ?? 'no scenario';
+  // The daemon report lists each finding as <rep:message ... level="error" ... code="BR-CO-15">.
   const errors = [
-    ...report.matchAll(/<svrl:failed-assert\b[^>]*\bid="([^"]+)"[^>]*\bflag="(fatal|error)"/g),
+    ...report.matchAll(/<rep:message\b[^>]*\blevel="(?:error|fatal)"[^>]*\bcode="([^"]+)"/g),
   ].map((m) => m[1]);
   return { http: res.status, accepted: res.status === 200, scenario, errors };
+}
+
+// The parser above must be able to see an error, or "0 errors" below would mean nothing.
+const negative = await kosit(
+  readFileSync(join(FIXTURES, 'negative-en16931-cii.xml')),
+  'negative.xml',
+);
+if (negative.http !== 406 || !negative.errors.includes('BR-CO-15')) {
+  throw new Error(`KoSIT self-check failed: ${JSON.stringify(negative)}`);
 }
 
 async function wrapper(body) {
