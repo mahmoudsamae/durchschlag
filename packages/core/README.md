@@ -9,15 +9,25 @@ Pure domain logic: money as integer cents, exact decimals, VAT and rounding, doc
 | `decimal`, `money` | `Cents`, scaled `bigint` quantities and prices, `divRoundHalfAwayFromZero`, parse and format helpers |
 | `vat` | VAT categories S, Z, E, AE, K, G, O with their rate and exemption rules, `vatAmountCents` |
 | `totals` | `computeTotals`: BT-106 to BT-115 and the VAT breakdown |
-| `checks` | `runChecks`: 92 business rules with rule id, path, German and English message |
+| `checks` | `runChecks`: 93 business rules with rule id, path, German and English message |
+| `payment` | `PaymentInfoSchema` (BT-81, BT-84 IBAN with mod-97, BT-86, BT-83, BT-20), `isValidIban` |
+| `draft` | `InvoiceDraftSchema` (what the review screen edits), `TenantMasterDataSchema`, `buildInvoice` |
+| `extraction` | `ExtractionResultSchema`: what the AI may return, strict, a confidence per field; rejects any seller or payment field |
 | `state-machine` | `transition(state, event)` returning a `Result`, never throwing |
 | `document-types` | invoice (380) and credit note (381) |
 | `contracts` | zod schemas and inferred types: `Invoice`, `Totals`, parties, lines, events |
 
 ```ts
-import { computeTotals, formatCents, InvoiceSchema, runChecks } from '@durchschlag/core';
+import {
+  buildInvoice,
+  computeTotals,
+  formatCents,
+  InvoiceDraftSchema,
+  runChecks,
+  TenantMasterDataSchema,
+} from '@durchschlag/core';
 
-const invoice = InvoiceSchema.parse(input); // amounts become branded Cents
+const invoice = buildInvoice(InvoiceDraftSchema.parse(draft), TenantMasterDataSchema.parse(master)); // seller + payment come from master data
 const totals = computeTotals(invoice); // exact, VAT rounded once per category and rate
 const findings = runChecks(invoice, totals); // [] when the invoice is consistent
 console.log(formatCents(totals.payable)); // "96.30"

@@ -49,11 +49,35 @@ States and transitions follow `docs/architecture.md`. The diagram leaves points 
 
 ### Checks
 
-`checks.ts` implements 92 business rules before KoSIT runs; KoSIT stays the final judge. Each finding has a rule id, a path, a German and an English message that says what is wrong and how to fix it, and `expected`/`actual` amounts where relevant.
+`checks.ts` implements 93 business rules before KoSIT runs (92 of EN 16931 plus the XRechnung rule BR-DE-1, see "Payment, draft and extraction" below); KoSIT stays the final judge. Each finding has a rule id, a path, a German and an English message that says what is wrong and how to fix it, and `expected`/`actual` amounts where relevant.
+
+## Payment, draft and extraction (prompt 03b)
+
+Added after a review of PR #12 found the contracts incomplete. Scope item 7 of prompt 03 was not delivered in the first version.
+
+**Payment instructions** (`PaymentInfoSchema`, BG-16 and BG-17). Payment details come only from tenant master data.
+
+- Rules: BR-49, BR-50, BR-61 (EN 16931: a payment instruction needs a means code; credit transfers need the account) and the XRechnung rules BR-DE-1 (an invoice must contain payment instructions), BR-DE-19 (BT-84 must be a correct IBAN for code 58), BR-DE-23-a (codes 30 and 58 need the credit transfer group). Source: `XRechnung-CII-validation.xsl` in the same validator configuration archive.
+- Fields: means code BT-81 (`30` or `58`), IBAN BT-84, BIC BT-86 (optional), remittance information BT-83 (optional), payment terms BT-20 (optional). No rule in the configuration covers BT-83, BT-86 or BT-20.
+- **IBAN is always required and always checked** (ISO 13616 structure and mod-97), for code 30 as well, although BR-DE-19 demands a correct IBAN only for 58. Both supported codes are credit transfers and our payees are German businesses. The IBAN is stored without spaces, upper case. Length is checked for Germany (22) only; there is no register of national formats, so for other countries the range 15 to 34 and the checksum apply.
+- Card payments (48, 54, 55) and direct debit (59) are not supported. The payee account name (BT-85) is not modelled.
+- The schema guarantees BR-DE-19 and BR-DE-23-a. Only **BR-DE-1** is a runtime check (`checks.ts`): an invoice without `payment` reports it. That is the one rule added to `RULE_IDS` (now 93).
+- `InvoiceSchema` gained two optional fields, `payment` and `note` (BT-22). This is the first change to an exported type since the freeze text above; it is additive.
+
+**Invoice draft** (`InvoiceDraftSchema`). What the review screen edits: document type, buyer, dates, lines, allowances and charges, exemptions, notes, delivery, period, prepaid and rounding amounts, buyer reference. It is derived from `InvoiceSchema` with `omit`, so the two cannot drift. **Seller, payment, invoice number and currency are not part of it, and a draft that carries them does not parse** (strict object). `buildInvoice(draft, TenantMasterData)` attaches seller and payment from master data and sets the currency; it is a pure composition and cannot fail.
+
+**Extraction result** (`ExtractionResultSchema`). What the model may return (ADR-0001).
+
+- Strict at every level: any key not listed is rejected, so there is no place for seller identity, IBAN, BIC, payee or an account, at the top level or nested (buyer, lines, adjustments, and the value wrapper itself).
+- Every extracted value is wrapped as `{ value, confidence }` with `0 <= confidence <= 1`, so confidence is per field and unambiguous. Confidence given as text, NaN or Infinity is rejected.
+- Values are validated with the same schemas as the invoice (dates, decimals with at most 4 decimals, VAT rate, country, document type); amounts of allowances and charges are strings with at most 2 decimals, converted to cents by code. The VAT category is never extracted, only the rate; code decides the category.
+- At most 1000 lines, allowances and charges each. An answer with no lines is valid; the pipeline then escalates.
+- **Limit, stated plainly:** strict keys stop a model from *adding fields*, not from putting a hostile *value* into an allowed field (for example a misleading note, or a buyer VAT id that is not the buyer's). Those values are caught by the deterministic checks and by the review screen highlighting differences from master data (ai-strategy.md), which are later prompts. This contract is one layer, not the defence.
+- No function converts an extraction result into a draft yet; that belongs to `packages/ai` (prompt 09).
 
 ## Sources
 
-- Rule ids and texts: the official XRechnung validator configuration, release `v2026-08-31` (XRechnung 3.0.2), file `EN16931-CII-validation.xsl`, archive SHA-256 `2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8` (Apache-2.0). The same archive is pinned in spike 01.
+- Rule ids and texts: the official XRechnung validator configuration, release `v2026-08-31` (XRechnung 3.0.2), files `EN16931-CII-validation.xsl` and `resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl`, archive SHA-256 `2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8` (Apache-2.0). The same archive is pinned in spike 01.
 - **Not consulted:** the EN 16931 standard itself (not freely available) and the XRechnung specification document. Everything above comes from the validator's rule texts and XPath tests. Where the text and the test differ, the difference is recorded below.
 
 ## Ambiguities and deliberate deviations
@@ -66,8 +90,9 @@ States and transitions follow `docs/architecture.md`. The diagram leaves points 
 6. **BR-CO-26** needs BT-29, BT-30 or BT-31; a seller with only a Steuernummer (BT-32) fails it. How XRechnung handles that case (BR-DE rules) is not covered here.
 7. **"Exactly one" breakdown** (BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-01): only category S may have several breakdowns (one per rate). A category other than S with two different rates fails.
 8. **Not modelled:** price base quantity (BT-149, BT-150), item price discount (BT-147), VAT categories L and M, currencies other than EUR, preceding invoice references for credit notes, tax representative, payment details. The credit note convention of EN 16931 (positive amounts) is **not enforced**: the arithmetic is sign-agnostic, and negative amounts work in both document types.
-9. **Not implemented:** BR-DEC-* (cents are integers, so at most two decimals by construction) and the XRechnung-specific BR-DE-* rules, which belong to the XML mapping in `packages/einvoice`.
+9. **Not implemented:** BR-DEC-* (cents are integers, so at most two decimals by construction) and the XRechnung-specific BR-DE-* rules other than BR-DE-1, BR-DE-19 and BR-DE-23-a (see "Payment, draft and extraction"); those belong to the XML mapping in `packages/einvoice`.
 10. **Rule texts in findings are our own wording** of the validator's rules, not quotations.
+11. **Rate of category O contradicts the prompt text.** Prompt 03 listed "AE/K/G/O/E -> 0 %". The validator rules BR-O-05, BR-O-06 and BR-O-07 say that a line, document allowance or document charge in category O "shall not contain" a VAT rate. We follow the validator: category O requires the rate to be **absent**, and a rate of `0` on category O is reported as BR-O-05/06/07. AE, K, G, E (and Z) require exactly `0`; S requires more than `0`.
 
 ## Alternatives considered
 
