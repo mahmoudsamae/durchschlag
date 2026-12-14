@@ -6,7 +6,8 @@
 Browser ──► Next.js app (UI + API routes, stateless)
                │
                ▼
-        Supabase: Auth · Postgres (RLS) · Storage        ← all state lives here
+        PostgreSQL 17 (RLS) via packages/db · file storage   ← all state lives here
+        (server code only; the browser never talks to the database. Auth provider: session 7)
                │  jobs table (queue)
                ▼
    Oracle VM (Frankfurt), reached only through Cloudflare Tunnel / Tailscale
@@ -28,8 +29,8 @@ uploaded → extracting → extracted → in_review → reviewed → validated �
 finalized ──► (only) cancelled by a Stornorechnung, never edited
 ```
 
-- Transitions are allowed only through one function in the database. Illegal transitions raise an error.
-- `finalized` is the point of no return: the invoice number is assigned, the files are hashed, and the rows become read-only (trigger).
+- The database enforces the transitions of the core state machine (`packages/core` `TRANSITIONS`): a trigger on `invoices` rejects every other status change. `failed` records where it failed, and a retry may only return there; `cancelled` requires a reference to a finalized cancellation document (381). Illegal transitions raise an error.
+- `finalized` is the point of no return. It is reached only through `app.finalize_invoice`, which assigns the invoice number in the same transaction ([ADR-0005](adr/0005-invoice-number-at-finalize.md)); from then on the content is read-only (trigger) and the row cannot be deleted. XML and PDF are generated after the commit (`artifacts_status`), then hashed.
 
 ## Asynchronous pipeline
 
@@ -48,7 +49,7 @@ Invoice volume is bursty: it peaks at **month end and quarter end**. The design 
 
 | Stage | Change |
 |-------|--------|
-| Demo | Everything on one VM, Supabase free tier |
+| Demo | Everything on one VM, PostgreSQL 17 in Docker on the same server |
 | ~100 tenants | Workers on a second free VM; measure queue latency |
 | ~1,000 tenants | Managed Postgres, object storage for files, multiple workers, CDN for static assets |
 | Beyond | Read replicas, partition `invoices` by tenant or by year, separate validator pool |

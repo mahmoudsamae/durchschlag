@@ -14,6 +14,17 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:up": "wsl docker compose --env-file ../../.env up -d --wait",
+    "db:down": "wsl docker compose --env-file ../../.env down",
+    "db:bootstrap": "node dist/cli.js bootstrap",
+    "db:migrate": "node dist/cli.js migrate"
+  },
+  "dependencies": {
+    "@durchschlag/core": "workspace:*",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
   }
 }

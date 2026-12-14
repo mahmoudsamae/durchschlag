@@ -1,0 +1,24 @@
+# Local PostgreSQL for development and the database tests.
+# Start from this folder:  wsl docker compose --env-file ../../.env up -d --wait
+# Credentials come only from the root .env (keys listed in .env.example); nothing is committed.
+name: durchschlag-db
+
+services:
+  postgres:
+    # postgres:17.12-bookworm, pinned by tag AND index digest (tags are re-pushed). Pushed 2026-11-24, >= 14 days
+    # old when chosen; multi-arch including arm64 (the production server).
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env (see .env.example)}
+    ports:
+      - '127.0.0.1:54329:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

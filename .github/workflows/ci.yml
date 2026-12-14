@@ -20,6 +20,23 @@ jobs:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    # PostgreSQL for the packages/db tests (ADR-0008), same image as packages/db/docker-compose.yml.
+    services:
+      postgres:
+        image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+        env:
+          # Throwaway container that lives only for this job; not a secret. The role passwords are generated
+          # per run in the step "Generate database role passwords".
+          POSTGRES_PASSWORD: ci-only-throwaway
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DB_ADMIN_URL: postgresql://postgres:ci-only-throwaway@localhost:5432/postgres
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,6 +67,14 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Generate database role passwords
+        run: |
+          for name in DB_MIGRATOR_PASSWORD DB_APP_PASSWORD; do
+            value="$(openssl rand -hex 24)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
 
       - name: Test
         run: pnpm test

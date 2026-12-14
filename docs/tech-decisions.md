@@ -12,7 +12,7 @@ packages/
   core/           Pure domain: money, VAT, rounding, state machine, zod contracts (no I/O)
   einvoice/       Typed invoice → EN 16931 XML (CII), golden-file tests
   ai/             Extraction tiers, prompts (versioned), schemas, budgets
-  db/             SQL migrations, RLS policies, generated types
+  db/             PostgreSQL 17: SQL migrations, roles, RLS policies, withTenant() (ADR-0008)
   ui/             Design tokens and components
 services/
   java-tools/     Docker image: KoSIT validator (daemon) + Mustang (embed, validate)
@@ -33,6 +33,10 @@ Rule: `packages/core` has no dependencies on the database, the network or the fr
 | Lint, format, test | ESLint 10 flat config (typed, `strictTypeChecked`), Prettier, Vitest | One shared config at the root for every package |
 | Supply chain | Exact pins; `minimumReleaseAge: 20160` in `pnpm-workspace.yaml`; Dependabot `cooldown.default-days: 14`; actions pinned to commit SHAs | A brand-new release is the most likely to be malicious or broken; waiting 14 days costs little |
 | Spike isolation | `spikes/` is not in the workspace, lint or CI | It is evidence of what was measured and must not change |
+
+## Database
+
+Plain PostgreSQL 17 on our own server, provider-agnostic; no hosted database. Only server code reaches it, through `packages/db`. Tenant isolation is Row Level Security, enabled and forced, with a runtime role that cannot bypass it; the tenant and user context is set per transaction. Migrations are plain numbered SQL files with a checksum ledger. Details and reasons: [ADR-0008](adr/0008-database-access-model.md). The auth provider is decided in session 7.
 
 ## E-invoice generation
 
