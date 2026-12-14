@@ -1,0 +1,3 @@
+# Only the wrapper sources go into the build context.
+*
+!wrapper/

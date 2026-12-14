@@ -1,0 +1,84 @@
+name: java-tools
+
+# Builds the validation image and proves both services judge the known samples correctly (ADR-0009).
+on:
+  pull_request:
+    paths:
+      - 'services/java-tools/**'
+      - 'compose.yaml'
+      - '.github/workflows/java-tools.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'services/java-tools/**'
+      - 'compose.yaml'
+      - '.github/workflows/java-tools.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-tools-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build image and validate samples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # compose.yaml includes the database; this job does not start it, but compose needs the variable to parse.
+      POSTGRES_PASSWORD: ci-unused
+      FIXTURES: services/java-tools/test-fixtures
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and start kosit and mustang (compose.yaml)
+        run: docker compose up -d --build --wait --wait-timeout 300 kosit mustang
+
+      - name: KoSIT accepts the EN 16931 and the XRechnung sample
+        run: |
+          for f in en16931-cii.xml xrechnung-cii.xml; do
+            code=$(curl -s -o "kosit-$f" -w '%{http_code}' -H 'Content-Type: application/xml' \
+              --data-binary "@$FIXTURES/$f" "http://127.0.0.1:8081/$f")
+            echo "$f -> HTTP $code"
+            test "$code" = 200
+          done
+
+      - name: KoSIT rejects the broken sample with BR-CO-15
+        run: |
+          code=$(curl -s -o kosit-negative.xml -w '%{http_code}' -H 'Content-Type: application/xml' \
+            --data-binary "@$FIXTURES/negative-en16931-cii.xml" http://127.0.0.1:8081/negative.xml)
+          echo "negative -> HTTP $code"
+          test "$code" = 406
+          grep -q 'id="BR-CO-15"' kosit-negative.xml
+
+      - name: Mustang wrapper accepts the ZUGFeRD PDF (PDF/A and XML)
+        run: |
+          curl -s --data-binary "@$FIXTURES/zugferd-mustang.pdf" http://127.0.0.1:8082/validate | tee good.json
+          jq -e '.valid == true and .pdfaCompliant == true and .xmlValid == true' good.json
+
+      - name: Mustang wrapper rejects the broken sample with BR-CO-15
+        run: |
+          curl -s --data-binary "@$FIXTURES/negative-en16931-cii.xml" http://127.0.0.1:8082/validate | tee bad.json
+          jq -e '.valid == false and any(.findings[]; .id == "BR-CO-15" and .level == "error")' bad.json
+
+      - name: Mustang wrapper refuses non-documents (415) and oversized bodies (413)
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' --data-binary 'hello' http://127.0.0.1:8082/validate)" = 415
+          head -c 22020096 /dev/zero > big.bin
+          test "$(curl -s -m 60 -o /dev/null -w '%{http_code}' --data-binary @big.bin http://127.0.0.1:8082/validate)" = 413
+          test "$(head -c 22020096 /dev/zero | curl -s -m 60 -o /dev/null -w '%{http_code}' -H 'Transfer-Encoding: chunked' --data-binary @- http://127.0.0.1:8082/validate)" = 413
+
+      - name: Wrapper logs carry no invoice content
+        run: |
+          # 257.30 is the (wrong) grand total of the negative sample; Mustang's own log lines would quote it.
+          if docker compose logs mustang | grep -E '257\.30|BR-CO-15|Café|Bäckerei'; then exit 1; fi
+          docker compose logs mustang | grep -q 'POST /validate status=200'
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs kosit mustang

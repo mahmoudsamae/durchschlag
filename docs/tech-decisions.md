@@ -15,7 +15,7 @@ packages/
   db/             PostgreSQL 17: SQL migrations, roles, RLS policies, withTenant() (ADR-0008)
   ui/             Design tokens and components
 services/
-  java-tools/     Docker image: KoSIT validator (daemon) + Mustang (embed, validate)
+  java-tools/     Docker image: KoSIT validator (daemon) + Mustang validation wrapper (ADR-0009)
 infra/            compose files, server config
 eval/             AI evaluation fixtures and expected results
 docs/
@@ -45,17 +45,17 @@ Confirmed by [spike 01](spikes/01-einvoice-pipeline.md) (2026-12-14, overall **G
 | Step | Tool | Result |
 |------|------|--------|
 | Typed invoice → XML (CII) | `@e-invoice-eu/core` 3.4.4 (WTFPL) | **Keep.** EN 16931 and XRechnung CII both accepted by KoSIT with 0 findings; about 160 ms |
-| Human-readable PDF | HTML → Gotenberg 9.13.1, Chromium route with the `remediate` stage `PDF/A-3b` | **Keep.** veraPDF-compliant PDF/A-3b, residual 0; median 343 ms. Gotenberg 9 no longer converts to PDF/A inside Chromium; the `remediate` stage does it |
-| Embed XML (ZUGFeRD) | Mustang `combine`, or Gotenberg's `remediate` stage with profile `Factur-X` | **Open, decided in prompt 06.** Both produced a Mustang-valid hybrid. The Gotenberg stage needs one HTTP call and keeps PDF/A-3b, so it is a candidate to replace Mustang `combine` |
+| Human-readable PDF + embed XML (ZUGFeRD / Factur-X) | HTML → Gotenberg 9.11.0, Chromium route with the `remediate` stage, profile `Factur-X`, level `EN 16931` | **Decided in [ADR-0009](adr/0009-hybrid-pdf-generation.md).** One call, PDF/A-3b, median 414 ms; accepted by KoSIT, the Mustang wrapper and standalone veraPDF. Mustang `combine` (route B) was also valid but about 5 times slower and needs a second write path. Gotenberg checks only that the XML is CII, not the business rules, so KoSIT must accept the XML first. Gotenberg 9 converts to PDF/A in the `remediate` stage, not inside Chromium. (Spike 01 measured 9.13.1, too new for production on 2026-12-14) |
 | Validation | KoSIT validator 1.6.3 in daemon mode (`-D`) + XRechnung configuration v2026-08-31 | **Keep.** 57 ms median per validation against 8.8 s for a one-shot CLI call (about 145 times faster) |
-| Second validator | Mustang `validate` | Checks PDF/A, metadata and arithmetic in addition to the XML rules. Needs a **long-lived process**: 4.2 s per call when each call starts a new JVM |
+| Second validator | Mustang 2.26.0 behind a small HTTP wrapper (one warm JVM, `services/java-tools`) | **Keep.** Checks PDF/A (veraPDF inside), metadata and arithmetic in addition to the XML rules. Warm median 200 ms against about 5 s per CLI call (new JVM). Validator only, it never writes PDFs (ADR-0009) |
 
 Findings that became rules:
 
 - **`CustomizationID` is set from the target format, never copied from input.** The library copies it through, so an "XRechnung" request with an EN 16931 ID was validated against the plain EN 16931 scenario and accepted: the XRechnung rules never ran. Every format needs a test that asserts its GuidelineID.
 - **The library does not check arithmetic.** A wrong grand total was serialized without error. Totals come from `packages/core` (integer cents), and the validator is the release condition: the broken invoice was rejected with `BR-CO-15` by KoSIT and Mustang.
-- **PDF/A-3u versus 3b.** Mustang `combine` rewrites a PDF/A-3b input as PDF/A-3u (veraPDF reports it compliant as 3u); the library's and Gotenberg's Factur-X outputs stay 3b. Use `--format fx` (Factur-X 1.0, attachment `factur-x.xml`), not `zf`, which writes the legacy ZUGFeRD 2.0 layout. Whether 3u is acceptable wherever 3b is required is not verified; settle it together with the embedding choice.
-- **The KoSIT daemon has no authentication.** It stays on the internal network and is never published ([security.md](security.md), T12).
+- **PDF/A-3u versus 3b.** Mustang `combine` rewrites a PDF/A-3b input as PDF/A-3u (veraPDF reports it compliant as 3u); the library's and Gotenberg's Factur-X outputs stay 3b. Settled by ADR-0009: we use Gotenberg's Factur-X output, so our PDFs are 3b and the question no longer arises.
+- **The KoSIT daemon, the Mustang wrapper and Gotenberg have no authentication.** They stay on the internal network and are never published beyond `127.0.0.1` ([security.md](security.md), T12).
+- **Release order** (ADR-0009): KoSIT accepts the XML, then Gotenberg embeds it (residual `0`), then the Mustang wrapper accepts the PDF.
 
 Fallback for the XML step if it ever fails: our own typed CII builder in `packages/einvoice`, verified by the same golden files. It is not needed now.
 

@@ -93,6 +93,14 @@ updates:
           - minor
           - patch
 
-  # Docker is added in prompt 06, when services/java-tools has a Dockerfile.
-  # It is deliberately not pointed at spikes/01-einvoice-pipeline: that folder is frozen
-  # evidence and its image pins are verified by SHA-256.
+  # Base images of the validation services (Temurin JDK/JRE, pinned by tag and digest).
+  # The downloaded jars (KoSIT, XRechnung config, Mustang) are build args with SHA-256 and are
+  # bumped by hand. Not pointed at spikes/01-einvoice-pipeline: that folder is frozen evidence.
+  - package-ecosystem: docker
+    directory: /services/java-tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: 'chore(deps)'
