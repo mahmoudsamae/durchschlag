@@ -114,6 +114,23 @@ describe('public API of @durchschlag/core (frozen)', () => {
     }
   });
 
+  it('does not leak internals: helpers and test support are not importable from the entry point', () => {
+    const exported = Object.keys(api);
+    for (const internal of [
+      'parseScaledDecimal',
+      'formatScaledDecimal',
+      'formatFixedDecimal',
+      'TextSchema',
+      'baseInput',
+      'BASE_PAYMENT',
+      'BASE_TOTALS',
+      'makeInvoice',
+      'clone',
+    ]) {
+      expect(exported, internal).not.toContain(internal);
+    }
+  });
+
   it('keeps the closed vocabularies unchanged: states, categories, document types', () => {
     expect([...api.VAT_CATEGORY_CODES]).toEqual(['S', 'Z', 'E', 'AE', 'K', 'G', 'O']);
     expect([...api.DOCUMENT_TYPE_CODES]).toEqual(['380', '381']);

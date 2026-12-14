@@ -193,3 +193,43 @@ describe('lineNetCents = quantity x unit price, rounded half away from zero', ()
     expect(() => lineNetCents(qty('999999999999'), price('999999999999'))).toThrow(RangeError);
   });
 });
+
+describe('rounding table for line net amounts: ties, .005 and large values', () => {
+  // quantity, unit price, expected cents. A tie is exactly half a cent; it always goes away from zero.
+  it.each([
+    ['1', '0.005', 1], // 0.005 EUR = half a cent -> 1
+    ['1', '-0.005', -1], // -0.005 EUR -> -1, not 0
+    ['-1', '0.005', -1],
+    ['-1', '-0.005', 1],
+    ['1', '0.015', 2], // 1.5 cents -> 2
+    ['1', '0.025', 3], // 2.5 cents -> 3: commercial rounding, not banker's rounding (which would give 2)
+    ['1', '-0.015', -2],
+    ['1', '-0.025', -3],
+    ['1', '0.035', 4],
+    ['1', '1.005', 101], // 100.5 cents -> 101
+    ['1', '-1.005', -101],
+    ['1', '0.0049', 0], // just below the tie
+    ['1', '-0.0049', 0],
+    ['1', '0.0051', 1], // just above the tie
+    ['1', '-0.0051', -1],
+    ['3', '0.005', 2], // 0.015 EUR = 1.5 cents -> 2
+    ['2', '0.005', 1], // 0.01 EUR = exactly 1 cent, no rounding
+    ['0.5', '0.01', 1], // 0.005 EUR
+    ['0.5', '-0.01', -1],
+    ['0', '99999.9999', 0],
+    ['1000000', '0.0001', 10000], // 100.00 EUR exactly
+    ['123456789', '0.0049', 60493827], // 604,938.2661 EUR = 60,493,826.61 cents -> 60,493,827
+    ['-123456789', '0.0049', -60493827],
+    ['90071992', '1000000', 9007199200000000], // 90,071,992,000,000.00 EUR: the largest range that still fits
+  ])('%s x %s = %d cents', (q, p, expected) => {
+    expect(lineNetCents(qty(q), price(p))).toBe(expected);
+  });
+
+  it.each([
+    ['90071993', '1000000'], // 9,007,199,300,000,000 cents is above Number.MAX_SAFE_INTEGER
+    ['99999999', '99999999'],
+    ['-90071993', '1000000'],
+  ])('refuses %s x %s instead of losing precision', (q, p) => {
+    expect(() => lineNetCents(qty(q), price(p))).toThrow(RangeError);
+  });
+});

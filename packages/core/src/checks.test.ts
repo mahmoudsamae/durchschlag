@@ -525,3 +525,54 @@ describe('checks never mutate their input', () => {
     expect(baseInput.lines).toHaveLength(3);
   });
 });
+
+describe('buyer identification demanded by a VAT category (BR-AE-02, BR-IC-02, BR-O-02)', () => {
+  const buyerFindings = (invoice: Invoice, ruleId: RuleId) =>
+    checkInvoice(invoice).filter((f) => f.ruleId === ruleId && f.path === 'buyer');
+
+  it('reverse charge (AE) needs a buyer VAT id or a legal registration id', () => {
+    const invoice = validFor('AE', (d) => {
+      delete d.buyer.vatId;
+    });
+    const findings = buyerFindings(invoice, 'BR-AE-02');
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.message.de).toContain('Käufer');
+    expect(findings[0]?.message.en).toContain('buyer');
+  });
+
+  it('a legal registration id is enough for the buyer of a reverse charge supply (BT-47)', () => {
+    const invoice = validFor('AE', (d) => {
+      delete d.buyer.vatId;
+      d.buyer.legalRegistrationId = 'HRB 99999';
+    });
+    expect(buyerFindings(invoice, 'BR-AE-02')).toEqual([]);
+  });
+
+  it('intra-community supply (K) needs the buyer VAT id; a registration id is not enough', () => {
+    const invoice = validFor('K', (d) => {
+      delete d.buyer.vatId;
+      d.buyer.legalRegistrationId = 'HRB 99999';
+    });
+    expect(buyerFindings(invoice, 'BR-IC-02')).toHaveLength(1);
+  });
+
+  it('"not subject to VAT" (O) must not name a buyer VAT id', () => {
+    const invoice = validFor('O', (d) => {
+      d.buyer.vatId = 'DE987654328';
+    });
+    expect(buyerFindings(invoice, 'BR-O-02')).toHaveLength(1);
+  });
+
+  it('allowances and charges report the buyer problem under their own rule numbers', () => {
+    const invoice = validFor('AE', (d) => {
+      delete d.buyer.vatId;
+      d.allowances = [{ amount: 100, reason: 'Nachlass', vat: { category: 'AE', rate: '0' } }];
+      d.charges = [{ amount: 100, reason: 'Zuschlag', vat: { category: 'AE', rate: '0' } }];
+    });
+    const ids = checkInvoice(invoice)
+      .filter((f) => f.path === 'buyer')
+      .map((f) => f.ruleId)
+      .sort();
+    expect(ids).toEqual(['BR-AE-02', 'BR-AE-03', 'BR-AE-04']);
+  });
+});

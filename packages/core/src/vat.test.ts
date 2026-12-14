@@ -83,7 +83,7 @@ describe('vatAmountCents = taxable x rate / 100, rounded once, ties away from ze
     [1, 1900, 0], // 0.01 x 19 % = 0.0019
     [100, 550, 6], // 1.00 x 5.5 % = 0.055 -> 0.06
     [100, 1075, 11], // 1.00 x 10.75 % = 0.1075 -> 0.11
-  ])('%d cents at rate %d (x10^-2 %%) = %d cents', (taxable, r, expected) => {
+  ])('taxable %d cents, rate %d (1/100 percent) = %d cents', (taxable, r, expected) => {
     expect(vatAmountCents(cents(taxable), rate(r))).toBe(expected);
   });
 
@@ -111,5 +111,29 @@ describe('vatAmountCents = taxable x rate / 100, rounded once, ties away from ze
         },
       ),
     );
+  });
+});
+
+describe('rounding table for VAT amounts: ties and large values', () => {
+  // taxable cents, rate in 1/100 percent, expected tax cents. 10 percent of 5 cents is exactly half a cent.
+  it.each([
+    [5, 1000, 1], // 0.5 -> 1
+    [-5, 1000, -1], // -0.5 -> -1
+    [15, 1000, 2], // 1.5 -> 2
+    [25, 1000, 3], // 2.5 -> 3 (commercial rounding)
+    [-25, 1000, -3],
+    [45, 1000, 5],
+    [4, 1000, 0], // 0.4 -> 0
+    [6, 1000, 1], // 0.6 -> 1
+    [1, 5000, 1], // 1 cent at 50 percent = 0.5 -> 1
+    [3, 1650, 0], // 0.495 -> 0 (just below the tie)
+    [100, 550, 6], // 1.00 at 5.5 percent = 0.055 EUR = 5.5 cents -> 6
+    [100, 1075, 11], // 10.75 cents -> 11
+    [9000000000000, 1900, 1710000000000], // 90 billion EUR at 19 percent, exact
+    [123456789012, 700, 8641975231], // 8,641,975,230.84 cents -> 8,641,975,231
+    [-123456789012, 700, -8641975231],
+    [9000000000000000, 0, 0],
+  ])('%d cents at rate %d = %d cents', (taxable, r, expected) => {
+    expect(vatAmountCents(cents(taxable), rate(r))).toBe(expected);
   });
 });
