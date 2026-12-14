@@ -6,7 +6,8 @@
 Browser ──► Next.js app (UI + API routes, stateless)
                │
                ▼
-        Supabase: Auth · Postgres (RLS) · Storage        ← all state lives here
+        PostgreSQL 17 (RLS) via packages/db · file storage   ← all state lives here
+        (server code only; the browser never talks to the database. Auth provider: session 7)
                │  jobs table (queue)
                ▼
    Oracle VM (Frankfurt), reached only through Cloudflare Tunnel / Tailscale
@@ -48,7 +49,7 @@ Invoice volume is bursty: it peaks at **month end and quarter end**. The design 
 
 | Stage | Change |
 |-------|--------|
-| Demo | Everything on one VM, Supabase free tier |
+| Demo | Everything on one VM, PostgreSQL 17 in Docker on the same server |
 | ~100 tenants | Workers on a second free VM; measure queue latency |
 | ~1,000 tenants | Managed Postgres, object storage for files, multiple workers, CDN for static assets |
 | Beyond | Read replicas, partition `invoices` by tenant or by year, separate validator pool |

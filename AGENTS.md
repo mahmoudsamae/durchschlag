@@ -19,7 +19,7 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
 | `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
 | `packages/ai` | Extraction tiers, versioned prompts, schemas, budgets |
-| `packages/db` | SQL migrations, RLS policies, generated types |
+| `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`. No pool is exported (ADR-0008). Tests need a running database (see its README) |
 | `packages/ui` | Design tokens and components |
 | `services/java-tools` | KoSIT validator daemon and Mustang (image built in prompt 06) |
 | `eval/` | AI evaluation fixtures and expected results |
