@@ -16,7 +16,7 @@ The single source of rules for every AI coding agent on this repository (Claude 
 |------|---------|
 | `apps/web` | Next.js (App Router): UI and API routes |
 | `apps/worker` | Node worker: queue consumer, invoice pipeline |
-| `packages/core` | Pure domain: money, VAT, rounding, state machine, contracts. No I/O, no runtime dependencies |
+| `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
 | `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
 | `packages/ai` | Extraction tiers, versioned prompts, schemas, budgets |
 | `packages/db` | SQL migrations, RLS policies, generated types |
