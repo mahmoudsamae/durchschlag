@@ -41,7 +41,7 @@ Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und
 
 ## 4. Invoice numbers
 
-§ 14 Abs. 4 Nr. 4 UStG requires a unique, consecutive invoice number. **Product consequence:** the number is assigned only at finalization, from a per-tenant counter locked inside the same transaction, so concurrent finalizations cannot produce duplicates or gaps. Drafts carry no number.
+§ 14 Abs. 4 Nr. 4 UStG requires a unique invoice number (one or more series of numbers). A strictly gapless sequence is, according to secondary sources, not required by law (UStAE 14.5 Abs. 10) **[VERIFY]**, but gaps raise questions in a tax audit, so the product prevents them. **Product consequence:** the number (`RE-<year>-<counter>`, year of the issue date) is assigned only at finalization, from a per-tenant, per-year counter locked inside the same transaction, so concurrent finalizations cannot produce duplicates or gaps, and a rollback gives the number back. Drafts carry no number. Implementation and measured concurrency: [ADR-0005](adr/0005-invoice-number-at-finalize.md).
 
 ## 5. Other rules that affect the product
 

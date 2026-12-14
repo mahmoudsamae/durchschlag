@@ -29,6 +29,15 @@ Tenant isolation must not depend on every query in application code being right 
 - Credentials only through the environment: root `.env` locally, generated per run in CI. Nothing is committed. The CI service container's own superuser password is a fixed, labelled throwaway value; the container lives only for that job.
 - Local database: `packages/db/docker-compose.yml`, `postgres:17.12-bookworm` pinned by tag and index digest, bound to `127.0.0.1:54329`.
 
+## Additions in part 2 (migration 0003)
+
+- **Numbering** ([ADR-0005](0005-invoice-number-at-finalize.md)): `invoice_counters` with RLS; the app role has `SELECT` only. `app.finalize_invoice` is the second `SECURITY DEFINER` function (owned by the migrator); because it runs without RLS it checks the current tenant and the write permission itself.
+- **Column privileges on `invoices`:** the app role may `INSERT` only `tenant_id, id, document_type, draft, customer_id` and `UPDATE` only status, failure origin, draft, document type, customer, totals, `artifacts_status` and `cancelled_by_invoice_id`. It can never write `invoice_number`, `number_year`, `tenant_id` or `id`.
+- **The core state machine in the database:** a `BEFORE UPDATE OR DELETE` trigger allows only the transitions of `packages/core` (`app.allowed_transitions()`; a test compares both), checks that `failed` records its origin and that a retry returns there, and that `cancelled` references a finalized 381 of the same tenant. A deferred constraint trigger rejects at commit any finalized invoice without a number.
+- **Immutability** (security T4): finalized, sent and cancelled invoices keep their content forever and cannot be deleted; the trigger binds every role, including the owner.
+- **`updated_at`** on every table, maintained by one trigger function (`now()`, the transaction start).
+- Errors of these rules use SQLSTATE `55000` (object not in prerequisite state); missing permission stays `42501`.
+
 ## Evidence
 
 - `packages/db` tests run against a real PostgreSQL, locally and in CI, in a throwaway database per run that is created, migrated with the real migrations and dropped. They cover the cases of the prompt (cross-tenant read, update, delete and insert; no context; app role cannot disable RLS, `SET ROLE` to the migrator or read `pg_authid`; advisor read-only and expiry; runner refuses edited files), plus: membership is checked, not only the tenant id; a reused pooled connection sees nothing; `row_security = off` is refused for the app role; enums match `packages/core`.
@@ -54,5 +63,4 @@ Tenant isolation must not depend on every query in application code being right 
 - Tenant creation and membership onboarding (session 7, with the auth provider).
 - Whether the migrator keeps `BYPASSRLS` or a separate definer role is introduced (see Alternatives).
 - Production: who runs `bootstrap` with superuser rights, and how the migrator credentials are stored (deployment, prompt 20).
-- `updated_at` is set by default on insert only; who maintains it on update is decided with the state transitions (part 2).
 - The VAT breakdown is not stored yet; totals are stored once computed from draft and master data.

@@ -61,7 +61,7 @@ Word / Excel / PDF ──► safe intake ──► extraction (rules first, AI o
 
 ## Planned stack
 
-Next.js · TypeScript · PostgreSQL (Supabase, Frankfurt) with Row Level Security · Node workers with a Postgres queue · Gotenberg (LibreOffice) · KoSIT validator · n8n (email intake) · Claude API · Docker · GitHub Actions · Cloudflare Tunnel
+Next.js · TypeScript · PostgreSQL 17 (own server, Frankfurt) with Row Level Security · Node workers with a Postgres queue · Gotenberg (LibreOffice) · KoSIT validator · n8n (email intake) · Claude API · Docker · GitHub Actions · Cloudflare Tunnel
 
 The server setup reuses a hardened Oracle Cloud VM: no open inbound ports, admin access only over Tailscale, public traffic only through Cloudflare Tunnel, encrypted offsite backups and a timed rebuild drill.
 

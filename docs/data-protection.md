@@ -30,8 +30,8 @@
 
 | Processor | Role | Location | Contract |
 |-----------|------|----------|----------|
-| Supabase | Database, auth, storage | EU (Frankfurt) | DPA (Art. 28) |
-| Oracle Cloud | Workers, converter, validator | EU (Frankfurt) | DPA |
+| Supabase | Auth, storage (provider decided in session 7) | EU (Frankfurt) | DPA (Art. 28) |
+| Oracle Cloud | Database (PostgreSQL 17, own server, [ADR-0008](adr/0008-database-access-model.md)), workers, converter, validator | EU (Frankfurt) | DPA |
 | Anthropic | AI extraction | **[VERIFY]** region and transfer basis | DPA |
 | Cloudflare | Tunnel, WAF | Global edge | DPA |
 
