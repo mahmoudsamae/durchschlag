@@ -57,6 +57,7 @@ All five commands must pass before a pull request is opened. CI runs the same on
 8. **The e-invoice `CustomizationID` is set from the target format, never copied from input.** The XML library copies it through silently, which turned an XRechnung request into a plain EN 16931 document that passed (spike 01, risk R1). Every generated format needs a test that asserts its GuidelineID.
 9. **Automation safety.** Verify webhook signatures before anything else. Every side effect (email, payment, invoice, DB write from an event) is idempotent. Retry external API calls on 429 and 5xx with exponential backoff.
 10. **Evidence over claims.** Do not say something works without the command you ran and its output. Measured numbers go to `docs/evidence.md`.
+    - If a prompt or input looks truncated or incomplete, stop and say so before starting; never fill the gap by guessing.
 11. **Keep docs true.** When a decision changes, update `docs/` and the ADR in the same pull request.
 12. **Never modify `spikes/`.** It is the record of what was measured.
 

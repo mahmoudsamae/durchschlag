@@ -75,6 +75,14 @@ Added after a review of PR #12 found the contracts incomplete. Scope item 7 of p
 - **Limit, stated plainly:** strict keys stop a model from *adding fields*, not from putting a hostile *value* into an allowed field (for example a misleading note, or a buyer VAT id that is not the buyer's). Those values are caught by the deterministic checks and by the review screen highlighting differences from master data (ai-strategy.md), which are later prompts. This contract is one layer, not the defence.
 - No function converts an extraction result into a draft yet; that belongs to `packages/ai` (prompt 09).
 
+## Test gates and package surface (completion of prompt 03)
+
+- **Coverage gate.** `pnpm test` in `packages/core` runs Vitest with v8 coverage and fails below **95 % of lines** (`vitest.config.ts`, dev dependency `@vitest/coverage-v8` 5.1.2, the version of Vitest). Measured when this was added: lines 99.7 % (335 of 336), statements 99.22 %, branches 92.82 %, functions 100 %, 464 tests. The one uncovered line is the unreachable `'none'` case of `buyerOk`, kept so that the `switch` stays exhaustive. Test files and `test-fixtures.ts` are excluded from the measurement.
+- **Single export surface.** `package.json` `exports` maps only `"."` (to the built `src/index.ts`); there is no `main`, `module`, `browser` or `typesVersions`. Verified with Node's own resolver after a build: `@durchschlag/core` imports; `@durchschlag/core/dist/money.js`, `.../dist/index.js`, `.../src/index.ts`, `.../src/test-fixtures.ts` and `.../package.json` are all refused with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Tests: `package.test.ts` and the "does not leak internals" test in `api.test.ts`.
+- **Golden test.** `golden.test.ts` holds the amounts of the invoice that KoSIT accepted in spike 01, copied from `samples/en16931-cii.xml` (sha256 `b84745c1...a133`) and `samples/results.json` (sha256 `7082e680...e24a`), not imported from `spikes/`.
+- **Credit notes.** A property test builds the same random invoice and its credit note (every quantity and every amount negated) and requires every total and every VAT breakdown to be the exact negation, to the cent. A mutation of the rounding (ties toward positive infinity, like `Math.round`) fails 18 tests, among them this one.
+- **"Adding a zero line changes nothing"** holds for all amounts always. The VAT breakdown is identical only when the zero line uses a category and rate that already exist; a zero line with a **new** rate adds an empty group (taxable 0, tax 0). Both cases are tested.
+
 ## Sources
 
 - Rule ids and texts: the official XRechnung validator configuration, release `v2026-08-31` (XRechnung 3.0.2), files `EN16931-CII-validation.xsl` and `resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl`, archive SHA-256 `2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8` (Apache-2.0). The same archive is pinned in spike 01.
