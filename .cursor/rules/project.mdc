@@ -1,0 +1,6 @@
+---
+description: Project rules for Durchschlag. The single source is AGENTS.md.
+alwaysApply: true
+---
+
+Read and follow @AGENTS.md at the repository root before doing anything else. It is the single source of rules for every agent on this project (repo map, commands, safety rules, versioning, money, e-invoice rules). Do not duplicate or override those rules here; if a rule needs to change, change AGENTS.md.

@@ -1,0 +1,67 @@
+# AGENTS.md
+
+The single source of rules for every AI coding agent on this repository (Claude Code, Cursor, Codex). `CLAUDE.md` and `.cursor/rules/project.mdc` only point here. If a rule changes, change it here and nowhere else.
+
+## Project
+
+- Durchschlag turns the Word and Excel invoices that small German businesses already write into legally valid e-invoices: XRechnung (XML) and ZUGFeRD (PDF/A-3 with embedded XML), EN 16931.
+- Flow: safe intake, extraction (rules first, AI only if needed), mandatory human review, deterministic XML, official KoSIT validation, immutable finalize and archive.
+- **AI extracts, code decides** ([ADR-0001](docs/adr/0001-ai-extracts-code-decides.md)). The model never writes XML, never does math, never supplies an IBAN.
+- Portfolio project: fictitious data only, not a commercial product, not tax advice.
+- Background: `README.md`, `docs/tech-decisions.md`, `docs/architecture.md`, `docs/security.md`. The build plan is `docs/prompt-plan.md`.
+
+## Repo map
+
+| Path | Purpose |
+|------|---------|
+| `apps/web` | Next.js (App Router): UI and API routes |
+| `apps/worker` | Node worker: queue consumer, invoice pipeline |
+| `packages/core` | Pure domain: money, VAT, rounding, state machine, contracts. No I/O, no runtime dependencies |
+| `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
+| `packages/ai` | Extraction tiers, versioned prompts, schemas, budgets |
+| `packages/db` | SQL migrations, RLS policies, generated types |
+| `packages/ui` | Design tokens and components |
+| `services/java-tools` | KoSIT validator daemon and Mustang (image built in prompt 06) |
+| `eval/` | AI evaluation fixtures and expected results |
+| `docs/` | Architecture, security, compliance, ADRs, spike reports, evidence |
+| `spikes/` | Historical evidence. **Read-only**, outside the workspace, lint and CI |
+
+## Commands
+
+Node 24 (`.nvmrc`). pnpm comes through Corepack from the `packageManager` field; run `corepack enable` once (needs admin on Windows). Never install pnpm globally.
+
+```sh
+pnpm install --frozen-lockfile   # install exactly what the lockfile says
+pnpm lint                        # ESLint (typed) in every package, then Prettier --check
+pnpm typecheck                   # tsc --noEmit in every package
+pnpm test                        # Vitest in every package
+pnpm build                       # tsc / next build, in dependency order (Turborepo)
+pnpm format                      # Prettier --write
+
+pnpm --filter @durchschlag/core test   # one package
+```
+
+Docker Engine runs inside WSL2, not Docker Desktop: always `wsl docker ...` and `wsl docker compose ...`. From Git Bash set `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
+
+All five commands must pass before a pull request is opened. CI runs the same ones.
+
+## Rules
+
+1. **No secrets, no real data.** Never commit keys, tokens or `.env` files (only `.env.example`). Never log or print secrets. Use fictitious people, companies, VAT IDs and IBANs only.
+2. **Never destructive without a human.** Do not push, merge, rebase shared branches, or delete branches or files outside your allowed list. Any destructive command (delete, `reset --hard`, force push, `branch -D`, dropping data) needs explicit human confirmation first, as a separate step. Check the target before deleting.
+3. **One prompt = one branch = one pull request.** Touch only the files the prompt allows.
+4. **Conventional Commits** for commits **and** pull request titles. Squash merge uses the PR title, so a bad title becomes a bad history. CI rejects non-conforming titles.
+5. **Pin exact versions** (no `^`, `~`, `latest`) for npm packages, Docker images, jars and GitHub Actions (full commit SHA plus a version comment). Production dependencies and images must be at least 14 days old; anything newer needs a written reason in the PR. pnpm enforces this at install time (`minimumReleaseAge` in `pnpm-workspace.yaml`); do not weaken it to make an install pass.
+6. **Money is integer cents.** Never floating point for amounts. Convert to decimal strings in exactly one place per output format.
+7. **AI extracts, code decides.** Validate every LLM output against a schema before use. Never weaken a validator, loosen a rule or skip a check to make something pass; report the failure instead.
+8. **The e-invoice `CustomizationID` is set from the target format, never copied from input.** The XML library copies it through silently, which turned an XRechnung request into a plain EN 16931 document that passed (spike 01, risk R1). Every generated format needs a test that asserts its GuidelineID.
+9. **Automation safety.** Verify webhook signatures before anything else. Every side effect (email, payment, invoice, DB write from an event) is idempotent. Retry external API calls on 429 and 5xx with exponential backoff.
+10. **Evidence over claims.** Do not say something works without the command you ran and its output. Measured numbers go to `docs/evidence.md`.
+11. **Keep docs true.** When a decision changes, update `docs/` and the ADR in the same pull request.
+12. **Never modify `spikes/`.** It is the record of what was measured.
+
+## Toolchain notes
+
+- TypeScript is pinned to 6.0.x because `typescript-eslint` supports `<6.1.0` only. Move to 7 when it does. Spike 01 itself used 7.0.2.
+- pnpm is pinned to 11.x because Corepack 0.34 cannot run pnpm 12 (its `bin/pnpm.mjs` layout). Move when Corepack supports it.
+- Skeleton packages contain a placeholder export and one trivial test. They hold no product logic yet.
