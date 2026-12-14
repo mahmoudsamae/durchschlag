@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
 import { finalizeInvoice } from './invoices.js';
-import { insertAs, validatedDraft } from './test-support/invoices.js';
+import { insertAs, insertValidated, validatedDraft } from './test-support/invoices.js';
 import { asRole, seedWorld, sqlState, type World } from './test-support/seed.js';
 
 // Invoice numbering at finalization (ADR-0005): unique per tenant, no gaps, no number for a draft, one number per
@@ -47,13 +47,10 @@ const expectedNumbers = (year: number, n: number) =>
 describe('concurrency', () => {
   it('2 tenants x 50 parallel finalizations: each tenant gets exactly 0001..0050, no duplicates, no gaps', async () => {
     const year = 2030;
-    const make = (tenantId: string) =>
-      Promise.all(
-        Array.from({ length: 50 }, () =>
-          insertAs(env.migratorUrl, tenantId, { status: 'validated', draft: validatedDraft(year) }),
-        ),
-      );
-    const [idsA, idsB] = await Promise.all([make(w.tenantA), make(w.tenantB)]);
+    const idsA = await insertValidated(env.migratorUrl, w.tenantA, 50, year);
+    const idsB = await insertValidated(env.migratorUrl, w.tenantB, 50, year);
+    expect(idsA).toHaveLength(50);
+    expect(idsB).toHaveLength(50);
 
     const started = performance.now();
     const results = await Promise.all([

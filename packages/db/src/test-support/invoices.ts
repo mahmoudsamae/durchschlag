@@ -25,6 +25,26 @@ export async function insertAs(
   return id;
 }
 
+/**
+ * Inserts `count` validated invoices dated in `year` over ONE connection, in one statement. Opening one connection
+ * per invoice in parallel exhausts max_connections (CI failure on PR #13).
+ */
+export async function insertValidated(
+  migratorUrl: string,
+  tenantId: string,
+  count: number,
+  year: number,
+): Promise<string[]> {
+  const r = await asRole<{ id: string }>(
+    migratorUrl,
+    `INSERT INTO invoices (tenant_id, status, document_type, draft)
+     SELECT $1, 'validated', '380', $2 FROM generate_series(1, $3)
+     RETURNING id`,
+    [tenantId, validatedDraft(year), count],
+  );
+  return r.rows.map((row) => row.id);
+}
+
 /** A validated invoice dated in `year`, ready to be finalized. */
 export const validatedDraft = (year: number): Record<string, unknown> => ({
   ...sampleDraft(),
