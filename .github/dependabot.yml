@@ -1,0 +1,32 @@
+version: 2
+
+# cooldown: a new release waits 14 days before Dependabot proposes it
+# (default-days accepts 1 to 90; version updates only, security updates are not delayed).
+# Docs: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /apps/*
+      - /packages/*
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    commit-message:
+      prefix: 'ci(deps)'
+
+  # Docker is added in prompt 06, when services/java-tools has a Dockerfile.
+  # It is deliberately not pointed at spikes/01-einvoice-pipeline: that folder is frozen
+  # evidence and its image pins are verified by SHA-256.
