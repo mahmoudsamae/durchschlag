@@ -6,7 +6,7 @@ export const PACKAGE_NAME = '@durchschlag/db';
 export { closeDb, createDb, withTenant } from './db.js';
 export type { Db, TenantContext, Tx } from './db.js';
 
-export { getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
+export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
 export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
 
 export { APP_ROLE, MIGRATOR_ROLE } from './roles.js';

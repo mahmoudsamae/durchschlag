@@ -45,6 +45,11 @@ export interface InvoiceRecord {
   readonly invoiceNumber: string | null;
   readonly numberYear: number | null;
   readonly documentType: DocumentTypeCode;
+  readonly customerId: string | null;
+  /** Set at finalization: XML and PDF are generated after the commit (ADR-0005). */
+  readonly artifactsStatus: 'pending' | 'ready' | 'failed' | null;
+  /** The cancellation document (381) that cancels this invoice. */
+  readonly cancelledByInvoiceId: string | null;
   readonly draft: InvoiceDraft;
   readonly totals: InvoiceTotals | null;
   readonly createdAt: Date;
@@ -92,6 +97,9 @@ interface InvoiceRow {
   invoice_number: string | null;
   number_year: number | null;
   document_type: string;
+  customer_id: string | null;
+  artifacts_status: string | null;
+  cancelled_by_invoice_id: string | null;
   draft: unknown;
   line_total: string | null;
   allowance_total: string | null;
@@ -104,6 +112,19 @@ interface InvoiceRow {
   payable: string | null;
   created_at: Date;
   updated_at: Date;
+}
+
+/**
+ * Finalizes a validated invoice of the transaction's tenant and returns its number (RE-YYYY-NNNN), or null when it
+ * is not validated (or already finalized): then no number is taken. Validate the invoice with a placeholder number
+ * BEFORE this call and generate XML and PDF AFTER the commit (ADR-0005); `artifacts_status` stays 'pending' until then.
+ */
+export async function finalizeInvoice(tx: Tx, id: string): Promise<string | null> {
+  if (!UUID.test(id)) throw new TypeError('invoice id must be a UUID');
+  const r = await tx.query<{ number: string | null }>('SELECT app.finalize_invoice($1) AS number', [
+    id,
+  ]);
+  return r.rows[0]?.number ?? null;
 }
 
 /** The invoice, or null when it does not exist for the tenant of the transaction. */
@@ -131,6 +152,14 @@ export async function getInvoice(tx: Tx, id: string): Promise<InvoiceRecord | nu
     invoiceNumber: row.invoice_number,
     numberYear: row.number_year,
     documentType,
+    customerId: row.customer_id,
+    artifactsStatus:
+      row.artifacts_status === 'pending' ||
+      row.artifacts_status === 'ready' ||
+      row.artifacts_status === 'failed'
+        ? row.artifacts_status
+        : null,
+    cancelledByInvoiceId: row.cancelled_by_invoice_id,
     draft: parseDraft(row.draft),
     totals:
       row.line_total === null

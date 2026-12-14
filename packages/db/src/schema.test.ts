@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { DOCUMENT_TYPE_CODES, INVOICE_STATES, TRANSITIONS } from '@durchschlag/core';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
 
+import { frozenColumns } from './test-support/invoices.js';
 import { asRole, sampleDraft, seedWorld, sqlState, type World } from './test-support/seed.js';
 
 // The database enums must be exactly the vocabularies of packages/core. Runs as the migrator (owner).
@@ -18,8 +19,8 @@ async function checkValues(table: string, column: string): Promise<string[]> {
   const r = await asRole<{ def: string }>(
     env.migratorUrl,
     `SELECT pg_get_constraintdef(c.oid) AS def FROM pg_constraint c
-      WHERE c.conrelid = $1::regclass AND c.contype = 'c' AND pg_get_constraintdef(c.oid) LIKE $2`,
-    [table, `%(${column} = ANY%`],
+      WHERE c.conrelid = $1::regclass AND c.contype = 'c' AND c.conname = $2`,
+    [table, `${table}_${column}_check`],
   );
   expect(r.rowCount, `${table}.${column}`).toBe(1);
   return [...(r.rows[0]?.def ?? '').matchAll(/'([^']+)'::text/g)].map((m) => m[1] ?? '').sort();
@@ -55,13 +56,26 @@ describe('enums match packages/core', () => {
     expect(await checkValues('memberships', 'role')).toEqual(['advisor', 'member', 'owner']);
   });
 
-  it('every state can be stored', async () => {
+  it('every state can be stored (with the columns its state requires)', async () => {
+    const creditNote = randomUUID();
+    await insertInvoice({
+      id: creditNote,
+      document_type: '381',
+      ...frozenColumns('finalized', 'RE-2045-0001'),
+    });
+    let k = 1;
     for (const status of INVOICE_STATES) {
-      const failedOrigin = status === 'failed' ? 'extracting' : null;
-      expect(
-        await sqlState(insertInvoice({ id: randomUUID(), status, failed_origin: failedOrigin })),
-        status,
-      ).toBe('no error');
+      const columns: Record<string, unknown> = { id: randomUUID(), status };
+      if (status === 'failed') columns['failed_origin'] = 'extracting';
+      if (status === 'finalized' || status === 'sent' || status === 'cancelled') {
+        Object.assign(
+          columns,
+          frozenColumns('finalized', `RE-2045-${String(++k).padStart(4, '0')}`),
+          { status },
+        );
+      }
+      if (status === 'cancelled') columns['cancelled_by_invoice_id'] = creditNote;
+      expect(await sqlState(insertInvoice(columns)), status).toBe('no error');
     }
   });
 });

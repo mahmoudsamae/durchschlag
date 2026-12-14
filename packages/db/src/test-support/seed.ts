@@ -128,4 +128,10 @@ export async function sqlState(promise: Promise<unknown>): Promise<string> {
   }
 }
 
-export const TABLES = ['tenants', 'memberships', 'customers', 'invoices'] as const;
+export const TABLES = [
+  'tenants',
+  'memberships',
+  'customers',
+  'invoices',
+  'invoice_counters',
+] as const;

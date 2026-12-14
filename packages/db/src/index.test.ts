@@ -12,6 +12,7 @@ describe('@durchschlag/db public API', () => {
         'PACKAGE_NAME',
         'closeDb',
         'createDb',
+        'finalizeInvoice',
         'getInvoice',
         'insertInvoice',
         'withTenant',
