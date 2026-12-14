@@ -22,9 +22,10 @@ Approach: think like an attacker first, then add the cheapest control that close
 | T6 | **Privilege misuse** (e.g. tax advisor role) | Role-based access: owner, member, advisor (read-only); advisor access through an explicit grant with an expiry date; every access logged | Permission matrix tests |
 | T7 | **Denial of wallet** (burning the AI budget) | Cloudflare Turnstile on upload; per-IP and per-tenant rate limits; daily caps; WAF kill switch | Load test shows caps hold |
 | T8 | **Leaked secrets** | No secrets in repo, logs or command lines; `.env` mode 600 on the server; secret scanning and Dependabot on GitHub; separate secrets per environment | GitHub secret scanning enabled |
-| T9 | **Supply chain** | Pinned versions (no `latest`); lockfiles; `npm audit` in CI; minimal base images | CI job |
+| T9 | **Supply chain** | Pinned exact versions (no `latest`); lockfile installed with `--frozen-lockfile`; pnpm refuses releases younger than 14 days (`minimumReleaseAge`); CI runs `pnpm audit --prod --audit-level=high` and fails on any known high or critical advisory in production dependencies (dev dependencies and moderate/low advisories are not gated); minimal base images | CI job `verify`, step "Audit production dependencies" |
 | T10 | **Infrastructure exposure** | No open inbound ports; admin only over Tailscale; public traffic only through Cloudflare Tunnel with a path allowlist | External `nmap` shows all ports closed |
 | T11 | **Data loss** | Nightly encrypted (age) offsite backups; regular restore drill; rebuild-from-repository drill | Times recorded in `docs/evidence.md` |
+| T12 | **Unauthenticated internal service**: the KoSIT validator daemon has no authentication (it validates any XML POSTed to it), so anyone who can reach it can use it | **Internal network only, never published.** No `ports:` mapping in production compose files, no route in the Cloudflare Tunnel allowlist, only the worker can reach it. (The spike publishes it on `127.0.0.1` for local measurement only.) Source: validator `docs/daemon.md`, [spike 01](spikes/01-einvoice-pipeline.md) | Compose file review in CI; external `nmap` (T10) |
 
 ## Secure defaults
 

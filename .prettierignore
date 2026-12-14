@@ -1,0 +1,18 @@
+# Historical evidence, not part of the workspace
+spikes/
+
+# Prose and fixtures keep their hand-written layout
+docs/
+eval/
+*.md
+
+# Generated
+pnpm-lock.yaml
+dist/
+.next/
+.turbo/
+coverage/
+next-env.d.ts
+
+# Legal text, verbatim
+LICENSE

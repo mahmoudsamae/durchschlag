@@ -1,0 +1,16 @@
+# Text files are always LF, in the repository and in the working tree.
+# Windows (autocrlf) and WSL then see byte-identical files.
+* text=auto eol=lf
+
+# Binary files: never touch.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.jar binary
