@@ -5,11 +5,12 @@ version: 2
 # Docs: https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
 
 updates:
+  # One entry for the whole pnpm workspace. Observed on this repository: an entry at "/" already
+  # updates the workspace member's package.json (apps/web) AND the root pnpm-lock.yaml, while
+  # extra per-directory entries produced duplicate PRs without a lockfile update.
+  # Do not add apps/* or packages/* here again.
   - package-ecosystem: npm
-    directories:
-      - /
-      - /apps/*
-      - /packages/*
+    directory: /
     schedule:
       interval: weekly
     cooldown:
@@ -17,6 +18,59 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(deps)'
+    groups:
+      # Must move together: always one PR, any update type.
+      react:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+      # Same for Next.js and its lint config.
+      next:
+        patterns:
+          - 'next'
+          - 'eslint-config-next'
+      # Dev tooling: minor and patch together. Majors stay separate PRs.
+      dev-tooling:
+        patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript'
+          - 'typescript-eslint'
+          - 'prettier'
+          - 'vitest'
+          - 'turbo'
+          - '@types/node'
+          - 'globals'
+        exclude-patterns:
+          - 'eslint-config-next' # belongs to the next group
+        update-types:
+          - minor
+          - patch
+      # Everything else: minor and patch together. Majors stay separate PRs.
+      # Explicit exclusions keep this group independent of group ordering.
+      minor-and-patch:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+          - 'next'
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript'
+          - 'typescript-eslint'
+          - 'prettier'
+          - 'vitest'
+          - 'turbo'
+          - '@types/node'
+          - 'globals'
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
@@ -26,6 +80,13 @@ updates:
       default-days: 14
     commit-message:
       prefix: 'ci(deps)'
+    groups:
+      actions:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
 
   # Docker is added in prompt 06, when services/java-tools has a Dockerfile.
   # It is deliberately not pointed at spikes/01-einvoice-pipeline: that folder is frozen
