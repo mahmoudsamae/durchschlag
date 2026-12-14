@@ -1,0 +1,294 @@
+{
+  "date": "2026-12-14T13:23:02.887Z",
+  "libraryFormats": {
+    "CII": "urn:cen.eu:en16931:2017",
+    "XRECHNUNG-CII": "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
+    "Factur-X-EN16931": "urn:cen.eu:en16931:2017"
+  },
+  "totals": {
+    "lineTotal": 23500,
+    "allowanceTotal": 500,
+    "taxExclusive": 23000,
+    "taxTotal": 2630,
+    "taxInclusive": 25630,
+    "payable": 25630,
+    "vat": [
+      {
+        "rate": 7,
+        "taxable": 14500,
+        "tax": 1015
+      },
+      {
+        "rate": 19,
+        "taxable": 8500,
+        "tax": 1615
+      }
+    ]
+  },
+  "positive": {
+    "gotenberg": {
+      "residual": "0",
+      "rolledBack": "0"
+    },
+    "combine": {
+      "exitCode": 0,
+      "stderrTail": ""
+    },
+    "kositEn16931": {
+      "http": 200,
+      "accepted": true,
+      "scenario": "EN16931 (CII)",
+      "findings": []
+    },
+    "kositXrechnung": {
+      "http": 200,
+      "accepted": true,
+      "scenario": "EN16931 XRechnung (CII)",
+      "findings": []
+    },
+    "mustangZugferd": {
+      "exitCode": 0,
+      "status": "valid",
+      "pdfStatus": "valid",
+      "xmlStatus": "valid",
+      "pdfaProfile": "PDF/A-3u validation profile",
+      "pdfaCompliant": true,
+      "findings": []
+    },
+    "zugferdXmp": [
+      "fx:ConformanceLevel=EN 16931",
+      "fx:DocumentFileName=factur-x.xml",
+      "fx:DocumentType=INVOICE",
+      "fx:Version=1.0",
+      "pdfaid:conformance=U",
+      "pdfaid:part=3"
+    ],
+    "allRunsPassed": true
+  },
+  "negative": {
+    "injected": {
+      "taxInclusive": 25730,
+      "payable": 25730
+    },
+    "combine": {
+      "exitCode": 0,
+      "stderrTail": ""
+    },
+    "kositEn16931": {
+      "http": 406,
+      "accepted": false,
+      "scenario": "EN16931 (CII)",
+      "findings": [
+        {
+          "id": "BR-CO-15",
+          "level": "error",
+          "text": "[BR-CO-15]-Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110)."
+        }
+      ]
+    },
+    "kositXrechnung": {
+      "http": 406,
+      "accepted": false,
+      "scenario": "EN16931 XRechnung (CII)",
+      "findings": [
+        {
+          "id": "BR-CO-15",
+          "level": "error",
+          "text": "[BR-CO-15]-Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110)."
+        }
+      ]
+    },
+    "mustangZugferd": {
+      "exitCode": 255,
+      "status": "invalid",
+      "pdfStatus": "valid",
+      "xmlStatus": "invalid",
+      "pdfaProfile": "PDF/A-3u validation profile",
+      "pdfaCompliant": true,
+      "findings": [
+        {
+          "id": "BR-CO-15",
+          "level": "error",
+          "text": "[BR-CO-15]-Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110). ([ID BR-CO-15] from /xslt/ZF_260/FACTUR-X_EN16931.xslt)"
+        },
+        {
+          "id": "BR-CO-15",
+          "level": "error",
+          "text": "[BR-CO-15]-Invoice total amount with VAT (BT-112) = Invoice total amount without VAT (BT-109) + Invoice total VAT amount (BT-110). ([ID BR-CO-15] from /xslt/en16931schematron/EN16931-CII-validation.xslt)"
+        },
+        {
+          "id": "type-10",
+          "level": "warning",
+          "text": "Arithmetical issue:Payable total in XML is 257.30, but calculated total is 256.30 with tax basis 230.00 and with positions 235.00 = 90.00 + 60.00 + 85.00"
+        }
+      ]
+    }
+  },
+  "compare": {
+    "timings": {
+      "f1_library_facturx_en16931": 190,
+      "f2_gotenberg_facturx": 530
+    },
+    "bareGotenberg": {
+      "pdfaCompliant": true,
+      "pdfaProfile": "PDF/A-3b validation profile",
+      "mustangPdfStatus": "invalid",
+      "xmp": [
+        "pdfaid:conformance=B",
+        "pdfaid:part=3"
+      ]
+    },
+    "library": {
+      "mustang": {
+        "exitCode": 0,
+        "status": "valid",
+        "pdfStatus": "valid",
+        "xmlStatus": "valid",
+        "pdfaProfile": "PDF/A-3b validation profile",
+        "pdfaCompliant": true,
+        "findings": []
+      },
+      "xmp": [
+        "fx:ConformanceLevel=EN 16931",
+        "fx:DocumentFileName=factur-x.xml",
+        "fx:DocumentType=INVOICE",
+        "fx:Version=1.0",
+        "pdfaid:conformance=B",
+        "pdfaid:part=3"
+      ]
+    },
+    "gotenberg": {
+      "residual": "0",
+      "mustang": {
+        "exitCode": 0,
+        "status": "valid",
+        "pdfStatus": "valid",
+        "xmlStatus": "valid",
+        "pdfaProfile": "PDF/A-3b validation profile",
+        "pdfaCompliant": true,
+        "findings": []
+      },
+      "xmp": [
+        "fx:ConformanceLevel=EN 16931",
+        "fx:DocumentFileName=factur-x.xml",
+        "fx:DocumentType=INVOICE",
+        "fx:Version=1.0",
+        "pdfaid:conformance=B",
+        "pdfaid:part=3"
+      ]
+    }
+  },
+  "timings": {
+    "a1_generate_en16931_cii": {
+      "median": 156,
+      "max": 232,
+      "runs": [
+        137,
+        140,
+        156,
+        178,
+        232
+      ]
+    },
+    "a2_generate_xrechnung_cii": {
+      "median": 161,
+      "max": 167,
+      "runs": [
+        129,
+        139,
+        161,
+        162,
+        167
+      ]
+    },
+    "b1_render_html": {
+      "median": 0,
+      "max": 0,
+      "runs": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "b2_gotenberg_pdfa3b": {
+      "median": 343,
+      "max": 9281,
+      "runs": [
+        272,
+        292,
+        343,
+        436,
+        9281
+      ]
+    },
+    "c_mustang_combine": {
+      "median": 1496,
+      "max": 2072,
+      "runs": [
+        1182,
+        1264,
+        1496,
+        1513,
+        2072
+      ]
+    },
+    "d1_kosit_daemon_en16931": {
+      "median": 57,
+      "max": 483,
+      "runs": [
+        38,
+        40,
+        57,
+        85,
+        483
+      ]
+    },
+    "d2_kosit_daemon_xrechnung": {
+      "median": 56,
+      "max": 156,
+      "runs": [
+        41,
+        51,
+        56,
+        71,
+        156
+      ]
+    },
+    "d3_mustang_validate_zugferd": {
+      "median": 4184,
+      "max": 4706,
+      "runs": [
+        3801,
+        3925,
+        4184,
+        4474,
+        4706
+      ]
+    }
+  },
+  "kositCliVsDaemon": {
+    "cli": {
+      "ms": 8809,
+      "execBaselineMs": [
+        517,
+        496,
+        538
+      ],
+      "exitCode": 0,
+      "stdoutTail": "---------\n|File                               |Schema |Schematron|Acceptance|Error/Description   |\n|/work/run-1/en16931-cii.xml        |   Y   |    Y     |ACCEPTABLE|                    |\n---------------------------------------------------------------------------------------\nAcceptable:  1  Rejected:  0\n\n\n##############################\n#   Validation successful!   #\n##############################\n"
+    },
+    "daemonEn16931": {
+      "median": 57,
+      "max": 483,
+      "runs": [
+        38,
+        40,
+        57,
+        85,
+        483
+      ]
+    }
+  }
+}

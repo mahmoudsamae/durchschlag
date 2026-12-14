@@ -1,0 +1,17 @@
+{
+  "name": "spike-01-einvoice-pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike": "tsx src/run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@e-invoice-eu/core": "3.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2"
+  }
+}

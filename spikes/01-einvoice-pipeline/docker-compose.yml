@@ -1,0 +1,29 @@
+name: durchschlag-spike-01
+
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:9.13.1
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  java-tools:
+    build: ./java-tools
+    image: durchschlag-spike01-java-tools:local
+    ports:
+      # KoSIT validator daemon (-D). Endpoint: POST any path, body = raw XML;
+      # 200 = acceptable, 406 = not acceptable (validator docs/daemon.md).
+      - "127.0.0.1:8081:8081"
+    volumes:
+      # Shared working dir so Mustang (CLI only, no HTTP mode) can read/write the run's files.
+      - ./out:/work
+    healthcheck:
+      # GET / serves the daemon's info page once the configuration is loaded.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8081/"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
