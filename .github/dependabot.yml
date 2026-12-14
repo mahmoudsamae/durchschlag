@@ -18,6 +18,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(deps)'
+    ignore:
+      # The major of @types/node must match the Node runtime (24, see .nvmrc); bump it by hand
+      # together with the runtime. Minor and patch updates still flow into the dev-tooling group.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # Must move together: always one PR, any update type.
       react:
