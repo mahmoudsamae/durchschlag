@@ -17,6 +17,30 @@ import {
 // Deliberately not implemented: BR-DEC-* (cents are integers, so at most two decimals by construction), the
 // XRechnung-specific BR-DE-* rules (they belong to the XML mapping in packages/einvoice).
 
+// Rule matrix of the VAT category rules, one line per rule number, with every id spelled out:
+//   -10 exemption reason (S, Z: forbidden; E, AE, IC, G, O: required)
+//       BR-S-10 BR-Z-10 BR-E-10 BR-AE-10 BR-IC-10 BR-G-10 BR-O-10
+//   -01 VAT breakdown exists for every used category (S: one or more; all others: exactly one)
+//       BR-S-01 BR-Z-01 BR-E-01 BR-AE-01 BR-IC-01 BR-G-01 BR-O-01
+//   -02 seller (and for AE, IC buyer) identification, invoice lines (BR-O: no VAT ids allowed)
+//       BR-S-02 BR-Z-02 BR-E-02 BR-AE-02 BR-IC-02 BR-G-02 BR-O-02
+//   -03 the same, document level allowances
+//       BR-S-03 BR-Z-03 BR-E-03 BR-AE-03 BR-IC-03 BR-G-03 BR-O-03
+//   -04 the same, document level charges
+//       BR-S-04 BR-Z-04 BR-E-04 BR-AE-04 BR-IC-04 BR-G-04 BR-O-04
+//   -05 VAT rate rule, invoice lines (S: > 0; Z, E, AE, IC, G: = 0; O: no rate)
+//       BR-S-05 BR-Z-05 BR-E-05 BR-AE-05 BR-IC-05 BR-G-05 BR-O-05
+//   -06 VAT rate rule, document level allowances
+//       BR-S-06 BR-Z-06 BR-E-06 BR-AE-06 BR-IC-06 BR-G-06 BR-O-06
+//   -07 VAT rate rule, document level charges
+//       BR-S-07 BR-Z-07 BR-E-07 BR-AE-07 BR-IC-07 BR-G-07 BR-O-07
+//   -08 taxable amount of the breakdown = lines + charges - allowances of that category and rate
+//       BR-S-08 BR-Z-08 BR-E-08 BR-AE-08 BR-IC-08 BR-G-08 BR-O-08
+//   -09 tax amount of the breakdown (S: taxable x rate; Z, E, AE, IC, G, O: 0)
+//       BR-S-09 BR-Z-09 BR-E-09 BR-AE-09 BR-IC-09 BR-G-09 BR-O-09
+// Extras: BR-IC-11, BR-IC-12 (delivery data of an intra-community supply); BR-O-11, BR-O-12, BR-O-13, BR-O-14
+// (category O must be the only category); XRechnung: BR-DE-1 (payment instructions).
+
 export type Severity = 'error' | 'warning';
 
 const GENERAL_RULES = [
@@ -43,7 +67,18 @@ type CategoryRuleId = `${VatCategoryInfo['rulePrefix']}-${(typeof CATEGORY_RULE_
 
 const EXTRA_RULES = ['BR-IC-11', 'BR-IC-12', 'BR-O-11', 'BR-O-12', 'BR-O-13', 'BR-O-14'] as const;
 
-export type RuleId = (typeof GENERAL_RULES)[number] | CategoryRuleId | (typeof EXTRA_RULES)[number];
+/**
+ * XRechnung CIUS rules (XRechnung-CII-validation.xsl). Only BR-DE-1 needs a runtime check: BR-DE-19 (correct IBAN) and
+ * BR-DE-23-a (credit transfer needs an account) are guaranteed by `PaymentInfoSchema`, which requires a valid IBAN.
+ * The other BR-DE rules belong to the XML mapping in packages/einvoice.
+ */
+const XRECHNUNG_RULES = ['BR-DE-1'] as const;
+
+export type RuleId =
+  | (typeof GENERAL_RULES)[number]
+  | CategoryRuleId
+  | (typeof EXTRA_RULES)[number]
+  | (typeof XRECHNUNG_RULES)[number];
 
 /** Every rule this module implements. Adding a rule requires a violating example in the tests. */
 export const RULE_IDS: readonly RuleId[] = [
@@ -52,6 +87,7 @@ export const RULE_IDS: readonly RuleId[] = [
     CATEGORY_RULE_NUMBERS.map((n): CategoryRuleId => `${VAT_CATEGORIES[code].rulePrefix}-${n}`),
   ),
   ...EXTRA_RULES,
+  ...XRECHNUNG_RULES,
 ];
 
 export interface Finding {
@@ -313,6 +349,18 @@ export function checkInvoice(invoice: Invoice): Finding[] {
       }
     });
   });
+
+  // BR-DE-1 (XRechnung): payment instructions (BG-16) are mandatory. They come from tenant master data.
+  if (invoice.payment === undefined) {
+    out.push(
+      make(
+        'BR-DE-1',
+        'payment',
+        'Die Rechnung enthält keine Zahlungsangaben (BG-16). Für eine XRechnung sind sie Pflicht: Hinterlegen Sie Zahlungsart und IBAN in den Stammdaten.',
+        'The invoice has no payment instructions (BG-16). They are mandatory for an XRechnung: enter the payment means and IBAN in the master data.',
+      ),
+    );
+  }
 
   // BR-CO-26: the buyer must be able to identify the seller automatically
   const seller = invoice.seller;

@@ -3,13 +3,15 @@ import { z } from 'zod';
 import { parsePrice, parseQuantity, parseVatRate } from './decimal.js';
 import { DOCUMENT_TYPE_CODES } from './document-types.js';
 import { cents as toCents } from './money.js';
+import { PaymentInfoSchema } from './payment.js';
+import { TextSchema } from './primitives.js';
 import { INVOICE_STATES, SIMPLE_EVENT_TYPES } from './state-machine.js';
 import { VAT_CATEGORY_CODES } from './vat.js';
 
 // Contracts: the shapes every other package builds on (FROZEN after prompt 03, see ADR-0007).
 // Decimals travel as strings ("4.50"), money as integer cents, dates as "YYYY-MM-DD".
 
-const Text = z.string().trim().min(1).max(1000);
+const Text = TextSchema;
 
 /** Integer cents. Parsing yields the branded `Cents` type; floats and strings are rejected. */
 export const CentsSchema = z
@@ -148,6 +150,13 @@ export const InvoiceSchema = z.strictObject({
   roundingAmount: CentsSchema.optional(),
   delivery: DeliverySchema.optional(),
   period: PeriodSchema.optional(),
+  /** Invoice note (BT-22). */
+  note: Text.optional(),
+  /**
+   * Payment instructions (BG-16). Come from tenant master data, never from a document or a model. Optional while
+   * the invoice is being built; BR-DE-1 (checks) requires them for an XRechnung.
+   */
+  payment: PaymentInfoSchema.optional(),
 });
 
 /** VAT breakdown group (BG-23): one per VAT category and rate. */

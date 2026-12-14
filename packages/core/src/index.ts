@@ -91,6 +91,32 @@ export {
   VatInfoSchema,
   VatRateSchema,
 } from './contracts.js';
+export {
+  BicSchema,
+  IbanSchema,
+  isValidIban,
+  normalizeIban,
+  PAYMENT_MEANS_CODES,
+  PaymentInfoSchema,
+} from './payment.js';
+export type { PaymentInfo, PaymentMeansCode } from './payment.js';
+
+export { buildInvoice, InvoiceDraftSchema, TenantMasterDataSchema } from './draft.js';
+export type { InvoiceDraft, TenantMasterData } from './draft.js';
+
+export {
+  ExtractedAdjustmentSchema,
+  ExtractedBuyerSchema,
+  ExtractedLineSchema,
+  ExtractionResultSchema,
+} from './extraction.js';
+export type {
+  ExtractedAdjustment,
+  ExtractedBuyer,
+  ExtractedLine,
+  ExtractionResult,
+} from './extraction.js';
+
 export type {
   Address,
   DocumentAdjustment,

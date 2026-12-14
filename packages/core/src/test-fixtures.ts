@@ -2,6 +2,15 @@
 // Fictitious data, ported from spikes/01-einvoice-pipeline/src/fixture.ts (reference only).
 import { type Invoice, InvoiceSchema, type InvoiceInput } from './contracts.js';
 
+/** Payment instructions from tenant master data. The IBAN is a published documentation example, not a real account. */
+export const BASE_PAYMENT = {
+  meansCode: '58',
+  iban: 'DE89370400440532013000',
+  bic: 'COBADEFFXXX',
+  remittanceInfo: 'RE-2026-0001',
+  paymentTerms: 'Zahlbar bis 28.12.2026 ohne Abzug.',
+} as const;
+
 export const baseInput: InvoiceInput = {
   documentType: '380',
   number: 'RE-2026-0001',
@@ -52,6 +61,7 @@ export const baseInput: InvoiceInput = {
     { amount: 500, reason: 'Mengenrabatt', reasonCode: '95', vat: { category: 'S', rate: '7' } },
   ],
   delivery: { date: '2026-12-12' },
+  payment: { ...BASE_PAYMENT },
 };
 
 /**

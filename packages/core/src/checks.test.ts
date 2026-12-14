@@ -288,6 +288,13 @@ for (const category of VAT_CATEGORY_CODES) {
 }
 
 // ---- rules that exist only for some categories
+// ---- XRechnung CIUS rule (XRechnung-CII-validation.xsl): an invoice must carry payment instructions
+fixtures['BR-DE-1'] = () => ({
+  invoice: makeInvoice((d) => {
+    delete d.payment;
+  }),
+});
+
 fixtures['BR-IC-11'] = () => ({ invoice: validFor('K', (d) => (d.delivery = { country: 'DE' })) });
 fixtures['BR-IC-12'] = () => ({
   invoice: validFor('K', (d) => (d.delivery = { date: '2026-12-12' })),
@@ -321,14 +328,115 @@ fixtures['BR-O-14'] = () => ({
   ),
 });
 
+/** Every rule id, spelled out, so that each rule is cited in the tests. Adding a rule means adding it here. */
+const CITED_RULE_IDS = [
+  'BR-CO-09',
+  'BR-CO-10',
+  'BR-CO-11',
+  'BR-CO-12',
+  'BR-CO-13',
+  'BR-CO-14',
+  'BR-CO-15',
+  'BR-CO-16',
+  'BR-CO-17',
+  'BR-CO-18',
+  'BR-CO-19',
+  'BR-CO-21',
+  'BR-CO-22',
+  'BR-CO-23',
+  'BR-CO-24',
+  'BR-CO-26',
+  'BR-S-01',
+  'BR-S-02',
+  'BR-S-03',
+  'BR-S-04',
+  'BR-S-05',
+  'BR-S-06',
+  'BR-S-07',
+  'BR-S-08',
+  'BR-S-09',
+  'BR-S-10',
+  'BR-Z-01',
+  'BR-Z-02',
+  'BR-Z-03',
+  'BR-Z-04',
+  'BR-Z-05',
+  'BR-Z-06',
+  'BR-Z-07',
+  'BR-Z-08',
+  'BR-Z-09',
+  'BR-Z-10',
+  'BR-E-01',
+  'BR-E-02',
+  'BR-E-03',
+  'BR-E-04',
+  'BR-E-05',
+  'BR-E-06',
+  'BR-E-07',
+  'BR-E-08',
+  'BR-E-09',
+  'BR-E-10',
+  'BR-AE-01',
+  'BR-AE-02',
+  'BR-AE-03',
+  'BR-AE-04',
+  'BR-AE-05',
+  'BR-AE-06',
+  'BR-AE-07',
+  'BR-AE-08',
+  'BR-AE-09',
+  'BR-AE-10',
+  'BR-IC-01',
+  'BR-IC-02',
+  'BR-IC-03',
+  'BR-IC-04',
+  'BR-IC-05',
+  'BR-IC-06',
+  'BR-IC-07',
+  'BR-IC-08',
+  'BR-IC-09',
+  'BR-IC-10',
+  'BR-G-01',
+  'BR-G-02',
+  'BR-G-03',
+  'BR-G-04',
+  'BR-G-05',
+  'BR-G-06',
+  'BR-G-07',
+  'BR-G-08',
+  'BR-G-09',
+  'BR-G-10',
+  'BR-O-01',
+  'BR-O-02',
+  'BR-O-03',
+  'BR-O-04',
+  'BR-O-05',
+  'BR-O-06',
+  'BR-O-07',
+  'BR-O-08',
+  'BR-O-09',
+  'BR-O-10',
+  'BR-IC-11',
+  'BR-IC-12',
+  'BR-O-11',
+  'BR-O-12',
+  'BR-O-13',
+  'BR-O-14',
+  'BR-DE-1',
+] as const;
+
 describe('every implemented rule has a violating example that reports this rule id', () => {
+  it('cites every rule id of the catalogue literally, and nothing else', () => {
+    expect([...RULE_IDS].sort()).toEqual([...CITED_RULE_IDS].sort());
+  });
+
   it('covers the whole rule catalogue, and nothing else', () => {
     expect(Object.keys(fixtures).sort()).toEqual([...RULE_IDS].sort());
   });
 
-  it('has 92 rules: 16 general, 7 x 10 category rules, 2 intra-community extras, 4 "not subject" extras', () => {
-    expect(RULE_IDS).toHaveLength(92);
-    expect(new Set(RULE_IDS).size).toBe(92);
+  it('has 93 rules: 16 general, 7 x 10 category rules, 2 intra-community extras, 4 "not subject" extras, 1 XRechnung rule', () => {
+    expect(RULE_IDS).toHaveLength(93);
+    expect(new Set(RULE_IDS).size).toBe(93);
   });
 
   it.each(RULE_IDS.map((id) => [id] as const))('%s', (ruleId) => {
