@@ -1,0 +1,9 @@
+# spikes/ is deliberately NOT listed: spike 01 stays as historical evidence (npm, own lockfile).
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+
+# Supply chain: refuse any version published less than 14 days ago (minutes).
+# Raise an exception only with a written reason in the PR (see AGENTS.md).
+minimumReleaseAge: 20160
