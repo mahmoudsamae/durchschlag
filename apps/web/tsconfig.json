@@ -30,6 +30,8 @@
     "lib",
     "content",
     "scripts/build-demo.mts",
+    "scripts/demo-generator.ts",
+    "scripts/demo-generator.test.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
