@@ -16,7 +16,7 @@ const EXPECTED = [
   ['extracting', '', 'Wird erkannt', 1],
   ['extracted', '', 'Erkannt', 2],
   ['in_review', '', 'Zu prüfen', 3],
-  ['reviewed', '', 'Geprüft', 4],
+  ['reviewed', '', 'Bestätigt', 4],
   ['validated', '', 'Validiert', 5],
   ['finalized', '', 'Festgeschrieben', 6],
   ['sent', '', 'Versendet', 7],
@@ -78,6 +78,10 @@ test('review: the sheet moves only along core transitions', async ({ page }) => 
   await fakePipeline(page, 'pass');
   await check();
   await expect(track).toHaveAttribute('data-state', 'validated');
+  // One word per meaning: the human step is 'Bestätigt', only the official validation stamp says 'GEPRÜFT'.
+  await expect(track.locator('[data-station="reviewed"]')).toContainText('Bestätigt');
+  await expect(track).not.toContainText('Geprüft');
+  await expect(page.getByRole('img', { name: 'GEPRÜFT, EN 16931' })).toBeVisible();
   await expect(page.getByTestId('draft-fields')).toHaveAttribute('disabled', '');
   await expect(page.locator('#f-buyer-city')).toBeDisabled();
   await page.getByRole('link', { name: 'Demo neu starten' }).click();
