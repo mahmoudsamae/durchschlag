@@ -451,6 +451,7 @@ test.describe('screenshots', () => {
         await waitForPdf(page);
         await page.locator('#f-lines-1-quantity').focus();
       }
+      await originalDrawn(page);
       await page.evaluate(() => {
         window.scrollTo(0, 0);
       });
@@ -517,8 +518,15 @@ async function waitForPdfIn(page: Page): Promise<void> {
   await waitForPdf(page);
 }
 
-/** A viewport screenshot with `focus` scrolled into the middle of the screen. */
+/** Never photograph a loading original: wait until it is drawn wherever it is on screen. */
+async function originalDrawn(page: Page): Promise<void> {
+  if (await page.getByRole('region', { name: 'Original' }).isVisible()) await waitForPdf(page);
+  await expect(page.getByText('Das Original wird geladen.')).toBeHidden({ timeout: 30_000 });
+}
+
+/** A viewport screenshot with `focus` scrolled into the middle of the screen, the original fully drawn. */
 async function shot(page: Page, file: string, focus: ReturnType<Page['locator']>): Promise<void> {
+  await originalDrawn(page);
   await focus.evaluate((el) => {
     el.scrollIntoView({ block: 'center' });
   });
