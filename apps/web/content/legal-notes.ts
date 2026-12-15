@@ -17,7 +17,8 @@ export type LegalNoteId =
   | 'einvoice-obligation'
   | 'einvoice-transition'
   | 'retention'
-  | 'kleinunternehmer-einvoice';
+  | 'kleinunternehmer-einvoice'
+  | 'einvoice-receipt';
 
 export interface LegalNote {
   readonly id: LegalNoteId;
@@ -66,8 +67,8 @@ export const LEGAL_NOTES: readonly LegalNote[] = [
     id: 'delivery-date',
     field: 'deliveryDate',
     text: {
-      de: 'Die Rechnung muss den Zeitpunkt der Lieferung oder sonstigen Leistung nennen, auch wenn er mit dem Rechnungsdatum übereinstimmt.',
-      en: 'The invoice must state when the goods were delivered or the service was performed, even if that is the invoice date.',
+      de: 'Die Rechnung muss den Zeitpunkt der Lieferung oder sonstigen Leistung nennen.',
+      en: 'The invoice must state when the goods were delivered or the service was performed.',
     },
     norm: '§ 14 Abs. 4 Satz 1 Nr. 6 UStG',
     url: `${USTG}/__14.html`,
@@ -150,8 +151,8 @@ export const LEGAL_NOTES: readonly LegalNote[] = [
     id: 'einvoice-obligation',
     field: 'format',
     text: {
-      de: 'Für Leistungen an andere Unternehmer im Inland ist die Rechnung als elektronische Rechnung in einem strukturierten Format nach der europäischen Norm auszustellen.',
-      en: 'For supplies to other businesses in Germany, the invoice must be issued as an e-invoice in a structured format that follows the European standard.',
+      de: 'Für Leistungen an andere Unternehmer ist die Rechnung als elektronische Rechnung nach der europäischen Norm auszustellen, wenn beide Unternehmer im Inland ansässig sind.',
+      en: 'For supplies to other businesses, the invoice must be issued as an e-invoice following the European standard if both businesses are established in Germany.',
     },
     norm: '§ 14 Abs. 2 Satz 2 Nr. 1 UStG',
     url: `${USTG}/__14.html`,
@@ -183,16 +184,29 @@ export const LEGAL_NOTES: readonly LegalNote[] = [
     verified: true,
   },
   {
-    // [VERIFY] Secondary sources (IHK) say Kleinunternehmer are exempt from ISSUING e-invoices. The provision was
-    // not located in the primary texts we checked (§ 19 UStG, § 34a UStDV), so this note stays hidden.
     id: 'kleinunternehmer-einvoice',
     field: 'format',
     text: {
-      de: '[VERIFY] Kleinunternehmer müssen keine E-Rechnungen ausstellen, aber empfangen können.',
-      en: '[VERIFY] Small businesses need not issue e-invoices, but must be able to receive them.',
+      de: 'Eine Kleinunternehmer-Rechnung darf abweichend von der E-Rechnungspflicht immer als sonstige Rechnung übermittelt werden, also auf Papier oder in einem anderen elektronischen Format.',
+      en: 'A small-business invoice may always be sent as an "other invoice", on paper or in another electronic format, instead of as an e-invoice.',
+    },
+    norm: '§ 34a Satz 4 UStDV',
+    url: `${USTDV}/__34a.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    // [VERIFY] Secondary sources say every business must be able to RECEIVE e-invoices since 2025. None of the
+    // primary texts we checked (§§ 14, 14a, 14b, 19, 27 UStG, §§ 31, 34a UStDV) says so in these words, so this note
+    // stays hidden until the source is found.
+    id: 'einvoice-receipt',
+    field: 'format',
+    text: {
+      de: '[VERIFY] Alle Unternehmer müssen E-Rechnungen empfangen können.',
+      en: '[VERIFY] Every business must be able to receive e-invoices.',
     },
     norm: '[VERIFY]',
-    url: `${USTDV}/__34a.html`,
+    url: `${USTG}/__14.html`,
     stand: STAND,
     verified: false,
   },

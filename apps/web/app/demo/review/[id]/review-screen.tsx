@@ -898,6 +898,11 @@ export function ReviewScreen({
                 <InfoRow term={t('fields.transition')} why="einvoice-transition">
                   {t('fields.transitionValue')}
                 </InfoRow>
+                {demo.regime === 'kleinunternehmer' ? (
+                  <InfoRow term={t('fields.smallBusiness')} why="kleinunternehmer-einvoice">
+                    {t('fields.smallBusinessValue')}
+                  </InfoRow>
+                ) : null}
                 <InfoRow term={t('fields.archive')} why="retention">
                   {t('fields.archiveValue')}
                 </InfoRow>

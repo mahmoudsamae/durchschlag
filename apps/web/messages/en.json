@@ -231,7 +231,9 @@
       "einvoiceValue": "XRechnung and ZUGFeRD following EN 16931",
       "archiveValue": "XML and PDF/A-3, immutable after finalization",
       "transition": "Transition rules",
-      "transitionValue": "Paper and other formats only during the transition"
+      "transitionValue": "Paper and other formats only during the transition",
+      "smallBusiness": "Small business",
+      "smallBusinessValue": "Paper or other formats remain allowed"
     },
     "units": {
       "H87": "Piece (H87)",
