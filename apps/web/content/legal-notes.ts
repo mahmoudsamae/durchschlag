@@ -1,0 +1,220 @@
+// "Warum?" notes: one sentence or two of general information per field, with the norm and its official source.
+// Not legal or tax advice. Every `verified: true` note was checked against the linked text on gesetze-im-internet.de
+// on its `stand` date. The pages show no "Stand" of their own, so `stand` is the date of our check.
+// A note whose wording we could not check against the primary source keeps `verified: false` and a [VERIFY]
+// marker; the UI never shows it (see `shownNotes`).
+
+export type LegalNoteId =
+  | 'invoice-number'
+  | 'issue-date'
+  | 'delivery-date'
+  | 'seller-tax-id'
+  | 'buyer-vat-id'
+  | 'vat-rate'
+  | 'reverse-charge'
+  | 'kleinunternehmer'
+  | 'correction'
+  | 'einvoice-obligation'
+  | 'einvoice-transition'
+  | 'retention'
+  | 'kleinunternehmer-einvoice'
+  | 'einvoice-receipt';
+
+export interface LegalNote {
+  readonly id: LegalNoteId;
+  /** The review field or area the note explains. */
+  readonly field: string;
+  readonly text: { readonly de: string; readonly en: string };
+  /** The norm as cited in German, e.g. "§ 14 Abs. 4 Satz 1 Nr. 4 UStG". */
+  readonly norm: string;
+  /** Official source of the norm. */
+  readonly url: string;
+  /** ISO date on which the wording was checked against `url`. */
+  readonly stand: string;
+  readonly verified: boolean;
+}
+
+const USTG = 'https://www.gesetze-im-internet.de/ustg_1980';
+const USTDV = 'https://www.gesetze-im-internet.de/ustdv_1980';
+const STAND = '2026-12-15';
+
+export const LEGAL_NOTES: readonly LegalNote[] = [
+  {
+    id: 'invoice-number',
+    field: 'number',
+    text: {
+      de: 'Eine Rechnung braucht eine fortlaufende Nummer mit einer oder mehreren Zahlenreihen, die nur einmal vergeben wird. Durchschlag vergibt sie erst bei der Festschreibung, damit keine Nummer doppelt vorkommt.',
+      en: 'An invoice needs a sequential number, with one or more series, that is issued only once. Durchschlag assigns it at finalization so that no number is used twice.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 4 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'issue-date',
+    field: 'issueDate',
+    text: {
+      de: 'Das Ausstellungsdatum gehört zu den Pflichtangaben einer Rechnung.',
+      en: 'The date of issue is one of the mandatory details of an invoice.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 3 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'delivery-date',
+    field: 'deliveryDate',
+    text: {
+      de: 'Die Rechnung muss den Zeitpunkt der Lieferung oder sonstigen Leistung nennen.',
+      en: 'The invoice must state when the goods were delivered or the service was performed.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 6 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'seller-tax-id',
+    field: 'seller',
+    text: {
+      de: 'Der leistende Unternehmer gibt seine Steuernummer vom Finanzamt oder seine Umsatzsteuer-Identifikationsnummer vom Bundeszentralamt für Steuern an. Durchschlag übernimmt sie aus Ihren Stammdaten.',
+      en: 'The supplier states the tax number issued by the tax office or the VAT identification number issued by the Federal Central Tax Office. Durchschlag takes it from your master data.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 2 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'buyer-vat-id',
+    field: 'buyer.vatId',
+    text: {
+      de: 'Bei bestimmten Leistungen in einen anderen EU-Mitgliedstaat müssen die USt-IdNr. des Unternehmers und die des Leistungsempfängers auf der Rechnung stehen. Auch die Steuerkategorie „Reverse Charge“ verlangt nach EN 16931 eine Kennung des Käufers.',
+      en: 'For certain services to another EU member state, the invoice must show the VAT identification numbers of both the supplier and the customer. Under EN 16931 the reverse-charge VAT category also requires a buyer identifier.',
+    },
+    norm: '§ 14a Abs. 1 Satz 3 UStG',
+    url: `${USTG}/__14a.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'vat-rate',
+    field: 'lines.vatRate',
+    text: {
+      de: 'Die Rechnung nennt den anzuwendenden Steuersatz und den Steuerbetrag, oder bei einer Steuerbefreiung einen Hinweis darauf.',
+      en: 'The invoice states the applicable VAT rate and the tax amount, or, for an exempt supply, a note that an exemption applies.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 8 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'reverse-charge',
+    field: 'lines.category',
+    text: {
+      de: 'Schuldet der Leistungsempfänger die Steuer (§ 13b UStG, z. B. bei Bauleistungen), muss die Rechnung die Angabe „Steuerschuldnerschaft des Leistungsempfängers“ enthalten. Ein gesonderter Steuerausweis entfällt.',
+      en: 'If the customer owes the VAT (§ 13b UStG, for example for construction services), the invoice must carry the wording "Steuerschuldnerschaft des Leistungsempfängers". No VAT amount is shown separately.',
+    },
+    norm: '§ 14a Abs. 5 UStG',
+    url: `${USTG}/__14a.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'kleinunternehmer',
+    field: 'exemptionText',
+    text: {
+      de: 'Eine Kleinunternehmer-Rechnung nennt das Entgelt in einer Summe und einen Hinweis darauf, dass die Steuerbefreiung für Kleinunternehmer nach § 19 UStG gilt.',
+      en: 'A small-business invoice states the price as one sum and notes that the small-business exemption under § 19 UStG applies.',
+    },
+    norm: '§ 34a Satz 1 Nr. 5 UStDV',
+    url: `${USTDV}/__34a.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'correction',
+    field: 'documentType',
+    text: {
+      de: 'Eine Rechnung kann berichtigt werden, wenn Angaben fehlen oder unzutreffend sind. Das geschieht durch ein Dokument, das sich spezifisch und eindeutig auf die ursprüngliche Rechnung bezieht.',
+      en: 'An invoice can be corrected if details are missing or wrong. This is done with a document that refers specifically and unambiguously to the original invoice.',
+    },
+    norm: '§ 31 Abs. 5 UStDV',
+    url: `${USTDV}/__31.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'einvoice-obligation',
+    field: 'format',
+    text: {
+      de: 'Für Leistungen an andere Unternehmer ist die Rechnung als elektronische Rechnung nach der europäischen Norm auszustellen, wenn beide Unternehmer im Inland ansässig sind.',
+      en: 'For supplies to other businesses, the invoice must be issued as an e-invoice following the European standard if both businesses are established in Germany.',
+    },
+    norm: '§ 14 Abs. 2 Satz 2 Nr. 1 UStG',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'einvoice-transition',
+    field: 'format',
+    text: {
+      de: 'Für Umsätze bis Ende 2026 sind noch Papier oder, mit Zustimmung des Empfängers, andere elektronische Formate erlaubt. Für 2027 gilt das nur, wenn der Gesamtumsatz des Vorjahres nicht über 800 000 Euro lag.',
+      en: 'For supplies made until the end of 2026, paper or, with the recipient’s consent, other electronic formats are still allowed. For 2027 this applies only if the previous year’s total turnover did not exceed 800,000 euros.',
+    },
+    norm: '§ 27 Abs. 38 UStG',
+    url: `${USTG}/__27.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'retention',
+    field: 'archive',
+    text: {
+      de: 'Rechnungen sind acht Jahre aufzubewahren. Die Frist beginnt mit dem Schluss des Kalenderjahres, in dem die Rechnung ausgestellt wurde.',
+      en: 'Invoices must be kept for eight years. The period starts at the end of the calendar year in which the invoice was issued.',
+    },
+    norm: '§ 14b Abs. 1 UStG',
+    url: `${USTG}/__14b.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    id: 'kleinunternehmer-einvoice',
+    field: 'format',
+    text: {
+      de: 'Eine Kleinunternehmer-Rechnung darf abweichend von der E-Rechnungspflicht immer als sonstige Rechnung übermittelt werden, also auf Papier oder in einem anderen elektronischen Format.',
+      en: 'A small-business invoice may always be sent as an "other invoice", on paper or in another electronic format, instead of as an e-invoice.',
+    },
+    norm: '§ 34a Satz 4 UStDV',
+    url: `${USTDV}/__34a.html`,
+    stand: STAND,
+    verified: true,
+  },
+  {
+    // [VERIFY] Secondary sources say every business must be able to RECEIVE e-invoices since 2025. None of the
+    // primary texts we checked (§§ 14, 14a, 14b, 19, 27 UStG, §§ 31, 34a UStDV) says so in these words, so this note
+    // stays hidden until the source is found.
+    id: 'einvoice-receipt',
+    field: 'format',
+    text: {
+      de: '[VERIFY] Alle Unternehmer müssen E-Rechnungen empfangen können.',
+      en: '[VERIFY] Every business must be able to receive e-invoices.',
+    },
+    norm: '[VERIFY]',
+    url: `${USTG}/__14.html`,
+    stand: STAND,
+    verified: false,
+  },
+];
+
+/** The notes the UI may show: verified only. */
+export const shownNotes = (): readonly LegalNote[] => LEGAL_NOTES.filter((n) => n.verified);
+
+export function legalNote(id: LegalNoteId): LegalNote | undefined {
+  return shownNotes().find((n) => n.id === id);
+}

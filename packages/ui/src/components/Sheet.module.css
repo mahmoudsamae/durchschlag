@@ -1,0 +1,42 @@
+.sheet {
+  position: relative;
+  /* Lets wide content (a table) scroll inside the sheet instead of widening the page. */
+  min-inline-size: 0;
+  color-scheme: light;
+  border-radius: var(--radius);
+  background-color: var(--surface-sheet);
+  background-image: var(--texture-grain);
+  box-shadow: var(--shadow-paper);
+  color: var(--text);
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-md {
+  padding: var(--space-6);
+}
+
+.pad-lg {
+  padding: var(--space-10) var(--space-8);
+}
+
+@media (max-width: 40rem) {
+  .pad-lg {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+/* The German grid: 12 columns of hairlines, only where they help reading. */
+.ruled {
+  background-image:
+    var(--texture-grain),
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(100% / 12 - 1px),
+      var(--border-hairline) calc(100% / 12 - 1px),
+      var(--border-hairline) calc(100% / 12)
+    );
+}

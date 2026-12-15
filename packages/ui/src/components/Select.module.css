@@ -1,0 +1,19 @@
+.wrap {
+  position: relative;
+  display: block;
+  color: var(--text);
+}
+
+.caret {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.select {
+  appearance: none;
+  padding-inline-end: var(--space-10);
+  cursor: pointer;
+}

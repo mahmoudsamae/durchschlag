@@ -1,0 +1,3 @@
+/* Entry point for apps: import '@durchschlag/ui/styles.css' once in the root layout. */
+@import './tokens.css';
+@import './base.css';

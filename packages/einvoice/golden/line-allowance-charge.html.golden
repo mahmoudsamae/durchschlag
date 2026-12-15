@@ -61,7 +61,7 @@ tr.adj td { color: #444; font-size: 8.5pt; border-bottom: none; }
 </tbody>
 </table>
 <table class="totals">
-<tr><td>Zuschlag: Lieferung und Aufbau (19 %)</td><td class="num">+ 45,00 €</td></tr>
+<tr><td>Zuschlag: Lieferung und Aufbau (USt 19 %)</td><td class="num">+ 45,00 €</td></tr>
 </table>
 <h2>Umsatzsteuer</h2>
 <table class="vat">

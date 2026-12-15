@@ -1,0 +1,330 @@
+{
+  "common": {
+    "skipToContent": "Zum Inhalt springen",
+    "close": "Schließen",
+    "required": "Pflicht",
+    "toastLabel": "Hinweis",
+    "toastRegion": "Hinweise ({hotkey})",
+    "toastClose": "Hinweis schließen",
+    "currency": "€"
+  },
+  "preferences": {
+    "label": "Anzeige",
+    "theme": "Darstellung",
+    "themeSystem": "Wie System",
+    "themeLight": "Tag",
+    "themeDark": "Nachtschicht",
+    "language": "Sprache",
+    "languageDe": "Deutsch",
+    "languageEn": "English"
+  },
+  "status": {
+    "uploaded": "Hochgeladen",
+    "extracting": "Wird erkannt",
+    "extracted": "Erkannt",
+    "in_review": "Zu prüfen",
+    "reviewed": "Bestätigt",
+    "validated": "Validiert",
+    "finalized": "Festgeschrieben",
+    "sent": "Versendet",
+    "failed": "Fehlgeschlagen",
+    "validation_failed": "Validierung fehlgeschlagen",
+    "cancelled": "Storniert"
+  },
+  "stamp": {
+    "approved": "GEPRÜFT",
+    "rejected": "ABGELEHNT",
+    "standard": "EN 16931",
+    "ruleRef": "BR-CO-15",
+    "date": "15.12.2026"
+  },
+  "styleguide": {
+    "metaTitle": "Gestaltungssystem",
+    "kicker": "Durchschlag · Gestaltungssystem",
+    "title": "Papier mit Daten darin.",
+    "intro": "Jede Entscheidung kommt aus dem Fach: Papier, Tinte, Stempel, Rotstift und das deutsche Raster. Diese Seite zeigt alle Tokens und Bausteine in beiden Darstellungen.",
+    "toc": "Inhalt",
+    "sections": {
+      "colors": "Farben",
+      "contrast": "Kontrast",
+      "type": "Schrift",
+      "space": "Abstand und Form",
+      "motion": "Bewegung",
+      "icons": "Symbole",
+      "actions": "Schaltflächen",
+      "forms": "Formulare",
+      "sheet": "Blatt und Tabelle",
+      "status": "Status",
+      "track": "Status-Spur",
+      "stamp": "Stempel und Rotstift",
+      "overlays": "Dialog und Hinweis",
+      "loading": "Laden"
+    },
+    "colors": {
+      "palette": "Papier und Tinte",
+      "night": "Nachtschicht",
+      "semantic": "Rollen",
+      "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung, Blätter bleiben hell."
+    },
+    "contrast": {
+      "help": "Jedes Paar, das ein Baustein tatsächlich malt, gemessen in der aktuellen Darstellung. Mindestens 4,5 für Text, 3 für Rahmen und Fokus. Ein Test im Build prüft dieselben Paare.",
+      "pair": "Paar",
+      "ratio": "Kontrast",
+      "minimum": "Minimum",
+      "sample": "Probe",
+      "sampleText": "Rechnung 1.234,56"
+    },
+    "type": {
+      "serif": "Überschriften: Newsreader",
+      "sans": "Oberfläche und Text: IBM Plex Sans",
+      "mono": "Beträge, XML, Stempel: IBM Plex Mono",
+      "headline": "Rechnung Nr. 2026-0042",
+      "body": "Bitte prüfen Sie die erkannten Felder. Felder mit Markierung brauchen Ihre Bestätigung.",
+      "scale": "Größen",
+      "tabular": "Ziffern gleicher Breite: Beträge stehen untereinander."
+    },
+    "space": {
+      "spacing": "Abstände im 4-px-Raster",
+      "radius": "Ecken: 2 px",
+      "shadow": "Ein Papierschatten",
+      "grid": "Raster: 12 Spalten",
+      "gridHelp": "Haarlinien nur dort, wo sie beim Lesen helfen.",
+      "grain": "Papierkorn",
+      "grainHelp": "Feines Rauschen als SVG im Token, ohne Bilddatei und ohne Anfrage."
+    },
+    "motion": {
+      "help": "Jede Bewegung hat eine Bedeutung. Bei reduzierter Bewegung wird daraus eine Überblendung.",
+      "fast": "Schnell: Rückmeldung",
+      "base": "Normal: Dialog, Hinweis",
+      "slow": "Langsam: Statuswechsel",
+      "stamp": "Stempel: einmal, kurz"
+    },
+    "icons": {
+      "help": "Ein Satz: Phosphor, Stärke regular für die Oberfläche, thin für große, ruhige Stellen. Alle Symbole laufen über eine eigene Icon-Komponente.",
+      "regular": "Regular",
+      "thin": "Thin"
+    },
+    "actions": {
+      "primary": "Rechnung erzeugen",
+      "secondary": "Entwurf speichern",
+      "quiet": "Abbrechen",
+      "danger": "Stornieren",
+      "disabled": "Nicht verfügbar",
+      "small": "Klein"
+    },
+    "forms": {
+      "number": "Rechnungsnummer",
+      "numberHelp": "Wird beim Festschreiben vergeben.",
+      "numberPlaceholder": "2026-0042",
+      "buyer": "Käufer",
+      "buyerValue": "Musterbau GmbH",
+      "amount": "Nettobetrag",
+      "amountHelp": "Mit Komma, z. B. 1.234,56",
+      "vat": "Umsatzsteuer",
+      "vat19": "19 % Regelsatz",
+      "vat7": "7 % ermäßigt",
+      "vat0": "0 % steuerfrei",
+      "iban": "IBAN",
+      "ibanValue": "DE00 1234 5678 9012 3456 78",
+      "ibanError": "Die IBAN hat eine falsche Prüfziffer. Bitte vergleichen Sie sie mit dem Briefkopf.",
+      "smallBusiness": "Kleinunternehmer",
+      "smallBusinessHelp": "Nach § 19 UStG wird keine Umsatzsteuer ausgewiesen."
+    },
+    "sheet": {
+      "caption": "Rechnungspositionen",
+      "position": "Pos.",
+      "description": "Leistung",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "total": "Betrag",
+      "line1": "Beratung Bauantrag",
+      "line2": "Vermessung Grundstück",
+      "line3": "Fahrtkosten",
+      "net": "Netto",
+      "vat": "USt. 19 %",
+      "gross": "Gesamt"
+    },
+    "stamp": {
+      "help": "Eigene SVG-Zeichnung. Der Stempel landet einmal, wenn KoSIT die Rechnung annimmt.",
+      "note": "Die Summe der Positionen stimmt nicht mit dem Gesamtbetrag überein. Bitte prüfen Sie Position 2.",
+      "replay": "Stempel erneut setzen"
+    },
+    "overlays": {
+      "openDialog": "Dialog öffnen",
+      "dialogTitle": "Rechnung stornieren?",
+      "dialogDescription": "Es wird eine Stornorechnung mit eigener Nummer erstellt. Die ursprüngliche Rechnung bleibt unverändert im Archiv.",
+      "dialogConfirm": "Stornieren",
+      "dialogCancel": "Zurück",
+      "showToast": "Hinweis zeigen",
+      "toastTitle": "Entwurf gespeichert",
+      "toastDescription": "Sie können später weitermachen."
+    },
+    "loading": {
+      "help": "Platzhalter atmen langsam. Bei reduzierter Bewegung stehen sie still."
+    },
+    "status": {
+      "advance": "Nächster Status",
+      "live": "Statuswechsel"
+    },
+    "track": {
+      "help": "Jeder Zustand der Kernzustandsmaschine auf der Spur: erledigte Stationen gestempelt, die aktuelle markiert, Abzweige darunter."
+    }
+  },
+  "review": {
+    "metaTitle": "Rechnung prüfen (Demo)",
+    "kicker": "Demo · erfundene Beispieldaten",
+    "title": "Rechnung prüfen",
+    "intro": "Links das Original, rechts die erkannten Felder. Jede Änderung wird sofort geprüft.",
+    "keyboardHint": "Enter springt zum nächsten Feld, Strg + Enter prüft.",
+    "viewLabel": "Ansicht",
+    "tabOriginal": "Original",
+    "tabFields": "Felder",
+    "original": {
+      "heading": "Original",
+      "canvas": "Original-Rechnung, Seite {page} von {pages}",
+      "loading": "Das Original wird geladen.",
+      "failed": "Das Original konnte nicht angezeigt werden.",
+      "open": "PDF in neuem Tab öffnen"
+    },
+    "flag": "KI-gestützt erkannt · bitte prüfen",
+    "sections": {
+      "document": "Beleg",
+      "buyer": "Rechnungsempfänger",
+      "lines": "Positionen",
+      "allowances": "Nachlässe",
+      "charges": "Zuschläge",
+      "tax": "Steuerbefreiung",
+      "totals": "Summen",
+      "master": "Aus Ihren Stammdaten",
+      "legal": "Rechtlicher Rahmen"
+    },
+    "fields": {
+      "documentType": "Belegart",
+      "documentType380": "Rechnung",
+      "documentType381": "Rechnungskorrektur",
+      "number": "Rechnungsnummer",
+      "numberValue": "wird bei der Festschreibung vergeben",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fällig am",
+      "deliveryDate": "Leistungsdatum",
+      "buyerReference": "Käuferreferenz",
+      "name": "Name",
+      "street": "Straße und Hausnummer",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "country": "Land (ISO-Code)",
+      "vatId": "USt-IdNr.",
+      "email": "E-Mail",
+      "line": "Position {n}",
+      "lineName": "Bezeichnung",
+      "quantity": "Menge",
+      "unitCode": "Einheit",
+      "unitPrice": "Einzelpreis netto",
+      "vatRate": "USt-Satz in %",
+      "category": "Steuerkategorie",
+      "allowance": "Nachlass {n}",
+      "charge": "Zuschlag {n}",
+      "reason": "Grund",
+      "amount": "Betrag netto",
+      "exemptionText": "Hinweis auf der Rechnung",
+      "seller": "Verkäufer",
+      "sellerTaxId": "USt-IdNr. oder Steuernummer",
+      "iban": "IBAN",
+      "einvoice": "E-Rechnung",
+      "archive": "Aufbewahrung",
+      "einvoiceValue": "XRechnung und ZUGFeRD nach EN 16931",
+      "archiveValue": "XML und PDF/A-3, unveränderbar nach der Festschreibung",
+      "transition": "Übergangsregeln",
+      "transitionValue": "Papier und andere Formate nur noch übergangsweise",
+      "smallBusiness": "Kleinunternehmer",
+      "smallBusinessValue": "Papier oder andere Formate bleiben erlaubt"
+    },
+    "units": {
+      "H87": "Stück (H87)",
+      "C62": "Einheit (C62)",
+      "HUR": "Stunde (HUR)",
+      "DAY": "Tag (DAY)",
+      "MTK": "Quadratmeter (MTK)",
+      "MTR": "Meter (MTR)",
+      "KGM": "Kilogramm (KGM)",
+      "LTR": "Liter (LTR)"
+    },
+    "totals": {
+      "caption": "Summen: berechnet und laut Original",
+      "item": "Posten",
+      "computed": "Berechnet",
+      "printed": "Laut Original",
+      "printedLabel": "{label} laut Original",
+      "lineTotal": "Summe Positionen",
+      "allowanceTotal": "Summe Nachlässe",
+      "chargeTotal": "Summe Zuschläge",
+      "taxExclusive": "Gesamt netto",
+      "vatGroup": "USt {category} {rate}",
+      "taxTotal": "Umsatzsteuer",
+      "taxInclusive": "Gesamt brutto",
+      "payable": "Zahlbetrag",
+      "unavailable": "Nicht berechenbar, solange Felder fehlen."
+    },
+    "mismatch": {
+      "title": "Abweichung zum Original",
+      "row": "{label}: Auf dem Original stehen {printed}, berechnet sind {computed}.",
+      "hint": "Durchschlag ändert Beträge nicht selbst. Prüfen Sie Positionen und Original; die E-Rechnung verwendet die berechneten Werte."
+    },
+    "checks": {
+      "title": "Prüfergebnis",
+      "none": "Keine Fehler gefunden.",
+      "count": "{count, plural, one {# Fehler gefunden.} other {# Fehler gefunden.}}",
+      "inputs": "{count, plural, one {# Feld ist noch nicht lesbar.} other {# Felder sind noch nicht lesbar.}}",
+      "jump": "Zum Feld",
+      "run": "Prüfen",
+      "shortcut": "Strg + Enter"
+    },
+    "problems": {
+      "required": "Bitte ausfüllen.",
+      "number": "Bitte als Zahl eingeben, zum Beispiel 32,5.",
+      "rate": "Bitte den Steuersatz als Zahl eingeben, zum Beispiel 19.",
+      "amount": "Bitte einen Betrag eingeben, zum Beispiel 1.234,56.",
+      "date": "Bitte ein gültiges Datum eingeben, zum Beispiel 14.12.2026.",
+      "invalid": "Dieser Wert hat nicht das erwartete Format."
+    },
+    "why": {
+      "label": "Warum?",
+      "labelFor": "Warum? {topic}",
+      "source": "Quelle",
+      "stand": "Stand: {date}",
+      "disclaimer": "Allgemeine Information, keine Rechts- oder Steuerberatung."
+    },
+    "xray": {
+      "label": "Durchschlag: Papier und XML",
+      "valueText": "{xml} % XML sichtbar",
+      "hint": "Regler ziehen oder Pfeiltasten: links liegt das Papier, rechts der Durchschlag in EN 16931 XML.",
+      "region": "EN 16931 XML des aktuellen Entwurfs",
+      "loading": "Das XML wird erzeugt.",
+      "incomplete": "Das XML entsteht, sobald alle Pflichtfelder lesbar sind.",
+      "failed": "Das XML konnte gerade nicht erzeugt werden.",
+      "draft": "Im Entwurf steht als Nummer ENTWURF; die echte Nummer wird bei der Festschreibung vergeben."
+    },
+    "verdict": {
+      "checking": "Wird geprüft …",
+      "passed": "KoSIT und Mustang haben die Rechnung als EN 16931 angenommen.",
+      "rejected": "Die Prüfung hat die Rechnung abgelehnt. Die Befunde stehen darunter.",
+      "unavailable": "Die Prüfdienste sind gerade nicht erreichbar. Ihre Eingaben bleiben erhalten; bitte prüfen Sie später noch einmal.",
+      "busy": "Gerade laufen viele Prüfungen. Bitte prüfen Sie in einem Moment noch einmal.",
+      "incomplete": "Geprüft wird, sobald alle Felder lesbar sind.",
+      "approved": "GEPRÜFT",
+      "rejectedStamp": "ABGELEHNT",
+      "standard": "EN 16931",
+      "findings": "Befunde der Prüfung",
+      "locked": "Die Rechnung ist validiert; dieser Entwurf ist jetzt gesperrt.",
+      "restart": "Demo neu starten",
+      "technical": "Technische Meldung des Prüfprogramms:"
+    },
+    "datePlaceholder": "TT.MM.JJJJ"
+  },
+  "track": {
+    "label": "Status der Rechnung",
+    "done": "erledigt",
+    "current": "aktuell",
+    "branches": "Abzweige von {state}"
+  }
+}

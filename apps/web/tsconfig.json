@@ -10,12 +10,28 @@
     "allowJs": true,
     "resolveJsonModule": true,
     "types": ["node"],
-    "plugins": [{ "name": "next" }]
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",
+    "global.d.ts",
     "next.config.ts",
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "vitest.services.config.ts",
     "app",
+    "i18n",
+    "e2e",
+    "lib",
+    "content",
+    "scripts/build-demo.mts",
+    "scripts/demo-generator.ts",
+    "scripts/demo-generator.test.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

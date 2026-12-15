@@ -1,0 +1,147 @@
+/*
+ * Design tokens: the only place where raw values live (docs/design.md, ADR-0010).
+ * Components use the semantic tokens below, never the palette directly and never a literal color.
+ *
+ * Themes: `color-scheme` decides which side of every `light-dark()` applies. The page follows the
+ * `data-theme` attribute on <html> ("light", "dark" or "system"). Paper surfaces (Sheet, Dialog,
+ * Toast) force `color-scheme: light`, so sheets stay light on the dark desk ("Nachtschicht").
+ *
+ * The contrast test (src/styles/contrast.test.ts) parses this file.
+ */
+
+:root {
+  /* Palette: paper and ink */
+  --palette-paper: #f4f1ea;
+  --palette-sheet: #fffdf8;
+  --palette-ink: #1e2a44;
+  --palette-ink-strong: #121a2e;
+  --palette-ink-muted: #5a6378;
+  --palette-rule: #d9d3c7;
+  --palette-rule-strong: #857e6e;
+  --palette-stamp: #b8322a;
+  --palette-stamp-strong: #9a2820;
+  --palette-approved: #1f5faf;
+  --palette-marker: #f2c230;
+  --palette-marker-soft: #fbedb8;
+
+  /* Palette: Nachtschicht (dark desk) */
+  --palette-desk: #14161b;
+  --palette-desk-raised: #1d2027;
+  --palette-desk-rule: #2c3039;
+  --palette-desk-rule-strong: #6b7280;
+  --palette-chalk: #ece7dc;
+  --palette-chalk-strong: #ffffff;
+  --palette-chalk-muted: #a3a9b6;
+  --palette-stamp-on-desk: #f28b82;
+  --palette-stamp-on-desk-strong: #f6a9a2;
+  --palette-approved-on-desk: #8ab4f8;
+
+  /* Paper grain: inline SVG noise, black at most at the opacity below. No image file, no request.
+     The contrast test reads the opacity from this URI and checks every pair against the darkened background. */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+
+  /* Type */
+  --font-serif: var(--font-newsreader, 'Newsreader'), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-plex-sans, 'IBM Plex Sans'), 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono, 'IBM Plex Mono'), ui-monospace, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --tracking-caps: 0.08em;
+
+  /* Spacing: 4 px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape and depth: paper has corners and one soft shadow, no glow */
+  --radius: 2px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --shadow-paper: 0 1px 1px rgb(20 22 27 / 0.06), 0 6px 16px -6px rgb(20 22 27 / 0.18);
+  --control-height: 2.5rem;
+
+  /* Icons (Phosphor through <Icon>, ADR-0010) */
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+
+  /* Motion: mirrored in src/motion.ts (a test keeps both in sync) */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --duration-stamp: 420ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layers */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-overlay: 100;
+  --z-dialog: 110;
+  --z-toast: 120;
+
+  color-scheme: light;
+}
+
+/*
+ * Semantic colors. Declared again on every paper surface: the browser resolves light-dark() where a custom
+ * property is declared, so re-declaring it under color-scheme: light keeps everything on a sheet light.
+ */
+:root,
+[data-surface='sheet'] {
+  --surface-page: light-dark(var(--palette-paper), var(--palette-desk));
+  --surface-raised: light-dark(var(--palette-sheet), var(--palette-desk-raised));
+  --surface-sheet: var(--palette-sheet);
+  --text: light-dark(var(--palette-ink), var(--palette-chalk));
+  --text-muted: light-dark(var(--palette-ink-muted), var(--palette-chalk-muted));
+  --text-danger: light-dark(var(--palette-stamp), var(--palette-stamp-on-desk));
+  --text-success: light-dark(var(--palette-approved), var(--palette-approved-on-desk));
+  --border-hairline: light-dark(var(--palette-rule), var(--palette-desk-rule));
+  --border-control: light-dark(var(--palette-rule-strong), var(--palette-desk-rule-strong));
+  --focus-ring: light-dark(var(--palette-approved), var(--palette-marker));
+  --action-primary-bg: light-dark(var(--palette-ink), var(--palette-chalk));
+  --action-primary-bg-hover: light-dark(var(--palette-ink-strong), var(--palette-chalk-strong));
+  --action-primary-text: light-dark(var(--palette-sheet), var(--palette-desk));
+  --action-danger-bg: light-dark(var(--palette-stamp), var(--palette-stamp-on-desk));
+  --action-danger-bg-hover: light-dark(
+    var(--palette-stamp-strong),
+    var(--palette-stamp-on-desk-strong)
+  );
+  --action-danger-text: light-dark(var(--palette-sheet), var(--palette-desk));
+  --highlight-bg: var(--palette-marker);
+  --highlight-soft-bg: var(--palette-marker-soft);
+  --highlight-text: var(--palette-ink);
+  --skeleton: light-dark(var(--palette-rule), var(--palette-desk-rule));
+  --overlay: var(--palette-desk);
+}
+
+[data-surface='sheet'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+  }
+}

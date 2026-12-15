@@ -40,6 +40,10 @@ pnpm build                       # tsc / next build, in dependency order (Turbor
 pnpm format                      # Prettier --write
 
 pnpm --filter @durchschlag/core test   # one package
+
+pnpm --filter @durchschlag/web exec playwright install chromium   # once per machine
+pnpm --filter @durchschlag/web test:e2e  # Playwright + axe on /styleguide, needs `pnpm build` first
+UPDATE_SCREENSHOTS=1 pnpm --filter @durchschlag/web test:e2e  # also refreshes docs/screenshots/
 ```
 
 Docker Engine runs inside WSL2, not Docker Desktop: always `wsl docker ...` and `wsl docker compose ...`. From Git Bash set `MSYS_NO_PATHCONV=1` so container paths are not rewritten.

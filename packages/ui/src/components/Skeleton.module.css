@@ -1,0 +1,32 @@
+.skeleton {
+  display: block;
+  border-radius: var(--radius);
+  background-color: var(--skeleton);
+  animation: breathe 1.6s var(--ease-out) infinite alternate;
+}
+
+.line {
+  inline-size: 100%;
+  block-size: 0.85em;
+}
+
+.block {
+  inline-size: 100%;
+  block-size: 6rem;
+}
+
+/* A slow breath of the paper, no shimmer sweep. Reduced motion stops it (base.css). */
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

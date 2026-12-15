@@ -1,0 +1,57 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: var(--overlay);
+  opacity: 0.55;
+}
+
+/* Centred with inset + auto margins, so the transform stays free for the motion library. */
+.content {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  block-size: fit-content;
+  margin: auto;
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(32rem, calc(100vw - 2 * var(--space-4)));
+  max-block-size: calc(100vh - 2 * var(--space-8));
+  overflow: auto;
+  padding: var(--space-6);
+  color-scheme: light;
+  border-top: 3px solid var(--text);
+  border-radius: var(--radius);
+  background-color: var(--surface-sheet);
+  background-image: var(--texture-grain);
+  box-shadow: var(--shadow-paper);
+  color: var(--text);
+}
+
+.header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-xl);
+}
+
+.close {
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.description {
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border-hairline);
+}

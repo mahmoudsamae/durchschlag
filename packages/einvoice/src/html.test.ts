@@ -43,6 +43,15 @@ describe('renderInvoiceHtml', () => {
     expect(html).toContain('DE89 3704 0044 0532 0130 00');
   });
 
+  it('names the VAT rate of a document-level allowance or charge as such', () => {
+    expect(render()).toContain('<td>Nachlass: Mengenrabatt (USt 7\u00a0%)</td>');
+    expect(render(fixture('line-allowance-charge'))).toContain(
+      // rateDe keeps number and % together with a no-break space.
+      '<td>Zuschlag: Lieferung und Aufbau (USt 19\u00a0%)</td>',
+    );
+    expect(render()).not.toMatch(/Mengenrabatt \(\d/);
+  });
+
   it('titles a 381 "Rechnungskorrektur", never "Gutschrift" (§ 14 Abs. 2 Satz 5 UStG)', () => {
     const html = render(fixture('credit-note-381'));
     expect(html).toContain('<h1>Rechnungskorrektur</h1>');

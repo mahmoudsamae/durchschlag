@@ -1,0 +1,50 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.required {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.help {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* A value to check by eye: the control and a short note get the text-marker look. */
+.field[data-flagged] :is(input, select) {
+  background-color: var(--highlight-soft-bg);
+  color: var(--highlight-text);
+}
+
+.flag {
+  justify-self: start;
+  padding: 0 var(--space-1);
+  background-color: var(--highlight-soft-bg);
+  color: var(--highlight-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}

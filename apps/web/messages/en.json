@@ -1,0 +1,330 @@
+{
+  "common": {
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "required": "Required",
+    "toastLabel": "Notice",
+    "toastRegion": "Notices ({hotkey})",
+    "toastClose": "Close notice",
+    "currency": "€"
+  },
+  "preferences": {
+    "label": "Display",
+    "theme": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Day",
+    "themeDark": "Night shift",
+    "language": "Language",
+    "languageDe": "Deutsch",
+    "languageEn": "English"
+  },
+  "status": {
+    "uploaded": "Uploaded",
+    "extracting": "Extracting",
+    "extracted": "Extracted",
+    "in_review": "To review",
+    "reviewed": "Confirmed",
+    "validated": "Validated",
+    "finalized": "Finalized",
+    "sent": "Sent",
+    "failed": "Failed",
+    "validation_failed": "Validation failed",
+    "cancelled": "Cancelled"
+  },
+  "stamp": {
+    "approved": "VERIFIED",
+    "rejected": "REJECTED",
+    "standard": "EN 16931",
+    "ruleRef": "BR-CO-15",
+    "date": "15 Dec 2026"
+  },
+  "styleguide": {
+    "metaTitle": "Design system",
+    "kicker": "Durchschlag · Design system",
+    "title": "Paper with data inside.",
+    "intro": "Every decision comes from the domain: paper, ink, stamps, red pen and the German grid. This page shows every token and component in both appearances.",
+    "toc": "Contents",
+    "sections": {
+      "colors": "Colours",
+      "contrast": "Contrast",
+      "type": "Type",
+      "space": "Space and shape",
+      "motion": "Motion",
+      "icons": "Icons",
+      "actions": "Buttons",
+      "forms": "Forms",
+      "sheet": "Sheet and table",
+      "status": "Status",
+      "track": "State track",
+      "stamp": "Stamp and red pen",
+      "overlays": "Dialog and notice",
+      "loading": "Loading"
+    },
+    "colors": {
+      "palette": "Paper and ink",
+      "night": "Night shift",
+      "semantic": "Roles",
+      "semanticHelp": "Components use roles only. Roles follow the appearance, sheets stay light."
+    },
+    "contrast": {
+      "help": "Every pair a component actually paints, measured in the current appearance. At least 4.5 for text, 3 for borders and focus. A build test checks the same pairs.",
+      "pair": "Pair",
+      "ratio": "Contrast",
+      "minimum": "Minimum",
+      "sample": "Sample",
+      "sampleText": "Invoice 1.234,56"
+    },
+    "type": {
+      "serif": "Headlines: Newsreader",
+      "sans": "Interface and text: IBM Plex Sans",
+      "mono": "Amounts, XML, stamps: IBM Plex Mono",
+      "headline": "Invoice no. 2026-0042",
+      "body": "Please check the recognised fields. Marked fields need your confirmation.",
+      "scale": "Sizes",
+      "tabular": "Figures of equal width: amounts line up."
+    },
+    "space": {
+      "spacing": "Spacing on a 4 px grid",
+      "radius": "Corners: 2 px",
+      "shadow": "One paper shadow",
+      "grid": "Grid: 12 columns",
+      "gridHelp": "Hairlines only where they help reading.",
+      "grain": "Paper grain",
+      "grainHelp": "Fine noise as an SVG inside the token, no image file and no request."
+    },
+    "motion": {
+      "help": "Every motion has a meaning. With reduced motion it becomes a fade.",
+      "fast": "Fast: feedback",
+      "base": "Base: dialog, notice",
+      "slow": "Slow: status change",
+      "stamp": "Stamp: once, short"
+    },
+    "icons": {
+      "help": "One set: Phosphor, regular weight for the interface, thin for large, quiet places. Every icon goes through our own Icon component.",
+      "regular": "Regular",
+      "thin": "Thin"
+    },
+    "actions": {
+      "primary": "Create invoice",
+      "secondary": "Save draft",
+      "quiet": "Cancel",
+      "danger": "Cancel invoice",
+      "disabled": "Not available",
+      "small": "Small"
+    },
+    "forms": {
+      "number": "Invoice number",
+      "numberHelp": "Assigned when the invoice is finalized.",
+      "numberPlaceholder": "2026-0042",
+      "buyer": "Buyer",
+      "buyerValue": "Musterbau GmbH",
+      "amount": "Net amount",
+      "amountHelp": "German format, e.g. 1.234,56",
+      "vat": "VAT",
+      "vat19": "19 % standard rate",
+      "vat7": "7 % reduced rate",
+      "vat0": "0 % exempt",
+      "iban": "IBAN",
+      "ibanValue": "DE00 1234 5678 9012 3456 78",
+      "ibanError": "The IBAN has a wrong check digit. Please compare it with the letterhead.",
+      "smallBusiness": "Small business",
+      "smallBusinessHelp": "Under § 19 UStG no VAT is shown."
+    },
+    "sheet": {
+      "caption": "Invoice lines",
+      "position": "No.",
+      "description": "Service",
+      "quantity": "Qty",
+      "unitPrice": "Unit price",
+      "total": "Amount",
+      "line1": "Building permit consulting",
+      "line2": "Land survey",
+      "line3": "Travel costs",
+      "net": "Net",
+      "vat": "VAT 19 %",
+      "gross": "Total"
+    },
+    "stamp": {
+      "help": "Our own SVG drawing. The stamp lands once, when KoSIT accepts the invoice.",
+      "note": "The sum of the lines does not match the total. Please check line 2.",
+      "replay": "Stamp again"
+    },
+    "overlays": {
+      "openDialog": "Open dialog",
+      "dialogTitle": "Cancel this invoice?",
+      "dialogDescription": "A cancellation invoice with its own number is created. The original invoice stays unchanged in the archive.",
+      "dialogConfirm": "Cancel invoice",
+      "dialogCancel": "Back",
+      "showToast": "Show notice",
+      "toastTitle": "Draft saved",
+      "toastDescription": "You can continue later."
+    },
+    "loading": {
+      "help": "Placeholders breathe slowly. With reduced motion they stand still."
+    },
+    "status": {
+      "advance": "Next status",
+      "live": "Status change"
+    },
+    "track": {
+      "help": "Every state of the core state machine on the track: passed stations stamped, the current one marked, branches below."
+    }
+  },
+  "review": {
+    "metaTitle": "Review invoice (demo)",
+    "kicker": "Demo · fictitious sample data",
+    "title": "Review invoice",
+    "intro": "The original on the left, the extracted fields on the right. Every change is checked right away.",
+    "keyboardHint": "Enter moves to the next field, Ctrl + Enter checks.",
+    "viewLabel": "View",
+    "tabOriginal": "Original",
+    "tabFields": "Fields",
+    "original": {
+      "heading": "Original",
+      "canvas": "Original invoice, page {page} of {pages}",
+      "loading": "Loading the original.",
+      "failed": "The original could not be displayed.",
+      "open": "Open PDF in a new tab"
+    },
+    "flag": "Extracted with AI · please check",
+    "sections": {
+      "document": "Document",
+      "buyer": "Buyer",
+      "lines": "Lines",
+      "allowances": "Allowances",
+      "charges": "Charges",
+      "tax": "VAT exemption",
+      "totals": "Totals",
+      "master": "From your master data",
+      "legal": "Legal framework"
+    },
+    "fields": {
+      "documentType": "Document type",
+      "documentType380": "Invoice",
+      "documentType381": "Corrective invoice",
+      "number": "Invoice number",
+      "numberValue": "assigned at finalization",
+      "issueDate": "Invoice date",
+      "dueDate": "Due date",
+      "deliveryDate": "Delivery date",
+      "buyerReference": "Buyer reference",
+      "name": "Name",
+      "street": "Street and number",
+      "postalCode": "Postcode",
+      "city": "City",
+      "country": "Country (ISO code)",
+      "vatId": "VAT ID",
+      "email": "Email",
+      "line": "Line {n}",
+      "lineName": "Description",
+      "quantity": "Quantity",
+      "unitCode": "Unit",
+      "unitPrice": "Net unit price",
+      "vatRate": "VAT rate in %",
+      "category": "VAT category",
+      "allowance": "Allowance {n}",
+      "charge": "Charge {n}",
+      "reason": "Reason",
+      "amount": "Net amount",
+      "exemptionText": "Note on the invoice",
+      "seller": "Seller",
+      "sellerTaxId": "VAT ID or tax number",
+      "iban": "IBAN",
+      "einvoice": "E-invoice",
+      "archive": "Retention",
+      "einvoiceValue": "XRechnung and ZUGFeRD following EN 16931",
+      "archiveValue": "XML and PDF/A-3, immutable after finalization",
+      "transition": "Transition rules",
+      "transitionValue": "Paper and other formats only during the transition",
+      "smallBusiness": "Small business",
+      "smallBusinessValue": "Paper or other formats remain allowed"
+    },
+    "units": {
+      "H87": "Piece (H87)",
+      "C62": "Unit (C62)",
+      "HUR": "Hour (HUR)",
+      "DAY": "Day (DAY)",
+      "MTK": "Square metre (MTK)",
+      "MTR": "Metre (MTR)",
+      "KGM": "Kilogram (KGM)",
+      "LTR": "Litre (LTR)"
+    },
+    "totals": {
+      "caption": "Totals: calculated and as printed on the original",
+      "item": "Item",
+      "computed": "Calculated",
+      "printed": "On the original",
+      "printedLabel": "{label} on the original",
+      "lineTotal": "Sum of lines",
+      "allowanceTotal": "Sum of allowances",
+      "chargeTotal": "Sum of charges",
+      "taxExclusive": "Total net",
+      "vatGroup": "VAT {category} {rate}",
+      "taxTotal": "VAT",
+      "taxInclusive": "Total gross",
+      "payable": "Amount due",
+      "unavailable": "Cannot be calculated while fields are missing."
+    },
+    "mismatch": {
+      "title": "Differs from the original",
+      "row": "{label}: the original says {printed}, the calculation gives {computed}.",
+      "hint": "Durchschlag never changes amounts on its own. Check the lines and the original; the e-invoice uses the calculated values."
+    },
+    "checks": {
+      "title": "Check result",
+      "none": "No errors found.",
+      "count": "{count, plural, one {# error found.} other {# errors found.}}",
+      "inputs": "{count, plural, one {# field cannot be read yet.} other {# fields cannot be read yet.}}",
+      "jump": "Go to field",
+      "run": "Check",
+      "shortcut": "Ctrl + Enter"
+    },
+    "problems": {
+      "required": "Please fill in.",
+      "number": "Please enter a number, for example 32,5.",
+      "rate": "Please enter the VAT rate as a number, for example 19.",
+      "amount": "Please enter an amount, for example 1.234,56.",
+      "date": "Please enter a valid date, for example 14/12/2026.",
+      "invalid": "This value does not have the expected format."
+    },
+    "why": {
+      "label": "Why?",
+      "labelFor": "Why? {topic}",
+      "source": "Source",
+      "stand": "As of {date}",
+      "disclaimer": "General information, not legal or tax advice."
+    },
+    "xray": {
+      "label": "Carbon copy: paper and XML",
+      "valueText": "{xml} % XML visible",
+      "hint": "Drag the handle or use the arrow keys: paper on the left, the EN 16931 XML carbon copy on the right.",
+      "region": "EN 16931 XML of the current draft",
+      "loading": "Generating the XML.",
+      "incomplete": "The XML appears once every required field is readable.",
+      "failed": "The XML could not be generated right now.",
+      "draft": "The draft carries the number ENTWURF; the real number is assigned at finalization."
+    },
+    "verdict": {
+      "checking": "Checking …",
+      "passed": "KoSIT and Mustang accepted the invoice as EN 16931.",
+      "rejected": "The check rejected the invoice. The findings are listed below.",
+      "unavailable": "The validation services cannot be reached right now. Your input is kept; please check again later.",
+      "busy": "Many checks are running right now. Please check again in a moment.",
+      "incomplete": "The check runs once every field is readable.",
+      "approved": "VALIDATED",
+      "rejectedStamp": "REJECTED",
+      "standard": "EN 16931",
+      "findings": "Findings of the check",
+      "locked": "The invoice is validated; this draft is now locked.",
+      "restart": "Restart the demo",
+      "technical": "Technical message from the validator:"
+    },
+    "datePlaceholder": "DD/MM/YYYY"
+  },
+  "track": {
+    "label": "Invoice status",
+    "done": "done",
+    "current": "current",
+    "branches": "Branches from {state}"
+  }
+}

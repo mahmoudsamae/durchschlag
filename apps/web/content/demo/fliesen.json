@@ -1,0 +1,140 @@
+{
+  "id": "fliesen",
+  "fixture": "reverse-charge-ae",
+  "regime": "reverse-charge",
+  "pdf": "/demo/fliesen.pdf",
+  "master": {
+    "seller": {
+      "name": "Fliesen Muster GmbH",
+      "address": {
+        "street": "Handwerkerweg 3",
+        "postalCode": "93053",
+        "city": "Regensburg",
+        "country": "DE"
+      },
+      "vatId": "DE123456788",
+      "email": "rechnung@fliesen-muster.example"
+    },
+    "payment": {
+      "meansCode": "58",
+      "iban": "DE89370400440532013000",
+      "bic": "COBADEFFXXX",
+      "remittanceInfo": "RE-2026-0003",
+      "paymentTerms": "Zahlbar bis 13.01.2027."
+    }
+  },
+  "exemptions": [
+    {
+      "category": "AE",
+      "code": "VATEX-EU-AE",
+      "text": "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)"
+    }
+  ],
+  "printed": {
+    "lineTotal": "2262.00",
+    "taxExclusive": "2262.00",
+    "taxTotal": "0.00",
+    "taxInclusive": "2262.00",
+    "payable": "2262.00"
+  },
+  "extraction": {
+    "documentType": {
+      "value": "380",
+      "confidence": 0.912
+    },
+    "buyer": {
+      "name": {
+        "value": "Bau Beispiel GmbH",
+        "confidence": 0.958
+      },
+      "street": {
+        "value": "Baustraße 10",
+        "confidence": 0.9
+      },
+      "postalCode": {
+        "value": "80331",
+        "confidence": 0.953
+      },
+      "city": {
+        "value": "München",
+        "confidence": 0.949
+      },
+      "country": {
+        "value": "DE",
+        "confidence": 0.959
+      },
+      "vatId": {
+        "value": "DE987654328",
+        "confidence": 0.58
+      },
+      "email": {
+        "value": "kreditoren@bau-beispiel.example",
+        "confidence": 0.924
+      }
+    },
+    "issueDate": {
+      "value": "2026-12-14",
+      "confidence": 0.932
+    },
+    "dueDate": {
+      "value": "2027-01-13",
+      "confidence": 0.925
+    },
+    "deliveryDate": {
+      "value": "2026-12-10",
+      "confidence": 0.952
+    },
+    "buyerReference": {
+      "value": "BAU-BEISPIEL-2026-17",
+      "confidence": 0.967
+    },
+    "lines": [
+      {
+        "name": {
+          "value": "Fliesenarbeiten Bauvorhaben Beispielstraße 5, Bad EG",
+          "confidence": 0.945
+        },
+        "quantity": {
+          "value": "32.5",
+          "confidence": 0.66
+        },
+        "unitCode": {
+          "value": "MTK",
+          "confidence": 0.912
+        },
+        "unitPrice": {
+          "value": "48.00",
+          "confidence": 0.955
+        },
+        "vatRate": {
+          "value": "0",
+          "confidence": 0.975
+        }
+      },
+      {
+        "name": {
+          "value": "Arbeitsstunden Fliesenleger",
+          "confidence": 0.968
+        },
+        "quantity": {
+          "value": "12",
+          "confidence": 0.951
+        },
+        "unitCode": {
+          "value": "HUR",
+          "confidence": 0.972
+        },
+        "unitPrice": {
+          "value": "58.50",
+          "confidence": 0.946
+        },
+        "vatRate": {
+          "value": "0",
+          "confidence": 0.926
+        }
+      }
+    ],
+    "allowances": [],
+    "charges": []
+  }
+}

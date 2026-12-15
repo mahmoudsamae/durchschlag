@@ -148,7 +148,8 @@ export function renderInvoiceHtml(invoice: Invoice, totals: Totals): string {
   ]
     .map(
       ({ label, sign, a }) =>
-        `<tr><td>${label}: ${escape(a.reason ?? a.reasonCode ?? '')} (${rateDe(a.vat.rate)})</td><td class="num">${sign} ${money(a.amount)}</td></tr>`,
+        // The rate in brackets is the VAT rate of the allowance or charge, so it says so ("USt 7 %").
+        `<tr><td>${label}: ${escape(a.reason ?? a.reasonCode ?? '')} (USt ${rateDe(a.vat.rate)})</td><td class="num">${sign} ${money(a.amount)}</td></tr>`,
     )
     .join('\n');
 

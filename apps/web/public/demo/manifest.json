@@ -1,0 +1,14 @@
+{
+  "baeckerei": {
+    "input": "9d3097b073686b0d75ddae819a8e3a1a3a82e974767ee31ca259687c0de6f7a5",
+    "pdf": "64afc8a65b6f4bb5a81ddf40e8bb5a546462d1cb845ccbcec2c537673400b92f"
+  },
+  "fliesen": {
+    "input": "b6bf1f082edbe71296d8319f602ea2060c2aff70cc8f5a4b66f64fcf222bfbd2",
+    "pdf": "cff9d28ca8fca3857c4232db16524c0c5041a4e6f0807c96d9582edfc132adaa"
+  },
+  "grafikbuero": {
+    "input": "79bc89faa269f536f948b6601c9e423131238606b68644bf332f9429575f96ee",
+    "pdf": "88acc2cf795ca87915a4164a51624fea9d26e52634f755f5b571e8a359fcd1db"
+  }
+}

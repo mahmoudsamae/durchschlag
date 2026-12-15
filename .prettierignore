@@ -13,6 +13,9 @@ dist/
 .turbo/
 coverage/
 next-env.d.ts
+apps/web/public/pdfjs/
+apps/web/test-results/
+.playwright-mcp/
 
 # Legal text, verbatim
 LICENSE

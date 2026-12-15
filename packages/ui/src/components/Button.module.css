@@ -1,0 +1,83 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* A short press, like a stamp meeting paper. */
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sm {
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.primary {
+  background-color: var(--action-primary-bg);
+  color: var(--action-primary-text);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--action-primary-bg-hover);
+}
+
+.secondary {
+  background-color: transparent;
+  border-color: var(--border-control);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.quiet {
+  background-color: transparent;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-control);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.quiet:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+
+.danger {
+  background-color: var(--action-danger-bg);
+  color: var(--action-danger-text);
+}
+
+.danger:hover:not(:disabled) {
+  background-color: var(--action-danger-bg-hover);
+}
+
+@media (forced-colors: active) {
+  .button {
+    border-color: ButtonText;
+  }
+}

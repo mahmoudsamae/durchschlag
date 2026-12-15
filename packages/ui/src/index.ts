@@ -1,2 +1,44 @@
-// Skeleton only. No product logic yet.
+// Public API of @durchschlag/ui. Styles: import '@durchschlag/ui/styles.css' once in the app's root layout.
 export const PACKAGE_NAME = '@durchschlag/ui';
+
+export { Badge, STATE_TONE } from './components/Badge.js';
+export type { BadgeProps, BadgeTone } from './components/Badge.js';
+export { Button } from './components/Button.js';
+export type { ButtonProps, ButtonVariant } from './components/Button.js';
+export { Checkbox } from './components/Checkbox.js';
+export type { CheckboxProps } from './components/Checkbox.js';
+export { Dialog, DialogClose, DialogContent, DialogTrigger } from './components/Dialog.js';
+export type { DialogContentProps, DialogProps } from './components/Dialog.js';
+export { Field, useFieldControl } from './components/Field.js';
+export type { FieldProps } from './components/Field.js';
+export { MarginNote } from './components/MarginNote.js';
+export type { MarginNoteProps } from './components/MarginNote.js';
+export { Icon, ICON_NAMES } from './components/Icon.js';
+export type { IconName, IconProps } from './components/Icon.js';
+export { formatAmountDe, parseAmountDe } from './components/money-text.js';
+export { MotionProvider } from './components/MotionProvider.js';
+export { DateInput } from './components/DateInput.js';
+export type { DateInputProps } from './components/DateInput.js';
+export { daysInMonth, formatDateText, parseDateText } from './date-text.js';
+export type { DateLocale, DateParse, DateProblem } from './date-text.js';
+export { NumberInput } from './components/NumberInput.js';
+export type { NumberInputProps } from './components/NumberInput.js';
+export { Select } from './components/Select.js';
+export type { SelectProps } from './components/Select.js';
+export { Sheet } from './components/Sheet.js';
+export type { SheetProps } from './components/Sheet.js';
+export { Skeleton } from './components/Skeleton.js';
+export type { SkeletonProps } from './components/Skeleton.js';
+export { Stamp } from './components/Stamp.js';
+export type { StampProps } from './components/Stamp.js';
+export { Table, TableCell, TableHeaderCell } from './components/Table.js';
+export type { TableProps } from './components/Table.js';
+export { TextInput } from './components/TextInput.js';
+export type { TextInputProps } from './components/TextInput.js';
+export { ToastProvider, useToast } from './components/Toast.js';
+export type { ToastMessage, ToastProviderProps, ToastTone } from './components/Toast.js';
+export { CONTRAST_PAIRS } from './styles/contrast-pairs.js';
+export type { ContrastPair } from './styles/contrast-pairs.js';
+export { contrastRatio, parseHex } from './styles/contrast.js';
+export type { Rgb } from './styles/contrast.js';
+export { DURATION_MS, EASE } from './motion.js';

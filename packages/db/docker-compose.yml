@@ -10,6 +10,9 @@ services:
     image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
     # Memory budget of the target server (1 OCPU, 4 GB in total): see compose.yaml in the repository root.
     mem_limit: 512m
+    # WSL shuts its VM down when idle, which stops every container; come back with the Docker daemon like the
+    # validation services do, unless someone stopped it on purpose.
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env (see .env.example)}
     ports:

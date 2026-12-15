@@ -1,0 +1,33 @@
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.125em;
+}
+
+.sm {
+  font-size: var(--icon-sm);
+}
+
+.md {
+  font-size: var(--icon-md);
+}
+
+.lg {
+  font-size: var(--icon-lg);
+}
+
+.current {
+  color: inherit;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.danger {
+  color: var(--text-danger);
+}
+
+.success {
+  color: var(--text-success);
+}
