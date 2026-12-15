@@ -129,13 +129,7 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
   );
 }
 
-export function ReviewScreen({
-  demo,
-  preferences,
-}: {
-  readonly demo: DemoCase;
-  readonly preferences: ReactNode;
-}) {
+export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
   const tTrack = useTranslations('track');
@@ -583,12 +577,9 @@ export function ReviewScreen({
 
   return (
     <LinkContext value={link}>
-      <main id="main" className={styles['page']}>
+      <div className={styles['page']}>
         <header className={styles['masthead']}>
-          <div className={styles['mastheadTop']}>
-            <p className={styles['kicker']}>{t('kicker')}</p>
-            {preferences}
-          </div>
+          <p className={styles['kicker']}>{t('kicker')}</p>
           <div className={styles['titleRow']}>
             <h1 className={styles['title']}>{t('title')}</h1>
             <Badge state={machine.state} label={tStatus(machine.state)} />
@@ -1122,7 +1113,7 @@ export function ReviewScreen({
             </form>
           </section>
         </div>
-      </main>
+      </div>
     </LinkContext>
   );
 }

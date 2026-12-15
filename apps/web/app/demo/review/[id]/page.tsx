@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { demoCase } from '../../../../lib/review/demo';
-import { PreferenceBar } from '../../../styleguide/preference-bar';
 import { ReviewScreen } from './review-screen';
 
 // Review screen with demo data: no backend, no database, no AI call, no upload. The three demos are fixtures
@@ -17,5 +16,5 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const demo = demoCase((await params).id);
   if (!demo) notFound();
-  return <ReviewScreen demo={demo} preferences={<PreferenceBar />} />;
+  return <ReviewScreen demo={demo} />;
 }

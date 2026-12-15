@@ -141,7 +141,7 @@ export default async function StyleguidePage() {
         </ol>
       </nav>
 
-      <main id="main" className={styles['main']}>
+      <div className={styles['main']}>
         <Section id="colors" title={t('sections.colors')}>
           <h3 className={styles['subTitle']}>{t('colors.palette')}</h3>
           <ul className={styles['swatches']}>
@@ -364,7 +364,7 @@ export default async function StyleguidePage() {
             <Skeleton variant="block" />
           </Sheet>
         </Section>
-      </main>
+      </div>
     </div>
   );
 }

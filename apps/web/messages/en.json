@@ -328,5 +328,41 @@
     "done": "done",
     "current": "current",
     "branches": "Branches from {state}"
+  },
+  "shell": {
+    "navLabel": "Main navigation",
+    "home": "Home",
+    "demos": "Demo invoices",
+    "system": "System",
+    "styleguide": "Design system",
+    "breadcrumb": "You are here",
+    "demoBadge": "Demo mode",
+    "demoNote": "Fictitious sample data. No real invoice is sent.",
+    "menu": "Open menu",
+    "menuTitle": "Menu",
+    "search": "Search or command",
+    "searchShort": "Open commands",
+    "shortcut": "Ctrl K",
+    "shortcutMac": "⌘ K",
+    "themeToggle": "Dark appearance",
+    "paletteTitle": "Commands",
+    "palettePlaceholder": "Search pages or commands",
+    "paletteEmpty": "Nothing found.",
+    "paletteCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "groupPages": "Pages",
+    "groupPreferences": "Appearance and language",
+    "groupPage": "On this page",
+    "commandThemeLight": "Appearance: day",
+    "commandThemeDark": "Appearance: night shift",
+    "commandThemeSystem": "Appearance: like the system",
+    "commandLocaleDe": "Language: German",
+    "commandLocaleEn": "Language: English"
+  },
+  "home": {
+    "metaTitle": "Home",
+    "kicker": "Durchschlag",
+    "title": "Word and Excel invoices become e-invoices.",
+    "intro": "Three fictitious invoices to try. Open one, check the recognised fields and have the result checked against EN 16931.",
+    "open": "Check invoice"
   }
 }

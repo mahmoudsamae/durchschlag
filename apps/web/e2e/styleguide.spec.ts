@@ -100,11 +100,13 @@ test('fonts are self-hosted: no request leaves for Google', async ({ page }) => 
 
 test('theme and language switch through the preference forms', async ({ page }) => {
   await open(page, 'light', 'de');
-  await page.getByRole('button', { name: 'Nachtschicht' }).click();
+  // The style guide's own preference bar (the shell has its own controls, see shell.spec.ts).
+  const main = page.getByRole('main');
+  await main.getByRole('button', { name: 'Nachtschicht' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'English' }).click();
+  await main.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Night shift' })).toHaveAttribute(
+  await expect(main.getByRole('button', { name: 'Night shift' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

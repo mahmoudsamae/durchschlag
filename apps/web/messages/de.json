@@ -328,5 +328,41 @@
     "done": "erledigt",
     "current": "aktuell",
     "branches": "Abzweige von {state}"
+  },
+  "shell": {
+    "navLabel": "Hauptnavigation",
+    "home": "Start",
+    "demos": "Demo-Rechnungen",
+    "system": "System",
+    "styleguide": "Gestaltungssystem",
+    "breadcrumb": "Sie sind hier",
+    "demoBadge": "Demo-Modus",
+    "demoNote": "Erfundene Beispieldaten. Keine echte Rechnung wird versendet.",
+    "menu": "Menü öffnen",
+    "menuTitle": "Menü",
+    "search": "Suchen oder Befehl",
+    "searchShort": "Befehle öffnen",
+    "shortcut": "Strg K",
+    "shortcutMac": "⌘ K",
+    "themeToggle": "Dunkle Darstellung",
+    "paletteTitle": "Befehle",
+    "palettePlaceholder": "Seite oder Befehl suchen",
+    "paletteEmpty": "Nichts gefunden.",
+    "paletteCount": "{count, plural, =0 {Keine Treffer} one {# Treffer} other {# Treffer}}",
+    "groupPages": "Seiten",
+    "groupPreferences": "Anzeige und Sprache",
+    "groupPage": "Auf dieser Seite",
+    "commandThemeLight": "Darstellung: Tag",
+    "commandThemeDark": "Darstellung: Nachtschicht",
+    "commandThemeSystem": "Darstellung: wie System",
+    "commandLocaleDe": "Sprache: Deutsch",
+    "commandLocaleEn": "Sprache: Englisch"
+  },
+  "home": {
+    "metaTitle": "Start",
+    "kicker": "Durchschlag",
+    "title": "Aus Word und Excel wird eine E-Rechnung.",
+    "intro": "Drei erfundene Rechnungen zum Ausprobieren. Öffnen Sie eine, prüfen Sie die erkannten Felder und lassen Sie das Ergebnis gegen EN 16931 prüfen.",
+    "open": "Rechnung prüfen"
   }
 }

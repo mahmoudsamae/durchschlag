@@ -114,3 +114,11 @@ samp,
 .skip-link:focus-visible {
   transform: none;
 }
+
+/* Theme switch: the new theme is revealed by a circle from the toggle (animated in script), so the
+   browser's default cross-fade is off. Without View Transition support nothing here applies. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -6,9 +6,17 @@ export type { BadgeProps, BadgeTone } from './components/Badge.js';
 export { Button } from './components/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button.js';
 export { Checkbox } from './components/Checkbox.js';
+export { CommandPalette, filterCommands } from './components/CommandPalette.js';
+export type {
+  Command,
+  CommandPaletteLabels,
+  CommandPaletteProps,
+} from './components/CommandPalette.js';
 export type { CheckboxProps } from './components/Checkbox.js';
 export { Dialog, DialogClose, DialogContent, DialogTrigger } from './components/Dialog.js';
 export type { DialogContentProps, DialogProps } from './components/Dialog.js';
+export { Drawer } from './components/Drawer.js';
+export type { DrawerProps } from './components/Drawer.js';
 export { Field, useFieldControl } from './components/Field.js';
 export type { FieldProps } from './components/Field.js';
 export { MarginNote } from './components/MarginNote.js';

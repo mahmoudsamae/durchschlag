@@ -1,0 +1,111 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: var(--overlay);
+  opacity: 0.5;
+  backdrop-filter: blur(6px);
+}
+
+/* Top third of the screen, like every palette people already know. */
+.panel {
+  position: fixed;
+  inset-block-start: min(14vh, 8rem);
+  inset-inline: 0;
+  z-index: var(--z-dialog);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(35rem, calc(100vw - 2 * var(--space-4)));
+  max-block-size: min(28rem, 70vh);
+  overflow: hidden;
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  border-bottom: var(--border-width) solid var(--border-hairline);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 3.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+/* The panel itself shows where focus is; the field needs no second ring. */
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.list {
+  overflow: auto;
+  padding: var(--space-2);
+}
+
+.group + .group {
+  margin-block-start: var(--space-2);
+}
+
+.groupLabel {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.optionIcon {
+  display: inline-flex;
+  color: var(--text-muted);
+}
+
+/* Active option: sunken fill plus an accent bar (3:1 on both themes), not colour of the fill alone. */
+.active {
+  background-color: var(--surface-sunken);
+  box-shadow: inset 3px 0 0 var(--text-accent);
+}
+
+.active .optionIcon {
+  color: var(--text);
+}
+
+.empty {
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .active {
+    outline: 2px solid Highlight;
+  }
+}

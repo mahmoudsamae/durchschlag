@@ -1,0 +1,48 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: var(--overlay);
+  opacity: 0.55;
+}
+
+/* The brand surface, like the desktop sidebar it replaces. */
+.panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: min(20rem, calc(100vw - var(--space-12)));
+  overflow: auto;
+  padding: var(--space-4);
+  background-color: var(--surface-brand);
+  color: var(--text-on-brand);
+  box-shadow: var(--shadow-pop);
+}
+
+.panel :focus-visible {
+  outline-color: var(--accent);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.header button {
+  color: var(--text-on-brand);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-6);
+}
