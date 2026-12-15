@@ -284,6 +284,7 @@
       "number": "Bitte als Zahl eingeben, zum Beispiel 32,5.",
       "rate": "Bitte den Steuersatz als Zahl eingeben, zum Beispiel 19.",
       "amount": "Bitte einen Betrag eingeben, zum Beispiel 1.234,56.",
+      "date": "Bitte ein gültiges Datum eingeben, zum Beispiel 14.12.2026.",
       "invalid": "Dieser Wert hat nicht das erwartete Format."
     },
     "why": {
@@ -316,7 +317,8 @@
       "findings": "Befunde der Prüfung",
       "locked": "Die Rechnung ist validiert; dieser Entwurf ist jetzt gesperrt.",
       "restart": "Demo neu starten"
-    }
+    },
+    "datePlaceholder": "TT.MM.JJJJ"
   },
   "track": {
     "label": "Status der Rechnung",

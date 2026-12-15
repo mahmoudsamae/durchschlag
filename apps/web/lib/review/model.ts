@@ -178,7 +178,7 @@ export function confidences(demo: DemoCase): Record<string, number> {
 /** Below this, a field is marked "KI-gestützt erkannt · bitte prüfen". */
 export const LOW_CONFIDENCE = 0.8;
 
-export type InputProblem = 'required' | 'number' | 'rate' | 'amount' | 'invalid';
+export type InputProblem = 'required' | 'number' | 'rate' | 'amount' | 'date' | 'invalid';
 
 export interface FieldProblem {
   readonly path: string;
@@ -207,6 +207,9 @@ export interface Evaluation {
   readonly findings: readonly ReviewFinding[];
   readonly mismatches: readonly Mismatch[];
 }
+
+/** The form of an ISO date; whether the day exists is the draft schema's call. */
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const ADDRESS_KEYS = new Set(['street', 'postalCode', 'city', 'country']);
 
@@ -265,6 +268,19 @@ export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
     if (value.trim() === '') problems.push({ path, problem: 'required' });
     return value.trim() === '' ? undefined : value.trim();
   };
+  /** Date fields hold ISO when the DateInput could read them, otherwise the text as typed. */
+  const date = (path: string, value: string, required: boolean): string | undefined => {
+    const v = value.trim();
+    if (v === '') {
+      if (required) problems.push({ path, problem: 'required' });
+      return undefined;
+    }
+    if (!ISO_DATE.test(v)) {
+      problems.push({ path, problem: 'date' });
+      return undefined;
+    }
+    return v;
+  };
   const optional = (value: string): string | undefined =>
     value.trim() === '' ? undefined : value.trim();
   const decimal = (path: string, text: string, problem: InputProblem): string | undefined => {
@@ -290,8 +306,8 @@ export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
   const exemption = demo.exemptions[0];
   const candidate = {
     documentType: form.documentType,
-    issueDate: need('issueDate', form.issueDate),
-    dueDate: optional(form.dueDate),
+    issueDate: date('issueDate', form.issueDate, true),
+    dueDate: date('dueDate', form.dueDate, false),
     buyerReference: optional(form.buyerReference),
     buyer: {
       name: need('buyer.name', form.buyer.name),
@@ -329,7 +345,9 @@ export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
                 : { text: optional(form.exemptionText) }),
             },
           ],
-    delivery: optional(form.deliveryDate) === undefined ? undefined : { date: form.deliveryDate },
+    delivery: ((d) => (d === undefined ? undefined : { date: d }))(
+      date('deliveryDate', form.deliveryDate, false),
+    ),
     note: demo.extraction.note?.value,
   };
 

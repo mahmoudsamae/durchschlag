@@ -14,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${String(PORT)}`,
     trace: 'retain-on-failure',
+    // German users in Germany: dates are typed as 14.12.2026, and no time zone may shift a day.
+    locale: 'de-DE',
+    timezoneId: 'Europe/Berlin',
   },
   projects: [
     {

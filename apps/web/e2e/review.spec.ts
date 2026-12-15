@@ -243,6 +243,38 @@ test('X-ray: clicking or hovering an XML element links back to its field', async
   await expect(page.locator('#f-buyer-vatId')).toBeFocused();
 });
 
+test('dates: German form, leap years and invalid dates, ISO in the XML without a shifted day', async ({
+  page,
+}) => {
+  await open(page);
+  const issue = page.locator('#f-issueDate');
+  await expect(issue).toHaveValue('14.12.2026');
+  await expect(issue).toHaveAttribute('type', 'text');
+
+  await issue.fill('29.02.2025');
+  await expect(issue).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#f-issueDate-error')).toContainText(
+    'Bitte ein gültiges Datum eingeben, zum Beispiel 14.12.2026.',
+  );
+
+  // The night the clocks change in Berlin: the day must stay the day.
+  await issue.fill('29.03.2026');
+  await expect(issue).not.toHaveAttribute('aria-invalid', 'true');
+  await openXray(page);
+  await expect(page.locator('[data-xml-path~="issueDate"]')).toContainText('>20260329<');
+  if (isMobile(page)) await page.getByRole('tab', { name: 'Felder' }).click();
+  await issue.fill('29.02.2024');
+  if (isMobile(page)) await showOriginal(page);
+  await expect(page.locator('[data-xml-path~="issueDate"]')).toContainText('>20240229<');
+});
+
+test('dates: English shows day first', async ({ page }) => {
+  await open(page, 'baeckerei', 'light', 'en');
+  await expect(page.locator('#f-issueDate')).toHaveValue('14/12/2026');
+  await page.locator('#f-issueDate').fill('31/04/2026');
+  await expect(page.locator('#f-issueDate-error')).toContainText('Please enter a valid date');
+});
+
 test('mobile: tabs switch between original and fields', async ({ page }) => {
   test.skip(!isMobile(page), 'tabs only on narrow screens');
   await open(page);
@@ -401,5 +433,69 @@ test.describe('screenshots', () => {
         animations: 'disabled',
       });
     });
+
+    test(`x-ray at 50 % ${theme}`, async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, 'baeckerei', theme);
+      await waitForPdfIn(page);
+      await openXray(page);
+      await page.keyboard.press('PageUp');
+      await page.keyboard.press('PageUp');
+      await expect(
+        page.getByRole('slider', { name: 'Durchschlag: Papier und XML' }),
+      ).toHaveAttribute('aria-valuenow', '50');
+      if (!isMobile(page)) await page.locator('#f-lines-1-quantity').focus();
+      await page.locator('[data-xml-path~="lines[1].quantity"]').evaluate((el) => {
+        el.scrollIntoView({ block: 'center' });
+      });
+      await shot(
+        page,
+        `review-xray-${theme}-${info.project.name}.jpg`,
+        page.getByTestId('xray-xml'),
+      );
+    });
+
+    for (const outcome of ['pass', 'reject'] as const) {
+      test(`stamp ${outcome} ${theme}`, async ({ page }, info) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open(page, 'baeckerei', theme);
+        await fakePipeline(page, outcome);
+        await check(page);
+        const verdict = page.getByTestId('verdict');
+        await expect(verdict.getByRole('img')).toBeVisible();
+        const name = outcome === 'pass' ? 'approved' : 'rejected';
+        await shot(page, `review-stamp-${name}-${theme}-${info.project.name}.jpg`, verdict);
+      });
+    }
+
+    test(`state track ${theme}`, async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, 'baeckerei', theme);
+      // After a rejection: stamped stations, the reviewed station done, the sheet on the red branch.
+      await fakePipeline(page, 'reject');
+      await check(page);
+      const track = page.getByTestId('state-track');
+      await expect(track).toHaveAttribute('data-state', 'validation_failed');
+      await shot(page, `review-track-${theme}-${info.project.name}.jpg`, track);
+    });
   }
 });
+
+/** The original is drawn (on the phone layout: in its tab). */
+async function waitForPdfIn(page: Page): Promise<void> {
+  await showOriginal(page);
+  await waitForPdf(page);
+}
+
+/** A viewport screenshot with `focus` scrolled into the middle of the screen. */
+async function shot(page: Page, file: string, focus: ReturnType<Page['locator']>): Promise<void> {
+  await focus.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+  });
+  await page.screenshot({
+    path: join(SCREENSHOT_DIR, file),
+    type: 'jpeg',
+    quality: 85,
+    animations: 'disabled',
+  });
+}

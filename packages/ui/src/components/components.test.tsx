@@ -8,6 +8,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  DateInput,
   Dialog,
   DialogContent,
   DialogTrigger,
@@ -409,5 +410,72 @@ describe('motion', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
+  });
+});
+
+describe('DateInput', () => {
+  function Harness({
+    onValue,
+    locale = 'de',
+    initial = '2026-12-14',
+  }: {
+    onValue: (iso: string | null, text: string) => void;
+    locale?: 'de' | 'en';
+    initial?: string;
+  }) {
+    const [value, setValue] = useState(initial);
+    return (
+      <Field label="Rechnungsdatum">
+        <DateInput
+          value={value}
+          locale={locale}
+          onValueChange={(iso, text) => {
+            setValue(iso ?? text);
+            onValue(iso, text);
+          }}
+        />
+      </Field>
+    );
+  }
+
+  it('shows the German form, emits ISO and tidies on blur', async () => {
+    const onValue = vi.fn();
+    render(<Harness onValue={onValue} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Rechnungsdatum');
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('14.12.2026');
+    await user.clear(input);
+    await user.type(input, '1.2.2026');
+    expect(onValue).toHaveBeenLastCalledWith('2026-02-01', '1.2.2026');
+    await user.tab();
+    expect(input.value).toBe('01.02.2026');
+  });
+
+  it('shows the English form day first', () => {
+    render(<Harness onValue={vi.fn()} locale="en" />);
+    expect(screen.getByLabelText<HTMLInputElement>('Rechnungsdatum').value).toBe('14/12/2026');
+  });
+
+  it('marks a date that does not exist as invalid, emits null and keeps the text', async () => {
+    const onValue = vi.fn();
+    render(<Harness onValue={onValue} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Rechnungsdatum');
+    await user.clear(input);
+    await user.type(input, '29.02.2025');
+    expect(onValue).toHaveBeenLastCalledWith(null, '29.02.2025');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    await user.tab();
+    expect(input.value).toBe('29.02.2025');
+    await user.clear(input);
+    await user.type(input, '29.02.2024');
+    expect(onValue).toHaveBeenLastCalledWith('2024-02-29', '29.02.2024');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('is not invalid when empty: whether it is required is up to the owner', async () => {
+    render(<Harness onValue={vi.fn()} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Rechnungsdatum');
+    await user.clear(input);
+    expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 });

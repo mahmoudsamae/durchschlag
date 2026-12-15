@@ -14,6 +14,7 @@ import {
 import {
   Badge,
   Button,
+  DateInput,
   Field,
   Icon,
   MarginNote,
@@ -354,7 +355,7 @@ export function ReviewScreen({
     value: string,
     onChange: (v: string) => void,
     options: {
-      type?: 'text' | 'date' | 'email';
+      type?: 'text' | 'email';
       inputMode?: 'decimal' | 'text';
       why?: LegalNoteId | undefined;
       autoComplete?: string;
@@ -374,6 +375,25 @@ export function ReviewScreen({
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
+        }}
+        {...control(path)}
+      />
+    </ReviewField>
+  );
+
+  /** Dates in the reader's form (14.12.2026 / 14/12/2026); the form keeps ISO, or the text if it is no date. */
+  const dateField = (
+    path: 'issueDate' | 'deliveryDate' | 'dueDate',
+    label: string,
+    why?: LegalNoteId,
+  ) => (
+    <ReviewField path={path} label={label} flag={flag(path)} error={errorFor(path)} why={why}>
+      <DateInput
+        value={form[path]}
+        locale={locale}
+        placeholder={t('datePlaceholder')}
+        onValueChange={(iso, typed) => {
+          set(path, iso ?? typed);
         }}
         {...control(path)}
       />
@@ -772,33 +792,9 @@ export function ReviewScreen({
                         <option value="381">{t('fields.documentType381')}</option>
                       </Select>
                     </ReviewField>
-                    {text(
-                      'issueDate',
-                      t('fields.issueDate'),
-                      form.issueDate,
-                      (v) => {
-                        set('issueDate', v);
-                      },
-                      { type: 'date', why: 'issue-date' },
-                    )}
-                    {text(
-                      'deliveryDate',
-                      t('fields.deliveryDate'),
-                      form.deliveryDate,
-                      (v) => {
-                        set('deliveryDate', v);
-                      },
-                      { type: 'date', why: 'delivery-date' },
-                    )}
-                    {text(
-                      'dueDate',
-                      t('fields.dueDate'),
-                      form.dueDate,
-                      (v) => {
-                        set('dueDate', v);
-                      },
-                      { type: 'date' },
-                    )}
+                    {dateField('issueDate', t('fields.issueDate'), 'issue-date')}
+                    {dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')}
+                    {dateField('dueDate', t('fields.dueDate'))}
                     <div className={styles['wide']}>
                       {text(
                         'buyerReference',

@@ -137,3 +137,33 @@ describe('helpers', () => {
     expect(targetOfFinding('delivery.country')).toBeUndefined();
   });
 });
+
+describe('evaluate: dates', () => {
+  const demo = DEMO_CASES[0] as DemoCase;
+  const problemsOf = (change: Partial<ReviewForm>) =>
+    evaluate({ ...formFromDemo(demo), ...change }, demo).problems;
+
+  it('reads ISO dates from the DateInput', () => {
+    expect(problemsOf({ issueDate: '2024-02-29' })).toEqual([]);
+  });
+
+  it('flags text that is no date, and an empty issue date as required', () => {
+    expect(problemsOf({ issueDate: '29.02.2025' })).toEqual([
+      { path: 'issueDate', problem: 'date' },
+    ]);
+    expect(problemsOf({ deliveryDate: 'morgen' })).toEqual([
+      { path: 'deliveryDate', problem: 'date' },
+    ]);
+    expect(problemsOf({ issueDate: '' })).toEqual([{ path: 'issueDate', problem: 'required' }]);
+  });
+
+  it('leaves optional dates optional', () => {
+    expect(problemsOf({ dueDate: '', deliveryDate: '' })).toEqual([]);
+  });
+
+  it('lets the draft schema reject an ISO date that does not exist', () => {
+    expect(problemsOf({ issueDate: '2026-02-30' })).toEqual([
+      { path: 'issueDate', problem: 'invalid' },
+    ]);
+  });
+});

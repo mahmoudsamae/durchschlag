@@ -284,6 +284,7 @@
       "number": "Please enter a number, for example 32,5.",
       "rate": "Please enter the VAT rate as a number, for example 19.",
       "amount": "Please enter an amount, for example 1.234,56.",
+      "date": "Please enter a valid date, for example 14/12/2026.",
       "invalid": "This value does not have the expected format."
     },
     "why": {
@@ -316,7 +317,8 @@
       "findings": "Findings of the check",
       "locked": "The invoice is validated; this draft is now locked.",
       "restart": "Restart the demo"
-    }
+    },
+    "datePlaceholder": "DD/MM/YYYY"
   },
   "track": {
     "label": "Invoice status",
