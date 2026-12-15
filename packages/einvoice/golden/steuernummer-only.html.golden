@@ -60,7 +60,7 @@ tr.adj td { color: #444; font-size: 8.5pt; border-bottom: none; }
 </tbody>
 </table>
 <table class="totals">
-<tr><td>Nachlass: Mengenrabatt (7 %)</td><td class="num">− 5,00 €</td></tr>
+<tr><td>Nachlass: Mengenrabatt (USt 7 %)</td><td class="num">− 5,00 €</td></tr>
 </table>
 <h2>Umsatzsteuer</h2>
 <table class="vat">
