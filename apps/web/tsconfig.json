@@ -14,7 +14,8 @@
       {
         "name": "next"
       }
-    ]
+    ],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",
@@ -25,6 +26,9 @@
     "app",
     "i18n",
     "e2e",
+    "lib",
+    "content",
+    "scripts/build-demo.mts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],

@@ -20,8 +20,8 @@
   },
   "status": {
     "uploaded": "Uploaded",
-    "extracting": "Reading",
-    "extracted": "Read",
+    "extracting": "Extracting",
+    "extracted": "Extracted",
     "in_review": "To review",
     "reviewed": "Reviewed",
     "validated": "Validated",
@@ -164,6 +164,128 @@
     "status": {
       "advance": "Next status",
       "live": "Status change"
+    }
+  },
+  "review": {
+    "metaTitle": "Review invoice (demo)",
+    "kicker": "Demo · fictitious sample data",
+    "title": "Review invoice",
+    "intro": "The original on the left, the extracted fields on the right. Every change is checked right away.",
+    "keyboardHint": "Enter moves to the next field, Ctrl + Enter checks.",
+    "viewLabel": "View",
+    "tabOriginal": "Original",
+    "tabFields": "Fields",
+    "original": {
+      "heading": "Original",
+      "canvas": "Original invoice, page {page} of {pages}",
+      "loading": "Loading the original.",
+      "failed": "The original could not be displayed.",
+      "open": "Open PDF in a new tab"
+    },
+    "flag": "Extracted with AI · please check",
+    "sections": {
+      "document": "Document",
+      "buyer": "Buyer",
+      "lines": "Lines",
+      "allowances": "Allowances",
+      "charges": "Charges",
+      "tax": "VAT exemption",
+      "totals": "Totals",
+      "master": "From your master data",
+      "legal": "Legal framework"
+    },
+    "fields": {
+      "documentType": "Document type",
+      "documentType380": "Invoice",
+      "documentType381": "Corrective invoice",
+      "number": "Invoice number",
+      "numberValue": "assigned at finalization",
+      "issueDate": "Invoice date",
+      "dueDate": "Due date",
+      "deliveryDate": "Delivery date",
+      "buyerReference": "Buyer reference",
+      "name": "Name",
+      "street": "Street and number",
+      "postalCode": "Postcode",
+      "city": "City",
+      "country": "Country (ISO code)",
+      "vatId": "VAT ID",
+      "email": "Email",
+      "line": "Line {n}",
+      "lineName": "Description",
+      "quantity": "Quantity",
+      "unitCode": "Unit",
+      "unitPrice": "Net unit price",
+      "vatRate": "VAT rate in %",
+      "category": "VAT category",
+      "allowance": "Allowance {n}",
+      "charge": "Charge {n}",
+      "reason": "Reason",
+      "amount": "Net amount",
+      "exemptionText": "Note on the invoice",
+      "seller": "Seller",
+      "sellerTaxId": "VAT ID or tax number",
+      "iban": "IBAN",
+      "einvoice": "E-invoice",
+      "archive": "Retention",
+      "einvoiceValue": "XRechnung and ZUGFeRD following EN 16931",
+      "archiveValue": "XML and PDF/A-3, immutable after finalization",
+      "transition": "Transition rules",
+      "transitionValue": "Paper and other formats only during the transition"
+    },
+    "units": {
+      "H87": "Piece (H87)",
+      "C62": "Unit (C62)",
+      "HUR": "Hour (HUR)",
+      "DAY": "Day (DAY)",
+      "MTK": "Square metre (MTK)",
+      "MTR": "Metre (MTR)",
+      "KGM": "Kilogram (KGM)",
+      "LTR": "Litre (LTR)"
+    },
+    "totals": {
+      "caption": "Totals: calculated and as printed on the original",
+      "item": "Item",
+      "computed": "Calculated",
+      "printed": "On the original",
+      "printedLabel": "{label} on the original",
+      "lineTotal": "Sum of lines",
+      "allowanceTotal": "Sum of allowances",
+      "chargeTotal": "Sum of charges",
+      "taxExclusive": "Total net",
+      "vatGroup": "VAT {category} {rate}",
+      "taxTotal": "VAT",
+      "taxInclusive": "Total gross",
+      "payable": "Amount due",
+      "unavailable": "Cannot be calculated while fields are missing."
+    },
+    "mismatch": {
+      "title": "Differs from the original",
+      "row": "{label}: the original says {printed}, the calculation gives {computed}.",
+      "hint": "Durchschlag never changes amounts on its own. Check the lines and the original; the e-invoice uses the calculated values."
+    },
+    "checks": {
+      "title": "Check result",
+      "none": "No errors found.",
+      "count": "{count, plural, one {# error found.} other {# errors found.}}",
+      "inputs": "{count, plural, one {# field cannot be read yet.} other {# fields cannot be read yet.}}",
+      "jump": "Go to field",
+      "run": "Check",
+      "shortcut": "Ctrl + Enter"
+    },
+    "problems": {
+      "required": "Please fill in.",
+      "number": "Please enter a number, for example 32,5.",
+      "rate": "Please enter the VAT rate as a number, for example 19.",
+      "amount": "Please enter an amount, for example 1.234,56.",
+      "invalid": "This value does not have the expected format."
+    },
+    "why": {
+      "label": "Why?",
+      "labelFor": "Why? {topic}",
+      "source": "Source",
+      "stand": "As of {date}",
+      "disclaimer": "General information, not legal or tax advice."
     }
   }
 }

@@ -1,0 +1,241 @@
+import { join } from 'node:path';
+
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+// Review screen with demo data (/demo/review/[id]): live checks, field <-> original link, "Warum?" notes,
+// keyboard flow, accessibility. Runs in the desktop and the mobile project.
+
+const THEMES = ['light', 'dark'] as const;
+const SCREENSHOT_DIR = join(import.meta.dirname, '..', '..', '..', 'docs', 'screenshots');
+
+async function open(page: Page, id = 'baeckerei', theme = 'light', locale = 'de'): Promise<void> {
+  await page.context().addCookies([
+    { name: 'theme', value: theme, domain: '127.0.0.1', path: '/' },
+    { name: 'locale', value: locale, domain: '127.0.0.1', path: '/' },
+  ]);
+  await page.goto(`/demo/review/${id}`);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const isMobile = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
+
+/** On the phone layout the original lives in its own tab. */
+async function showOriginal(page: Page): Promise<void> {
+  if (isMobile(page)) await page.getByRole('tab', { name: 'Original' }).click();
+}
+
+async function waitForPdf(page: Page): Promise<void> {
+  await expect(page.locator('[data-path]').first()).toBeAttached({ timeout: 30_000 });
+}
+
+async function seriousViolations(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  const serious = result.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  console.log(
+    `axe: ${String(result.passes.length)} rules passed, ${String(result.violations.length)} violations ` +
+      `(${String(serious.length)} serious/critical)` +
+      (result.violations.length
+        ? `: ${result.violations.map((v) => `${v.id} [${String(v.impact)}]`).join(', ')}`
+        : ''),
+  );
+  return serious.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    nodes: v.nodes.map((n) => n.target.join(' ')),
+  }));
+}
+
+test('is not indexed and unknown demos are a 404', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  const res = await page.goto('/demo/review/unbekannt');
+  expect(res?.status()).toBe(404);
+});
+
+test('the page never scrolls sideways, in either tab', async ({ page }) => {
+  // Three demos, each with its PDF drawn: slower than one page.
+  test.setTimeout(60_000);
+  for (const id of ['baeckerei', 'fliesen', 'grafikbuero']) {
+    await open(page, id);
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(await overflow(), id).toBeLessThanOrEqual(0);
+    await showOriginal(page);
+    await waitForPdf(page);
+    expect(await overflow(), id).toBeLessThanOrEqual(0);
+  }
+});
+
+test('changing a quantity updates the totals live', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('computed-lineTotal')).toHaveText('235,00 €');
+  await page.locator('#f-lines-1-quantity').fill('51');
+  await expect(page.getByTestId('computed-lineTotal')).toHaveText('236,20 €');
+  await expect(page.getByTestId('computed-payable')).toHaveText('257,58 €');
+});
+
+test('shows the one-cent difference to the original calmly, with both values', async ({ page }) => {
+  await open(page);
+  const note = page.getByTestId('mismatch');
+  await expect(note).toContainText(
+    'Gesamt brutto: Auf dem Original stehen 256,31 €, berechnet sind 256,30 €.',
+  );
+  // The printed amount stays as printed: we never "fix" it.
+  await expect(page.locator('#f-printed-taxInclusive')).toHaveValue('256,31');
+  await expect(page.getByTestId('check-summary')).toHaveText('Keine Fehler gefunden.');
+});
+
+test('a broken sum gets a red-pen BR-CO note, and "Zum Feld" focuses the field', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('#f-printed-taxInclusive').fill('999,00');
+  const finding = page.locator('li').filter({ hasText: 'BR-CO-15' });
+  await expect(finding).toBeVisible();
+  await expect(finding).toContainText('Der Gesamtbetrag mit USt (BT-112)');
+  await expect(page.locator('#f-printed-taxInclusive')).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#f-buyer-name').focus();
+  await finding.getByRole('button', { name: 'Zum Feld' }).click();
+  await expect(page.locator('#f-printed-taxInclusive')).toBeFocused();
+});
+
+test('a VAT id without country prefix gets BR-CO-09 on the field', async ({ page }) => {
+  await open(page);
+  await page.locator('#f-buyer-vatId').fill('987654328');
+  await expect(page.locator('#f-buyer-vatId-error')).toContainText('BR-CO-09');
+});
+
+test('"Warum?" opens a note with norm, official source, Stand and disclaimer', async ({ page }) => {
+  await open(page);
+  const why = page.getByRole('button', { name: 'Warum? Rechnungsdatum' });
+  await expect(why).toHaveAttribute('aria-expanded', 'false');
+  await why.click();
+  await expect(why).toHaveAttribute('aria-expanded', 'true');
+  const note = page.locator('[data-note="issue-date"]');
+  await expect(note).toContainText('Ausstellungsdatum');
+  await expect(note).toContainText('Stand: 15.12.2026');
+  await expect(note).toContainText('Allgemeine Information, keine Rechts- oder Steuerberatung.');
+  const link = note.getByRole('link', { name: '§ 14 Abs. 4 Satz 1 Nr. 3 UStG' });
+  await expect(link).toHaveAttribute(
+    'href',
+    'https://www.gesetze-im-internet.de/ustg_1980/__14.html',
+  );
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+});
+
+test('the reverse-charge demo explains the required wording', async ({ page }) => {
+  await open(page, 'fliesen');
+  await page.getByRole('button', { name: 'Warum? Hinweis auf der Rechnung' }).click();
+  await expect(page.locator('[data-note="reverse-charge"]')).toContainText(
+    '„Steuerschuldnerschaft des Leistungsempfängers“',
+  );
+});
+
+test('low-confidence fields carry the marker label', async ({ page }) => {
+  await open(page);
+  const field = page.locator('#f-lines-1-quantity');
+  await expect(field).toHaveAccessibleDescription('KI-gestützt erkannt · bitte prüfen');
+  await expect(page.getByText('KI-gestützt erkannt · bitte prüfen')).toHaveCount(3);
+});
+
+test('focusing a field marks its place on the original; clicking the original focuses the field', async ({
+  page,
+}) => {
+  test.skip(isMobile(page), 'side by side only on desktop');
+  await open(page);
+  await waitForPdf(page);
+  await page.locator('#f-lines-1-quantity').focus();
+  await expect(page.locator('[data-path="lines[1].quantity"]')).toHaveAttribute('data-active', '');
+  await page.locator('[data-path="buyer.vatId"]').click();
+  await expect(page.locator('#f-buyer-vatId')).toBeFocused();
+});
+
+test('mobile: tabs switch between original and fields', async ({ page }) => {
+  test.skip(!isMobile(page), 'tabs only on narrow screens');
+  await open(page);
+  await expect(page.getByRole('tab', { name: 'Felder' })).toHaveAttribute('aria-selected', 'true');
+  await showOriginal(page);
+  await waitForPdf(page);
+  await expect(page.getByRole('img', { name: /Original-Rechnung, Seite 1 von 1/ })).toBeVisible();
+  await page.locator('[data-path="buyer.vatId"]').click();
+  await expect(page.getByRole('tab', { name: 'Felder' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#f-buyer-vatId')).toBeFocused();
+});
+
+test('keyboard: Enter moves to the next field, Ctrl+Enter checks', async ({ page }) => {
+  await open(page);
+  await page.locator('#f-buyer-postalCode').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#f-buyer-city')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#f-buyer-country')).toBeFocused();
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByRole('heading', { name: 'Prüfergebnis' })).toBeFocused();
+  await expect(page.getByRole('status')).toHaveText('Keine Fehler gefunden.');
+});
+
+test('PDF.js and its worker come from our own origin', async ({ page }) => {
+  const external: string[] = [];
+  const worker: string[] = [];
+  page.on('request', (req) => {
+    const url = new URL(req.url());
+    if (url.hostname !== '127.0.0.1') external.push(req.url());
+    if (url.pathname.includes('pdf.worker')) worker.push(url.pathname);
+  });
+  await open(page);
+  await showOriginal(page);
+  await waitForPdf(page);
+  expect(external).toEqual([]);
+  expect(worker).toEqual(['/pdfjs/pdf.worker.min.mjs']);
+});
+
+for (const theme of THEMES) {
+  test(`passes axe (${theme})`, async ({ page }) => {
+    await open(page, 'baeckerei', theme);
+    await showOriginal(page);
+    await waitForPdf(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test(`passes axe with errors and an open note (${theme})`, async ({ page }) => {
+    await open(page, 'fliesen', theme);
+    await page.locator('#f-buyer-vatId').fill('');
+    await page.getByRole('button', { name: 'Warum? USt-IdNr.', exact: true }).click();
+    await expect(page.locator('li').filter({ hasText: 'BR-AE-02' })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}
+
+test.describe('screenshots', () => {
+  test.skip(
+    !process.env['UPDATE_SCREENSHOTS'],
+    'set UPDATE_SCREENSHOTS=1 to refresh docs/screenshots',
+  );
+
+  for (const theme of THEMES) {
+    test(`review ${theme}`, async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page, 'baeckerei', theme);
+      // Desktop: show the marker link on the original by focusing a low-confidence field. Mobile shows the
+      // fields tab, where the original is not drawn until its tab opens.
+      if (!isMobile(page)) {
+        await waitForPdf(page);
+        await page.locator('#f-lines-1-quantity').focus();
+      }
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+      });
+      await page.screenshot({
+        path: join(SCREENSHOT_DIR, `review-${theme}-${info.project.name}.jpg`),
+        type: 'jpeg',
+        quality: 85,
+        animations: 'disabled',
+      });
+    });
+  }
+});

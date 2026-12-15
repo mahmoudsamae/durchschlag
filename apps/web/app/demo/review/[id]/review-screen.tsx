@@ -1,0 +1,911 @@
+'use client';
+
+import {
+  type Cents,
+  formatCents,
+  formatCentsDe,
+  VAT_CATEGORIES,
+  VAT_CATEGORY_CODES,
+  type VatCategoryCode,
+} from '@durchschlag/core';
+import {
+  Badge,
+  Button,
+  Field,
+  Icon,
+  MarginNote,
+  NumberInput,
+  Select,
+  Sheet,
+  TextInput,
+} from '@durchschlag/ui';
+import dynamic from 'next/dynamic';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+
+import type { LegalNoteId } from '../../../../content/legal-notes';
+import { locateFields } from '../../../../lib/review/anchors';
+import type { DemoCase } from '../../../../lib/review/demo';
+import type { Box, TextItem } from '../../../../lib/review/locate';
+import {
+  type AdjustmentForm,
+  confidences,
+  type Evaluation,
+  evaluate,
+  fieldId,
+  formFromDemo,
+  type LineForm,
+  LOW_CONFIDENCE,
+  type PrintedKey,
+  type ReviewForm,
+} from '../../../../lib/review/model';
+import styles from './review.module.css';
+import { InfoRow, useWhy } from './why-note';
+
+// Only this route loads the viewer, and only in the browser: PDF.js stays out of every other page's bundle.
+const PdfViewer = dynamic(() => import('./pdf-viewer'), { ssr: false });
+
+const UNIT_CODES = ['H87', 'C62', 'HUR', 'DAY', 'MTK', 'MTR', 'KGM', 'LTR'] as const;
+/** Checks run this long after the last keystroke. */
+const DEBOUNCE_MS = 200;
+
+const NARROW = '(max-width: 63.99rem)';
+const subscribeNarrow = (cb: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener('change', cb);
+  return () => {
+    mq.removeEventListener('change', cb);
+  };
+};
+const useNarrow = (): boolean =>
+  useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+
+interface ReviewFieldProps {
+  readonly path: string;
+  readonly label: string;
+  readonly flag: string | undefined;
+  readonly error: ReactNode;
+  readonly why?: LegalNoteId | undefined;
+  readonly children: ReactNode;
+}
+
+/** A form field with marker flag, red-pen error and an optional "Warum?" note. */
+function ReviewField({ path, label, flag, error, why, children }: ReviewFieldProps) {
+  const w = useWhy(why ?? 'issue-date', label);
+  return (
+    <Field
+      id={fieldId(path)}
+      label={label}
+      flag={flag}
+      error={error}
+      action={why ? w.button : undefined}
+      help={why ? w.note : undefined}
+    >
+      {children}
+    </Field>
+  );
+}
+
+export function ReviewScreen({
+  demo,
+  preferences,
+}: {
+  readonly demo: DemoCase;
+  readonly preferences: ReactNode;
+}) {
+  const t = useTranslations('review');
+  const tStatus = useTranslations('status');
+  const locale = useLocale() === 'en' ? 'en' : 'de';
+  const [form, setForm] = useState<ReviewForm>(() => formFromDemo(demo));
+  const [result, setResult] = useState<Evaluation>(() => evaluate(formFromDemo(demo), demo));
+  const [active, setActive] = useState<string>();
+  const [boxes, setBoxes] = useState<Record<string, Box>>({});
+  const [tab, setTab] = useState<'original' | 'fields'>('fields');
+  const [announcement, setAnnouncement] = useState('');
+  const narrow = useNarrow();
+  const summaryHeading = useRef<HTMLHeadingElement>(null);
+  const tabsId = useId();
+
+  // Live checks: debounced on every change.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setResult(evaluate(form, demo));
+    }, DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [form, demo]);
+
+  const flaggedPaths = useMemo(
+    () =>
+      new Set(
+        Object.entries(confidences(demo))
+          .filter(([, c]) => c < LOW_CONFIDENCE)
+          .map(([p]) => p),
+      ),
+    [demo],
+  );
+  const flag = (path: string): string | undefined =>
+    flaggedPaths.has(path) ? t('flag') : undefined;
+
+  const money = (c: Cents): string =>
+    locale === 'de' ? formatCentsDe(c) : `${formatCents(c)} EUR`;
+
+  const problemAt = new Map(result.problems.map((p) => [p.path, p.problem]));
+  const findingAt = new Map<string, Evaluation['findings'][number]>();
+  for (const f of result.findings) {
+    if (f.target !== undefined && !findingAt.has(f.target)) findingAt.set(f.target, f);
+  }
+  const errorFor = (path: string): ReactNode => {
+    const problem = problemAt.get(path);
+    if (problem) return t(`problems.${problem}`);
+    const finding = findingAt.get(path);
+    if (!finding) return undefined;
+    return (
+      <>
+        <span className={styles['ruleRef']}>{finding.ruleId}</span> {finding.message[locale]}
+      </>
+    );
+  };
+
+  const goTo = useCallback(
+    (path: string) => {
+      setActive(path);
+      if (narrow) setTab('fields');
+      // After a tab switch the field is rendered only in the next frame.
+      requestAnimationFrame(() => {
+        const el = document.getElementById(fieldId(path));
+        el?.scrollIntoView({ block: 'center' });
+        el?.focus({ preventScroll: true });
+      });
+    },
+    [narrow],
+  );
+
+  const runCheck = (): void => {
+    const now = evaluate(form, demo);
+    setResult(now);
+    const parts = [
+      now.findings.length === 0
+        ? t('checks.none')
+        : t('checks.count', { count: now.findings.length }),
+      ...(now.problems.length > 0 ? [t('checks.inputs', { count: now.problems.length })] : []),
+    ];
+    setAnnouncement(parts.join(' '));
+    summaryHeading.current?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLFormElement>): void => {
+    if (e.key !== 'Enter') return;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      runCheck();
+      return;
+    }
+    // Enter moves on, like a paper form; it never submits half a review.
+    if (!(e.target instanceof HTMLInputElement)) return;
+    e.preventDefault();
+    const controls = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-field]')];
+    controls[controls.indexOf(e.target) + 1]?.focus();
+  };
+
+  const onText = useCallback(
+    (pages: TextItem[][]) => {
+      setBoxes(locateFields(pages, demo));
+    },
+    [demo],
+  );
+
+  // ----- setters
+  const set = <K extends keyof ReviewForm>(key: K, value: ReviewForm[K]): void => {
+    setForm((f) => ({ ...f, [key]: value }));
+  };
+  const setBuyer = (key: keyof ReviewForm['buyer'], value: string): void => {
+    setForm((f) => ({ ...f, buyer: { ...f.buyer, [key]: value } }));
+  };
+  const setLine = <K extends keyof LineForm>(i: number, key: K, value: LineForm[K]): void => {
+    setForm((f) => ({
+      ...f,
+      lines: f.lines.map((l, k) => (k === i ? { ...l, [key]: value } : l)),
+    }));
+  };
+  const setAdjustment = <K extends keyof AdjustmentForm>(
+    list: 'allowances' | 'charges',
+    i: number,
+    key: K,
+    value: AdjustmentForm[K],
+  ): void => {
+    setForm((f) => ({
+      ...f,
+      [list]: f[list].map((a, k) => (k === i ? { ...a, [key]: value } : a)),
+    }));
+  };
+  const setPrinted = (key: PrintedKey, value: Cents | null): void => {
+    setForm((f) => ({ ...f, printed: { ...f.printed, [key]: value } }));
+  };
+
+  /** Props every editable control gets: DOM marker for Enter-to-next and the PDF link on focus. */
+  const control = (path: string) => ({
+    'data-field': '',
+    onFocus: () => {
+      setActive(path);
+    },
+  });
+
+  const text = (
+    path: string,
+    label: string,
+    value: string,
+    onChange: (v: string) => void,
+    options: {
+      type?: 'text' | 'date' | 'email';
+      inputMode?: 'decimal' | 'text';
+      why?: LegalNoteId | undefined;
+      autoComplete?: string;
+    } = {},
+  ) => (
+    <ReviewField
+      path={path}
+      label={label}
+      flag={flag(path)}
+      error={errorFor(path)}
+      why={options.why}
+    >
+      <TextInput
+        type={options.type ?? 'text'}
+        inputMode={options.inputMode}
+        autoComplete={options.autoComplete ?? 'off'}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+        }}
+        {...control(path)}
+      />
+    </ReviewField>
+  );
+
+  const categorySelect = (
+    path: string,
+    value: VatCategoryCode,
+    onChange: (v: VatCategoryCode) => void,
+    why?: LegalNoteId,
+  ) => (
+    <ReviewField
+      path={path}
+      label={t('fields.category')}
+      flag={flag(path)}
+      error={errorFor(path)}
+      why={why}
+    >
+      <Select
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value as VatCategoryCode);
+        }}
+        {...control(path)}
+      >
+        {VAT_CATEGORY_CODES.map((code) => (
+          <option key={code} value={code}>
+            {code} – {VAT_CATEGORIES[code].name[locale]}
+          </option>
+        ))}
+      </Select>
+    </ReviewField>
+  );
+
+  const adjustments = (list: 'allowances' | 'charges') =>
+    form[list].length === 0 ? null : (
+      <fieldset className={styles['section']}>
+        <legend className={styles['sectionTitle']}>{t(`sections.${list}`)}</legend>
+        {form[list].map((a, i) => {
+          const at = `${list}[${String(i)}]`;
+          return (
+            <fieldset key={at} className={styles['item']}>
+              <legend className={styles['itemTitle']}>
+                {t(list === 'allowances' ? 'fields.allowance' : 'fields.charge', { n: i + 1 })}
+              </legend>
+              <div className={styles['grid']}>
+                <div className={styles['wide']}>
+                  {text(`${at}.reason`, t('fields.reason'), a.reason, (v) => {
+                    setAdjustment(list, i, 'reason', v);
+                  })}
+                </div>
+                <ReviewField
+                  path={`${at}.amount`}
+                  label={t('fields.amount')}
+                  flag={flag(`${at}.amount`)}
+                  error={errorFor(`${at}.amount`)}
+                >
+                  <NumberInput
+                    value={a.amount}
+                    suffix="€"
+                    onValueChange={(v) => {
+                      setAdjustment(list, i, 'amount', v);
+                    }}
+                    {...control(`${at}.amount`)}
+                  />
+                </ReviewField>
+                {text(
+                  `${at}.vatRate`,
+                  t('fields.vatRate'),
+                  a.vatRate,
+                  (v) => {
+                    setAdjustment(list, i, 'vatRate', v);
+                  },
+                  { inputMode: 'decimal' },
+                )}
+                {categorySelect(`${at}.category`, a.category, (v) => {
+                  setAdjustment(list, i, 'category', v);
+                })}
+              </div>
+            </fieldset>
+          );
+        })}
+      </fieldset>
+    );
+
+  const totals = result.totals;
+  const totalRows: {
+    key: string;
+    label: string;
+    computed: Cents | undefined;
+    printed?: PrintedKey;
+  }[] = [
+    {
+      key: 'lineTotal',
+      label: t('totals.lineTotal'),
+      computed: totals?.lineTotal,
+      printed: 'lineTotal',
+    },
+    ...(form.allowances.length > 0
+      ? [
+          {
+            key: 'allowanceTotal',
+            label: t('totals.allowanceTotal'),
+            computed: totals?.allowanceTotal,
+          },
+        ]
+      : []),
+    ...(form.charges.length > 0
+      ? [{ key: 'chargeTotal', label: t('totals.chargeTotal'), computed: totals?.chargeTotal }]
+      : []),
+    {
+      key: 'taxExclusive',
+      label: t('totals.taxExclusive'),
+      computed: totals?.taxExclusive,
+      printed: 'taxExclusive',
+    },
+    ...(totals?.vat ?? []).map((b, i) => ({
+      key: `vat-${String(i)}`,
+      label: t('totals.vatGroup', {
+        category: b.category,
+        rate: b.rate === undefined ? '' : `${b.rate.replace('.', ',')} %`,
+      }),
+      computed: b.tax,
+    })),
+    {
+      key: 'taxTotal',
+      label: t('totals.taxTotal'),
+      computed: totals?.taxTotal,
+      printed: 'taxTotal',
+    },
+    {
+      key: 'taxInclusive',
+      label: t('totals.taxInclusive'),
+      computed: totals?.taxInclusive,
+      printed: 'taxInclusive',
+    },
+    { key: 'payable', label: t('totals.payable'), computed: totals?.payable, printed: 'payable' },
+  ];
+  const labelOf = (key: PrintedKey): string => t(`totals.${key}`);
+
+  const exemption = demo.exemptions[0];
+  const fieldsVisible = !narrow || tab === 'fields';
+  const originalVisible = !narrow || tab === 'original';
+
+  const originalPane = (
+    <section
+      id={`${tabsId}-original`}
+      className={styles['originalPane']}
+      aria-labelledby={`${tabsId}-original-title`}
+      hidden={!originalVisible}
+      {...(narrow ? { role: 'tabpanel' } : {})}
+    >
+      <div className={styles['paneHead']}>
+        <h2 id={`${tabsId}-original-title`} className={styles['paneTitle']}>
+          {t('original.heading')}
+        </h2>
+        <a className={styles['paneLink']} href={demo.pdf} target="_blank" rel="noopener noreferrer">
+          <Icon name="document" size="sm" />
+          {t('original.open')}
+        </a>
+      </div>
+      <PdfViewer
+        url={demo.pdf}
+        boxes={boxes}
+        active={active}
+        flagged={flaggedPaths}
+        onText={onText}
+        onPick={goTo}
+        labels={{
+          canvas: (page, pages) => t('original.canvas', { page, pages }),
+          loading: t('original.loading'),
+          failed: t('original.failed'),
+        }}
+      />
+    </section>
+  );
+
+  return (
+    <main id="main" className={styles['page']}>
+      <header className={styles['masthead']}>
+        <div className={styles['mastheadTop']}>
+          <p className={styles['kicker']}>{t('kicker')}</p>
+          {preferences}
+        </div>
+        <div className={styles['titleRow']}>
+          <h1 className={styles['title']}>{t('title')}</h1>
+          <Badge state="in_review" label={tStatus('in_review')} />
+        </div>
+        <p className={styles['intro']}>{t('intro')}</p>
+        <p className={styles['hint']}>{t('keyboardHint')}</p>
+      </header>
+
+      {narrow ? (
+        <div role="tablist" aria-label={t('viewLabel')} className={styles['tabs']}>
+          {(['original', 'fields'] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              id={`${tabsId}-tab-${name}`}
+              aria-selected={tab === name}
+              aria-controls={`${tabsId}-${name}`}
+              tabIndex={tab === name ? 0 : -1}
+              className={styles['tab']}
+              onClick={() => {
+                setTab(name);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                  const next = name === 'original' ? 'fields' : 'original';
+                  setTab(next);
+                  document.getElementById(`${tabsId}-tab-${next}`)?.focus();
+                }
+              }}
+            >
+              {t(name === 'original' ? 'tabOriginal' : 'tabFields')}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className={styles['split']}>
+        {originalPane}
+
+        <section
+          id={`${tabsId}-fields`}
+          className={styles['fieldsPane']}
+          aria-label={t('tabFields')}
+          hidden={!fieldsVisible}
+          {...(narrow ? { role: 'tabpanel', 'aria-labelledby': `${tabsId}-tab-fields` } : {})}
+        >
+          <form
+            noValidate
+            className={styles['form']}
+            onKeyDown={onKeyDown}
+            onSubmit={(e) => {
+              e.preventDefault();
+              runCheck();
+            }}
+          >
+            <Sheet
+              as="section"
+              padding="md"
+              className={styles['summary']}
+              aria-labelledby={`${tabsId}-summary`}
+            >
+              <div className={styles['summaryHead']}>
+                <h2
+                  id={`${tabsId}-summary`}
+                  ref={summaryHeading}
+                  tabIndex={-1}
+                  className={styles['sectionTitle']}
+                >
+                  {t('checks.title')}
+                </h2>
+                <Button type="submit" size="sm" icon={<Icon name="check" size="sm" />}>
+                  {t('checks.run')} <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
+                </Button>
+              </div>
+              <p className={styles['summaryLine']} data-testid="check-summary">
+                {result.findings.length === 0
+                  ? t('checks.none')
+                  : t('checks.count', { count: result.findings.length })}
+                {result.problems.length > 0
+                  ? ` ${t('checks.inputs', { count: result.problems.length })}`
+                  : ''}
+              </p>
+              {result.findings.length > 0 ? (
+                <ul className={styles['findings']}>
+                  {result.findings.map((f, i) => (
+                    <li key={`${f.ruleId}-${String(i)}`}>
+                      <MarginNote reference={f.ruleId}>
+                        {f.message[locale]}{' '}
+                        {f.target !== undefined ? (
+                          <button
+                            type="button"
+                            className={styles['jump']}
+                            onClick={() => {
+                              if (f.target !== undefined) goTo(f.target);
+                            }}
+                          >
+                            {t('checks.jump')}
+                          </button>
+                        ) : null}
+                      </MarginNote>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p role="status" className={styles['visuallyHidden']}>
+                {announcement}
+              </p>
+            </Sheet>
+
+            <fieldset className={styles['section']}>
+              <legend className={styles['sectionTitle']}>{t('sections.document')}</legend>
+              <div className={styles['grid']}>
+                <ReviewField
+                  path="documentType"
+                  label={t('fields.documentType')}
+                  flag={flag('documentType')}
+                  error={errorFor('documentType')}
+                  why="correction"
+                >
+                  <Select
+                    value={form.documentType}
+                    onChange={(e) => {
+                      set('documentType', e.target.value === '381' ? '381' : '380');
+                    }}
+                    {...control('documentType')}
+                  >
+                    <option value="380">{t('fields.documentType380')}</option>
+                    <option value="381">{t('fields.documentType381')}</option>
+                  </Select>
+                </ReviewField>
+                {text(
+                  'issueDate',
+                  t('fields.issueDate'),
+                  form.issueDate,
+                  (v) => {
+                    set('issueDate', v);
+                  },
+                  { type: 'date', why: 'issue-date' },
+                )}
+                {text(
+                  'deliveryDate',
+                  t('fields.deliveryDate'),
+                  form.deliveryDate,
+                  (v) => {
+                    set('deliveryDate', v);
+                  },
+                  { type: 'date', why: 'delivery-date' },
+                )}
+                {text(
+                  'dueDate',
+                  t('fields.dueDate'),
+                  form.dueDate,
+                  (v) => {
+                    set('dueDate', v);
+                  },
+                  { type: 'date' },
+                )}
+                <div className={styles['wide']}>
+                  {text('buyerReference', t('fields.buyerReference'), form.buyerReference, (v) => {
+                    set('buyerReference', v);
+                  })}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className={styles['section']}>
+              <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
+              <div className={styles['grid']}>
+                <div className={styles['wide']}>
+                  {text(
+                    'buyer.name',
+                    t('fields.name'),
+                    form.buyer.name,
+                    (v) => {
+                      setBuyer('name', v);
+                    },
+                    { autoComplete: 'organization' },
+                  )}
+                </div>
+                <div className={styles['wide']}>
+                  {text('buyer.street', t('fields.street'), form.buyer.street, (v) => {
+                    setBuyer('street', v);
+                  })}
+                </div>
+                {text('buyer.postalCode', t('fields.postalCode'), form.buyer.postalCode, (v) => {
+                  setBuyer('postalCode', v);
+                })}
+                {text('buyer.city', t('fields.city'), form.buyer.city, (v) => {
+                  setBuyer('city', v);
+                })}
+                {text('buyer.country', t('fields.country'), form.buyer.country, (v) => {
+                  setBuyer('country', v.toUpperCase());
+                })}
+                {text(
+                  'buyer.vatId',
+                  t('fields.vatId'),
+                  form.buyer.vatId,
+                  (v) => {
+                    setBuyer('vatId', v);
+                  },
+                  { why: 'buyer-vat-id' },
+                )}
+                <div className={styles['wide']}>
+                  {text(
+                    'buyer.email',
+                    t('fields.email'),
+                    form.buyer.email,
+                    (v) => {
+                      setBuyer('email', v);
+                    },
+                    { type: 'email' },
+                  )}
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className={styles['section']}>
+              <legend className={styles['sectionTitle']}>{t('sections.lines')}</legend>
+              {form.lines.map((l, i) => {
+                const at = `lines[${String(i)}]`;
+                const units: readonly string[] = UNIT_CODES.includes(
+                  l.unitCode as (typeof UNIT_CODES)[number],
+                )
+                  ? UNIT_CODES
+                  : [...UNIT_CODES, l.unitCode];
+                return (
+                  <fieldset key={at} className={styles['item']}>
+                    <legend className={styles['itemTitle']}>
+                      {t('fields.line', { n: i + 1 })}
+                    </legend>
+                    <div className={styles['grid']}>
+                      <div className={styles['wide']}>
+                        {text(`${at}.name`, t('fields.lineName'), l.name, (v) => {
+                          setLine(i, 'name', v);
+                        })}
+                      </div>
+                      {text(
+                        `${at}.quantity`,
+                        t('fields.quantity'),
+                        l.quantity,
+                        (v) => {
+                          setLine(i, 'quantity', v);
+                        },
+                        { inputMode: 'decimal' },
+                      )}
+                      <ReviewField
+                        path={`${at}.unitCode`}
+                        label={t('fields.unitCode')}
+                        flag={flag(`${at}.unitCode`)}
+                        error={errorFor(`${at}.unitCode`)}
+                      >
+                        <Select
+                          value={l.unitCode}
+                          onChange={(e) => {
+                            setLine(i, 'unitCode', e.target.value);
+                          }}
+                          {...control(`${at}.unitCode`)}
+                        >
+                          {units.map((code) => (
+                            <option key={code} value={code}>
+                              {(UNIT_CODES as readonly string[]).includes(code)
+                                ? t(`units.${code as (typeof UNIT_CODES)[number]}`)
+                                : code}
+                            </option>
+                          ))}
+                        </Select>
+                      </ReviewField>
+                      {text(
+                        `${at}.unitPrice`,
+                        t('fields.unitPrice'),
+                        l.unitPrice,
+                        (v) => {
+                          setLine(i, 'unitPrice', v);
+                        },
+                        { inputMode: 'decimal' },
+                      )}
+                      {text(
+                        `${at}.vatRate`,
+                        t('fields.vatRate'),
+                        l.vatRate,
+                        (v) => {
+                          setLine(i, 'vatRate', v);
+                        },
+                        { inputMode: 'decimal', why: i === 0 ? 'vat-rate' : undefined },
+                      )}
+                      <div className={styles['wide']}>
+                        {categorySelect(
+                          `${at}.category`,
+                          l.category,
+                          (v) => {
+                            setLine(i, 'category', v);
+                          },
+                          i === 0 && demo.regime === 'reverse-charge'
+                            ? 'reverse-charge'
+                            : undefined,
+                        )}
+                      </div>
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </fieldset>
+
+            {adjustments('allowances')}
+            {adjustments('charges')}
+
+            {exemption ? (
+              <fieldset className={styles['section']}>
+                <legend className={styles['sectionTitle']}>{t('sections.tax')}</legend>
+                {text(
+                  'exemptionText',
+                  t('fields.exemptionText'),
+                  form.exemptionText,
+                  (v) => {
+                    set('exemptionText', v);
+                  },
+                  {
+                    why: demo.regime === 'kleinunternehmer' ? 'kleinunternehmer' : 'reverse-charge',
+                  },
+                )}
+              </fieldset>
+            ) : null}
+
+            <section className={styles['section']} aria-labelledby={`${tabsId}-totals`}>
+              <h2 id={`${tabsId}-totals`} className={styles['sectionTitle']}>
+                {t('sections.totals')}
+              </h2>
+              {totals === undefined ? (
+                <p className={styles['hint']}>{t('totals.unavailable')}</p>
+              ) : null}
+              <table className={styles['totals']}>
+                <caption className={styles['visuallyHidden']}>{t('totals.caption')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('totals.item')}</th>
+                    <th scope="col" className={styles['num']}>
+                      {t('totals.computed')}
+                    </th>
+                    <th scope="col" className={styles['num']}>
+                      {t('totals.printed')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {totalRows.map((row) => {
+                    const path = row.printed ? `printed.${row.printed}` : undefined;
+                    const error = path ? errorFor(path) : undefined;
+                    const errorId = path ? `${fieldId(path)}-error` : undefined;
+                    return [
+                      <tr key={row.key} data-total={row.key}>
+                        <th scope="row">{row.label}</th>
+                        <td className={styles['num']} data-testid={`computed-${row.key}`}>
+                          {row.computed === undefined ? '–' : money(row.computed)}
+                        </td>
+                        <td className={styles['num']}>
+                          {row.printed && path ? (
+                            <NumberInput
+                              id={fieldId(path)}
+                              aria-label={t('totals.printedLabel', { label: row.label })}
+                              value={form.printed[row.printed]}
+                              suffix="€"
+                              onValueChange={(v) => {
+                                if (row.printed) setPrinted(row.printed, v);
+                              }}
+                              {...(error
+                                ? { 'aria-invalid': true, 'aria-describedby': errorId }
+                                : {})}
+                              {...control(path)}
+                            />
+                          ) : null}
+                        </td>
+                      </tr>,
+                      error ? (
+                        <tr key={`${row.key}-error`}>
+                          <td colSpan={3}>
+                            <MarginNote id={errorId}>{error}</MarginNote>
+                          </td>
+                        </tr>
+                      ) : null,
+                    ];
+                  })}
+                </tbody>
+              </table>
+              {result.mismatches.length > 0 ? (
+                <div className={styles['mismatch']} role="note" data-testid="mismatch">
+                  <p className={styles['mismatchTitle']}>
+                    <Icon name="info" size="sm" />
+                    {t('mismatch.title')}
+                  </p>
+                  <ul>
+                    {result.mismatches.map((m) => (
+                      <li key={m.key}>
+                        {t('mismatch.row', {
+                          label: labelOf(m.key),
+                          printed: money(m.printed),
+                          computed: money(m.computed),
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                  <p>{t('mismatch.hint')}</p>
+                </div>
+              ) : null}
+            </section>
+
+            <section className={styles['section']} aria-labelledby={`${tabsId}-master`}>
+              <h2 id={`${tabsId}-master`} className={styles['sectionTitle']}>
+                {t('sections.master')}
+              </h2>
+              <dl className={styles['info']}>
+                <InfoRow term={t('fields.number')} why="invoice-number">
+                  {t('fields.numberValue')}
+                </InfoRow>
+                <InfoRow id={fieldId('seller')} term={t('fields.seller')}>
+                  {demo.master.seller.name}
+                </InfoRow>
+                <InfoRow term={t('fields.sellerTaxId')} why="seller-tax-id">
+                  <span className={styles['mono']}>
+                    {demo.master.seller.vatId ?? demo.master.seller.taxRegistrationId ?? '–'}
+                  </span>
+                </InfoRow>
+                <InfoRow term={t('fields.iban')}>
+                  <span className={styles['mono']}>
+                    {demo.master.payment.iban.replace(/(.{4})(?=.)/g, '$1 ')}
+                  </span>
+                </InfoRow>
+              </dl>
+            </section>
+
+            <section className={styles['section']} aria-labelledby={`${tabsId}-legal`}>
+              <h2 id={`${tabsId}-legal`} className={styles['sectionTitle']}>
+                {t('sections.legal')}
+              </h2>
+              <dl className={styles['info']}>
+                <InfoRow term={t('fields.einvoice')} why="einvoice-obligation">
+                  {t('fields.einvoiceValue')}
+                </InfoRow>
+                <InfoRow term={t('fields.transition')} why="einvoice-transition">
+                  {t('fields.transitionValue')}
+                </InfoRow>
+                <InfoRow term={t('fields.archive')} why="retention">
+                  {t('fields.archiveValue')}
+                </InfoRow>
+              </dl>
+            </section>
+          </form>
+        </section>
+      </div>
+    </main>
+  );
+}

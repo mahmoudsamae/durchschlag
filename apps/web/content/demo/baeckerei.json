@@ -1,0 +1,171 @@
+{
+  "id": "baeckerei",
+  "fixture": "spike-mixed-vat",
+  "regime": "standard",
+  "pdf": "/demo/baeckerei.pdf",
+  "master": {
+    "seller": {
+      "name": "Bäckerei Muster GmbH",
+      "address": {
+        "street": "Musterstraße 1",
+        "postalCode": "93047",
+        "city": "Regensburg",
+        "country": "DE"
+      },
+      "vatId": "DE123456788",
+      "email": "rechnung@baeckerei-muster.example"
+    },
+    "payment": {
+      "meansCode": "58",
+      "iban": "DE89370400440532013000",
+      "bic": "COBADEFFXXX",
+      "remittanceInfo": "RE-2026-0001",
+      "paymentTerms": "Zahlbar bis 28.12.2026 ohne Abzug."
+    }
+  },
+  "exemptions": [],
+  "printed": {
+    "lineTotal": "235.00",
+    "taxExclusive": "230.00",
+    "taxTotal": "26.31",
+    "taxInclusive": "256.31",
+    "payable": "256.31"
+  },
+  "extraction": {
+    "documentType": {
+      "value": "380",
+      "confidence": 0.912
+    },
+    "buyer": {
+      "name": {
+        "value": "Café Beispiel GmbH",
+        "confidence": 0.958
+      },
+      "street": {
+        "value": "Beispielweg 2",
+        "confidence": 0.9
+      },
+      "postalCode": {
+        "value": "93049",
+        "confidence": 0.953
+      },
+      "city": {
+        "value": "Regensburg",
+        "confidence": 0.949
+      },
+      "country": {
+        "value": "DE",
+        "confidence": 0.959
+      },
+      "vatId": {
+        "value": "DE987654328",
+        "confidence": 0.55
+      },
+      "email": {
+        "value": "einkauf@cafe-beispiel.example",
+        "confidence": 0.924
+      }
+    },
+    "issueDate": {
+      "value": "2026-12-14",
+      "confidence": 0.932
+    },
+    "dueDate": {
+      "value": "2026-12-28",
+      "confidence": 0.925
+    },
+    "deliveryDate": {
+      "value": "2026-12-12",
+      "confidence": 0.71
+    },
+    "buyerReference": {
+      "value": "CAFE-BEISPIEL-EK-01",
+      "confidence": 0.967
+    },
+    "lines": [
+      {
+        "name": {
+          "value": "Roggenbrot 1 kg",
+          "confidence": 0.945
+        },
+        "quantity": {
+          "value": "20",
+          "confidence": 0.981
+        },
+        "unitCode": {
+          "value": "H87",
+          "confidence": 0.912
+        },
+        "unitPrice": {
+          "value": "4.50",
+          "confidence": 0.955
+        },
+        "vatRate": {
+          "value": "7",
+          "confidence": 0.975
+        }
+      },
+      {
+        "name": {
+          "value": "Buttercroissant",
+          "confidence": 0.968
+        },
+        "quantity": {
+          "value": "50",
+          "confidence": 0.62
+        },
+        "unitCode": {
+          "value": "H87",
+          "confidence": 0.972
+        },
+        "unitPrice": {
+          "value": "1.20",
+          "confidence": 0.946
+        },
+        "vatRate": {
+          "value": "7",
+          "confidence": 0.926
+        }
+      },
+      {
+        "name": {
+          "value": "Lieferpauschale Frühzustellung",
+          "confidence": 0.901
+        },
+        "quantity": {
+          "value": "1",
+          "confidence": 0.921
+        },
+        "unitCode": {
+          "value": "C62",
+          "confidence": 0.942
+        },
+        "unitPrice": {
+          "value": "85",
+          "confidence": 0.944
+        },
+        "vatRate": {
+          "value": "19",
+          "confidence": 0.974
+        }
+      }
+    ],
+    "allowances": [
+      {
+        "reason": {
+          "value": "Mengenrabatt",
+          "confidence": 0.977
+        },
+        "amount": {
+          "value": "5.00",
+          "confidence": 0.922
+        },
+        "vatRate": {
+          "value": "7",
+          "confidence": 0.913
+        }
+      }
+    ],
+    "charges": []
+  }
+}

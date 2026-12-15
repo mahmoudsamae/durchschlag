@@ -41,6 +41,13 @@ export interface FieldProps {
   /** Visible marker for required fields, e.g. "Pflichtfeld" (from the message file). */
   readonly requiredLabel?: string;
   readonly id?: string;
+  /**
+   * Marks a value that needs a human look, e.g. "KI-gestützt erkannt · bitte prüfen" for a low-confidence
+   * extraction. Shown in the text-marker style and announced with the control.
+   */
+  readonly flag?: ReactNode;
+  /** Small control beside the label, e.g. a "Warum?" link. Rendered outside the `<label>`. */
+  readonly action?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -51,24 +58,47 @@ export function Field({
   required = false,
   requiredLabel,
   id,
+  flag,
+  action,
   children,
 }: FieldProps) {
   const generated = useId();
   const controlId = id ?? generated;
   const helpId = help ? `${controlId}-help` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
-  const describedBy = [errorId, helpId].filter(Boolean).join(' ') || undefined;
+  const flagId = flag ? `${controlId}-flag` : undefined;
+  const describedBy = [errorId, flagId, helpId].filter(Boolean).join(' ') || undefined;
+
+  const labelElement = (
+    <label className={styles['label']} htmlFor={controlId}>
+      {label}
+      {required && requiredLabel ? (
+        <span className={styles['required']}>{requiredLabel}</span>
+      ) : null}
+    </label>
+  );
 
   return (
     <FieldContext value={{ id: controlId, describedBy, invalid: Boolean(error), required }}>
-      <div className={styles['field']} data-invalid={error ? '' : undefined}>
-        <label className={styles['label']} htmlFor={controlId}>
-          {label}
-          {required && requiredLabel ? (
-            <span className={styles['required']}>{requiredLabel}</span>
-          ) : null}
-        </label>
+      <div
+        className={styles['field']}
+        data-invalid={error ? '' : undefined}
+        data-flagged={flag ? '' : undefined}
+      >
+        {action ? (
+          <div className={styles['labelRow']}>
+            {labelElement}
+            {action}
+          </div>
+        ) : (
+          labelElement
+        )}
         {children}
+        {flag ? (
+          <p id={flagId} className={styles['flag']}>
+            {flag}
+          </p>
+        ) : null}
         {help ? (
           <p id={helpId} className={styles['help']}>
             {help}

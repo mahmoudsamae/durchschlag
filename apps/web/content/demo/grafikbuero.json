@@ -1,0 +1,117 @@
+{
+  "id": "grafikbuero",
+  "fixture": "kleinunternehmer-e",
+  "regime": "kleinunternehmer",
+  "pdf": "/demo/grafikbuero.pdf",
+  "master": {
+    "seller": {
+      "name": "Grafikbüro Muster, Inh. Max Muster",
+      "address": {
+        "street": "Atelierweg 4",
+        "postalCode": "93055",
+        "city": "Regensburg",
+        "country": "DE"
+      },
+      "vatId": "DE111111125",
+      "email": "rechnung@grafik-muster.example"
+    },
+    "payment": {
+      "meansCode": "58",
+      "iban": "DE89370400440532013000",
+      "bic": "COBADEFFXXX",
+      "remittanceInfo": "RE-2026-0006",
+      "paymentTerms": "Zahlbar bis 28.12.2026 ohne Abzug."
+    }
+  },
+  "exemptions": [
+    {
+      "category": "E",
+      "text": "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung)."
+    }
+  ],
+  "printed": {
+    "lineTotal": "390.00",
+    "taxExclusive": "390.00",
+    "taxTotal": "0.00",
+    "taxInclusive": "390.00",
+    "payable": "390.00"
+  },
+  "extraction": {
+    "documentType": {
+      "value": "380",
+      "confidence": 0.912
+    },
+    "buyer": {
+      "name": {
+        "value": "Café Beispiel GmbH",
+        "confidence": 0.958
+      },
+      "street": {
+        "value": "Beispielweg 2",
+        "confidence": 0.9
+      },
+      "postalCode": {
+        "value": "93049",
+        "confidence": 0.953
+      },
+      "city": {
+        "value": "Regensburg",
+        "confidence": 0.949
+      },
+      "country": {
+        "value": "DE",
+        "confidence": 0.959
+      },
+      "vatId": {
+        "value": "DE987654328",
+        "confidence": 0.946
+      },
+      "email": {
+        "value": "einkauf@cafe-beispiel.example",
+        "confidence": 0.924
+      }
+    },
+    "issueDate": {
+      "value": "2026-12-14",
+      "confidence": 0.932
+    },
+    "dueDate": {
+      "value": "2026-12-28",
+      "confidence": 0.925
+    },
+    "deliveryDate": {
+      "value": "2026-12-01",
+      "confidence": 0.69
+    },
+    "buyerReference": {
+      "value": "CAFE-BEISPIEL-DESIGN",
+      "confidence": 0.74
+    },
+    "lines": [
+      {
+        "name": {
+          "value": "Gestaltung Speisekarte Winter 2026",
+          "confidence": 0.945
+        },
+        "quantity": {
+          "value": "6",
+          "confidence": 0.981
+        },
+        "unitCode": {
+          "value": "HUR",
+          "confidence": 0.912
+        },
+        "unitPrice": {
+          "value": "65.00",
+          "confidence": 0.64
+        },
+        "vatRate": {
+          "value": "0",
+          "confidence": 0.975
+        }
+      }
+    ],
+    "allowances": [],
+    "charges": []
+  }
+}

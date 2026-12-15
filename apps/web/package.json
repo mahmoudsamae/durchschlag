@@ -4,24 +4,28 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build",
-    "dev": "next dev",
+    "build": "node scripts/copy-pdf-worker.mjs && next build",
+    "dev": "node scripts/copy-pdf-worker.mjs && next dev",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app i18n e2e next.config.ts playwright.config.ts vitest.config.ts global.d.ts",
+    "lint": "eslint app i18n e2e lib content next.config.ts playwright.config.ts vitest.config.ts global.d.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "demo:build": "node"
   },
   "dependencies": {
     "@durchschlag/core": "workspace:*",
     "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.16.2",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@durchschlag/einvoice": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"

@@ -20,8 +20,8 @@
   },
   "status": {
     "uploaded": "Hochgeladen",
-    "extracting": "Wird gelesen",
-    "extracted": "Gelesen",
+    "extracting": "Wird erkannt",
+    "extracted": "Erkannt",
     "in_review": "Zu prüfen",
     "reviewed": "Geprüft",
     "validated": "Validiert",
@@ -164,6 +164,128 @@
     "status": {
       "advance": "Nächster Status",
       "live": "Statuswechsel"
+    }
+  },
+  "review": {
+    "metaTitle": "Rechnung prüfen (Demo)",
+    "kicker": "Demo · erfundene Beispieldaten",
+    "title": "Rechnung prüfen",
+    "intro": "Links das Original, rechts die erkannten Felder. Jede Änderung wird sofort geprüft.",
+    "keyboardHint": "Enter springt zum nächsten Feld, Strg + Enter prüft.",
+    "viewLabel": "Ansicht",
+    "tabOriginal": "Original",
+    "tabFields": "Felder",
+    "original": {
+      "heading": "Original",
+      "canvas": "Original-Rechnung, Seite {page} von {pages}",
+      "loading": "Das Original wird geladen.",
+      "failed": "Das Original konnte nicht angezeigt werden.",
+      "open": "PDF in neuem Tab öffnen"
+    },
+    "flag": "KI-gestützt erkannt · bitte prüfen",
+    "sections": {
+      "document": "Beleg",
+      "buyer": "Rechnungsempfänger",
+      "lines": "Positionen",
+      "allowances": "Nachlässe",
+      "charges": "Zuschläge",
+      "tax": "Steuerbefreiung",
+      "totals": "Summen",
+      "master": "Aus Ihren Stammdaten",
+      "legal": "Rechtlicher Rahmen"
+    },
+    "fields": {
+      "documentType": "Belegart",
+      "documentType380": "Rechnung",
+      "documentType381": "Rechnungskorrektur",
+      "number": "Rechnungsnummer",
+      "numberValue": "wird bei der Festschreibung vergeben",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fällig am",
+      "deliveryDate": "Leistungsdatum",
+      "buyerReference": "Käuferreferenz",
+      "name": "Name",
+      "street": "Straße und Hausnummer",
+      "postalCode": "PLZ",
+      "city": "Ort",
+      "country": "Land (ISO-Code)",
+      "vatId": "USt-IdNr.",
+      "email": "E-Mail",
+      "line": "Position {n}",
+      "lineName": "Bezeichnung",
+      "quantity": "Menge",
+      "unitCode": "Einheit",
+      "unitPrice": "Einzelpreis netto",
+      "vatRate": "USt-Satz in %",
+      "category": "Steuerkategorie",
+      "allowance": "Nachlass {n}",
+      "charge": "Zuschlag {n}",
+      "reason": "Grund",
+      "amount": "Betrag netto",
+      "exemptionText": "Hinweis auf der Rechnung",
+      "seller": "Verkäufer",
+      "sellerTaxId": "USt-IdNr. oder Steuernummer",
+      "iban": "IBAN",
+      "einvoice": "E-Rechnung",
+      "archive": "Aufbewahrung",
+      "einvoiceValue": "XRechnung und ZUGFeRD nach EN 16931",
+      "archiveValue": "XML und PDF/A-3, unveränderbar nach der Festschreibung",
+      "transition": "Übergangsregeln",
+      "transitionValue": "Papier und andere Formate nur noch übergangsweise"
+    },
+    "units": {
+      "H87": "Stück (H87)",
+      "C62": "Einheit (C62)",
+      "HUR": "Stunde (HUR)",
+      "DAY": "Tag (DAY)",
+      "MTK": "Quadratmeter (MTK)",
+      "MTR": "Meter (MTR)",
+      "KGM": "Kilogramm (KGM)",
+      "LTR": "Liter (LTR)"
+    },
+    "totals": {
+      "caption": "Summen: berechnet und laut Original",
+      "item": "Posten",
+      "computed": "Berechnet",
+      "printed": "Laut Original",
+      "printedLabel": "{label} laut Original",
+      "lineTotal": "Summe Positionen",
+      "allowanceTotal": "Summe Nachlässe",
+      "chargeTotal": "Summe Zuschläge",
+      "taxExclusive": "Gesamt netto",
+      "vatGroup": "USt {category} {rate}",
+      "taxTotal": "Umsatzsteuer",
+      "taxInclusive": "Gesamt brutto",
+      "payable": "Zahlbetrag",
+      "unavailable": "Nicht berechenbar, solange Felder fehlen."
+    },
+    "mismatch": {
+      "title": "Abweichung zum Original",
+      "row": "{label}: Auf dem Original stehen {printed}, berechnet sind {computed}.",
+      "hint": "Durchschlag ändert Beträge nicht selbst. Prüfen Sie Positionen und Original; die E-Rechnung verwendet die berechneten Werte."
+    },
+    "checks": {
+      "title": "Prüfergebnis",
+      "none": "Keine Fehler gefunden.",
+      "count": "{count, plural, one {# Fehler gefunden.} other {# Fehler gefunden.}}",
+      "inputs": "{count, plural, one {# Feld ist noch nicht lesbar.} other {# Felder sind noch nicht lesbar.}}",
+      "jump": "Zum Feld",
+      "run": "Prüfen",
+      "shortcut": "Strg + Enter"
+    },
+    "problems": {
+      "required": "Bitte ausfüllen.",
+      "number": "Bitte als Zahl eingeben, zum Beispiel 32,5.",
+      "rate": "Bitte den Steuersatz als Zahl eingeben, zum Beispiel 19.",
+      "amount": "Bitte einen Betrag eingeben, zum Beispiel 1.234,56.",
+      "invalid": "Dieser Wert hat nicht das erwartete Format."
+    },
+    "why": {
+      "label": "Warum?",
+      "labelFor": "Warum? {topic}",
+      "source": "Quelle",
+      "stand": "Stand: {date}",
+      "disclaimer": "Allgemeine Information, keine Rechts- oder Steuerberatung."
     }
   }
 }

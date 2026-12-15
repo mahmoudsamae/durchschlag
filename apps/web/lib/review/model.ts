@@ -1,0 +1,391 @@
+import {
+  buildInvoice,
+  type Cents,
+  checkTotals,
+  computeTotals,
+  type DocumentTypeCode,
+  type Invoice,
+  InvoiceDraftSchema,
+  parseCents,
+  parseVatRate,
+  type RuleId,
+  runChecks,
+  type Totals,
+  type VatCategoryCode,
+} from '@durchschlag/core';
+
+import type { DemoCase, Regime } from './demo';
+
+// The review form: what the reviewer edits, as text, plus the pure step from the form to a checked invoice.
+// AI extracts, code decides (ADR-0001): the extraction only fills the form. The VAT category comes from a code rule,
+// totals from computeTotals, findings from the core checks. Nothing here changes an amount on its own.
+
+export interface LineForm {
+  readonly name: string;
+  /** German decimal text, e.g. "32,5". */
+  readonly quantity: string;
+  readonly unitCode: string;
+  /** German decimal text, e.g. "48,00". */
+  readonly unitPrice: string;
+  /** Percent as German text, e.g. "7" or "5,5". */
+  readonly vatRate: string;
+  readonly category: VatCategoryCode;
+}
+
+export interface AdjustmentForm {
+  readonly reason: string;
+  readonly amount: Cents | null;
+  readonly vatRate: string;
+  readonly category: VatCategoryCode;
+}
+
+export const PRINTED_KEYS = [
+  'lineTotal',
+  'taxExclusive',
+  'taxTotal',
+  'taxInclusive',
+  'payable',
+] as const;
+export type PrintedKey = (typeof PRINTED_KEYS)[number];
+
+export interface ReviewForm {
+  readonly documentType: DocumentTypeCode;
+  readonly issueDate: string;
+  readonly dueDate: string;
+  readonly deliveryDate: string;
+  readonly buyerReference: string;
+  readonly buyer: {
+    readonly name: string;
+    readonly street: string;
+    readonly postalCode: string;
+    readonly city: string;
+    readonly country: string;
+    readonly vatId: string;
+    readonly email: string;
+  };
+  readonly lines: readonly LineForm[];
+  readonly allowances: readonly AdjustmentForm[];
+  readonly charges: readonly AdjustmentForm[];
+  /** Text of the VAT exemption (§ 19 or § 13b wording); only used when the regime has one. */
+  readonly exemptionText: string;
+  /** Totals as printed on the original. The reviewer confirms them; we never overwrite them. */
+  readonly printed: Readonly<Record<PrintedKey, Cents | null>>;
+}
+
+/** DOM id of the control for a form path: "lines[0].quantity" -> "f-lines-0-quantity". */
+export const fieldId = (path: string): string =>
+  `f-${path.replace(/\[(\d+)\]/g, '-$1').replaceAll('.', '-')}`;
+
+/** The VAT category, decided by code from the regime and the printed rate. */
+export function categoryFor(regime: Regime, rate: string | undefined): VatCategoryCode {
+  switch (regime) {
+    case 'reverse-charge':
+      return 'AE';
+    case 'kleinunternehmer':
+      return 'E';
+    case 'standard': {
+      const parsed = rate === undefined ? undefined : parseVatRate(rate);
+      return parsed?.ok === true && parsed.value > 0 ? 'S' : 'Z';
+    }
+  }
+}
+
+/** "1234.5" -> "1234,5": machine decimals to the German text shown in an input. */
+const toGerman = (machine: string | undefined): string => (machine ?? '').replace('.', ',');
+
+/** German decimal text -> machine string, or undefined. Dots are thousands separators. */
+export function parseGermanDecimal(text: string): string | undefined {
+  const t = text.replace(/[\s\u00a0]/g, '');
+  if (!/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) && !/^-?\d+(,\d+)?$/.test(t)) return undefined;
+  return t.replaceAll('.', '').replace(',', '.');
+}
+
+const centsOf = (decimal: string | undefined): Cents | null => {
+  if (decimal === undefined) return null;
+  const r = parseCents(decimal);
+  return r.ok ? r.value : null;
+};
+
+/** Fills the form from the extraction. Confidence stays outside the form (see `confidences`). */
+export function formFromDemo(demo: DemoCase): ReviewForm {
+  const x = demo.extraction;
+  const b = x.buyer;
+  const adjustment = (a: (typeof x.allowances)[number]): AdjustmentForm => ({
+    reason: a.reason?.value ?? '',
+    amount: centsOf(a.amount?.value),
+    vatRate: toGerman(a.vatRate?.value),
+    category: categoryFor(demo.regime, a.vatRate?.value),
+  });
+  return {
+    documentType: x.documentType?.value ?? '380',
+    issueDate: x.issueDate?.value ?? '',
+    dueDate: x.dueDate?.value ?? '',
+    deliveryDate: x.deliveryDate?.value ?? '',
+    buyerReference: x.buyerReference?.value ?? '',
+    buyer: {
+      name: b?.name?.value ?? '',
+      street: b?.street?.value ?? '',
+      postalCode: b?.postalCode?.value ?? '',
+      city: b?.city?.value ?? '',
+      country: b?.country?.value ?? 'DE',
+      vatId: b?.vatId?.value ?? '',
+      email: b?.email?.value ?? '',
+    },
+    lines: x.lines.map((l) => ({
+      name: l.name?.value ?? '',
+      quantity: toGerman(l.quantity?.value),
+      unitCode: l.unitCode?.value ?? 'H87',
+      unitPrice: toGerman(l.unitPrice?.value),
+      vatRate: toGerman(l.vatRate?.value),
+      category: categoryFor(demo.regime, l.vatRate?.value),
+    })),
+    allowances: x.allowances.map(adjustment),
+    charges: x.charges.map(adjustment),
+    exemptionText: demo.exemptions[0]?.text ?? '',
+    printed: {
+      lineTotal: centsOf(demo.printed.lineTotal),
+      taxExclusive: centsOf(demo.printed.taxExclusive),
+      taxTotal: centsOf(demo.printed.taxTotal),
+      taxInclusive: centsOf(demo.printed.taxInclusive),
+      payable: centsOf(demo.printed.payable),
+    },
+  };
+}
+
+/** Confidence per form path, e.g. { "lines[1].quantity": 0.62 }. Paths match the form's. */
+export function confidences(demo: DemoCase): Record<string, number> {
+  const out: Record<string, number> = {};
+  const walk = (value: unknown, path: string): void => {
+    if (Array.isArray(value)) {
+      value.forEach((v, i) => {
+        walk(v, `${path}[${String(i)}]`);
+      });
+      return;
+    }
+    if (typeof value !== 'object' || value === null) return;
+    const rec = value as Record<string, unknown>;
+    if (typeof rec['confidence'] === 'number' && 'value' in rec) {
+      out[path] = rec['confidence'];
+      return;
+    }
+    for (const [k, v] of Object.entries(rec)) walk(v, path === '' ? k : `${path}.${k}`);
+  };
+  walk(demo.extraction, '');
+  return out;
+}
+
+/** Below this, a field is marked "KI-gestützt erkannt · bitte prüfen". */
+export const LOW_CONFIDENCE = 0.8;
+
+export type InputProblem = 'required' | 'number' | 'rate' | 'amount' | 'invalid';
+
+export interface FieldProblem {
+  readonly path: string;
+  readonly problem: InputProblem;
+}
+
+export interface ReviewFinding {
+  readonly ruleId: RuleId;
+  readonly message: { readonly de: string; readonly en: string };
+  /** Form path of the field to jump to, or "seller" for the master data row; undefined if no field fits. */
+  readonly target: string | undefined;
+}
+
+export interface Mismatch {
+  readonly key: PrintedKey;
+  readonly printed: Cents;
+  readonly computed: Cents;
+}
+
+export interface Evaluation {
+  readonly invoice: Invoice | undefined;
+  readonly totals: Totals | undefined;
+  readonly problems: readonly FieldProblem[];
+  readonly findings: readonly ReviewFinding[];
+  readonly mismatches: readonly Mismatch[];
+}
+
+const ADDRESS_KEYS = new Set(['street', 'postalCode', 'city', 'country']);
+
+/** Zod issue path of the draft -> form path. */
+function formPathOfDraft(path: readonly PropertyKey[]): string {
+  const [head, i, key, sub] = path;
+  if (head === 'buyer') {
+    if (i === 'address' && typeof key === 'string' && ADDRESS_KEYS.has(key)) return `buyer.${key}`;
+    return typeof i === 'string' ? `buyer.${i}` : 'buyer.name';
+  }
+  if ((head === 'lines' || head === 'allowances' || head === 'charges') && typeof i === 'number') {
+    const base = `${head}[${String(i)}]`;
+    if (key === 'vat') return `${base}.${sub === 'category' ? 'category' : 'vatRate'}`;
+    return typeof key === 'string'
+      ? `${base}.${key}`
+      : `${base}.${head === 'lines' ? 'name' : 'reason'}`;
+  }
+  if (head === 'delivery') return 'deliveryDate';
+  if (head === 'exemptions') return 'exemptionText';
+  return typeof head === 'string' ? head : 'issueDate';
+}
+
+/** Finding path of the core checks -> form path of the field that fixes it. */
+export function targetOfFinding(path: string): string | undefined {
+  if (path === 'buyer' || path === 'buyer.vatId') return 'buyer.vatId';
+  if (path.startsWith('seller') || path === 'payment') return 'seller';
+  const adj = /^(lines|allowances|charges)\[(\d+)\](?:\.(.+))?$/.exec(path);
+  if (adj) {
+    const [, list = '', index = '', rest = ''] = adj;
+    const base = `${list}[${index}]`;
+    if (rest === 'vat.rate') return `${base}.vatRate`;
+    if (rest.startsWith('vat')) return `${base}.category`;
+    if (list !== 'lines' && rest === 'reason') return `${base}.reason`;
+    return list === 'lines' ? `${base}.name` : `${base}.reason`;
+  }
+  const printed = /^totals\.(lineTotal|taxExclusive|taxTotal|taxInclusive|payable)$/.exec(path);
+  if (printed) return `printed.${printed[1] ?? ''}`;
+  if (/^totals\.vat\[\d+\]\.exemptionReason$/.test(path)) return 'exemptionText';
+  if (path.startsWith('totals.vat')) return 'lines[0].category';
+  if (path === 'delivery.date' || path === 'period') return 'deliveryDate';
+  return undefined;
+}
+
+/** BR-CO rules that check the printed totals against each other (not against our calculation). */
+const PRINTED_ARITHMETIC: ReadonlySet<RuleId> = new Set<RuleId>(['BR-CO-15', 'BR-CO-16']);
+
+/**
+ * Form -> invoice -> findings. Pure and deterministic; the screen runs it debounced on every change.
+ *  - problems: input that cannot be read at all (empty required field, "3,x" as a quantity)
+ *  - findings: the core checks on the invoice with OUR totals, plus BR-CO-15/16 on the PRINTED totals
+ *  - mismatches: printed total differs from ours. Shown calmly with both values, never "fixed" by code.
+ */
+export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
+  const problems: FieldProblem[] = [];
+  const need = (path: string, value: string): string | undefined => {
+    if (value.trim() === '') problems.push({ path, problem: 'required' });
+    return value.trim() === '' ? undefined : value.trim();
+  };
+  const optional = (value: string): string | undefined =>
+    value.trim() === '' ? undefined : value.trim();
+  const decimal = (path: string, text: string, problem: InputProblem): string | undefined => {
+    if (text.trim() === '') {
+      problems.push({ path, problem: 'required' });
+      return undefined;
+    }
+    const machine = parseGermanDecimal(text);
+    if (machine === undefined) problems.push({ path, problem });
+    return machine;
+  };
+  const adjustment = (kind: 'allowances' | 'charges') =>
+    form[kind].map((a, i) => {
+      const at = `${kind}[${String(i)}]`;
+      if (a.amount === null) problems.push({ path: `${at}.amount`, problem: 'amount' });
+      return {
+        amount: a.amount ?? 0,
+        reason: optional(a.reason),
+        vat: { category: a.category, rate: decimal(`${at}.vatRate`, a.vatRate, 'rate') },
+      };
+    });
+
+  const exemption = demo.exemptions[0];
+  const candidate = {
+    documentType: form.documentType,
+    issueDate: need('issueDate', form.issueDate),
+    dueDate: optional(form.dueDate),
+    buyerReference: optional(form.buyerReference),
+    buyer: {
+      name: need('buyer.name', form.buyer.name),
+      address: {
+        street: need('buyer.street', form.buyer.street),
+        postalCode: need('buyer.postalCode', form.buyer.postalCode),
+        city: need('buyer.city', form.buyer.city),
+        country: need('buyer.country', form.buyer.country),
+      },
+      vatId: optional(form.buyer.vatId),
+      email: optional(form.buyer.email),
+    },
+    lines: form.lines.map((l, i) => {
+      const at = `lines[${String(i)}]`;
+      return {
+        id: String(i + 1),
+        name: need(`${at}.name`, l.name),
+        quantity: decimal(`${at}.quantity`, l.quantity, 'number'),
+        unitCode: need(`${at}.unitCode`, l.unitCode),
+        unitPrice: decimal(`${at}.unitPrice`, l.unitPrice, 'number'),
+        vat: { category: l.category, rate: decimal(`${at}.vatRate`, l.vatRate, 'rate') },
+      };
+    }),
+    allowances: adjustment('allowances'),
+    charges: adjustment('charges'),
+    exemptions:
+      exemption === undefined
+        ? []
+        : [
+            {
+              category: exemption.category,
+              ...(exemption.code === undefined ? {} : { code: exemption.code }),
+              ...(optional(form.exemptionText) === undefined
+                ? {}
+                : { text: optional(form.exemptionText) }),
+            },
+          ],
+    delivery: optional(form.deliveryDate) === undefined ? undefined : { date: form.deliveryDate },
+    note: demo.extraction.note?.value,
+  };
+
+  const parsed = InvoiceDraftSchema.safeParse(JSON.parse(JSON.stringify(candidate)));
+  if (!parsed.success) {
+    const seen = new Set(problems.map((p) => p.path));
+    for (const issue of parsed.error.issues) {
+      const path = formPathOfDraft(issue.path);
+      if (!seen.has(path)) {
+        seen.add(path);
+        problems.push({ path, problem: 'invalid' });
+      }
+    }
+  }
+  if (problems.length > 0 || !parsed.success) {
+    return { invoice: undefined, totals: undefined, problems, findings: [], mismatches: [] };
+  }
+
+  const invoice = buildInvoice(parsed.data, demo.master);
+  const totals = computeTotals(invoice);
+  const p = form.printed;
+  const findings = runChecks(invoice, totals);
+  if (
+    p.taxExclusive !== null &&
+    p.taxTotal !== null &&
+    p.taxInclusive !== null &&
+    p.payable !== null
+  ) {
+    const declared: Totals = {
+      ...totals,
+      taxExclusive: p.taxExclusive,
+      taxTotal: p.taxTotal,
+      taxInclusive: p.taxInclusive,
+      payable: p.payable,
+    };
+    findings.push(
+      ...checkTotals(invoice, declared).filter((f) => PRINTED_ARITHMETIC.has(f.ruleId)),
+    );
+  }
+  for (const key of PRINTED_KEYS) {
+    if (p[key] === null) problems.push({ path: `printed.${key}`, problem: 'amount' });
+  }
+
+  const mismatches = PRINTED_KEYS.flatMap((key): Mismatch[] => {
+    const printed = p[key];
+    return printed !== null && printed !== totals[key]
+      ? [{ key, printed, computed: totals[key] }]
+      : [];
+  });
+
+  return {
+    invoice,
+    totals,
+    problems,
+    findings: findings.map((f) => ({
+      ruleId: f.ruleId,
+      message: f.message,
+      target: targetOfFinding(f.path),
+    })),
+    mismatches,
+  };
+}

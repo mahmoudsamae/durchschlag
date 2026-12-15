@@ -7,7 +7,7 @@ import { cx } from './cx.js';
 import { useFieldControl } from './Field.js';
 
 export interface TextInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  readonly type?: 'text' | 'email' | 'search' | 'tel' | 'url' | 'password';
+  readonly type?: 'text' | 'email' | 'search' | 'tel' | 'url' | 'password' | 'date';
   readonly ref?: Ref<HTMLInputElement>;
 }
 

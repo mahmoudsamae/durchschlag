@@ -96,6 +96,25 @@ describe('Field + TextInput', () => {
     expect(input.hasAttribute('aria-invalid')).toBe(false);
     expect(input.hasAttribute('aria-describedby')).toBe(false);
   });
+
+  it('announces a flag with the control and keeps the action outside the label', () => {
+    render(
+      <Field
+        label="Menge"
+        flag="KI-gestützt erkannt · bitte prüfen"
+        action={<button type="button">Warum?</button>}
+      >
+        <TextInput />
+      </Field>,
+    );
+    const input = screen.getByLabelText('Menge');
+    const describedBy = (input.getAttribute('aria-describedby') ?? '').split(' ');
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent)).toEqual([
+      'KI-gestützt erkannt · bitte prüfen',
+    ]);
+    expect(input.closest('[data-flagged]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Warum?' }).closest('label')).toBeNull();
+  });
 });
 
 describe('money text (de-DE)', () => {
