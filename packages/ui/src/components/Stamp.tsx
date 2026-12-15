@@ -40,7 +40,7 @@ export function Stamp({
 }: StampProps) {
   const inkId = `${useId().replace(/:/g, '')}-ink`;
   const reduce = useReducedMotion() ?? false;
-  const stamp = seconds(DURATION_MS.stamp);
+  const stamp = seconds(DURATION_MS.seal);
 
   const press = !landing
     ? {}

@@ -5,8 +5,7 @@
   color-scheme: light;
   border-radius: var(--radius);
   background-color: var(--surface-sheet);
-  background-image: var(--texture-grain);
-  box-shadow: var(--shadow-paper);
+  box-shadow: var(--shadow-card);
   color: var(--text);
 }
 
@@ -30,13 +29,11 @@
 
 /* The German grid: 12 columns of hairlines, only where they help reading. */
 .ruled {
-  background-image:
-    var(--texture-grain),
-    repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(100% / 12 - 1px),
-      var(--border-hairline) calc(100% / 12 - 1px),
-      var(--border-hairline) calc(100% / 12)
-    );
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(100% / 12 - 1px),
+    var(--border-hairline) calc(100% / 12 - 1px),
+    var(--border-hairline) calc(100% / 12)
+  );
 }

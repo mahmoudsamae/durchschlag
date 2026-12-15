@@ -1,62 +1,85 @@
 /*
- * Design tokens: the only place where raw values live (docs/design.md, ADR-0010).
+ * Design tokens: the only place where raw values live (docs/design.md, ADR-0011).
  * Components use the semantic tokens below, never the palette directly and never a literal color.
  *
+ * 70 / 20 / 10: a calm ground (page and panels), a deep brand green (sidebar, XML pane) and a vivid lime
+ * accent for the one thing that matters on a screen. Lime is a background or a mark, never text on a
+ * light ground; text in accent colour uses --text-accent.
+ *
  * Themes: `color-scheme` decides which side of every `light-dark()` applies. The page follows the
- * `data-theme` attribute on <html> ("light", "dark" or "system"). Paper surfaces (Sheet, Dialog,
- * Toast) force `color-scheme: light`, so sheets stay light on the dark desk ("Nachtschicht").
+ * `data-theme` attribute on <html> ("light", "dark" or "system"). The invoice paper (`data-surface='sheet'`)
+ * forces `color-scheme: light`: a printed invoice is white in both themes.
  *
  * The contrast test (src/styles/contrast.test.ts) parses this file.
  */
 
 :root {
-  /* Palette: paper and ink */
-  --palette-paper: #f4f1ea;
-  --palette-sheet: #fffdf8;
-  --palette-ink: #1e2a44;
-  --palette-ink-strong: #121a2e;
-  --palette-ink-muted: #5a6378;
-  --palette-rule: #d9d3c7;
-  --palette-rule-strong: #857e6e;
-  --palette-stamp: #b8322a;
-  --palette-stamp-strong: #9a2820;
-  --palette-approved: #1f5faf;
-  --palette-marker: #f2c230;
-  --palette-marker-soft: #fbedb8;
+  /* Palette: ground (70 %) */
+  --palette-ground: #f1f1ea;
+  --palette-panel: #fbfbf7;
+  --palette-panel-sunken: #f5f5ef;
+  --palette-ink: #101a16;
+  --palette-ink-muted: #535d57;
+  --palette-line: #dfe1d6;
+  --palette-line-strong: #737c74;
+  --palette-dot: #dcdfd2;
+  --palette-paper: #ffffff;
 
-  /* Palette: Nachtschicht (dark desk) */
-  --palette-desk: #14161b;
-  --palette-desk-raised: #1d2027;
-  --palette-desk-rule: #2c3039;
-  --palette-desk-rule-strong: #6b7280;
-  --palette-chalk: #ece7dc;
-  --palette-chalk-strong: #ffffff;
-  --palette-chalk-muted: #a3a9b6;
-  --palette-stamp-on-desk: #f28b82;
-  --palette-stamp-on-desk-strong: #f6a9a2;
-  --palette-approved-on-desk: #8ab4f8;
+  /* Palette: ground at night */
+  --palette-night: #0b1310;
+  --palette-night-panel: #111c18;
+  --palette-night-sunken: #16231e;
+  --palette-night-ink: #ecf1ea;
+  --palette-night-ink-muted: #93a39a;
+  --palette-night-line: #22322b;
+  --palette-night-line-strong: #67776f;
+  --palette-night-dot: #182620;
 
-  /* Paper grain: inline SVG noise, black at most at the opacity below. No image file, no request.
-     The contrast test reads the opacity from this URI and checks every pair against the darkened background. */
-  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.05'/%3E%3C/svg%3E");
+  /* Palette: brand (20 %), the same in both themes */
+  --palette-brand: #12241d;
+  --palette-brand-raised: #1a3128;
+  --palette-on-brand: #e9f2ec;
+  --palette-on-brand-muted: #8fa89b;
+  --palette-mint: #8fd6a8;
 
-  /* Type */
-  --font-serif: var(--font-newsreader, 'Newsreader'), Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-plex-sans, 'IBM Plex Sans'), 'Segoe UI', system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono, 'IBM Plex Mono'), ui-monospace, Consolas, monospace;
+  /* Palette: accent (10 %) */
+  --palette-lime: #c6f432;
+  --palette-lime-strong: #b4e61e;
+  --palette-on-lime: #0f1a05;
+  --palette-lime-ink: #3f6b00;
+  --palette-lime-soft: #eef9cf;
+  --palette-night-lime-soft: #22300f;
+
+  /* Palette: status (errors and notes only) */
+  --palette-danger: #ad2b07;
+  --palette-danger-strong: #8e2406;
+  --palette-danger-soft: #fdeee8;
+  --palette-night-danger: #ff8a66;
+  --palette-night-danger-strong: #ffa588;
+  --palette-night-danger-soft: #2c160f;
+  --palette-success: #0f6a35;
+  --palette-success-soft: #e8f6ec;
+  --palette-night-success: #4ade80;
+  --palette-night-success-soft: #10261a;
+
+  /* Type: Geist and Geist Mono, self-hosted by next/font (apps/web/app/fonts.ts) */
+  --font-sans: var(--font-geist, 'Geist'), 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono, 'Geist Mono'), ui-monospace, Consolas, monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5625rem;
-  --text-2xl: 1.953rem;
-  --text-3xl: 2.441rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.5rem;
   --leading-tight: 1.15;
   --leading-normal: 1.5;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --tracking-caps: 0.08em;
+  --weight-bold: 700;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.06em;
 
   /* Spacing: 4 px base */
   --space-1: 0.25rem;
@@ -70,12 +93,18 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* Shape and depth: paper has corners and one soft shadow, no glow */
-  --radius: 2px;
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
   --border-width: 1px;
   --focus-width: 2px;
-  --shadow-paper: 0 1px 1px rgb(20 22 27 / 0.06), 0 6px 16px -6px rgb(20 22 27 / 0.18);
-  --control-height: 2.5rem;
+  --control-height: 2.625rem;
+  --sidebar-width: 14.5rem;
+  --topbar-height: 3.75rem;
+  --dot-grid-size: 22px;
+  --spotlight-size: 200px;
 
   /* Icons (Phosphor through <Icon>, ADR-0010) */
   --icon-sm: 1rem;
@@ -86,9 +115,11 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
-  --duration-stamp: 420ms;
+  --duration-seal: 520ms;
+  --duration-count: 600ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Layers */
   --z-base: 0;
@@ -101,35 +132,68 @@
 }
 
 /*
- * Semantic colors. Declared again on every paper surface: the browser resolves light-dark() where a custom
- * property is declared, so re-declaring it under color-scheme: light keeps everything on a sheet light.
+ * Semantic colors. Declared again on the invoice paper: the browser resolves light-dark() where a custom
+ * property is declared, so re-declaring it under color-scheme: light keeps everything on the paper light.
  */
 :root,
 [data-surface='sheet'] {
-  --surface-page: light-dark(var(--palette-paper), var(--palette-desk));
-  --surface-raised: light-dark(var(--palette-sheet), var(--palette-desk-raised));
-  --surface-sheet: var(--palette-sheet);
-  --text: light-dark(var(--palette-ink), var(--palette-chalk));
-  --text-muted: light-dark(var(--palette-ink-muted), var(--palette-chalk-muted));
-  --text-danger: light-dark(var(--palette-stamp), var(--palette-stamp-on-desk));
-  --text-success: light-dark(var(--palette-approved), var(--palette-approved-on-desk));
-  --border-hairline: light-dark(var(--palette-rule), var(--palette-desk-rule));
-  --border-control: light-dark(var(--palette-rule-strong), var(--palette-desk-rule-strong));
-  --focus-ring: light-dark(var(--palette-approved), var(--palette-marker));
-  --action-primary-bg: light-dark(var(--palette-ink), var(--palette-chalk));
-  --action-primary-bg-hover: light-dark(var(--palette-ink-strong), var(--palette-chalk-strong));
-  --action-primary-text: light-dark(var(--palette-sheet), var(--palette-desk));
-  --action-danger-bg: light-dark(var(--palette-stamp), var(--palette-stamp-on-desk));
+  --surface-page: light-dark(var(--palette-ground), var(--palette-night));
+  --surface-raised: light-dark(var(--palette-panel), var(--palette-night-panel));
+  --surface-sunken: light-dark(var(--palette-panel-sunken), var(--palette-night-sunken));
+  --surface-sheet: var(--palette-paper);
+  --surface-brand: var(--palette-brand);
+  --surface-brand-raised: var(--palette-brand-raised);
+  --pattern-dot: light-dark(var(--palette-dot), var(--palette-night-dot));
+
+  --text: light-dark(var(--palette-ink), var(--palette-night-ink));
+  --text-muted: light-dark(var(--palette-ink-muted), var(--palette-night-ink-muted));
+  --text-accent: light-dark(var(--palette-lime-ink), var(--palette-lime));
+  --text-danger: light-dark(var(--palette-danger), var(--palette-night-danger));
+  --text-success: light-dark(var(--palette-success), var(--palette-night-success));
+  --text-on-brand: var(--palette-on-brand);
+  --text-on-brand-muted: var(--palette-on-brand-muted);
+  --text-on-accent: var(--palette-on-lime);
+
+  --accent: var(--palette-lime);
+  --accent-soft-bg: light-dark(var(--palette-lime-soft), var(--palette-night-lime-soft));
+  --danger-soft-bg: light-dark(var(--palette-danger-soft), var(--palette-night-danger-soft));
+  --success-soft-bg: light-dark(var(--palette-success-soft), var(--palette-night-success-soft));
+
+  --border-hairline: light-dark(var(--palette-line), var(--palette-night-line));
+  --border-control: light-dark(var(--palette-line-strong), var(--palette-night-line-strong));
+  --border-focus: var(--text);
+  --focus-ring: light-dark(var(--palette-lime-ink), var(--palette-lime));
+
+  --action-primary-bg: var(--palette-lime);
+  --action-primary-bg-hover: var(--palette-lime-strong);
+  --action-primary-text: var(--palette-on-lime);
+  --action-danger-bg: light-dark(var(--palette-danger), var(--palette-night-danger));
   --action-danger-bg-hover: light-dark(
-    var(--palette-stamp-strong),
-    var(--palette-stamp-on-desk-strong)
+    var(--palette-danger-strong),
+    var(--palette-night-danger-strong)
   );
-  --action-danger-text: light-dark(var(--palette-sheet), var(--palette-desk));
-  --highlight-bg: var(--palette-marker);
-  --highlight-soft-bg: var(--palette-marker-soft);
-  --highlight-text: var(--palette-ink);
-  --skeleton: light-dark(var(--palette-rule), var(--palette-desk-rule));
-  --overlay: var(--palette-desk);
+  --action-danger-text: light-dark(var(--palette-panel), var(--palette-night));
+
+  --highlight-bg: var(--palette-lime);
+  --highlight-soft-bg: light-dark(var(--palette-lime-soft), var(--palette-night-lime-soft));
+  --highlight-text: light-dark(var(--palette-ink), var(--palette-night-ink));
+  --selection-text: var(--palette-on-lime);
+
+  --xml-text: var(--palette-on-brand);
+  --xml-tag: var(--palette-mint);
+  --xml-value: var(--palette-lime);
+  --xml-punct: var(--palette-on-brand-muted);
+
+  --skeleton: light-dark(var(--palette-line), var(--palette-night-line));
+  --overlay: var(--palette-night);
+  --shadow-card:
+    0 1px 2px light-dark(rgb(16 26 22 / 0.05), rgb(0 0 0 / 0.3)),
+    0 10px 28px -14px light-dark(rgb(16 26 22 / 0.25), rgb(0 0 0 / 0.6));
+  --shadow-pop:
+    0 2px 6px light-dark(rgb(16 26 22 / 0.08), rgb(0 0 0 / 0.4)),
+    0 24px 48px -16px light-dark(rgb(16 26 22 / 0.35), rgb(0 0 0 / 0.7));
+  --glow-accent: 0 0 0 4px light-dark(rgb(198 244 50 / 0.45), rgb(198 244 50 / 0.3));
+  --spotlight: light-dark(rgb(198 244 50 / 0.16), rgb(198 244 50 / 0.09));
 }
 
 [data-surface='sheet'] {

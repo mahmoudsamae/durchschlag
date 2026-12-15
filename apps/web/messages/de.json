@@ -61,10 +61,12 @@
       "loading": "Laden"
     },
     "colors": {
-      "palette": "Papier und Tinte",
-      "night": "Nachtschicht",
+      "palette": "Grund (70 %)",
+      "night": "Grund bei Nacht",
+      "brand": "Marke (20 %) und Akzent (10 %)",
+      "status": "Status: nur für Fehler und Hinweise",
       "semantic": "Rollen",
-      "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung, Blätter bleiben hell."
+      "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung; das Rechnungspapier bleibt hell. Limette ist Fläche oder Markierung, nie Text auf hellem Grund."
     },
     "contrast": {
       "help": "Jedes Paar, das ein Baustein tatsächlich malt, gemessen in der aktuellen Darstellung. Mindestens 4,5 für Text, 3 für Rahmen und Fokus. Ein Test im Build prüft dieselben Paare.",
@@ -75,9 +77,8 @@
       "sampleText": "Rechnung 1.234,56"
     },
     "type": {
-      "serif": "Überschriften: Newsreader",
-      "sans": "Oberfläche und Text: IBM Plex Sans",
-      "mono": "Beträge, XML, Stempel: IBM Plex Mono",
+      "sans": "Oberfläche und Überschriften: Geist",
+      "mono": "Beträge, Daten, XML: Geist Mono",
       "headline": "Rechnung Nr. 2026-0042",
       "body": "Bitte prüfen Sie die erkannten Felder. Felder mit Markierung brauchen Ihre Bestätigung.",
       "scale": "Größen",
@@ -85,19 +86,20 @@
     },
     "space": {
       "spacing": "Abstände im 4-px-Raster",
-      "radius": "Ecken: 2 px",
-      "shadow": "Ein Papierschatten",
+      "radius": "Ecken: 6, 8 und 12 px",
+      "shadow": "Weicher Schatten in zwei Lagen",
       "grid": "Raster: 12 Spalten",
       "gridHelp": "Haarlinien nur dort, wo sie beim Lesen helfen.",
-      "grain": "Papierkorn",
-      "grainHelp": "Feines Rauschen als SVG im Token, ohne Bilddatei und ohne Anfrage."
+      "dots": "Punktraster",
+      "dotsHelp": "Dezenter Hintergrund aus einem CSS-Verlauf. Der Kontrasttest prüft Text auch gegen die Punktfarbe."
     },
     "motion": {
-      "help": "Jede Bewegung hat eine Bedeutung. Bei reduzierter Bewegung wird daraus eine Überblendung.",
+      "help": "Jede Bewegung hat eine Bedeutung. Bei reduzierter Bewegung ist alles sofort da.",
       "fast": "Schnell: Rückmeldung",
       "base": "Normal: Dialog, Hinweis",
       "slow": "Langsam: Statuswechsel",
-      "stamp": "Stempel: einmal, kurz"
+      "seal": "Siegel: einmal, mit Welle",
+      "count": "Zählen: Summen laufen zum neuen Wert"
     },
     "icons": {
       "help": "Ein Satz: Phosphor, Stärke regular für die Oberfläche, thin für große, ruhige Stellen. Alle Symbole laufen über eine eigene Icon-Komponente.",

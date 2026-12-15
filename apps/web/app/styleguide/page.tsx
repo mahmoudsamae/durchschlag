@@ -18,39 +18,61 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const PALETTE = [
-  '--palette-paper',
-  '--palette-sheet',
+  '--palette-ground',
+  '--palette-panel',
+  '--palette-panel-sunken',
   '--palette-ink',
   '--palette-ink-muted',
-  '--palette-rule',
-  '--palette-rule-strong',
-  '--palette-stamp',
-  '--palette-approved',
-  '--palette-marker',
+  '--palette-line',
+  '--palette-line-strong',
+  '--palette-paper',
 ] as const;
 
 const NIGHT = [
-  '--palette-desk',
-  '--palette-desk-raised',
-  '--palette-desk-rule-strong',
-  '--palette-chalk',
-  '--palette-chalk-muted',
-  '--palette-stamp-on-desk',
-  '--palette-approved-on-desk',
+  '--palette-night',
+  '--palette-night-panel',
+  '--palette-night-sunken',
+  '--palette-night-ink',
+  '--palette-night-ink-muted',
+  '--palette-night-line',
+  '--palette-night-line-strong',
+] as const;
+
+const BRAND = [
+  '--palette-brand',
+  '--palette-brand-raised',
+  '--palette-on-brand',
+  '--palette-mint',
+  '--palette-lime',
+  '--palette-on-lime',
+  '--palette-lime-ink',
+  '--palette-lime-soft',
+] as const;
+
+const STATUS = [
+  '--palette-danger',
+  '--palette-danger-soft',
+  '--palette-night-danger',
+  '--palette-success',
+  '--palette-success-soft',
+  '--palette-night-success',
 ] as const;
 
 const ROLES = [
   '--surface-page',
   '--surface-raised',
+  '--surface-sunken',
+  '--surface-brand',
   '--surface-sheet',
   '--text',
   '--text-muted',
+  '--text-accent',
   '--text-danger',
   '--text-success',
   '--border-control',
   '--focus-ring',
-  '--action-primary-bg',
-  '--highlight-bg',
+  '--accent',
+  '--accent-soft-bg',
 ] as const;
 
 const TYPE_SCALE = [
@@ -133,6 +155,18 @@ export default async function StyleguidePage() {
               <TokenSwatch key={token} token={token} />
             ))}
           </ul>
+          <h3 className={styles['subTitle']}>{t('colors.brand')}</h3>
+          <ul className={styles['swatches']}>
+            {BRAND.map((token) => (
+              <TokenSwatch key={token} token={token} />
+            ))}
+          </ul>
+          <h3 className={styles['subTitle']}>{t('colors.status')}</h3>
+          <ul className={styles['swatches']}>
+            {STATUS.map((token) => (
+              <TokenSwatch key={token} token={token} />
+            ))}
+          </ul>
           <h3 className={styles['subTitle']}>{t('colors.semantic')}</h3>
           <p className={styles['help']}>{t('colors.semanticHelp')}</p>
           <ul className={styles['swatches']}>
@@ -150,11 +184,8 @@ export default async function StyleguidePage() {
         <Section id="type" title={t('sections.type')}>
           <div className={styles['typeSpecimens']}>
             <div>
-              <p className={styles['label']}>{t('type.serif')}</p>
-              <p className={styles['specimenSerif']}>{t('type.headline')}</p>
-            </div>
-            <div>
               <p className={styles['label']}>{t('type.sans')}</p>
+              <p className={styles['specimenHeadline']}>{t('type.headline')}</p>
               <p className={styles['specimenSans']}>{t('type.body')}</p>
             </div>
             <div>
@@ -196,20 +227,20 @@ export default async function StyleguidePage() {
           <div className={styles['shapes']}>
             <Sheet padding="md" className={styles['shape']}>
               <p className={styles['label']}>{t('space.radius')}</p>
-              <code className={styles['tokenName']}>--radius</code>
+              <code className={styles['tokenName']}>--radius-sm, --radius, --radius-lg</code>
             </Sheet>
             <Sheet padding="md" className={styles['shape']}>
               <p className={styles['label']}>{t('space.shadow')}</p>
-              <code className={styles['tokenName']}>--shadow-paper</code>
+              <code className={styles['tokenName']}>--shadow-card</code>
             </Sheet>
             <Sheet padding="md" ruled className={styles['shape']}>
               <p className={styles['label']}>{t('space.grid')}</p>
               <p className={styles['help']}>{t('space.gridHelp')}</p>
             </Sheet>
             <Sheet padding="md" className={styles['shape']}>
-              <p className={styles['label']}>{t('space.grain')}</p>
-              <code className={styles['tokenName']}>--texture-grain</code>
-              <p className={styles['help']}>{t('space.grainHelp')}</p>
+              <p className={styles['label']}>{t('space.dots')}</p>
+              <code className={styles['tokenName']}>--pattern-dot</code>
+              <p className={styles['help']}>{t('space.dotsHelp')}</p>
             </Sheet>
           </div>
         </Section>
@@ -217,7 +248,7 @@ export default async function StyleguidePage() {
         <Section id="motion" title={t('sections.motion')}>
           <p className={styles['help']}>{t('motion.help')}</p>
           <ul className={styles['durations']}>
-            {(['fast', 'base', 'slow', 'stamp'] as const).map((d) => (
+            {(['fast', 'base', 'slow', 'seal', 'count'] as const).map((d) => (
               <li key={d}>
                 <code className={styles['tokenName']}>--duration-{d}</code>
                 <span>{t(`motion.${d}`)}</span>

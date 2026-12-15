@@ -5,12 +5,14 @@ export const DURATION_MS = {
   fast: 120,
   base: 200,
   slow: 320,
-  stamp: 420,
+  seal: 520,
+  count: 600,
 } as const;
 
 export const EASE = {
   out: [0.2, 0, 0, 1],
   in: [0.4, 0, 1, 1],
+  spring: [0.34, 1.56, 0.64, 1],
 } as const;
 
 /** Seconds, as the motion library expects. */

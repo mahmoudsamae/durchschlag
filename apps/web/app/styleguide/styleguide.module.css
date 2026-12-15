@@ -244,10 +244,12 @@
   gap: var(--space-2);
 }
 
-.specimenSerif {
-  font-family: var(--font-serif);
+.specimenHeadline {
+  margin-block-end: var(--space-3);
   font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
 }
 
 .specimenSans {
@@ -281,7 +283,7 @@
 
 .scaleSample {
   overflow: hidden;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   line-height: var(--leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;

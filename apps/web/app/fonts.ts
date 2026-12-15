@@ -1,29 +1,20 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 
 // next/font downloads the files at build time and serves them from our own origin. The browser never
-// contacts Google (GDPR; LG München I, 20.01.2022, 3 O 17493/20). An e2e test checks this. See ADR-0010.
-// The variable names are read by the font tokens in packages/ui (tokens.css).
+// contacts Google (GDPR; LG München I, 20.01.2022, 3 O 17493/20). An e2e test checks this. See ADR-0011.
+// The variable names are read by the font tokens in packages/ui (tokens.css). Both are variable fonts,
+// so one file per family covers every weight.
 
-export const newsreader = Newsreader({
+export const geist = Geist({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-newsreader',
+  variable: '--font-geist',
   display: 'swap',
 });
 
-export const plexSans = IBM_Plex_Sans({
+export const geistMono = Geist_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex-sans',
+  variable: '--font-geist-mono',
   display: 'swap',
 });
 
-export const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex-mono',
-  display: 'swap',
-});
-
-export const fontVariables = [newsreader.variable, plexSans.variable, plexMono.variable].join(' ');
+export const fontVariables = [geist.variable, geistMono.variable].join(' ');

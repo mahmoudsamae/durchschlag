@@ -25,8 +25,7 @@
   border-left: 4px solid var(--text);
   border-radius: var(--radius);
   background-color: var(--surface-sheet);
-  background-image: var(--texture-grain);
-  box-shadow: var(--shadow-paper);
+  box-shadow: var(--shadow-pop);
   color: var(--text);
 }
 

@@ -125,7 +125,7 @@
 
 .paneTitle,
 .sectionTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-xl);
   font-weight: var(--weight-regular);
 }
@@ -147,7 +147,7 @@
   display: grid;
   gap: var(--space-4);
   min-height: 20rem;
-  box-shadow: var(--shadow-paper);
+  box-shadow: var(--shadow-card);
 }
 
 .pdfPage {
@@ -335,7 +335,7 @@
 }
 
 .whyText {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--text-md);
 }
 

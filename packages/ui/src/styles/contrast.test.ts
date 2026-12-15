@@ -3,20 +3,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { CONTRAST_PAIRS, DECORATIVE_BACKGROUNDS, GRAIN_SURFACES } from './contrast-pairs.js';
-import {
-  blend,
-  contrastRatio,
-  grainOpacity,
-  parseBlocks,
-  parseHex,
-  parseRootTokens,
-  resolveColor,
-} from './contrast.js';
+import { CONTRAST_PAIRS, DECORATIVE_BACKGROUNDS, PATTERN_SURFACES } from './contrast-pairs.js';
+import { contrastRatio, parseBlocks, parseHex, parseRootTokens, resolveColor } from './contrast.js';
 
 const srcDir = join(import.meta.dirname, '..');
 const tokens = parseRootTokens(readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8'));
-const BLACK = parseHex('#000000');
 const MIN = { text: 4.5, ui: 3 } as const;
 
 function moduleCssFiles(dir: string): string[] {
@@ -37,16 +28,17 @@ describe('WCAG contrast math', () => {
 });
 
 describe('token contrast (WCAG 2.1 AA)', () => {
-  const alpha = grainOpacity(tokens);
   const rows = CONTRAST_PAIRS.flatMap((pair) =>
     pair.schemes.map((scheme) => {
       const fg = parseHex(resolveColor(tokens, pair.fg, scheme));
       const bg = parseHex(resolveColor(tokens, pair.bg, scheme));
       const plain = contrastRatio(fg, bg);
-      const grained = GRAIN_SURFACES.has(pair.bg)
-        ? contrastRatio(fg, blend(bg, BLACK, alpha))
-        : plain;
-      return { ...pair, scheme, ratio: Math.min(plain, grained), min: MIN[pair.kind] };
+      const pattern = PATTERN_SURFACES.get(pair.bg);
+      const onPattern =
+        pattern === undefined
+          ? plain
+          : contrastRatio(fg, parseHex(resolveColor(tokens, pattern, scheme)));
+      return { ...pair, scheme, ratio: Math.min(plain, onPattern), min: MIN[pair.kind] };
     }),
   );
 
@@ -65,7 +57,7 @@ describe('token contrast (WCAG 2.1 AA)', () => {
     expect(rows.length).toBeGreaterThan(30);
   });
 
-  it('re-declares every theme-dependent token on paper surfaces, so sheets stay light on the dark desk', () => {
+  it('re-declares every theme-dependent token on the invoice paper, so it stays light in dark mode', () => {
     const blocks = parseBlocks(readFileSync(join(import.meta.dirname, 'tokens.css'), 'utf8'));
     const themed = blocks.flatMap(({ selector, declarations }) =>
       [...declarations]
@@ -78,8 +70,28 @@ describe('token contrast (WCAG 2.1 AA)', () => {
     }
   });
 
-  it('keeps the grain faint', () => {
-    expect(alpha).toBeLessThanOrEqual(0.06);
+  it.each(['light', 'dark'] as const)('keeps the dot grid quiet (%s)', (scheme) => {
+    const ground = parseHex(resolveColor(tokens, '--surface-page', scheme));
+    const dot = parseHex(resolveColor(tokens, '--pattern-dot', scheme));
+    expect(contrastRatio(ground, dot)).toBeLessThan(1.25);
+  });
+
+  it('never uses lime as text on a light ground', () => {
+    const lime = resolveColor(tokens, '--accent', 'light');
+    const lightBackgrounds = [
+      '--surface-page',
+      '--surface-raised',
+      '--surface-sunken',
+      '--surface-sheet',
+    ];
+    const offenders = CONTRAST_PAIRS.filter(
+      (p) =>
+        p.kind === 'text' &&
+        p.schemes.includes('light') &&
+        lightBackgrounds.includes(p.bg) &&
+        resolveColor(tokens, p.fg, 'light') === lime,
+    );
+    expect(offenders).toEqual([]);
   });
 });
 

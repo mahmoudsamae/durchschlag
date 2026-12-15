@@ -61,10 +61,12 @@
       "loading": "Loading"
     },
     "colors": {
-      "palette": "Paper and ink",
-      "night": "Night shift",
+      "palette": "Ground (70 %)",
+      "night": "Ground at night",
+      "brand": "Brand (20 %) and accent (10 %)",
+      "status": "Status: errors and notes only",
       "semantic": "Roles",
-      "semanticHelp": "Components use roles only. Roles follow the appearance, sheets stay light."
+      "semanticHelp": "Components use roles only. Roles follow the appearance; the invoice paper stays light. Lime is a fill or a mark, never text on a light ground."
     },
     "contrast": {
       "help": "Every pair a component actually paints, measured in the current appearance. At least 4.5 for text, 3 for borders and focus. A build test checks the same pairs.",
@@ -75,9 +77,8 @@
       "sampleText": "Invoice 1.234,56"
     },
     "type": {
-      "serif": "Headlines: Newsreader",
-      "sans": "Interface and text: IBM Plex Sans",
-      "mono": "Amounts, XML, stamps: IBM Plex Mono",
+      "sans": "Interface and headings: Geist",
+      "mono": "Amounts, dates, XML: Geist Mono",
       "headline": "Invoice no. 2026-0042",
       "body": "Please check the recognised fields. Marked fields need your confirmation.",
       "scale": "Sizes",
@@ -85,19 +86,20 @@
     },
     "space": {
       "spacing": "Spacing on a 4 px grid",
-      "radius": "Corners: 2 px",
-      "shadow": "One paper shadow",
+      "radius": "Corners: 6, 8 and 12 px",
+      "shadow": "Soft shadow in two layers",
       "grid": "Grid: 12 columns",
       "gridHelp": "Hairlines only where they help reading.",
-      "grain": "Paper grain",
-      "grainHelp": "Fine noise as an SVG inside the token, no image file and no request."
+      "dots": "Dot grid",
+      "dotsHelp": "A quiet background made from a CSS gradient. The contrast test also checks text against the dot colour."
     },
     "motion": {
-      "help": "Every motion has a meaning. With reduced motion it becomes a fade.",
+      "help": "Every motion has a meaning. With reduced motion everything appears at once.",
       "fast": "Fast: feedback",
       "base": "Base: dialog, notice",
       "slow": "Slow: status change",
-      "stamp": "Stamp: once, short"
+      "seal": "Seal: once, with a ripple",
+      "count": "Count: totals run to the new value"
     },
     "icons": {
       "help": "One set: Phosphor, regular weight for the interface, thin for large, quiet places. Every icon goes through our own Icon component.",
