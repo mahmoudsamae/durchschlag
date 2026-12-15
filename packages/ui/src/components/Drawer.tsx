@@ -9,6 +9,7 @@ import { DURATION_MS, EASE, seconds } from '../motion.js';
 import { Button } from './Button.js';
 import styles from './Drawer.module.css';
 import { Icon } from './Icon.js';
+import { useReturnFocus } from './return-focus.js';
 
 // A panel that slides in from the start edge (the mobile menu). Radix supplies focus trap, Escape, scroll
 // lock and aria wiring, as for Dialog. With reduced motion it appears and disappears without animation.
@@ -24,6 +25,7 @@ export interface DrawerProps {
 
 export function Drawer({ open, onOpenChange, title, closeLabel, children }: DrawerProps) {
   const reduce = useReducedMotion() ?? false;
+  const returnFocus = useReturnFocus();
   const transition = { duration: reduce ? 0 : seconds(DURATION_MS.base), ease: EASE.out };
 
   return (
@@ -40,7 +42,7 @@ export function Drawer({ open, onOpenChange, title, closeLabel, children }: Draw
                 transition={transition}
               />
             </RadixDialog.Overlay>
-            <RadixDialog.Content forceMount asChild aria-describedby={undefined}>
+            <RadixDialog.Content forceMount asChild aria-describedby={undefined} {...returnFocus}>
               <m.div
                 className={styles['panel']}
                 initial={{ x: '-100%' }}

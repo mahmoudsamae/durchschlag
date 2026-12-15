@@ -38,11 +38,11 @@ export function LocaleSwitch({
           name="locale"
           value={value}
           lang={value}
-          aria-label={t(name)}
           aria-pressed={locale === value}
           className={styles['segment']}
         >
           {short}
+          <span className="visually-hidden"> ({t(name)})</span>
         </button>
       ))}
     </form>

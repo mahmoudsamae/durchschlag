@@ -49,7 +49,7 @@ for (const theme of THEMES) {
 
   test(`command palette passes axe while open (${theme})`, async ({ page }) => {
     await open(page, '/demo/review/baeckerei', theme);
-    await page.getByRole('button', { name: 'Befehle öffnen' }).click();
+    await page.getByRole('button', { name: 'Suchen oder Befehl' }).click();
     await expect(palette(page)).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
@@ -77,7 +77,7 @@ test('Ctrl+K opens the palette; typing filters and Enter navigates', async ({ pa
 
 test('palette: arrow keys move the active option, Escape returns focus', async ({ page }) => {
   await open(page);
-  const opener = page.getByRole('button', { name: 'Befehle öffnen' });
+  const opener = page.getByRole('button', { name: 'Suchen oder Befehl' });
   await opener.click();
   const input = palette(page).getByRole('combobox');
   const options = palette(page).getByRole('option');
@@ -186,6 +186,17 @@ test('mobile: sidebar hidden, the menu drawer navigates and closes', async ({ pa
   await menu.getByRole('link', { name: 'Gestaltungssystem' }).click();
   await expect(page).toHaveURL(/\/styleguide$/);
   await expect(menu).toHaveCount(0);
+});
+
+test('mobile: Escape closes the menu and returns focus to the menu button', async ({ page }) => {
+  test.skip(!isMobile(page), 'phones only');
+  await open(page, '/');
+  const button = page.getByRole('button', { name: 'Menü öffnen' });
+  await button.click();
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
 
 test('mobile: the theme choice in the menu offers "like the system"', async ({ page }) => {

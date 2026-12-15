@@ -9,6 +9,7 @@ import { DURATION_MS, EASE, seconds } from '../motion.js';
 import styles from './CommandPalette.module.css';
 import { cx } from './cx.js';
 import { Icon } from './Icon.js';
+import { useReturnFocus } from './return-focus.js';
 
 // Ctrl/Cmd+K palette. Radix Dialog supplies focus trap, Escape and scroll lock; the search field is an ARIA
 // combobox that keeps focus while the arrow keys move the active option (aria-activedescendant), so screen
@@ -57,6 +58,7 @@ export function filterCommands(commands: readonly Command[], query: string): Com
 
 export function CommandPalette({ open, onOpenChange, commands, labels }: CommandPaletteProps) {
   const reduce = useReducedMotion() ?? false;
+  const returnFocus = useReturnFocus();
   const transition = { duration: reduce ? 0 : seconds(DURATION_MS.fast), ease: EASE.out };
 
   return (
@@ -73,7 +75,7 @@ export function CommandPalette({ open, onOpenChange, commands, labels }: Command
                 transition={transition}
               />
             </RadixDialog.Overlay>
-            <RadixDialog.Content forceMount asChild aria-describedby={undefined}>
+            <RadixDialog.Content forceMount asChild aria-describedby={undefined} {...returnFocus}>
               <m.div
                 className={styles['panel']}
                 initial={reduce ? false : { opacity: 0, scale: 0.98, y: -6 }}

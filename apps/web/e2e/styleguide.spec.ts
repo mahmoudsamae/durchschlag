@@ -65,7 +65,7 @@ test('the page never scrolls sideways', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('sheets stay light on the dark desk', async ({ page }) => {
+test('the invoice paper stays light in dark mode', async ({ page }) => {
   await open(page, 'dark', 'de');
   const colors = await page.evaluate(() => {
     const sheet = document.querySelector('#forms [data-surface="sheet"]') as Element;
@@ -76,11 +76,11 @@ test('sheets stay light on the dark desk', async ({ page }) => {
       input: getComputedStyle(sheet.querySelector('input') as Element).backgroundColor,
     };
   });
-  expect(colors.body).toBe('rgb(20, 22, 27)');
-  expect(colors.sheet).toBe('rgb(255, 253, 248)');
-  // Text and controls on the sheet use the light (ink) values, not the desk values.
-  expect(colors.label).toBe('rgb(30, 42, 68)');
-  expect(colors.input).toBe('rgb(255, 253, 248)');
+  expect(colors.body).toBe('rgb(11, 19, 16)');
+  expect(colors.sheet).toBe('rgb(255, 255, 255)');
+  // Text and controls on the paper use the light values (ink, light panel), not the night values.
+  expect(colors.label).toBe('rgb(16, 26, 22)');
+  expect(colors.input).toBe('rgb(251, 251, 247)');
 });
 
 test('fonts are self-hosted: no request leaves for Google', async ({ page }) => {
@@ -98,15 +98,21 @@ test('fonts are self-hosted: no request leaves for Google', async ({ page }) => 
   expect(fonts.every((p) => p.startsWith('/_next/static/media/'))).toBe(true);
 });
 
-test('theme and language switch through the preference forms', async ({ page }) => {
+test('theme and language switch through the shell controls', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 960, 'phones switch in the menu (shell.spec.ts)');
   await open(page, 'light', 'de');
-  // The style guide's own preference bar (the shell has its own controls, see shell.spec.ts).
-  const main = page.getByRole('main');
-  await main.getByRole('button', { name: 'Nachtschicht' }).click();
+  const bar = page.getByRole('banner');
+  await bar.getByRole('button', { name: 'Dunkle Darstellung' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await main.getByRole('button', { name: 'English' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(main.getByRole('button', { name: 'Night shift' })).toHaveAttribute(
+  // Next.js runs server actions one after another: this one waits for the theme action and its re-render,
+  // which took more than 5 s with the whole suite running in parallel (never lost, only late).
+  await bar.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 20_000 });
+  await expect(bar.getByRole('button', { name: 'English' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(bar.getByRole('button', { name: 'Dark appearance' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -158,7 +164,8 @@ test.describe('keyboard', () => {
     await open(page, 'light', 'de');
     const seen = new Map<string, { outline: string; width: number }>();
     await page.locator('body').focus();
-    for (let i = 0; i < 80; i += 1) {
+    // The shell (sidebar, top bar) comes first: about a dozen stops before the page content.
+    for (let i = 0; i < 110; i += 1) {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLInputElement | null;
@@ -176,8 +183,10 @@ test.describe('keyboard', () => {
     const keys = [...seen.keys()];
     const expected = [
       'a:Zum Inhalt springen',
-      'button[submit]:Nachtschicht',
-      'button[submit]:English',
+      'a:Gestaltungssystem',
+      'button[button]:Suchen oder BefehlStrg K',
+      'button[submit]:EN (English)',
+      'button[submit]:Dunkle Darstellung',
       'button[button]:Rechnung erzeugen',
       'button[button]:Stempel erneut setzen',
       'button[button]:Nächster Status',

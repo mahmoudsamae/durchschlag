@@ -405,9 +405,18 @@
   .sidebar,
   .breadcrumb,
   .desktopOnly,
-  .searchText,
   .kbd {
     display: none;
+  }
+
+  /* Still the button's accessible name; only the icon is shown. */
+  .searchText {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .topbarLogo {

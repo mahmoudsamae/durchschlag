@@ -26,7 +26,12 @@ function Palette({ list }: { list: Command[] }) {
   const [open, setOpen] = useState(true);
   return (
     <MotionProvider>
-      <button type="button" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
         öffnen
       </button>
       <CommandPalette open={open} onOpenChange={setOpen} commands={list} labels={labels} />

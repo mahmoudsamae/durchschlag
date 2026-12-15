@@ -133,14 +133,15 @@ export function TopBar({ groups, home, theme, locale }: TopBarProps) {
           className={styles['searchButton']}
           aria-haspopup="dialog"
           aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
-          aria-label={t('searchShort')}
           onClick={() => {
             setPaletteOpen(true);
           }}
         >
           <Icon name="search" size="sm" />
           <span className={styles['searchText']}>{t('search')}</span>
-          <kbd className={styles['kbd']}>{mac ? t('shortcutMac') : t('shortcut')}</kbd>
+          <kbd className={styles['kbd']} aria-hidden="true">
+            {mac ? t('shortcutMac') : t('shortcut')}
+          </kbd>
         </button>
         <span className={styles['desktopOnly']}>
           <LocaleSwitch locale={locale} />

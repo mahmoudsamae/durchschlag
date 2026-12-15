@@ -7,7 +7,6 @@ import type { ReactNode } from 'react';
 import { ContrastTable } from './contrast-table';
 import { FormDemo, OverlayDemo, StampDemo, StatusDemo } from './demos';
 import { InvoiceTable } from './invoice-table';
-import { PreferenceBar } from './preference-bar';
 import { StateTrack } from '../components/state-track';
 import styles from './styleguide.module.css';
 import { TokenSwatch } from './token-swatch';
@@ -125,7 +124,6 @@ export default async function StyleguidePage() {
         <p className={styles['kicker']}>{t('kicker')}</p>
         <h1 className={styles['title']}>{t('title')}</h1>
         <p className={styles['intro']}>{t('intro')}</p>
-        <PreferenceBar />
       </header>
 
       <nav aria-label={t('toc')} className={styles['toc']}>
