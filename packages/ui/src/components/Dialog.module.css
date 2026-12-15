@@ -19,10 +19,9 @@
   max-block-size: calc(100vh - 2 * var(--space-8));
   overflow: auto;
   padding: var(--space-6);
-  color-scheme: light;
-  border-top: 3px solid var(--text);
-  border-radius: var(--radius);
-  background-color: var(--surface-sheet);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
   box-shadow: var(--shadow-pop);
   color: var(--text);
 }

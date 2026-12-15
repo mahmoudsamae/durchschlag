@@ -66,9 +66,10 @@ export function DialogContent({
 }: DialogContentProps) {
   const open = useContext(OpenContext);
   const reduce = useReducedMotion() ?? false;
-  const base = seconds(DURATION_MS.base);
+  const base = reduce ? 0 : seconds(DURATION_MS.base);
+  // Reduced motion: no movement and no fade, the dialog is simply there.
   const sheet = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 6 } };
 
   return (
@@ -91,7 +92,6 @@ export function DialogContent({
           >
             <m.div
               className={styles['content']}
-              data-surface="sheet"
               {...sheet}
               transition={{ duration: base, ease: EASE.out }}
             >

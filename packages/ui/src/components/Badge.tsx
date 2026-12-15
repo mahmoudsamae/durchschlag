@@ -34,9 +34,9 @@ export interface BadgeProps {
 }
 
 /**
- * Invoice status. The tone carries meaning twice: color and the mark shape, never color alone.
- * When the state changes, the new label drops in briefly (a fade with reduced motion); the first render
- * does not animate.
+ * Invoice status as a pill. The tone carries meaning twice: color and the mark shape, never color alone.
+ * States that wait for someone ("attention", "progress") pulse. When the state changes, the new label drops
+ * in briefly; the first render and reduced motion do not animate.
  */
 export function Badge({ state, label, className }: BadgeProps) {
   const tone = STATE_TONE[state];
@@ -51,7 +51,7 @@ export function Badge({ state, label, className }: BadgeProps) {
       key={state}
       className={cx(styles['badge'], styles[tone], className)}
       data-state={state}
-      initial={mounted.current ? { opacity: 0, y: reduce ? 0 : -4 } : false}
+      initial={mounted.current && !reduce ? { opacity: 0, y: -4 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: seconds(DURATION_MS.slow), ease: EASE.out }}
     >

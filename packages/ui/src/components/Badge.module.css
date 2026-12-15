@@ -2,21 +2,21 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 1.5rem;
-  padding: 0 var(--space-2);
-  border: var(--border-width) solid currentColor;
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
+  min-height: 1.625rem;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-sunken);
+  color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-caps);
+  font-weight: var(--weight-semibold);
   line-height: 1;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 /* The mark: its shape repeats the meaning of the color (WCAG 1.4.1). */
 .mark {
+  position: relative;
   flex: none;
   inline-size: 0.5rem;
   block-size: 0.5rem;
@@ -31,11 +31,6 @@
   border-radius: 50%;
 }
 
-.progress {
-  color: var(--text);
-  border-style: dashed;
-}
-
 .progress .mark {
   border-radius: 50%;
   border-right-color: transparent;
@@ -43,17 +38,24 @@
 }
 
 .attention {
-  border-color: transparent;
-  background-color: var(--highlight-soft-bg);
-  color: var(--highlight-text);
+  background-color: var(--accent-soft-bg);
+  color: var(--text-accent);
 }
 
 .attention .mark {
-  transform: rotate(45deg);
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.ready {
-  color: var(--text);
+/* Pulse: a ring grows out of the dot and fades. */
+.attention .mark::after {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 var(--pulse-ring);
+  /* Two beats (3.6 s), then still: under 5 s (WCAG 2.2.2) and no endless repaint. */
+  animation: pulse 1.8s var(--ease-out) 2;
 }
 
 .ready .mark {
@@ -62,6 +64,7 @@
 }
 
 .done {
+  background-color: var(--success-soft-bg);
   color: var(--text-success);
 }
 
@@ -73,6 +76,7 @@
 }
 
 .problem {
+  background-color: var(--danger-soft-bg);
   color: var(--text-danger);
 }
 
@@ -99,8 +103,19 @@
   }
 }
 
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 0.375rem transparent;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .progress .mark {
+  .progress .mark,
+  .attention .mark::after {
     animation: none;
   }
 }

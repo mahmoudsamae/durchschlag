@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
-import styles from './MarginNote.module.css';
 import { cx } from './cx.js';
+import { Icon } from './Icon.js';
+import styles from './MarginNote.module.css';
 
 export interface MarginNoteProps {
   readonly children: ReactNode;
@@ -11,13 +12,11 @@ export interface MarginNoteProps {
   readonly className?: string;
 }
 
-/** The red-pen note: an error written in the margin, in plain words, with a pen stroke beside it. */
+/** An error note in plain words below a field or in a list: warning mark, optional rule ID, the text. */
 export function MarginNote({ children, id, reference, className }: MarginNoteProps) {
   return (
     <p id={id} className={cx(styles['note'], className)}>
-      <svg className={styles['stroke']} viewBox="0 0 12 40" aria-hidden="true" focusable="false">
-        <path d="M7 2c-3 6 1 11-2 18s2 12-1 18" />
-      </svg>
+      <Icon name="warning" size="sm" className={styles['mark']} />
       <span className={styles['body']}>
         {reference ? <span className={styles['reference']}>{reference}</span> : null}
         {children}

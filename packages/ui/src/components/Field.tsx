@@ -3,6 +3,7 @@
 import { createContext, useContext, useId, type ReactNode } from 'react';
 
 import styles from './Field.module.css';
+import { Icon } from './Icon.js';
 import { MarginNote } from './MarginNote.js';
 
 interface FieldContextValue {
@@ -43,7 +44,7 @@ export interface FieldProps {
   readonly id?: string;
   /**
    * Marks a value that needs a human look, e.g. "KI-gestützt erkannt · bitte prüfen" for a low-confidence
-   * extraction. Shown in the text-marker style and announced with the control.
+   * extraction. Shown with a moving accent border and a ✦ note, and announced with the control.
    */
   readonly flag?: ReactNode;
   /** Small control beside the label, e.g. a "Warum?" link. Rendered outside the `<label>`. */
@@ -96,6 +97,7 @@ export function Field({
         {children}
         {flag ? (
           <p id={flagId} className={styles['flag']}>
+            <Icon name="sparkle" size="sm" />
             {flag}
           </p>
         ) : null}
