@@ -130,6 +130,17 @@ export const PeriodSchema = z.strictObject({
   end: IsoDateSchema.optional(),
 });
 
+/**
+ * Preceding invoice reference (BG-3): the invoice that a credit note or correction refers to. § 31 Abs. 5 UStDV
+ * requires a correcting document to refer "spezifisch und eindeutig" to the invoice it corrects (ADR-0007).
+ */
+export const PrecedingInvoiceSchema = z.strictObject({
+  /** Preceding invoice reference (BT-25). */
+  number: Text,
+  /** Preceding invoice issue date (BT-26). */
+  issueDate: IsoDateSchema.optional(),
+});
+
 export const InvoiceSchema = z.strictObject({
   documentType: DocumentTypeCodeSchema,
   /** Invoice number (BT-1). Absent while the invoice is a draft: it is assigned at finalization. */
@@ -152,6 +163,8 @@ export const InvoiceSchema = z.strictObject({
   period: PeriodSchema.optional(),
   /** Invoice note (BT-22). */
   note: Text.optional(),
+  /** Invoice this document refers to (BG-3); required for a credit note (381) by packages/einvoice. Added in prompt 07. */
+  precedingInvoice: PrecedingInvoiceSchema.optional(),
   /**
    * Payment instructions (BG-16). Come from tenant master data, never from a document or a model. Optional while
    * the invoice is being built; BR-DE-1 (checks) requires them for an XRechnung.
@@ -200,6 +213,7 @@ export type LineAdjustment = z.infer<typeof LineAdjustmentSchema>;
 export type DocumentAdjustment = z.infer<typeof DocumentAdjustmentSchema>;
 export type InvoiceLine = z.infer<typeof InvoiceLineSchema>;
 export type VatExemption = z.infer<typeof VatExemptionSchema>;
+export type PrecedingInvoice = z.infer<typeof PrecedingInvoiceSchema>;
 /** A validated invoice (parse output): amounts are `Cents`, optional lists are present. */
 export type Invoice = z.infer<typeof InvoiceSchema>;
 /** What a caller may pass in (parse input): lists may be omitted. */

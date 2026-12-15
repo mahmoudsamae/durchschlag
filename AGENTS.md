@@ -21,7 +21,8 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `packages/ai` | Extraction tiers, versioned prompts, schemas, budgets |
 | `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`. No pool is exported (ADR-0008). Tests need a running database (see its README) |
 | `packages/ui` | Design tokens and components |
-| `services/java-tools` | KoSIT validator daemon and Mustang (image built in prompt 06) |
+| `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here |
+| `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang. Ports on `127.0.0.1` only, memory limits for the 4 GB server |
 | `eval/` | AI evaluation fixtures and expected results |
 | `docs/` | Architecture, security, compliance, ADRs, spike reports, evidence |
 | `spikes/` | Historical evidence. **Read-only**, outside the workspace, lint and CI |
@@ -42,6 +43,14 @@ pnpm --filter @durchschlag/core test   # one package
 ```
 
 Docker Engine runs inside WSL2, not Docker Desktop: always `wsl docker ...` and `wsl docker compose ...`. From Git Bash set `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
+
+```sh
+wsl docker compose up -d --build --wait          # whole local stack from the repo root (needs the root .env)
+wsl docker compose up -d --build --wait kosit mustang   # validation services only
+node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
+```
+
+KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`.
 
 All five commands must pass before a pull request is opened. CI runs the same ones.
 

@@ -8,6 +8,8 @@ services:
     # postgres:17.12-bookworm, pinned by tag AND index digest (tags are re-pushed). Pushed 2026-11-24, >= 14 days
     # old when chosen; multi-arch including arm64 (the production server).
     image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    # Memory budget of the target server (1 OCPU, 4 GB in total): see compose.yaml in the repository root.
+    mem_limit: 512m
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env (see .env.example)}
     ports:

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rechnung RE-2026-0001</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        font-size: 10pt;
+        margin: 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      td,
+      th {
+        padding: 4px;
+        border-bottom: 1px solid #ccc;
+        text-align: left;
+      }
+      .r {
+        text-align: right;
+      }
+      .totals {
+        width: 50%;
+        margin-left: 50%;
+        margin-top: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Fictitious data: the human-readable view of test-fixtures/en16931-cii.xml (spike 01). -->
+    <p>Bäckerei Muster GmbH · Musterstraße 1 · 93047 Regensburg</p>
+    <p>Café Beispiel GmbH<br />Beispielweg 2<br />93049 Regensburg</p>
+    <h1>Rechnung RE-2026-0001</h1>
+    <p>
+      Rechnungsdatum: 2026-12-14 · Lieferdatum: 2026-12-12 · Ihre Referenz: CAFE-BEISPIEL-EK-01<br />
+      USt-IdNr. Verkäufer: DE123456788 · USt-IdNr. Käufer: DE987654328
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Pos.</th>
+          <th>Bezeichnung</th>
+          <th class="r">Menge</th>
+          <th class="r">Einzelpreis</th>
+          <th class="r">USt</th>
+          <th class="r">Netto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Roggenbrot 1 kg</td>
+          <td class="r">20</td>
+          <td class="r">4,50 €</td>
+          <td class="r">7 %</td>
+          <td class="r">90,00 €</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Buttercroissant</td>
+          <td class="r">50</td>
+          <td class="r">1,20 €</td>
+          <td class="r">7 %</td>
+          <td class="r">60,00 €</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Lieferpauschale Frühzustellung</td>
+          <td class="r">1</td>
+          <td class="r">85,00 €</td>
+          <td class="r">19 %</td>
+          <td class="r">85,00 €</td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="totals">
+      <tr>
+        <td>Summe Positionen</td>
+        <td class="r">235,00 €</td>
+      </tr>
+      <tr>
+        <td>Mengenrabatt (7 %)</td>
+        <td class="r">−5,00 €</td>
+      </tr>
+      <tr>
+        <td>Summe netto</td>
+        <td class="r">230,00 €</td>
+      </tr>
+      <tr>
+        <td>USt 7 % auf 145,00 €</td>
+        <td class="r">10,15 €</td>
+      </tr>
+      <tr>
+        <td>USt 19 % auf 85,00 €</td>
+        <td class="r">16,15 €</td>
+      </tr>
+      <tr>
+        <th>Zahlbetrag</th>
+        <th class="r">256,30 €</th>
+      </tr>
+    </table>
+    <p>Zahlbar bis 28.12.2026 ohne Abzug.<br />IBAN DE89370400440532013000 · BIC COBADEFFXXX</p>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechnung RE-2026-0010</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 20mm; }
+body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 9.5pt; color: #111; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+h2 { font-size: 10.5pt; margin: 6mm 0 2mm; }
+.parties { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 8mm; }
+.party .role { font-size: 8pt; color: #555; text-transform: uppercase; letter-spacing: 0.05em; }
+.party .name { font-weight: bold; }
+.small { font-size: 8pt; color: #333; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 1.2mm 1.5mm; vertical-align: top; }
+thead th { border-bottom: 1px solid #111; font-size: 8.5pt; }
+tbody tr td { border-bottom: 1px solid #ddd; }
+tr.adj td { color: #444; font-size: 8.5pt; border-bottom: none; }
+.num { text-align: right; white-space: nowrap; }
+.meta td:first-child { color: #555; width: 35mm; }
+.totals { width: 55%; margin-left: auto; margin-top: 4mm; }
+.totals tr.grand td { font-weight: bold; border-top: 1px solid #111; }
+.note { margin-top: 6mm; }
+</style>
+</head>
+<body>
+<div class="parties">
+<div class="party"><div class="role">Rechnungssteller</div>
+<div class="name">Bäckerei Muster GmbH</div>
+<div>Musterstraße 1</div>
+<div>93047 Regensburg</div>
+<div>DE</div>
+<div class="small">USt-IdNr.: DE123456788</div>
+</div>
+<div class="party"><div class="role">Rechnungsempfänger</div>
+<div class="name">Stadt Beispielstadt, Amt für Schulen</div>
+<div>Rathausplatz 1</div>
+<div>93047 Beispielstadt</div>
+<div>DE</div>
+
+</div>
+</div>
+<h1>Rechnung</h1>
+<table class="meta">
+<tr><td>Nummer</td><td>RE-2026-0010</td></tr>
+<tr><td>Datum</td><td>14.12.2026</td></tr>
+<tr><td>Leistungsdatum</td><td>12.12.2026</td></tr>
+<tr><td>Fällig am</td><td>28.12.2026</td></tr>
+<tr><td>Ihre Referenz</td><td>991-12345-73</td></tr>
+</table>
+<h2>Positionen</h2>
+<table class="lines">
+<thead><tr><th>Pos.</th><th>Bezeichnung</th><th class="num">Menge</th><th>Einheit</th><th class="num">Einzelpreis</th><th class="num">USt</th><th class="num">Betrag netto</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Roggenbrot 1 kg</td><td class="num">20</td><td>Stk.</td><td class="num">4,50 €</td><td class="num">7 %</td><td class="num">90,00 €</td></tr>
+<tr><td>2</td><td>Buttercroissant</td><td class="num">50</td><td>Stk.</td><td class="num">1,20 €</td><td class="num">7 %</td><td class="num">60,00 €</td></tr>
+<tr><td>3</td><td>Lieferpauschale Frühzustellung</td><td class="num">1</td><td>Stk.</td><td class="num">85,00 €</td><td class="num">19 %</td><td class="num">85,00 €</td></tr>
+</tbody>
+</table>
+<table class="totals">
+<tr><td>Nachlass: Mengenrabatt (7 %)</td><td class="num">− 5,00 €</td></tr>
+</table>
+<h2>Umsatzsteuer</h2>
+<table class="vat">
+<thead><tr><th>Kategorie</th><th class="num">Satz</th><th class="num">Bemessungsgrundlage</th><th class="num">Steuer</th></tr></thead>
+<tbody>
+<tr><td>S – Normalsatz/ermäßigt</td><td class="num">7 %</td><td class="num">145,00 €</td><td class="num">10,15 €</td></tr>
+<tr><td>S – Normalsatz/ermäßigt</td><td class="num">19 %</td><td class="num">85,00 €</td><td class="num">16,15 €</td></tr>
+</tbody>
+</table>
+<table class="totals">
+<tr><td>Summe Positionen</td><td class="num">235,00 €</td></tr>
+<tr><td>Summe Nachlässe</td><td class="num">5,00 €</td></tr>
+<tr><td>Gesamt netto</td><td class="num">230,00 €</td></tr>
+<tr><td>Umsatzsteuer</td><td class="num">26,30 €</td></tr>
+<tr><td>Gesamt brutto</td><td class="num">256,30 €</td></tr>
+<tr class="grand"><td>Zahlbetrag</td><td class="num">256,30 €</td></tr>
+</table>
+
+<section class="payment"><h2>Zahlung</h2>
+<div>Überweisung an: IBAN DE89 3704 0044 0532 0130 00, BIC COBADEFFXXX</div>
+<div>Verwendungszweck: RE-2026-0010</div>
+<div>Zahlbar bis 28.12.2026 ohne Abzug.</div>
+</section>
+</body>
+</html>
