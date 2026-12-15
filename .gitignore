@@ -12,3 +12,4 @@ next-env.d.ts
 *.log
 /tmp/
 .claude/settings.local.json
+.playwright-mcp/
