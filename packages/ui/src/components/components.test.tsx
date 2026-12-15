@@ -1,0 +1,394 @@
+import { cents, INVOICE_STATES, type Cents } from '@durchschlag/core';
+import { render, screen, waitFor } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  Field,
+  Icon,
+  ICON_NAMES,
+  MotionProvider,
+  MarginNote,
+  NumberInput,
+  PACKAGE_NAME,
+  Select,
+  Sheet,
+  Skeleton,
+  Stamp,
+  STATE_TONE,
+  Table,
+  TableCell,
+  TableHeaderCell,
+  TextInput,
+  ToastProvider,
+  useToast,
+} from '../index.js';
+import { formatAmountDe, parseAmountDe } from './money-text.js';
+
+const user = userEvent.setup();
+
+describe('package', () => {
+  it('exposes its package name', () => {
+    expect(PACKAGE_NAME).toBe('@durchschlag/ui');
+  });
+});
+
+describe('Button', () => {
+  it('is a real button of type "button" by default and reacts to Enter and Space', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button variant="danger" onClick={onClick}>
+        Löschen
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Löschen' });
+    expect(button).toHaveProperty('type', 'button');
+    expect(button.className).toContain('danger');
+    button.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['primary', 'secondary', 'quiet', 'danger'] as const)(
+    'renders the %s variant',
+    (variant) => {
+      render(<Button variant={variant}>Weiter</Button>);
+      expect(screen.getByRole('button').className).toContain(variant);
+    },
+  );
+});
+
+describe('Field + TextInput', () => {
+  it('links label, help and error to the control', () => {
+    render(
+      <Field
+        label="Rechnungsnummer"
+        help="Steht oben rechts."
+        error="Bitte geben Sie eine Nummer ein."
+        required
+      >
+        <TextInput />
+      </Field>,
+    );
+    const input = screen.getByLabelText('Rechnungsnummer');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input).toHaveProperty('required', true);
+    const describedBy = (input.getAttribute('aria-describedby') ?? '').split(' ');
+    const texts = describedBy.map((id) => document.getElementById(id)?.textContent);
+    expect(texts).toEqual(['Bitte geben Sie eine Nummer ein.', 'Steht oben rechts.']);
+  });
+
+  it('is plain and valid without help or error', () => {
+    render(
+      <Field label="Name">
+        <TextInput />
+      </Field>,
+    );
+    const input = screen.getByLabelText('Name');
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
+describe('money text (de-DE)', () => {
+  it.each([
+    ['1.234,56', 123456],
+    ['1234,5', 123450],
+    ['12', 1200],
+    ['12,', 1200],
+    ['-0,05', -5],
+    ['1.234.567,89 €', 123456789],
+    [' 7,10 ', 710],
+  ])('parses %j to %i cents', (text, expected) => {
+    expect(parseAmountDe(text)).toBe(expected);
+  });
+
+  it.each(['', 'abc', '1,234', '12,345', '1.23,4', '1.2345', '--1', '1e3'])(
+    'rejects %j',
+    (text) => {
+      expect(parseAmountDe(text)).toBeNull();
+    },
+  );
+
+  it('formats through core without the currency sign', () => {
+    expect(formatAmountDe(cents(123456789))).toBe('1.234.567,89');
+    expect(formatAmountDe(cents(-5))).toBe('-0,05');
+  });
+});
+
+describe('NumberInput', () => {
+  function Harness({ onValue }: { onValue: (v: Cents | null) => void }) {
+    const [value, setValue] = useState<Cents | null>(cents(1999));
+    return (
+      <Field label="Betrag">
+        <NumberInput
+          value={value}
+          suffix="€"
+          onValueChange={(v) => {
+            setValue(v);
+            onValue(v);
+          }}
+        />
+      </Field>
+    );
+  }
+
+  it('shows cents in German format, emits integer cents and reformats on blur', async () => {
+    const onValue = vi.fn();
+    render(<Harness onValue={onValue} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Betrag');
+    expect(input.value).toBe('19,99');
+    expect(input.inputMode).toBe('decimal');
+    expect(input.className).toContain('input');
+
+    await user.clear(input);
+    await user.type(input, '1234,5');
+    expect(onValue).toHaveBeenLastCalledWith(123450);
+    await user.tab();
+    expect(input.value).toBe('1.234,50');
+  });
+
+  it('marks text that is not an amount as invalid and emits null', async () => {
+    const onValue = vi.fn();
+    render(<Harness onValue={onValue} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Betrag');
+    await user.clear(input);
+    await user.type(input, '12,345');
+    expect(onValue).toHaveBeenLastCalledWith(null);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    await user.tab();
+    expect(input.value).toBe('12,345');
+  });
+});
+
+describe('Select', () => {
+  it('is a labelled native select operable by keyboard', async () => {
+    render(
+      <Field label="Steuersatz">
+        <Select defaultValue="19">
+          <option value="19">19 %</option>
+          <option value="7">7 %</option>
+        </Select>
+      </Field>,
+    );
+    const select = screen.getByLabelText<HTMLSelectElement>('Steuersatz');
+    await user.selectOptions(select, '7');
+    expect(select.value).toBe('7');
+  });
+});
+
+describe('Checkbox', () => {
+  it('toggles with Space and describes itself with its help text', async () => {
+    render(<Checkbox label="Kleinunternehmer" help="§ 19 UStG" />);
+    const box = screen.getByRole('checkbox', { name: 'Kleinunternehmer' });
+    expect(box.getAttribute('aria-describedby')).toBeTruthy();
+    box.focus();
+    await user.keyboard(' ');
+    expect(box).toHaveProperty('checked', true);
+  });
+});
+
+describe('Badge', () => {
+  it('has a tone for every invoice state of the core state machine', () => {
+    expect(Object.keys(STATE_TONE).sort()).toEqual([...INVOICE_STATES].sort());
+  });
+
+  it('renders the given label and the state', () => {
+    render(<Badge state="validation_failed" label="Prüfung fehlgeschlagen" />);
+    const badge = screen.getByText('Prüfung fehlgeschlagen');
+    expect(badge.getAttribute('data-state')).toBe('validation_failed');
+    expect(badge.className).toContain('problem');
+  });
+});
+
+describe('Stamp', () => {
+  it('is an image with all its words as the accessible name', () => {
+    render(<Stamp label="GEPRÜFT" detail="EN 16931" note="15.12.2026" />);
+    expect(screen.getByRole('img', { name: 'GEPRÜFT, EN 16931, 15.12.2026' })).toBeTruthy();
+  });
+
+  it('gives two stamps on one page different filter ids', () => {
+    const { container } = render(
+      <>
+        <Stamp label="GEPRÜFT" detail="EN 16931" />
+        <Stamp label="ABGELEHNT" detail="BR-CO-15" tone="rejected" />
+      </>,
+    );
+    const ids = [...container.querySelectorAll('filter')].map((f) => f.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+});
+
+describe('Sheet, Table, MarginNote, Skeleton', () => {
+  it('marks the sheet as a paper surface', () => {
+    render(
+      <Sheet as="section" aria-label="Rechnung">
+        Inhalt
+      </Sheet>,
+    );
+    expect(screen.getByRole('region', { name: 'Rechnung' }).getAttribute('data-surface')).toBe(
+      'sheet',
+    );
+  });
+
+  it('right-aligns numeric cells', () => {
+    render(
+      <Table caption="Positionen">
+        <thead>
+          <tr>
+            <TableHeaderCell>Leistung</TableHeaderCell>
+            <TableHeaderCell numeric>Betrag</TableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <TableCell>Beratung</TableCell>
+            <TableCell numeric>1.200,00</TableCell>
+          </tr>
+        </tbody>
+      </Table>,
+    );
+    expect(screen.getByRole('table', { name: 'Positionen' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Betrag' }).className).toContain('numeric');
+    expect(screen.getByRole('cell', { name: '1.200,00' }).className).toContain('numeric');
+  });
+
+  it('writes the margin note with its rule reference', () => {
+    render(<MarginNote reference="BR-CO-15">Die Summe stimmt nicht.</MarginNote>);
+    expect(screen.getByText('BR-CO-15').parentElement?.textContent).toBe(
+      'BR-CO-15Die Summe stimmt nicht.',
+    );
+  });
+
+  it('hides the skeleton from assistive technology', () => {
+    const { container } = render(<Skeleton width="10rem" />);
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('Dialog', () => {
+  it('opens from the keyboard, traps focus inside, and closes with Escape back to the trigger', async () => {
+    render(
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Stornieren</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Rechnung stornieren?"
+          description="Es wird eine Stornorechnung erstellt."
+          closeLabel="Schließen"
+          actions={<Button variant="danger">Stornieren bestätigen</Button>}
+        />
+      </Dialog>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Stornieren' });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    const dialog = screen.getByRole('dialog', { name: 'Rechnung stornieren?' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.tab();
+    await user.tab();
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe('Toast', () => {
+  function Trigger() {
+    const toast = useToast();
+    return (
+      <Button
+        onClick={() => {
+          toast.show({ title: 'Gespeichert', tone: 'success' });
+        }}
+      >
+        Speichern
+      </Button>
+    );
+  }
+
+  it('shows a toast with a labelled close button', async () => {
+    render(
+      <ToastProvider
+        label="Hinweis"
+        viewportLabel="Hinweise ({hotkey})"
+        closeLabel="Hinweis schließen"
+      >
+        <Trigger />
+      </ToastProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(await screen.findByText('Gespeichert')).toBeTruthy();
+    const close = screen.getByRole('button', { name: 'Hinweis schließen' });
+    await user.click(close);
+    expect(screen.queryByText('Gespeichert')).toBeNull();
+  });
+
+  it('refuses to work outside its provider', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<Trigger />)).toThrow('useToast must be used inside <ToastProvider>');
+  });
+});
+
+describe('Icon', () => {
+  it.each(ICON_NAMES)('renders %s as a decorative svg by default', (name) => {
+    const { container } = render(<Icon name={name} />);
+    const svg = container.querySelector('svg');
+    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('becomes a named image with a label', () => {
+    render(<Icon name="warning" label="Warnung" weight="thin" size="lg" />);
+    expect(screen.getByRole('img', { name: 'Warnung' })).toBeTruthy();
+  });
+});
+
+describe('motion', () => {
+  it('lands the stamp inside the motion provider and keeps its accessible name', () => {
+    render(
+      <MotionProvider>
+        <Stamp label="GEPRÜFT" detail="EN 16931" landing />
+      </MotionProvider>,
+    );
+    expect(screen.getByRole('img', { name: 'GEPRÜFT, EN 16931' })).toBeTruthy();
+  });
+
+  it('re-renders the badge with the new state', () => {
+    const { rerender } = render(
+      <MotionProvider>
+        <Badge state="in_review" label="Zu prüfen" />
+      </MotionProvider>,
+    );
+    rerender(
+      <MotionProvider>
+        <Badge state="validated" label="Validiert" />
+      </MotionProvider>,
+    );
+    expect(screen.getByText('Validiert').getAttribute('data-state')).toBe('validated');
+    expect(screen.queryByText('Zu prüfen')).toBeNull();
+  });
+
+  it('gives the icon-only dialog close button its accessible name', async () => {
+    render(
+      <MotionProvider>
+        <Dialog defaultOpen>
+          <DialogContent title="Titel" closeLabel="Schließen" />
+        </Dialog>
+      </MotionProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Schließen' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+});

@@ -1,0 +1,169 @@
+{
+  "common": {
+    "skipToContent": "Zum Inhalt springen",
+    "close": "Schließen",
+    "required": "Pflicht",
+    "toastLabel": "Hinweis",
+    "toastRegion": "Hinweise ({hotkey})",
+    "toastClose": "Hinweis schließen",
+    "currency": "€"
+  },
+  "preferences": {
+    "label": "Anzeige",
+    "theme": "Darstellung",
+    "themeSystem": "Wie System",
+    "themeLight": "Tag",
+    "themeDark": "Nachtschicht",
+    "language": "Sprache",
+    "languageDe": "Deutsch",
+    "languageEn": "English"
+  },
+  "status": {
+    "uploaded": "Hochgeladen",
+    "extracting": "Wird gelesen",
+    "extracted": "Gelesen",
+    "in_review": "Zu prüfen",
+    "reviewed": "Geprüft",
+    "validated": "Validiert",
+    "finalized": "Festgeschrieben",
+    "sent": "Versendet",
+    "failed": "Fehlgeschlagen",
+    "validation_failed": "Validierung fehlgeschlagen",
+    "cancelled": "Storniert"
+  },
+  "stamp": {
+    "approved": "GEPRÜFT",
+    "rejected": "ABGELEHNT",
+    "standard": "EN 16931",
+    "ruleRef": "BR-CO-15",
+    "date": "15.12.2026"
+  },
+  "styleguide": {
+    "metaTitle": "Gestaltungssystem",
+    "kicker": "Durchschlag · Gestaltungssystem",
+    "title": "Papier mit Daten darin.",
+    "intro": "Jede Entscheidung kommt aus dem Fach: Papier, Tinte, Stempel, Rotstift und das deutsche Raster. Diese Seite zeigt alle Tokens und Bausteine in beiden Darstellungen.",
+    "toc": "Inhalt",
+    "sections": {
+      "colors": "Farben",
+      "contrast": "Kontrast",
+      "type": "Schrift",
+      "space": "Abstand und Form",
+      "motion": "Bewegung",
+      "icons": "Symbole",
+      "actions": "Schaltflächen",
+      "forms": "Formulare",
+      "sheet": "Blatt und Tabelle",
+      "status": "Status",
+      "stamp": "Stempel und Rotstift",
+      "overlays": "Dialog und Hinweis",
+      "loading": "Laden"
+    },
+    "colors": {
+      "palette": "Papier und Tinte",
+      "night": "Nachtschicht",
+      "semantic": "Rollen",
+      "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung, Blätter bleiben hell."
+    },
+    "contrast": {
+      "help": "Jedes Paar, das ein Baustein tatsächlich malt, gemessen in der aktuellen Darstellung. Mindestens 4,5 für Text, 3 für Rahmen und Fokus. Ein Test im Build prüft dieselben Paare.",
+      "pair": "Paar",
+      "ratio": "Kontrast",
+      "minimum": "Minimum",
+      "sample": "Probe",
+      "sampleText": "Rechnung 1.234,56"
+    },
+    "type": {
+      "serif": "Überschriften: Newsreader",
+      "sans": "Oberfläche und Text: IBM Plex Sans",
+      "mono": "Beträge, XML, Stempel: IBM Plex Mono",
+      "headline": "Rechnung Nr. 2026-0042",
+      "body": "Bitte prüfen Sie die erkannten Felder. Felder mit Markierung brauchen Ihre Bestätigung.",
+      "scale": "Größen",
+      "tabular": "Ziffern gleicher Breite: Beträge stehen untereinander."
+    },
+    "space": {
+      "spacing": "Abstände im 4-px-Raster",
+      "radius": "Ecken: 2 px",
+      "shadow": "Ein Papierschatten",
+      "grid": "Raster: 12 Spalten",
+      "gridHelp": "Haarlinien nur dort, wo sie beim Lesen helfen.",
+      "grain": "Papierkorn",
+      "grainHelp": "Feines Rauschen als SVG im Token, ohne Bilddatei und ohne Anfrage."
+    },
+    "motion": {
+      "help": "Jede Bewegung hat eine Bedeutung. Bei reduzierter Bewegung wird daraus eine Überblendung.",
+      "fast": "Schnell: Rückmeldung",
+      "base": "Normal: Dialog, Hinweis",
+      "slow": "Langsam: Statuswechsel",
+      "stamp": "Stempel: einmal, kurz"
+    },
+    "icons": {
+      "help": "Ein Satz: Phosphor, Stärke regular für die Oberfläche, thin für große, ruhige Stellen. Alle Symbole laufen über eine eigene Icon-Komponente.",
+      "regular": "Regular",
+      "thin": "Thin"
+    },
+    "actions": {
+      "primary": "Rechnung erzeugen",
+      "secondary": "Entwurf speichern",
+      "quiet": "Abbrechen",
+      "danger": "Stornieren",
+      "disabled": "Nicht verfügbar",
+      "small": "Klein"
+    },
+    "forms": {
+      "number": "Rechnungsnummer",
+      "numberHelp": "Wird beim Festschreiben vergeben.",
+      "numberPlaceholder": "2026-0042",
+      "buyer": "Käufer",
+      "buyerValue": "Musterbau GmbH",
+      "amount": "Nettobetrag",
+      "amountHelp": "Mit Komma, z. B. 1.234,56",
+      "vat": "Umsatzsteuer",
+      "vat19": "19 % Regelsatz",
+      "vat7": "7 % ermäßigt",
+      "vat0": "0 % steuerfrei",
+      "iban": "IBAN",
+      "ibanValue": "DE00 1234 5678 9012 3456 78",
+      "ibanError": "Die IBAN hat eine falsche Prüfziffer. Bitte vergleichen Sie sie mit dem Briefkopf.",
+      "smallBusiness": "Kleinunternehmer",
+      "smallBusinessHelp": "Nach § 19 UStG wird keine Umsatzsteuer ausgewiesen."
+    },
+    "sheet": {
+      "caption": "Rechnungspositionen",
+      "position": "Pos.",
+      "description": "Leistung",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis",
+      "total": "Betrag",
+      "line1": "Beratung Bauantrag",
+      "line2": "Vermessung Grundstück",
+      "line3": "Fahrtkosten",
+      "net": "Netto",
+      "vat": "USt. 19 %",
+      "gross": "Gesamt"
+    },
+    "stamp": {
+      "help": "Eigene SVG-Zeichnung. Der Stempel landet einmal, wenn KoSIT die Rechnung annimmt.",
+      "note": "Die Summe der Positionen stimmt nicht mit dem Gesamtbetrag überein. Bitte prüfen Sie Position 2.",
+      "replay": "Stempel erneut setzen"
+    },
+    "overlays": {
+      "openDialog": "Dialog öffnen",
+      "dialogTitle": "Rechnung stornieren?",
+      "dialogDescription": "Es wird eine Stornorechnung mit eigener Nummer erstellt. Die ursprüngliche Rechnung bleibt unverändert im Archiv.",
+      "dialogConfirm": "Stornieren",
+      "dialogCancel": "Zurück",
+      "showToast": "Hinweis zeigen",
+      "toastTitle": "Entwurf gespeichert",
+      "toastDescription": "Sie können später weitermachen."
+    },
+    "loading": {
+      "help": "Platzhalter atmen langsam. Bei reduzierter Bewegung stehen sie still."
+    },
+    "status": {
+      "advance": "Nächster Status",
+      "live": "Statuswechsel"
+    }
+  }
+}

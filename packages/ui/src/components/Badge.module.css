@@ -1,0 +1,106 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The mark: its shape repeats the meaning of the color (WCAG 1.4.1). */
+.mark {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1.5px solid currentColor;
+}
+
+.quiet {
+  color: var(--text-muted);
+}
+
+.quiet .mark {
+  border-radius: 50%;
+}
+
+.progress {
+  color: var(--text);
+  border-style: dashed;
+}
+
+.progress .mark {
+  border-radius: 50%;
+  border-right-color: transparent;
+  animation: turn 1.2s linear infinite;
+}
+
+.attention {
+  border-color: transparent;
+  background-color: var(--highlight-soft-bg);
+  color: var(--highlight-text);
+}
+
+.attention .mark {
+  transform: rotate(45deg);
+}
+
+.ready {
+  color: var(--text);
+}
+
+.ready .mark {
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.done {
+  color: var(--text-success);
+}
+
+.done .mark {
+  inline-size: 0.35rem;
+  block-size: 0.6rem;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.problem {
+  color: var(--text-danger);
+}
+
+.problem .mark {
+  border: none;
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);
+}
+
+.void {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.void .mark {
+  block-size: 0;
+  border-width: 1.5px 0 0;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress .mark {
+    animation: none;
+  }
+}

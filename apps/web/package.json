@@ -8,15 +8,21 @@
     "dev": "next dev",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app next.config.ts",
-    "test": "vitest run"
+    "lint": "eslint app i18n e2e next.config.ts playwright.config.ts vitest.config.ts global.d.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@durchschlag/core": "workspace:*",
+    "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
+    "next-intl": "4.16.2",
     "react": "19.3.1",
-    "react-dom": "19.1.10"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"
   }

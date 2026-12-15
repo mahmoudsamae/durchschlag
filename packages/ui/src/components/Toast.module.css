@@ -1,0 +1,80 @@
+.viewport {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: min(24rem, 100vw);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  outline: none;
+}
+
+/* A paper slip: always light, a coloured edge on the left says what kind of message it is. */
+.toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
+  color-scheme: light;
+  border-left: 4px solid var(--text);
+  border-radius: var(--radius);
+  background-color: var(--surface-sheet);
+  background-image: var(--texture-grain);
+  box-shadow: var(--shadow-paper);
+  color: var(--text);
+}
+
+.icon {
+  margin-top: 0.1rem;
+}
+
+.success {
+  border-left-color: var(--text-success);
+}
+
+.success .icon {
+  color: var(--text-success);
+}
+
+.danger {
+  border-left-color: var(--text-danger);
+}
+
+.danger .icon {
+  color: var(--text-danger);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+}
+
+.description {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}

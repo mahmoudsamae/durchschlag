@@ -81,3 +81,10 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # Browser tests of the UI (ADR-0010): Playwright + axe on /styleguide against the production build above.
+      - name: Install Playwright browser
+        run: pnpm --filter @durchschlag/web exec playwright install --with-deps chromium
+
+      - name: UI tests (Playwright)
+        run: pnpm --filter @durchschlag/web test:e2e

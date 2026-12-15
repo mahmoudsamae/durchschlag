@@ -7,3 +7,9 @@ packages:
 # Supply chain: refuse any version published less than 14 days ago (minutes).
 # Raise an exception only with a written reason in the PR (see AGENTS.md).
 minimumReleaseAge: 20160
+
+# Install scripts are denied explicitly (pnpm 11 fails the install on unreviewed ones).
+# Both come with next-intl (its optional message extractor, which we do not use) and ship prebuilt binaries.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
