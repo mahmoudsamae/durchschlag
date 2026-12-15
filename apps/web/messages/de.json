@@ -316,7 +316,8 @@
       "standard": "EN 16931",
       "findings": "Befunde der Prüfung",
       "locked": "Die Rechnung ist validiert; dieser Entwurf ist jetzt gesperrt.",
-      "restart": "Demo neu starten"
+      "restart": "Demo neu starten",
+      "technical": "Technische Meldung des Prüfprogramms:"
     },
     "datePlaceholder": "TT.MM.JJJJ"
   },

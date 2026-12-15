@@ -629,3 +629,11 @@
   color: var(--text);
   font-weight: var(--weight-medium);
 }
+
+/* A validator message for a rule core does not know: kept, but secondary to the plain-language notes. */
+.technical {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-style: normal;
+}

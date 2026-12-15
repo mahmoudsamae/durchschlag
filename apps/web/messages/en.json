@@ -316,7 +316,8 @@
       "standard": "EN 16931",
       "findings": "Findings of the check",
       "locked": "The invoice is validated; this draft is now locked.",
-      "restart": "Restart the demo"
+      "restart": "Restart the demo",
+      "technical": "Technical message from the validator:"
     },
     "datePlaceholder": "DD/MM/YYYY"
   },

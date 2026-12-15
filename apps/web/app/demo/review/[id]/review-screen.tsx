@@ -270,7 +270,7 @@ export function ReviewScreen({
       );
       verdictCount.current += 1;
       setVerdict({ form: sent, result: r, key: verdictCount.current });
-      setAnnouncement(verdictText(r));
+      setAnnouncement(verdictAnnouncement(r));
       setChecking(false);
     };
     checkDraft(demo.id, sent).then(settle, () => {
@@ -278,12 +278,13 @@ export function ReviewScreen({
     });
   };
 
-  const verdictText = (r: ValidationResult): string =>
-    r.status === 'passed'
-      ? t('verdict.passed')
-      : r.status === 'rejected'
-        ? `${t('verdict.rejectedStamp')} ${r.ruleId}. ${t('verdict.rejected')}`
-        : t(`verdict.${r.status}`);
+  /** The sentence under the stamp. The stamp itself shows the rule id, so the sentence does not repeat it. */
+  const verdictText = (r: ValidationResult): string => t(`verdict.${r.status}`);
+  /** The status announcement: the stamp image is not announced, so here the rejection names its rule. */
+  const verdictAnnouncement = (r: ValidationResult): string =>
+    r.status === 'rejected'
+      ? `${t('verdict.rejectedStamp')} ${r.ruleId}. ${t('verdict.rejected')}`
+      : verdictText(r);
 
   /** Validated drafts are final in this demo (no validated -> in_review transition yet, ADR-0010). */
   const validated = machine.state === 'validated';
@@ -722,7 +723,14 @@ export function ReviewScreen({
                       {current.findings.map((f, i) => (
                         <li key={`${f.ruleId}-${String(i)}`}>
                           <MarginNote reference={f.ruleId}>
-                            {typeof f.message === 'string' ? f.message : f.message[locale]}{' '}
+                            {'message' in f ? (
+                              f.message[locale]
+                            ) : (
+                              // A rule core does not know: the validator's own words, as a secondary note.
+                              <span className={styles['technical']}>
+                                {t('verdict.technical')} {f.technical}
+                              </span>
+                            )}{' '}
                             {f.target !== undefined ? (
                               <button
                                 type="button"

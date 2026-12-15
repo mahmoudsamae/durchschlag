@@ -2,19 +2,25 @@ import { type BuildError, buildEInvoice, localServices } from '@durchschlag/einv
 
 import type { FakeOutcome } from '../pipeline/mode';
 import { targetOfFinding } from './model';
+import { RULE_TARGETS, ruleText } from './rule-texts';
 import { draftInvoice, REVIEW_FORMAT } from './server';
 
 // "Prüfen": the real release pipeline of ADR-0009 for the current draft (core checks -> XML -> KoSIT -> Gotenberg
 // -> Mustang), on the server. The result is a verdict for the stamp, never a fake one: if a service cannot be
 // reached, the reviewer gets a calm message and no stamp at all.
 
-export interface StampFinding {
+/**
+ * One finding for the red pen. Plain German (and English) whenever core knows the rule; a validator message for a
+ * rule core does not implement is kept as it is, shown as a secondary technical note.
+ */
+export type StampFinding = {
   readonly ruleId: string;
-  /** Our own checks speak German and English; KoSIT and Mustang report in their own words. */
-  readonly message: { readonly de: string; readonly en: string } | string;
   /** Form path of the field that fixes it, when we know it. */
   readonly target?: string;
-}
+} & (
+  | { readonly message: { readonly de: string; readonly en: string } }
+  | { readonly technical: string }
+);
 
 export type ValidationResult =
   | { readonly status: 'passed' }
@@ -35,6 +41,14 @@ const STAGE_LABEL: Readonly<Record<BuildError['stage'], string>> = {
   mustang: 'MUSTANG',
 };
 
+/** A KoSIT or Mustang finding: core's plain text if core knows the rule, else the validator's own words. */
+export function validatorFinding(ruleId: string, text: string): StampFinding {
+  const known = ruleText(ruleId);
+  if (!known) return { ruleId, technical: text };
+  const target = RULE_TARGETS[ruleId as keyof typeof RULE_TARGETS];
+  return target === undefined ? { ruleId, message: known } : { ruleId, message: known, target };
+}
+
 /** A failed build -> the verdict. Unreachable services are not a rejection. */
 export function resultOfBuildError(error: BuildError): ValidationResult {
   if ('reason' in error && error.reason === 'unavailable') return { status: 'unavailable' };
@@ -49,7 +63,7 @@ export function resultOfBuildError(error: BuildError): ValidationResult {
       : error.stage === 'kosit' || error.stage === 'mustang'
         ? (error.report?.findings ?? [])
             .filter((f) => f.level === 'error')
-            .map((f) => ({ ruleId: f.id, message: f.text }))
+            .map((f) => validatorFinding(f.id, f.text))
         : [];
   return {
     status: 'rejected',
@@ -58,21 +72,38 @@ export function resultOfBuildError(error: BuildError): ValidationResult {
   };
 }
 
-/** What the fake pipeline answers once the draft has passed our own checks (browser tests only). */
-const FAKE: Readonly<Record<FakeOutcome, ValidationResult>> = {
-  pass: { status: 'passed' },
-  reject: {
-    status: 'rejected',
-    ruleId: 'BR-CO-10',
+/**
+ * KoSIT's answer for the fake rejection (browser tests only), in the shape and words the KoSIT report really uses:
+ * one rule core knows and one it does not. It goes through the same mapping as a real rejection.
+ */
+export const FAKE_KOSIT_REJECTION: BuildError = {
+  stage: 'kosit',
+  reason: 'rejected',
+  ruleIds: ['BR-CO-10', 'PEPPOL-EN16931-R001'],
+  report: {
+    accepted: false,
+    scenario: 'EN16931 (CII)',
+    raw: '',
     findings: [
       {
-        ruleId: 'BR-CO-10',
-        message:
-          '[BR-CO-10]-Sum of Invoice line net amount (BT-106) = Σ Invoice line net amount (BT-131).',
+        id: 'BR-CO-10',
+        level: 'error',
+        text: '[BR-CO-10]-Sum of Invoice line net amount (BT-106) = Σ Invoice line net amount (BT-131).',
+      },
+      {
+        id: 'PEPPOL-EN16931-R001',
+        level: 'error',
+        text: '[PEPPOL-EN16931-R001]-Business process MUST be provided.',
       },
     ],
   },
-  down: { status: 'unavailable' },
+};
+
+/** What the fake pipeline answers once the draft has passed our own checks (browser tests only). */
+const FAKE: Readonly<Record<FakeOutcome, () => ValidationResult>> = {
+  pass: () => ({ status: 'passed' }),
+  reject: () => resultOfBuildError(FAKE_KOSIT_REJECTION),
+  down: () => ({ status: 'unavailable' }),
 };
 
 /** At most this many pipeline runs at once: the demo server has 1 OCPU and 4 GB for everything. */
@@ -102,7 +133,7 @@ export async function validateDraft(
     };
   }
 
-  if (fake) return FAKE[fake];
+  if (fake) return FAKE[fake]();
   if (running >= MAX_CONCURRENT) return { status: 'busy' };
   running += 1;
   try {

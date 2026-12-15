@@ -317,8 +317,36 @@ test('stamp: a rejection lands ABGELEHNT with the first rule and red-pen notes',
   await fakePipeline(page, 'reject');
   await check(page);
   await expect(page.getByRole('img', { name: 'ABGELEHNT, BR-CO-10' })).toBeVisible();
-  await expect(page.getByTestId('verdict-findings')).toContainText('BR-CO-10');
   await expect(page.getByRole('img', { name: /GEPRÜFT/ })).toHaveCount(0);
+  // The line under the stamp does not repeat the rule; the live region still names it for screen readers.
+  await expect(page.getByTestId('verdict')).not.toContainText('ABGELEHNT BR-CO-10');
+  await expect(page.getByRole('status')).toHaveText(/^ABGELEHNT BR-CO-10. /);
+
+  const findings = page.getByTestId('verdict-findings');
+  // A rule core knows: core's plain German, rule id kept, KoSIT's wording gone.
+  const known = findings.locator('li').filter({ hasText: 'BR-CO-10' });
+  await expect(known).toContainText(
+    'Die Summe der Positionsbeträge (BT-106) stimmt nicht mit den einzelnen Positionen überein.',
+  );
+  await expect(findings).not.toContainText('Sum of Invoice line net amount');
+  await known.getByRole('button', { name: 'Zum Feld' }).click();
+  await expect(page.locator('#f-printed-lineTotal')).toBeFocused();
+  // A rule core does not know: the validator's words, marked as technical.
+  await expect(findings.locator('li').filter({ hasText: 'PEPPOL-EN16931-R001' })).toContainText(
+    'Technische Meldung des Prüfprogramms: [PEPPOL-EN16931-R001]-Business process MUST be provided.',
+  );
+});
+
+test('stamp: the English UI shows core rules in English', async ({ page }) => {
+  await open(page, 'baeckerei', 'light', 'en');
+  await fakePipeline(page, 'reject');
+  await page.getByRole('button', { name: /^Check/ }).click();
+  await expect(page.getByRole('img', { name: 'REJECTED, BR-CO-10' })).toBeVisible();
+  const findings = page.getByTestId('verdict-findings');
+  await expect(findings).toContainText(
+    'The sum of line net amounts (BT-106) does not match the lines.',
+  );
+  await expect(findings).toContainText('Technical message from the validator:');
 });
 
 test('stamp: our own rules reject a broken sum before any service, with "Zum Feld"', async ({
