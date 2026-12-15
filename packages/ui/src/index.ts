@@ -37,6 +37,8 @@ export { NumberInput } from './components/NumberInput.js';
 export type { NumberInputProps } from './components/NumberInput.js';
 export { Select } from './components/Select.js';
 export type { SelectProps } from './components/Select.js';
+export { Seal } from './components/Seal.js';
+export type { SealProps } from './components/Seal.js';
 export { Sheet } from './components/Sheet.js';
 export type { SheetProps } from './components/Sheet.js';
 export { Skeleton } from './components/Skeleton.js';

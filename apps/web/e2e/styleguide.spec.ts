@@ -145,14 +145,12 @@ test('with reduced motion the dialog only fades (no movement)', async ({ page })
   expect(new Set(transforms)).toEqual(new Set(['none']));
 });
 
-test('the stamp lands again on request and ends fully inked', async ({ page }) => {
+test('the seal stamps in again on request and ends fully visible', async ({ page }) => {
   await open(page, 'light', 'de');
-  await page.getByRole('button', { name: 'Stempel erneut setzen' }).click();
+  await page.getByRole('button', { name: 'Siegel erneut setzen' }).click();
   const stamp = page.getByRole('img', { name: /GEPRÜFT/ });
   await expect(stamp).toBeVisible();
-  await expect
-    .poll(() => stamp.evaluate((el) => getComputedStyle(el.parentElement as Element).opacity))
-    .toBe('1');
+  await expect.poll(() => stamp.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
 test.describe('keyboard', () => {
@@ -188,7 +186,7 @@ test.describe('keyboard', () => {
       'button[submit]:EN (English)',
       'button[submit]:Dunkle Darstellung',
       'button[button]:Rechnung erzeugen',
-      'button[button]:Stempel erneut setzen',
+      'button[button]:Siegel erneut setzen',
       'button[button]:Nächster Status',
       'button[button]:Entwurf speichern',
       'button[button]:Abbrechen',

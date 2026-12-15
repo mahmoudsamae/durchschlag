@@ -372,7 +372,7 @@
   gap: var(--space-1);
 }
 
-/* Stamp */
+/* Seal */
 .stampSheet {
   display: grid;
   gap: var(--space-8);
@@ -383,6 +383,19 @@
   flex-wrap: wrap;
   gap: var(--space-10);
   align-items: center;
+}
+
+.cardDemo {
+  max-inline-size: 36rem;
+}
+
+.moneyRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block-start: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
 }
 
 .stampDemo {

@@ -1,0 +1,62 @@
+.seal {
+  position: relative;
+  display: inline-grid;
+  inline-size: 8.5rem;
+  aspect-ratio: 1;
+  flex: none;
+}
+
+.approved {
+  color: var(--text-success);
+  --seal-fill: var(--success-soft-bg);
+}
+
+.rejected {
+  color: var(--text-danger);
+  --seal-fill: var(--danger-soft-bg);
+}
+
+.svg {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.fill {
+  fill: var(--seal-fill);
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+}
+
+.ringText {
+  fill: currentColor;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+}
+
+.detail {
+  fill: currentColor;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: var(--weight-semibold);
+}
+
+/* One ring that leaves the seal as it lands. */
+.ripple {
+  position: absolute;
+  inset: 0;
+  border: 3px solid currentColor;
+  border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .fill {
+    fill: Canvas;
+  }
+}

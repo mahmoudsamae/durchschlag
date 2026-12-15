@@ -29,7 +29,7 @@ export interface AnimatedMoneyProps {
   readonly cents: Cents;
   /** Formats integer cents for display, e.g. (c) => `${formatAmountDe(c)} €`. */
   readonly format: (cents: Cents) => string;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }
 
 export function AnimatedMoney({ cents, format, className }: AnimatedMoneyProps) {

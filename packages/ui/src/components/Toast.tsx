@@ -24,6 +24,11 @@ export interface ToastMessage {
   readonly title: string;
   readonly description?: string;
   readonly tone?: ToastTone;
+  /**
+   * Visual only: screen readers do not hear it. For a toast that repeats what the page already announced in
+   * its own live region, so the message is not read twice.
+   */
+  readonly silent?: boolean;
 }
 
 interface ToastApi {
@@ -109,7 +114,11 @@ export function ToastProvider({
                   transition={{ duration: reduce ? 0 : seconds(DURATION_MS.base), ease: EASE.out }}
                 >
                   <Icon name={TONE_ICON[tone]} className={styles['icon']} />
-                  <div className={styles['text']}>
+                  <div
+                    className={styles['text']}
+                    // Radix reads the toast aloud from its text, skipping nodes marked like this.
+                    {...(entry.silent ? { 'data-radix-toast-announce-exclude': '' } : {})}
+                  >
                     <RadixToast.Title className={styles['title']}>{entry.title}</RadixToast.Title>
                     {entry.description ? (
                       <RadixToast.Description className={styles['description']}>

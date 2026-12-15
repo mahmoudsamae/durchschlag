@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { ContrastTable } from './contrast-table';
-import { FormDemo, OverlayDemo, StampDemo, StatusDemo } from './demos';
+import { CardDemo, FormDemo, OverlayDemo, SealDemo, StatusDemo } from './demos';
 import { InvoiceTable } from './invoice-table';
 import { StateTrack } from '../components/state-track';
 import styles from './styleguide.module.css';
@@ -93,10 +93,11 @@ const SECTIONS = [
   'icons',
   'actions',
   'forms',
+  'cards',
   'sheet',
   'status',
   'track',
-  'stamp',
+  'seal',
   'overlays',
   'loading',
 ] as const;
@@ -300,6 +301,10 @@ export default async function StyleguidePage() {
           <FormDemo />
         </Section>
 
+        <Section id="cards" title={t('sections.cards')}>
+          <CardDemo />
+        </Section>
+
         <Section id="sheet" title={t('sections.sheet')}>
           <Sheet as="article" aria-label={t('sheet.caption')}>
             <InvoiceTable />
@@ -341,12 +346,12 @@ export default async function StyleguidePage() {
           </ul>
         </Section>
 
-        <Section id="stamp" title={t('sections.stamp')}>
-          <p className={styles['help']}>{t('stamp.help')}</p>
-          <Sheet className={styles['stampSheet']}>
-            <StampDemo />
-            <MarginNote reference={stamp('ruleRef')}>{t('stamp.note')}</MarginNote>
-          </Sheet>
+        <Section id="seal" title={t('sections.seal')}>
+          <p className={styles['help']}>{t('seal.help')}</p>
+          <div className={styles['stampSheet']}>
+            <SealDemo />
+            <MarginNote reference={stamp('ruleRef')}>{t('seal.note')}</MarginNote>
+          </div>
         </Section>
 
         <Section id="overlays" title={t('sections.overlays')}>

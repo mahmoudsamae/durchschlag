@@ -12,17 +12,20 @@ import {
   type VatCategoryCode,
 } from '@durchschlag/core';
 import {
+  AnimatedMoney,
   Badge,
   Button,
+  Card,
+  type Command,
   DateInput,
   Field,
   Icon,
   MarginNote,
   NumberInput,
+  Seal,
   Select,
-  Sheet,
-  Stamp,
   TextInput,
+  useToast,
 } from '@durchschlag/ui';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
@@ -59,6 +62,7 @@ import {
 import styles from './review.module.css';
 import type { ValidationResult } from '../../../../lib/review/validate';
 import { checkDraft } from './actions';
+import { usePageCommands } from '../../../components/shell/page-commands';
 import { StateTrack } from '../../../components/state-track';
 import { InfoRow, useWhy } from './why-note';
 
@@ -133,6 +137,9 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
   const tTrack = useTranslations('track');
+  const tShell = useTranslations('shell');
+  const toast = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
   const locale = useLocale() === 'en' ? 'en' : 'de';
   const [form, setForm] = useState<ReviewForm>(() => formFromDemo(demo));
   // The invoice's place in the core state machine. The demo starts in review; every move is a core transition.
@@ -175,6 +182,23 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
   const narrow = useNarrow();
   const summaryHeading = useRef<HTMLHeadingElement>(null);
   const tabsId = useId();
+  // In the command palette: the same path as the button (a form submit), so the same guards apply.
+  const commands = useMemo<Command[]>(
+    () => [
+      {
+        id: 'review:check',
+        label: t('commands.check'),
+        group: tShell('groupPage'),
+        keywords: 'prüfen check validate kosit',
+        icon: <Icon name="check" size="sm" />,
+        onSelect: () => {
+          formRef.current?.requestSubmit();
+        },
+      },
+    ],
+    [t, tShell],
+  );
+  usePageCommands(commands);
 
   // Live checks: debounced on every change.
   useEffect(() => {
@@ -266,6 +290,15 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
       setVerdict({ form: sent, result: r, key: verdictCount.current });
       setAnnouncement(verdictAnnouncement(r));
       setChecking(false);
+      // Visual only: the live region above already says the same to screen readers.
+      if (r.status === 'passed')
+        toast.show({ title: t('verdict.toastPassed'), tone: 'success', silent: true });
+      if (r.status === 'rejected')
+        toast.show({
+          title: t('verdict.toastRejected', { rule: r.ruleId }),
+          tone: 'danger',
+          silent: true,
+        });
     };
     checkDraft(demo.id, sent).then(settle, () => {
       settle({ status: 'unavailable' });
@@ -535,22 +568,22 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
   const originalVisible = !narrow || tab === 'original';
 
   const originalPane = (
-    <section
+    <Card
+      as="section"
       id={`${tabsId}-original`}
       className={styles['originalPane']}
       aria-labelledby={`${tabsId}-original-title`}
       hidden={!originalVisible}
       {...(narrow ? { role: 'tabpanel' } : {})}
-    >
-      <div className={styles['paneHead']}>
-        <h2 id={`${tabsId}-original-title`} className={styles['paneTitle']}>
-          {t('original.heading')}
-        </h2>
+      title={t('original.heading')}
+      titleId={`${tabsId}-original-title`}
+      meta={
         <a className={styles['paneLink']} href={demo.pdf} target="_blank" rel="noopener noreferrer">
           <Icon name="document" size="sm" />
           {t('original.open')}
         </a>
-      </div>
+      }
+    >
       <Xray
         demoId={demo.id}
         form={form}
@@ -572,7 +605,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
           }}
         />
       </Xray>
-    </section>
+    </Card>
   );
 
   return (
@@ -621,14 +654,24 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
         <div className={styles['split']}>
           {originalPane}
 
-          <section
+          <Card
+            as="section"
             id={`${tabsId}-fields`}
             className={styles['fieldsPane']}
-            aria-label={t('tabFields')}
             hidden={!fieldsVisible}
-            {...(narrow ? { role: 'tabpanel', 'aria-labelledby': `${tabsId}-tab-fields` } : {})}
+            title={t('fieldsHeading')}
+            titleId={`${tabsId}-fields-title`}
+            meta={
+              <span data-testid="fields-meta">
+                {t('fieldsMeta', { count: result.findings.length + result.problems.length })}
+              </span>
+            }
+            {...(narrow
+              ? { role: 'tabpanel', 'aria-labelledby': `${tabsId}-tab-fields` }
+              : { 'aria-labelledby': `${tabsId}-fields-title` })}
           >
             <form
+              ref={formRef}
               noValidate
               className={styles['form']}
               onKeyDown={onKeyDown}
@@ -637,12 +680,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                 runCheck();
               }}
             >
-              <Sheet
-                as="section"
-                padding="md"
-                className={styles['summary']}
-                aria-labelledby={`${tabsId}-summary`}
-              >
+              <section className={styles['summary']} aria-labelledby={`${tabsId}-summary`}>
                 <div className={styles['summaryHead']}>
                   <h2
                     id={`${tabsId}-summary`}
@@ -656,7 +694,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                     type="submit"
                     size="sm"
                     icon={<Icon name="check" size="sm" />}
-                    aria-disabled={checking || undefined}
+                    loading={checking}
                   >
                     {checking ? t('verdict.checking') : t('checks.run')}{' '}
                     <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
@@ -680,10 +718,9 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                     data-status={current.status}
                   >
                     {current.status === 'passed' || current.status === 'rejected' ? (
-                      <Stamp
-                        // A new verdict is a new stamp: it lands once.
+                      <Seal
+                        // A new verdict is a new seal: it stamps in once.
                         key={verdict?.key}
-                        className={styles['stamp'] ?? ''}
                         label={t(
                           current.status === 'passed'
                             ? 'verdict.approved'
@@ -692,6 +729,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                         detail={
                           current.status === 'passed' ? t('verdict.standard') : current.ruleId
                         }
+                        ring={t('verdict.sealRing')}
                         tone={current.status === 'passed' ? 'approved' : 'rejected'}
                         landing
                       />
@@ -761,10 +799,10 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                     ))}
                   </ul>
                 ) : null}
-                <p role="status" className={styles['visuallyHidden']}>
+                <p role="status" className={styles['visuallyHidden']} data-testid="announcement">
                   {announcement}
                 </p>
-              </Sheet>
+              </section>
 
               {/* Everything the reviewer can change; locked while a check runs and once the invoice is validated. */}
               <fieldset
@@ -1011,7 +1049,11 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                           >
                             <th scope="row">{row.label}</th>
                             <td className={styles['num']} data-testid={`computed-${row.key}`}>
-                              {row.computed === undefined ? '–' : money(row.computed)}
+                              {row.computed === undefined ? (
+                                '–'
+                              ) : (
+                                <AnimatedMoney cents={row.computed} format={money} />
+                              )}
                             </td>
                             <td className={styles['num']}>
                               {row.printed && path ? (
@@ -1111,7 +1153,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                 </dl>
               </section>
             </form>
-          </section>
+          </Card>
         </div>
       </div>
     </LinkContext>

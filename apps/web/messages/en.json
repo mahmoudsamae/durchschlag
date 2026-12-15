@@ -36,13 +36,13 @@
     "rejected": "REJECTED",
     "standard": "EN 16931",
     "ruleRef": "BR-CO-15",
-    "date": "15 Dec 2026"
+    "ring": "EN 16931 · KOSIT"
   },
   "styleguide": {
     "metaTitle": "Design system",
     "kicker": "Durchschlag · Design system",
-    "title": "Paper with data inside.",
-    "intro": "Every decision comes from the domain: paper, ink, stamps, red pen and the German grid. This page shows every token and component in both appearances.",
+    "title": "A calm ground, one vivid accent.",
+    "intro": "70 % calm ground, 20 % deep green for the frame and the XML, 10 % lime for the one thing that matters on each screen. This page shows every token and component in both appearances.",
     "toc": "Contents",
     "sections": {
       "colors": "Colours",
@@ -53,12 +53,13 @@
       "icons": "Icons",
       "actions": "Buttons",
       "forms": "Forms",
-      "sheet": "Sheet and table",
+      "sheet": "Invoice paper and table",
       "status": "Status",
       "track": "State track",
-      "stamp": "Stamp and red pen",
       "overlays": "Dialog and notice",
-      "loading": "Loading"
+      "loading": "Loading",
+      "seal": "Seal and error note",
+      "cards": "Cards and amounts"
     },
     "colors": {
       "palette": "Ground (70 %)",
@@ -146,11 +147,6 @@
       "vat": "VAT 19 %",
       "gross": "Total"
     },
-    "stamp": {
-      "help": "Our own SVG drawing. The stamp lands once, when KoSIT accepts the invoice.",
-      "note": "The sum of the lines does not match the total. Please check line 2.",
-      "replay": "Stamp again"
-    },
     "overlays": {
       "openDialog": "Open dialog",
       "dialogTitle": "Cancel this invoice?",
@@ -170,6 +166,21 @@
     },
     "track": {
       "help": "Every state of the core state machine on the track: passed stations stamped, the current one marked, branches below."
+    },
+    "seal": {
+      "help": "Our own SVG with text on the ring. The seal stamps in once when KoSIT and Mustang accept the invoice; rejected, it shows the first rule.",
+      "note": "The sum of the lines does not match the invoice total. Please check line 2.",
+      "replay": "Set the seal again"
+    },
+    "cards": {
+      "title": "Recognised fields",
+      "meta": "0 errors",
+      "help": "Cards: 12 px corners, a hairline, a soft shadow. With a mouse, a faint spotlight follows the pointer.",
+      "total": "Total",
+      "check": "Check",
+      "checking": "Checking …",
+      "more": "+ 12.34 €",
+      "less": "− 12.34 €"
     }
   },
   "review": {
@@ -319,9 +330,17 @@
       "findings": "Findings of the check",
       "locked": "The invoice is validated; this draft is now locked.",
       "restart": "Restart the demo",
-      "technical": "Technical message from the validator:"
+      "technical": "Technical message from the validator:",
+      "sealRing": "EN 16931 · KOSIT",
+      "toastPassed": "Checked: EN 16931 accepted.",
+      "toastRejected": "Rejected: {rule}. The findings are in the check result."
     },
-    "datePlaceholder": "DD/MM/YYYY"
+    "datePlaceholder": "DD/MM/YYYY",
+    "fieldsHeading": "Recognised fields",
+    "fieldsMeta": "{count, plural, =0 {0 errors} one {# error} other {# errors}}",
+    "commands": {
+      "check": "Check invoice (Ctrl + Enter)"
+    }
   },
   "track": {
     "label": "Invoice status",

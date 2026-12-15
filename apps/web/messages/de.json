@@ -36,13 +36,13 @@
     "rejected": "ABGELEHNT",
     "standard": "EN 16931",
     "ruleRef": "BR-CO-15",
-    "date": "15.12.2026"
+    "ring": "EN 16931 · KOSIT"
   },
   "styleguide": {
     "metaTitle": "Gestaltungssystem",
     "kicker": "Durchschlag · Gestaltungssystem",
-    "title": "Papier mit Daten darin.",
-    "intro": "Jede Entscheidung kommt aus dem Fach: Papier, Tinte, Stempel, Rotstift und das deutsche Raster. Diese Seite zeigt alle Tokens und Bausteine in beiden Darstellungen.",
+    "title": "Ruhiger Grund, ein lebendiger Akzent.",
+    "intro": "70 % ruhiger Grund, 20 % tiefes Grün für Rahmen und XML, 10 % Limette für das eine Wichtige auf jedem Bildschirm. Diese Seite zeigt alle Tokens und Bausteine in beiden Darstellungen.",
     "toc": "Inhalt",
     "sections": {
       "colors": "Farben",
@@ -53,12 +53,13 @@
       "icons": "Symbole",
       "actions": "Schaltflächen",
       "forms": "Formulare",
-      "sheet": "Blatt und Tabelle",
+      "sheet": "Rechnungspapier und Tabelle",
       "status": "Status",
       "track": "Status-Spur",
-      "stamp": "Stempel und Rotstift",
       "overlays": "Dialog und Hinweis",
-      "loading": "Laden"
+      "loading": "Laden",
+      "seal": "Siegel und Fehlerhinweis",
+      "cards": "Karten und Beträge"
     },
     "colors": {
       "palette": "Grund (70 %)",
@@ -146,11 +147,6 @@
       "vat": "USt. 19 %",
       "gross": "Gesamt"
     },
-    "stamp": {
-      "help": "Eigene SVG-Zeichnung. Der Stempel landet einmal, wenn KoSIT die Rechnung annimmt.",
-      "note": "Die Summe der Positionen stimmt nicht mit dem Gesamtbetrag überein. Bitte prüfen Sie Position 2.",
-      "replay": "Stempel erneut setzen"
-    },
     "overlays": {
       "openDialog": "Dialog öffnen",
       "dialogTitle": "Rechnung stornieren?",
@@ -170,6 +166,21 @@
     },
     "track": {
       "help": "Jeder Zustand der Kernzustandsmaschine auf der Spur: erledigte Stationen gestempelt, die aktuelle markiert, Abzweige darunter."
+    },
+    "seal": {
+      "help": "Eigene SVG-Zeichnung mit Text auf dem Ring. Das Siegel prägt sich einmal ein, wenn KoSIT und Mustang die Rechnung annehmen; abgelehnt zeigt es die erste Regel.",
+      "note": "Die Summe der Positionen stimmt nicht mit dem Gesamtbetrag überein. Bitte prüfen Sie Position 2.",
+      "replay": "Siegel erneut setzen"
+    },
+    "cards": {
+      "title": "Erkannte Felder",
+      "meta": "0 Fehler",
+      "help": "Karten: 12 px Ecken, Haarlinie, weicher Schatten. Mit der Maus folgt ein schwacher Lichtkegel dem Zeiger.",
+      "total": "Gesamt",
+      "check": "Prüfen",
+      "checking": "Wird geprüft …",
+      "more": "+ 12,34 €",
+      "less": "− 12,34 €"
     }
   },
   "review": {
@@ -319,9 +330,17 @@
       "findings": "Befunde der Prüfung",
       "locked": "Die Rechnung ist validiert; dieser Entwurf ist jetzt gesperrt.",
       "restart": "Demo neu starten",
-      "technical": "Technische Meldung des Prüfprogramms:"
+      "technical": "Technische Meldung des Prüfprogramms:",
+      "sealRing": "EN 16931 · KOSIT",
+      "toastPassed": "Geprüft: EN 16931 angenommen.",
+      "toastRejected": "Abgelehnt: {rule}. Die Befunde stehen im Prüfergebnis."
     },
-    "datePlaceholder": "TT.MM.JJJJ"
+    "datePlaceholder": "TT.MM.JJJJ",
+    "fieldsHeading": "Erkannte Felder",
+    "fieldsMeta": "{count, plural, =0 {0 Fehler} one {# Fehler} other {# Fehler}}",
+    "commands": {
+      "check": "Rechnung prüfen (Strg + Enter)"
+    }
   },
   "track": {
     "label": "Status der Rechnung",

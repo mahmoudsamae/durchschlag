@@ -29,6 +29,13 @@ async function fakePipeline(page: Page, outcome: 'pass' | 'reject' | 'down'): Pr
 
 const check = (page: Page) => page.getByRole('button', { name: /^Prüfen/ }).click();
 
+/** A computed total: the digits run to the value (display only), screen readers get it at once. */
+async function expectTotal(page: Page, key: string, text: string): Promise<void> {
+  const cell = page.getByTestId(`computed-${key}`);
+  await expect(cell.locator('.visually-hidden')).toHaveText(text);
+  await expect(cell.locator('[aria-hidden="true"]')).toHaveText(text);
+}
+
 const isMobile = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
 
 /** On the phone layout the original lives in its own tab. */
@@ -84,10 +91,10 @@ test('the page never scrolls sideways, in either tab', async ({ page }) => {
 
 test('changing a quantity updates the totals live', async ({ page }) => {
   await open(page);
-  await expect(page.getByTestId('computed-lineTotal')).toHaveText('235,00 €');
+  await expectTotal(page, 'lineTotal', '235,00 €');
   await page.locator('#f-lines-1-quantity').fill('51');
-  await expect(page.getByTestId('computed-lineTotal')).toHaveText('236,20 €');
-  await expect(page.getByTestId('computed-payable')).toHaveText('257,58 €');
+  await expectTotal(page, 'lineTotal', '236,20 €');
+  await expectTotal(page, 'payable', '257,58 €');
 });
 
 test('shows the one-cent difference to the original calmly, with both values', async ({ page }) => {
@@ -297,7 +304,7 @@ test('keyboard: Enter moves to the next field, Ctrl+Enter checks', async ({ page
   await fakePipeline(page, 'pass');
   await page.keyboard.press('Control+Enter');
   await expect(page.getByRole('heading', { name: 'Prüfergebnis' })).toBeFocused();
-  await expect(page.getByRole('status')).toHaveText(
+  await expect(page.getByTestId('announcement')).toHaveText(
     'KoSIT und Mustang haben die Rechnung als EN 16931 angenommen.',
   );
 });
@@ -320,7 +327,7 @@ test('stamp: a rejection lands ABGELEHNT with the first rule and red-pen notes',
   await expect(page.getByRole('img', { name: /GEPRÜFT/ })).toHaveCount(0);
   // The line under the stamp does not repeat the rule; the live region still names it for screen readers.
   await expect(page.getByTestId('verdict')).not.toContainText('ABGELEHNT BR-CO-10');
-  await expect(page.getByRole('status')).toHaveText(/^ABGELEHNT BR-CO-10. /);
+  await expect(page.getByTestId('announcement')).toHaveText(/^ABGELEHNT BR-CO-10. /);
 
   const findings = page.getByTestId('verdict-findings');
   // A rule core knows: core's plain German, rule id kept, KoSIT's wording gone.
@@ -537,3 +544,48 @@ async function shot(page: Page, file: string, focus: ReturnType<Page['locator']>
     animations: 'disabled',
   });
 }
+
+test('the command palette checks the invoice', async ({ page }) => {
+  await open(page);
+  await fakePipeline(page, 'pass');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog', { name: 'Befehle' }).getByRole('combobox').fill('rechnung prüfen');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('img', { name: 'GEPRÜFT, EN 16931' })).toBeVisible();
+});
+
+test('a verdict shows a toast, and screen readers hear it once (the live region)', async ({
+  page,
+}) => {
+  await open(page);
+  await fakePipeline(page, 'pass');
+  await check(page);
+  await expect(page.getByText('Geprüft: EN 16931 angenommen.')).toBeVisible();
+  await expect(page.getByTestId('announcement')).toHaveText(
+    'KoSIT und Mustang haben die Rechnung als EN 16931 angenommen.',
+  );
+  // Radix announces toasts through its own status node; the silent toast must not be in it.
+  const statuses = await page.getByRole('status').allTextContents();
+  expect(statuses.filter((s) => s.includes('Geprüft: EN 16931'))).toEqual([]);
+});
+
+test('with reduced motion the seal is there at once, without movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await fakePipeline(page, 'reject');
+  await check(page);
+  const seal = page.getByRole('img', { name: 'ABGELEHNT, BR-CO-10' });
+  await expect(seal).toBeVisible();
+  const samples = await seal.evaluate(async (el) => {
+    const seen: string[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      const style = getComputedStyle(el);
+      seen.push(`${style.opacity} ${style.transform}`);
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return seen;
+  });
+  expect(new Set(samples).size).toBe(1);
+  expect(samples[0]?.startsWith('1 ')).toBe(true);
+  await expect(page.locator('[data-testid="verdict"] [aria-hidden="true"]')).toHaveCount(0);
+});

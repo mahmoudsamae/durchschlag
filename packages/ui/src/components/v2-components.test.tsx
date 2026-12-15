@@ -1,5 +1,5 @@
 import { cents, type Cents } from '@durchschlag/core';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -10,7 +10,10 @@ import {
   Field,
   interpolateCents,
   MotionProvider,
+  Seal,
   TextInput,
+  ToastProvider,
+  useToast,
 } from '../index.js';
 import { formatAmountDe } from './money-text.js';
 
@@ -122,5 +125,63 @@ describe('Field flag (AI low confidence)', () => {
     const note = document.getElementById(input.getAttribute('aria-describedby') ?? '');
     expect(note?.textContent).toBe('KI-gestützt erkannt · bitte prüfen');
     expect(note?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('Seal', () => {
+  it('is one image named "label, detail" with the ring text on a circle', () => {
+    render(<Seal label="GEPRÜFT" detail="EN 16931" ring="EN 16931 · KOSIT" />);
+    const seal = screen.getByRole('img', { name: 'GEPRÜFT, EN 16931' });
+    expect(seal.querySelector('textPath')?.textContent).toBe(
+      'GEPRÜFT · EN 16931 · KOSIT · GEPRÜFT · EN 16931 · KOSIT · ',
+    );
+  });
+
+  it('shows the rule ID in the middle when rejected', () => {
+    render(<Seal label="ABGELEHNT" detail="BR-CO-10" ring="EN 16931 · KOSIT" tone="rejected" />);
+    const seal = screen.getByRole('img', { name: 'ABGELEHNT, BR-CO-10' });
+    expect([...seal.querySelectorAll('text')].map((t) => t.textContent)).toContain('BR-CO-10');
+  });
+});
+
+describe('Toast silent', () => {
+  function Show({ silent }: { silent: boolean }) {
+    const { show } = useToast();
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          show({ title: 'Geprüft und angenommen', tone: 'success', silent });
+        }}
+      >
+        zeigen
+      </button>
+    );
+  }
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('silent=%s: read aloud=%s, visible either way', async (silent, readAloud) => {
+    render(
+      <MotionProvider>
+        <ToastProvider label="Hinweis" viewportLabel="Hinweise ({hotkey})" closeLabel="Schließen">
+          <Show silent={silent} />
+        </ToastProvider>
+      </MotionProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'zeigen' }));
+    expect(await screen.findByText('Geprüft und angenommen')).toBeTruthy();
+    // Radix renders its announcer a frame later; give it the chance before asserting either way.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const announced = () =>
+      screen.queryAllByRole('status').some((n) => n.textContent.includes('Geprüft und angenommen'));
+    if (readAloud) {
+      await waitFor(() => {
+        expect(announced()).toBe(true);
+      });
+    } else {
+      expect(announced()).toBe(false);
+    }
   });
 });

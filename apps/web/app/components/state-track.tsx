@@ -8,10 +8,10 @@ import { useLayoutEffect, useRef } from 'react';
 import { type Branch, branches, mainLine, positionOf } from '../../lib/track';
 import styles from './state-track.module.css';
 
-// The state track (design.md, signature interaction 4). Stations, order and branches come from the core state
-// machine (lib/track.ts). Passed stations look stamped, the current one is marked, the paths that leave the main
-// line branch off below their station. The sheet icon sits in the current station and slides there from its last
-// place; with reduced motion it simply appears in the new place.
+// The state track (design.md, signature interaction 4), drawn as progress bars. Stations, order and branches
+// come from the core state machine (lib/track.ts). Passed segments are filled, the current one fills up in the
+// accent, the paths that leave the main line branch off below their station. The sheet icon sits at the current
+// station and slides there from its last place; with reduced motion it simply appears in the new place.
 
 const MAIN = mainLine();
 const BRANCHES = branches();
