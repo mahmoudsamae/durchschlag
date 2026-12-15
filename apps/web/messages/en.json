@@ -55,6 +55,7 @@
       "forms": "Forms",
       "sheet": "Sheet and table",
       "status": "Status",
+      "track": "State track",
       "stamp": "Stamp and red pen",
       "overlays": "Dialog and notice",
       "loading": "Loading"
@@ -164,6 +165,9 @@
     "status": {
       "advance": "Next status",
       "live": "Status change"
+    },
+    "track": {
+      "help": "Every state of the core state machine on the track: passed stations stamped, the current one marked, branches below."
     }
   },
   "review": {
@@ -309,7 +313,15 @@
       "approved": "VALIDATED",
       "rejectedStamp": "REJECTED",
       "standard": "EN 16931",
-      "findings": "Findings of the check"
+      "findings": "Findings of the check",
+      "locked": "The invoice is validated; this draft is now locked.",
+      "restart": "Restart the demo"
     }
+  },
+  "track": {
+    "label": "Invoice status",
+    "done": "done",
+    "current": "current",
+    "branches": "Branches from {state}"
   }
 }

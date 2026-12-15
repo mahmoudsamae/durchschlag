@@ -4,6 +4,9 @@ import {
   type Cents,
   formatCents,
   formatCentsDe,
+  type InvoiceState,
+  type SimpleEventType,
+  transition,
   VAT_CATEGORIES,
   VAT_CATEGORY_CODES,
   type VatCategoryCode,
@@ -55,6 +58,7 @@ import {
 import styles from './review.module.css';
 import type { ValidationResult } from '../../../../lib/review/validate';
 import { checkDraft } from './actions';
+import { StateTrack } from '../../../components/state-track';
 import { InfoRow, useWhy } from './why-note';
 
 // Only this route loads the viewer, and only in the browser: PDF.js stays out of every other page's bundle.
@@ -133,8 +137,31 @@ export function ReviewScreen({
 }) {
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
+  const tTrack = useTranslations('track');
   const locale = useLocale() === 'en' ? 'en' : 'de';
   const [form, setForm] = useState<ReviewForm>(() => formFromDemo(demo));
+  // The invoice's place in the core state machine. The demo starts in review; every move is a core transition.
+  const [machine, setMachine] = useState<{
+    readonly state: InvoiceState;
+    readonly previous?: InvoiceState;
+  }>({ state: 'in_review' });
+  const machineRef = useRef(machine);
+  /** Applies core events in order; an illegal one stops there and leaves the state as it is. */
+  const apply = (...events: SimpleEventType[]): void => {
+    let m = machineRef.current;
+    for (const type of events) {
+      const next = transition(m.state, { type });
+      if (!next.ok) break;
+      m = { state: next.value, previous: m.state };
+    }
+    machineRef.current = m;
+    setMachine(m);
+  };
+  /** Every edit of the draft. After a rejection, the first edit returns the invoice to review. */
+  const edit = (change: (f: ReviewForm) => ReviewForm): void => {
+    setForm(change);
+    if (machineRef.current.state === 'validation_failed') apply('return_to_review');
+  };
   const [result, setResult] = useState<Evaluation>(() => evaluate(formFromDemo(demo), demo));
   const [active, setActive] = useState<string>();
   const [fieldHover, setFieldHover] = useState<string>();
@@ -212,7 +239,7 @@ export function ReviewScreen({
 
   /** "Prüfen": the real pipeline on the server. The verdict belongs to the form it was given for. */
   const runCheck = (): void => {
-    if (checking) return;
+    if (locked) return;
     const now = evaluate(form, demo);
     setResult(now);
     summaryHeading.current?.focus();
@@ -223,9 +250,23 @@ export function ReviewScreen({
       setAnnouncement(t('verdict.incomplete'));
       return;
     }
+    // To "reviewed" first: from review, after a rejection, or as the retry after a service failure.
+    const start: Partial<Record<InvoiceState, SimpleEventType[]>> = {
+      in_review: ['approve'],
+      validation_failed: ['return_to_review', 'approve'],
+      failed: ['retry_validation'],
+    };
+    apply(...(start[machineRef.current.state] ?? []));
     setChecking(true);
     setAnnouncement(t('verdict.checking'));
     const settle = (r: ValidationResult): void => {
+      apply(
+        r.status === 'passed'
+          ? 'validation_passed'
+          : r.status === 'rejected' || r.status === 'incomplete'
+            ? 'validation_rejected'
+            : 'validation_errored',
+      );
       verdictCount.current += 1;
       setVerdict({ form: sent, result: r, key: verdictCount.current });
       setAnnouncement(verdictText(r));
@@ -242,6 +283,10 @@ export function ReviewScreen({
       : r.status === 'rejected'
         ? `${t('verdict.rejectedStamp')} ${r.ruleId}. ${t('verdict.rejected')}`
         : t(`verdict.${r.status}`);
+
+  /** Validated drafts are final in this demo (no validated -> in_review transition yet, ADR-0010). */
+  const validated = machine.state === 'validated';
+  const locked = validated || checking;
 
   /** The verdict, as long as the form is still the one that was checked. */
   const current = verdict?.form === form ? verdict.result : undefined;
@@ -269,13 +314,13 @@ export function ReviewScreen({
 
   // ----- setters
   const set = <K extends keyof ReviewForm>(key: K, value: ReviewForm[K]): void => {
-    setForm((f) => ({ ...f, [key]: value }));
+    edit((f) => ({ ...f, [key]: value }));
   };
   const setBuyer = (key: keyof ReviewForm['buyer'], value: string): void => {
-    setForm((f) => ({ ...f, buyer: { ...f.buyer, [key]: value } }));
+    edit((f) => ({ ...f, buyer: { ...f.buyer, [key]: value } }));
   };
   const setLine = <K extends keyof LineForm>(i: number, key: K, value: LineForm[K]): void => {
-    setForm((f) => ({
+    edit((f) => ({
       ...f,
       lines: f.lines.map((l, k) => (k === i ? { ...l, [key]: value } : l)),
     }));
@@ -286,13 +331,13 @@ export function ReviewScreen({
     key: K,
     value: AdjustmentForm[K],
   ): void => {
-    setForm((f) => ({
+    edit((f) => ({
       ...f,
       [list]: f[list].map((a, k) => (k === i ? { ...a, [key]: value } : a)),
     }));
   };
   const setPrinted = (key: PrintedKey, value: Cents | null): void => {
-    setForm((f) => ({ ...f, printed: { ...f.printed, [key]: value } }));
+    edit((f) => ({ ...f, printed: { ...f.printed, [key]: value } }));
   };
 
   /** Props every editable control gets: DOM marker for Enter-to-next and the PDF link on focus. */
@@ -525,10 +570,11 @@ export function ReviewScreen({
           </div>
           <div className={styles['titleRow']}>
             <h1 className={styles['title']}>{t('title')}</h1>
-            <Badge state="in_review" label={tStatus('in_review')} />
+            <Badge state={machine.state} label={tStatus(machine.state)} />
           </div>
           <p className={styles['intro']}>{t('intro')}</p>
           <p className={styles['hint']}>{t('keyboardHint')}</p>
+          <StateTrack state={machine.state} previous={machine.previous} label={tTrack('label')} />
         </header>
 
         {narrow ? (
@@ -636,6 +682,15 @@ export function ReviewScreen({
                       />
                     ) : null}
                     <p className={styles['verdictText']}>{verdictText(current)}</p>
+                    {validated ? (
+                      <p className={styles['verdictText']}>
+                        {t('verdict.locked')}{' '}
+                        {/* A full page load: a fresh draft, back in review. */}
+                        <a href={`/demo/review/${demo.id}`} className={styles['restart']}>
+                          {t('verdict.restart')}
+                        </a>
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
                 {current?.status === 'rejected' && current.findings.length > 0 ? (
@@ -689,313 +744,328 @@ export function ReviewScreen({
                 </p>
               </Sheet>
 
-              <fieldset className={styles['section']}>
-                <legend className={styles['sectionTitle']}>{t('sections.document')}</legend>
-                <div className={styles['grid']}>
-                  <ReviewField
-                    path="documentType"
-                    label={t('fields.documentType')}
-                    flag={flag('documentType')}
-                    error={errorFor('documentType')}
-                    why="correction"
-                  >
-                    <Select
-                      value={form.documentType}
-                      onChange={(e) => {
-                        set('documentType', e.target.value === '381' ? '381' : '380');
-                      }}
-                      {...control('documentType')}
-                    >
-                      <option value="380">{t('fields.documentType380')}</option>
-                      <option value="381">{t('fields.documentType381')}</option>
-                    </Select>
-                  </ReviewField>
-                  {text(
-                    'issueDate',
-                    t('fields.issueDate'),
-                    form.issueDate,
-                    (v) => {
-                      set('issueDate', v);
-                    },
-                    { type: 'date', why: 'issue-date' },
-                  )}
-                  {text(
-                    'deliveryDate',
-                    t('fields.deliveryDate'),
-                    form.deliveryDate,
-                    (v) => {
-                      set('deliveryDate', v);
-                    },
-                    { type: 'date', why: 'delivery-date' },
-                  )}
-                  {text(
-                    'dueDate',
-                    t('fields.dueDate'),
-                    form.dueDate,
-                    (v) => {
-                      set('dueDate', v);
-                    },
-                    { type: 'date' },
-                  )}
-                  <div className={styles['wide']}>
-                    {text(
-                      'buyerReference',
-                      t('fields.buyerReference'),
-                      form.buyerReference,
-                      (v) => {
-                        set('buyerReference', v);
-                      },
-                    )}
-                  </div>
-                </div>
-              </fieldset>
-
-              <fieldset className={styles['section']}>
-                <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
-                <div className={styles['grid']}>
-                  <div className={styles['wide']}>
-                    {text(
-                      'buyer.name',
-                      t('fields.name'),
-                      form.buyer.name,
-                      (v) => {
-                        setBuyer('name', v);
-                      },
-                      { autoComplete: 'organization' },
-                    )}
-                  </div>
-                  <div className={styles['wide']}>
-                    {text('buyer.street', t('fields.street'), form.buyer.street, (v) => {
-                      setBuyer('street', v);
-                    })}
-                  </div>
-                  {text('buyer.postalCode', t('fields.postalCode'), form.buyer.postalCode, (v) => {
-                    setBuyer('postalCode', v);
-                  })}
-                  {text('buyer.city', t('fields.city'), form.buyer.city, (v) => {
-                    setBuyer('city', v);
-                  })}
-                  {text('buyer.country', t('fields.country'), form.buyer.country, (v) => {
-                    setBuyer('country', v.toUpperCase());
-                  })}
-                  {text(
-                    'buyer.vatId',
-                    t('fields.vatId'),
-                    form.buyer.vatId,
-                    (v) => {
-                      setBuyer('vatId', v);
-                    },
-                    { why: 'buyer-vat-id' },
-                  )}
-                  <div className={styles['wide']}>
-                    {text(
-                      'buyer.email',
-                      t('fields.email'),
-                      form.buyer.email,
-                      (v) => {
-                        setBuyer('email', v);
-                      },
-                      { type: 'email' },
-                    )}
-                  </div>
-                </div>
-              </fieldset>
-
-              <fieldset className={styles['section']}>
-                <legend className={styles['sectionTitle']}>{t('sections.lines')}</legend>
-                {form.lines.map((l, i) => {
-                  const at = `lines[${String(i)}]`;
-                  const units: readonly string[] = UNIT_CODES.includes(
-                    l.unitCode as (typeof UNIT_CODES)[number],
-                  )
-                    ? UNIT_CODES
-                    : [...UNIT_CODES, l.unitCode];
-                  return (
-                    <fieldset key={at} className={styles['item']}>
-                      <legend className={styles['itemTitle']}>
-                        {t('fields.line', { n: i + 1 })}
-                      </legend>
-                      <div className={styles['grid']}>
-                        <div className={styles['wide']}>
-                          {text(`${at}.name`, t('fields.lineName'), l.name, (v) => {
-                            setLine(i, 'name', v);
-                          })}
-                        </div>
-                        {text(
-                          `${at}.quantity`,
-                          t('fields.quantity'),
-                          l.quantity,
-                          (v) => {
-                            setLine(i, 'quantity', v);
-                          },
-                          { inputMode: 'decimal' },
-                        )}
-                        <ReviewField
-                          path={`${at}.unitCode`}
-                          label={t('fields.unitCode')}
-                          flag={flag(`${at}.unitCode`)}
-                          error={errorFor(`${at}.unitCode`)}
-                        >
-                          <Select
-                            value={l.unitCode}
-                            onChange={(e) => {
-                              setLine(i, 'unitCode', e.target.value);
-                            }}
-                            {...control(`${at}.unitCode`)}
-                          >
-                            {units.map((code) => (
-                              <option key={code} value={code}>
-                                {(UNIT_CODES as readonly string[]).includes(code)
-                                  ? t(`units.${code as (typeof UNIT_CODES)[number]}`)
-                                  : code}
-                              </option>
-                            ))}
-                          </Select>
-                        </ReviewField>
-                        {text(
-                          `${at}.unitPrice`,
-                          t('fields.unitPrice'),
-                          l.unitPrice,
-                          (v) => {
-                            setLine(i, 'unitPrice', v);
-                          },
-                          { inputMode: 'decimal' },
-                        )}
-                        {text(
-                          `${at}.vatRate`,
-                          t('fields.vatRate'),
-                          l.vatRate,
-                          (v) => {
-                            setLine(i, 'vatRate', v);
-                          },
-                          { inputMode: 'decimal', why: i === 0 ? 'vat-rate' : undefined },
-                        )}
-                        <div className={styles['wide']}>
-                          {categorySelect(
-                            `${at}.category`,
-                            l.category,
-                            (v) => {
-                              setLine(i, 'category', v);
-                            },
-                            i === 0 && demo.regime === 'reverse-charge'
-                              ? 'reverse-charge'
-                              : undefined,
-                          )}
-                        </div>
-                      </div>
-                    </fieldset>
-                  );
-                })}
-              </fieldset>
-
-              {adjustments('allowances')}
-              {adjustments('charges')}
-
-              {exemption ? (
+              {/* Everything the reviewer can change; locked while a check runs and once the invoice is validated. */}
+              <fieldset
+                disabled={locked}
+                className={styles['lock']}
+                aria-busy={checking || undefined}
+                data-testid="draft-fields"
+              >
                 <fieldset className={styles['section']}>
-                  <legend className={styles['sectionTitle']}>{t('sections.tax')}</legend>
-                  {text(
-                    'exemptionText',
-                    t('fields.exemptionText'),
-                    form.exemptionText,
-                    (v) => {
-                      set('exemptionText', v);
-                    },
-                    {
-                      why:
-                        demo.regime === 'kleinunternehmer' ? 'kleinunternehmer' : 'reverse-charge',
-                    },
-                  )}
-                </fieldset>
-              ) : null}
-
-              <section className={styles['section']} aria-labelledby={`${tabsId}-totals`}>
-                <h2 id={`${tabsId}-totals`} className={styles['sectionTitle']}>
-                  {t('sections.totals')}
-                </h2>
-                {totals === undefined ? (
-                  <p className={styles['hint']}>{t('totals.unavailable')}</p>
-                ) : null}
-                <table className={styles['totals']}>
-                  <caption className={styles['visuallyHidden']}>{t('totals.caption')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('totals.item')}</th>
-                      <th scope="col" className={styles['num']}>
-                        {t('totals.computed')}
-                      </th>
-                      <th scope="col" className={styles['num']}>
-                        {t('totals.printed')}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {totalRows.map((row) => {
-                      const path = row.printed ? `printed.${row.printed}` : undefined;
-                      const error = path ? errorFor(path) : undefined;
-                      const errorId = path ? `${fieldId(path)}-error` : undefined;
-                      return [
-                        <tr
-                          key={row.key}
-                          data-total={row.key}
-                          className={
-                            path !== undefined && xmlHover === path ? styles['linked'] : undefined
-                          }
-                        >
-                          <th scope="row">{row.label}</th>
-                          <td className={styles['num']} data-testid={`computed-${row.key}`}>
-                            {row.computed === undefined ? '–' : money(row.computed)}
-                          </td>
-                          <td className={styles['num']}>
-                            {row.printed && path ? (
-                              <NumberInput
-                                id={fieldId(path)}
-                                aria-label={t('totals.printedLabel', { label: row.label })}
-                                value={form.printed[row.printed]}
-                                suffix="€"
-                                onValueChange={(v) => {
-                                  if (row.printed) setPrinted(row.printed, v);
-                                }}
-                                {...(error
-                                  ? { 'aria-invalid': true, 'aria-describedby': errorId }
-                                  : {})}
-                                {...control(path)}
-                              />
-                            ) : null}
-                          </td>
-                        </tr>,
-                        error ? (
-                          <tr key={`${row.key}-error`}>
-                            <td colSpan={3}>
-                              <MarginNote id={errorId}>{error}</MarginNote>
-                            </td>
-                          </tr>
-                        ) : null,
-                      ];
-                    })}
-                  </tbody>
-                </table>
-                {result.mismatches.length > 0 ? (
-                  <div className={styles['mismatch']} role="note" data-testid="mismatch">
-                    <p className={styles['mismatchTitle']}>
-                      <Icon name="info" size="sm" />
-                      {t('mismatch.title')}
-                    </p>
-                    <ul>
-                      {result.mismatches.map((m) => (
-                        <li key={m.key}>
-                          {t('mismatch.row', {
-                            label: labelOf(m.key),
-                            printed: money(m.printed),
-                            computed: money(m.computed),
-                          })}
-                        </li>
-                      ))}
-                    </ul>
-                    <p>{t('mismatch.hint')}</p>
+                  <legend className={styles['sectionTitle']}>{t('sections.document')}</legend>
+                  <div className={styles['grid']}>
+                    <ReviewField
+                      path="documentType"
+                      label={t('fields.documentType')}
+                      flag={flag('documentType')}
+                      error={errorFor('documentType')}
+                      why="correction"
+                    >
+                      <Select
+                        value={form.documentType}
+                        onChange={(e) => {
+                          set('documentType', e.target.value === '381' ? '381' : '380');
+                        }}
+                        {...control('documentType')}
+                      >
+                        <option value="380">{t('fields.documentType380')}</option>
+                        <option value="381">{t('fields.documentType381')}</option>
+                      </Select>
+                    </ReviewField>
+                    {text(
+                      'issueDate',
+                      t('fields.issueDate'),
+                      form.issueDate,
+                      (v) => {
+                        set('issueDate', v);
+                      },
+                      { type: 'date', why: 'issue-date' },
+                    )}
+                    {text(
+                      'deliveryDate',
+                      t('fields.deliveryDate'),
+                      form.deliveryDate,
+                      (v) => {
+                        set('deliveryDate', v);
+                      },
+                      { type: 'date', why: 'delivery-date' },
+                    )}
+                    {text(
+                      'dueDate',
+                      t('fields.dueDate'),
+                      form.dueDate,
+                      (v) => {
+                        set('dueDate', v);
+                      },
+                      { type: 'date' },
+                    )}
+                    <div className={styles['wide']}>
+                      {text(
+                        'buyerReference',
+                        t('fields.buyerReference'),
+                        form.buyerReference,
+                        (v) => {
+                          set('buyerReference', v);
+                        },
+                      )}
+                    </div>
                   </div>
+                </fieldset>
+
+                <fieldset className={styles['section']}>
+                  <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
+                  <div className={styles['grid']}>
+                    <div className={styles['wide']}>
+                      {text(
+                        'buyer.name',
+                        t('fields.name'),
+                        form.buyer.name,
+                        (v) => {
+                          setBuyer('name', v);
+                        },
+                        { autoComplete: 'organization' },
+                      )}
+                    </div>
+                    <div className={styles['wide']}>
+                      {text('buyer.street', t('fields.street'), form.buyer.street, (v) => {
+                        setBuyer('street', v);
+                      })}
+                    </div>
+                    {text(
+                      'buyer.postalCode',
+                      t('fields.postalCode'),
+                      form.buyer.postalCode,
+                      (v) => {
+                        setBuyer('postalCode', v);
+                      },
+                    )}
+                    {text('buyer.city', t('fields.city'), form.buyer.city, (v) => {
+                      setBuyer('city', v);
+                    })}
+                    {text('buyer.country', t('fields.country'), form.buyer.country, (v) => {
+                      setBuyer('country', v.toUpperCase());
+                    })}
+                    {text(
+                      'buyer.vatId',
+                      t('fields.vatId'),
+                      form.buyer.vatId,
+                      (v) => {
+                        setBuyer('vatId', v);
+                      },
+                      { why: 'buyer-vat-id' },
+                    )}
+                    <div className={styles['wide']}>
+                      {text(
+                        'buyer.email',
+                        t('fields.email'),
+                        form.buyer.email,
+                        (v) => {
+                          setBuyer('email', v);
+                        },
+                        { type: 'email' },
+                      )}
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset className={styles['section']}>
+                  <legend className={styles['sectionTitle']}>{t('sections.lines')}</legend>
+                  {form.lines.map((l, i) => {
+                    const at = `lines[${String(i)}]`;
+                    const units: readonly string[] = UNIT_CODES.includes(
+                      l.unitCode as (typeof UNIT_CODES)[number],
+                    )
+                      ? UNIT_CODES
+                      : [...UNIT_CODES, l.unitCode];
+                    return (
+                      <fieldset key={at} className={styles['item']}>
+                        <legend className={styles['itemTitle']}>
+                          {t('fields.line', { n: i + 1 })}
+                        </legend>
+                        <div className={styles['grid']}>
+                          <div className={styles['wide']}>
+                            {text(`${at}.name`, t('fields.lineName'), l.name, (v) => {
+                              setLine(i, 'name', v);
+                            })}
+                          </div>
+                          {text(
+                            `${at}.quantity`,
+                            t('fields.quantity'),
+                            l.quantity,
+                            (v) => {
+                              setLine(i, 'quantity', v);
+                            },
+                            { inputMode: 'decimal' },
+                          )}
+                          <ReviewField
+                            path={`${at}.unitCode`}
+                            label={t('fields.unitCode')}
+                            flag={flag(`${at}.unitCode`)}
+                            error={errorFor(`${at}.unitCode`)}
+                          >
+                            <Select
+                              value={l.unitCode}
+                              onChange={(e) => {
+                                setLine(i, 'unitCode', e.target.value);
+                              }}
+                              {...control(`${at}.unitCode`)}
+                            >
+                              {units.map((code) => (
+                                <option key={code} value={code}>
+                                  {(UNIT_CODES as readonly string[]).includes(code)
+                                    ? t(`units.${code as (typeof UNIT_CODES)[number]}`)
+                                    : code}
+                                </option>
+                              ))}
+                            </Select>
+                          </ReviewField>
+                          {text(
+                            `${at}.unitPrice`,
+                            t('fields.unitPrice'),
+                            l.unitPrice,
+                            (v) => {
+                              setLine(i, 'unitPrice', v);
+                            },
+                            { inputMode: 'decimal' },
+                          )}
+                          {text(
+                            `${at}.vatRate`,
+                            t('fields.vatRate'),
+                            l.vatRate,
+                            (v) => {
+                              setLine(i, 'vatRate', v);
+                            },
+                            { inputMode: 'decimal', why: i === 0 ? 'vat-rate' : undefined },
+                          )}
+                          <div className={styles['wide']}>
+                            {categorySelect(
+                              `${at}.category`,
+                              l.category,
+                              (v) => {
+                                setLine(i, 'category', v);
+                              },
+                              i === 0 && demo.regime === 'reverse-charge'
+                                ? 'reverse-charge'
+                                : undefined,
+                            )}
+                          </div>
+                        </div>
+                      </fieldset>
+                    );
+                  })}
+                </fieldset>
+
+                {adjustments('allowances')}
+                {adjustments('charges')}
+
+                {exemption ? (
+                  <fieldset className={styles['section']}>
+                    <legend className={styles['sectionTitle']}>{t('sections.tax')}</legend>
+                    {text(
+                      'exemptionText',
+                      t('fields.exemptionText'),
+                      form.exemptionText,
+                      (v) => {
+                        set('exemptionText', v);
+                      },
+                      {
+                        why:
+                          demo.regime === 'kleinunternehmer'
+                            ? 'kleinunternehmer'
+                            : 'reverse-charge',
+                      },
+                    )}
+                  </fieldset>
                 ) : null}
-              </section>
+
+                <section className={styles['section']} aria-labelledby={`${tabsId}-totals`}>
+                  <h2 id={`${tabsId}-totals`} className={styles['sectionTitle']}>
+                    {t('sections.totals')}
+                  </h2>
+                  {totals === undefined ? (
+                    <p className={styles['hint']}>{t('totals.unavailable')}</p>
+                  ) : null}
+                  <table className={styles['totals']}>
+                    <caption className={styles['visuallyHidden']}>{t('totals.caption')}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('totals.item')}</th>
+                        <th scope="col" className={styles['num']}>
+                          {t('totals.computed')}
+                        </th>
+                        <th scope="col" className={styles['num']}>
+                          {t('totals.printed')}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {totalRows.map((row) => {
+                        const path = row.printed ? `printed.${row.printed}` : undefined;
+                        const error = path ? errorFor(path) : undefined;
+                        const errorId = path ? `${fieldId(path)}-error` : undefined;
+                        return [
+                          <tr
+                            key={row.key}
+                            data-total={row.key}
+                            className={
+                              path !== undefined && xmlHover === path ? styles['linked'] : undefined
+                            }
+                          >
+                            <th scope="row">{row.label}</th>
+                            <td className={styles['num']} data-testid={`computed-${row.key}`}>
+                              {row.computed === undefined ? '–' : money(row.computed)}
+                            </td>
+                            <td className={styles['num']}>
+                              {row.printed && path ? (
+                                <NumberInput
+                                  id={fieldId(path)}
+                                  aria-label={t('totals.printedLabel', { label: row.label })}
+                                  value={form.printed[row.printed]}
+                                  suffix="€"
+                                  onValueChange={(v) => {
+                                    if (row.printed) setPrinted(row.printed, v);
+                                  }}
+                                  {...(error
+                                    ? { 'aria-invalid': true, 'aria-describedby': errorId }
+                                    : {})}
+                                  {...control(path)}
+                                />
+                              ) : null}
+                            </td>
+                          </tr>,
+                          error ? (
+                            <tr key={`${row.key}-error`}>
+                              <td colSpan={3}>
+                                <MarginNote id={errorId}>{error}</MarginNote>
+                              </td>
+                            </tr>
+                          ) : null,
+                        ];
+                      })}
+                    </tbody>
+                  </table>
+                  {result.mismatches.length > 0 ? (
+                    <div className={styles['mismatch']} role="note" data-testid="mismatch">
+                      <p className={styles['mismatchTitle']}>
+                        <Icon name="info" size="sm" />
+                        {t('mismatch.title')}
+                      </p>
+                      <ul>
+                        {result.mismatches.map((m) => (
+                          <li key={m.key}>
+                            {t('mismatch.row', {
+                              label: labelOf(m.key),
+                              printed: money(m.printed),
+                              computed: money(m.computed),
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                      <p>{t('mismatch.hint')}</p>
+                    </div>
+                  ) : null}
+                </section>
+              </fieldset>
 
               <section className={styles['section']} aria-labelledby={`${tabsId}-master`}>
                 <h2 id={`${tabsId}-master`} className={styles['sectionTitle']}>

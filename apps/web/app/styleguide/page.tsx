@@ -8,6 +8,7 @@ import { ContrastTable } from './contrast-table';
 import { FormDemo, OverlayDemo, StampDemo, StatusDemo } from './demos';
 import { InvoiceTable } from './invoice-table';
 import { PreferenceBar } from './preference-bar';
+import { StateTrack } from '../components/state-track';
 import styles from './styleguide.module.css';
 import { TokenSwatch } from './token-swatch';
 
@@ -73,6 +74,7 @@ const SECTIONS = [
   'forms',
   'sheet',
   'status',
+  'track',
   'stamp',
   'overlays',
   'loading',
@@ -92,6 +94,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default async function StyleguidePage() {
   const t = await getTranslations('styleguide');
   const status = await getTranslations('status');
+  const track = await getTranslations('track');
   const stamp = await getTranslations('stamp');
 
   return (
@@ -281,6 +284,29 @@ export default async function StyleguidePage() {
               <li key={s}>
                 <Badge state={s} label={status(s)} />
                 <code className={styles['tokenName']}>{s}</code>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="track" title={t('sections.track')}>
+          <p className={styles['help']}>{t('track.help')}</p>
+          <ul className={styles['tracks']}>
+            {[
+              ...INVOICE_STATES.map((s) => ({ state: s, previous: undefined })),
+              // failed has two origins; the second one is told apart by the state before it.
+              { state: 'failed' as const, previous: 'reviewed' as const },
+            ].map(({ state, previous }) => (
+              <li key={`${state}-${previous ?? ''}`} data-track={state}>
+                <code className={styles['tokenName']}>
+                  {state}
+                  {previous ? ` ← ${previous}` : ''}
+                </code>
+                <StateTrack
+                  state={state}
+                  previous={previous}
+                  label={`${track('label')}: ${status(state)}`}
+                />
               </li>
             ))}
           </ul>

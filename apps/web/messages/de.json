@@ -55,6 +55,7 @@
       "forms": "Formulare",
       "sheet": "Blatt und Tabelle",
       "status": "Status",
+      "track": "Status-Spur",
       "stamp": "Stempel und Rotstift",
       "overlays": "Dialog und Hinweis",
       "loading": "Laden"
@@ -164,6 +165,9 @@
     "status": {
       "advance": "Nächster Status",
       "live": "Statuswechsel"
+    },
+    "track": {
+      "help": "Jeder Zustand der Kernzustandsmaschine auf der Spur: erledigte Stationen gestempelt, die aktuelle markiert, Abzweige darunter."
     }
   },
   "review": {
@@ -309,7 +313,15 @@
       "approved": "GEPRÜFT",
       "rejectedStamp": "ABGELEHNT",
       "standard": "EN 16931",
-      "findings": "Befunde der Prüfung"
+      "findings": "Befunde der Prüfung",
+      "locked": "Die Rechnung ist validiert; dieser Entwurf ist jetzt gesperrt.",
+      "restart": "Demo neu starten"
     }
+  },
+  "track": {
+    "label": "Status der Rechnung",
+    "done": "erledigt",
+    "current": "aktuell",
+    "branches": "Abzweige von {state}"
   }
 }

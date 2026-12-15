@@ -85,6 +85,17 @@ The review screen shows the original with **PDF.js** (`pdfjs-dist` 6.5.438), bec
 - **Fake-pipeline seam for browser tests.** With `DURCHSCHLAG_FAKE_PIPELINE=1`, the cookie `durchschlag-fake-pipeline` (`pass`, `reject`, `down`) replaces the external services AFTER our own checks, so CI needs no services. Two locks, unit-tested: without the variable the cookie is never read and never counts; with `DEPLOY_ENV=production` the variable makes `next.config.ts` throw, so `next build` and `next start` refuse to run. Playwright starts its own server with the variable and never reuses an existing one.
 - **Real services, measured.** `pnpm --filter @durchschlag/web test:services` runs the three unedited demos through the real pipeline (docs/evidence.md).
 
+### State track
+
+- **Driven by the core state machine only.** `lib/track.ts` derives the main line (each state of `INVOICE_STATES` that has a transition to the next one) and the branches (every other state, once per origin) from `TRANSITIONS`; a unit test proves every state and every transition is drawn. The demo moves only through `transition()`: "Prüfen" sends `approve` (or `retry_validation` after `failed`, or `return_to_review` + `approve` after a rejection), then `validation_passed`, `validation_rejected` or `validation_errored`. An edit after a rejection sends `return_to_review`.
+- **Two origins of `failed`.** The pure machine cannot tell them apart (ADR-0007), so the track takes the previous state as a second input; the demo always knows it.
+- **Motion.** The sheet icon is rendered in the current station and slides there from its last screen position (FLIP with the Web Animations API, `DURATION_MS.slow` × 1.5); with reduced motion it just appears. No layout animation features from Motion are needed.
+- **After "GEPRÜFT" the demo locks the draft** and offers "Demo neu starten" (a full page load, back in `in_review`): the core has no way out of `validated` except `finalize`.
+
+### Open items
+
+- **Session 7: a `validated → in_review` transition.** The real product must let a user edit an invoice that is validated but not yet finalized; today the core state machine only allows `finalize` from `validated`. Adding it changes the frozen core API (an addition, not a change) and the database transition function, and needs its own ADR note: an edit must invalidate the validation result.
+
 ## Consequences
 
 - Easier: the look is ours and lives in one token file; a direction change does not touch components. Contrast, literal colors, message parity, focus rings, keyboard paths, axe and the font privacy rule are all checked automatically.

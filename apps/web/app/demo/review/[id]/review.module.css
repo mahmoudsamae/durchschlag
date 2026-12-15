@@ -614,3 +614,18 @@
   flex: 1 1 14rem;
   margin: 0;
 }
+
+/* All editable sections: one disabled fieldset locks them, without a frame of its own. */
+.lock {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.restart {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}

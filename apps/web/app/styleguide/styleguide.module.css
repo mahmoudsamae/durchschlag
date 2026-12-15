@@ -459,3 +459,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.tracks {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracks > li {
+  display: grid;
+  gap: var(--space-3);
+}
