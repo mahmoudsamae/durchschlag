@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@durchschlag/core": "workspace:*",
+    "@durchschlag/einvoice": "workspace:*",
     "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.16.2",
@@ -25,7 +26,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@durchschlag/einvoice": "workspace:*",
     "@playwright/test": "1.65.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"

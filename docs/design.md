@@ -118,6 +118,7 @@ Route `/demo/review/[id]` (noindex, demo data only). Screenshots: `docs/screensh
 - **Red pen:** findings of the core checks appear as `MarginNote`s with the rule ID, the plain German message and "Zum Feld". Checks run 200 ms after the last change; Ctrl+Enter runs them at once and moves focus to the result.
 - **Totals:** recomputed by `computeTotals` on every change and shown next to the printed totals. A difference (the bakery demo is off by one cent) is a calm info note with both values; code never changes a printed amount.
 - **"Warum?":** a disclosure button next to key fields opens a note from `apps/web/content/legal-notes.ts` with the norm linked to its official source, the Stand date and "Allgemeine Information, keine Rechts- oder Steuerberatung." Unverified notes never render.
+- **X-ray:** a slider above the original (`role="slider"`, arrows, Page Up/Down, Home/End) and a handle on the sheet. Left of the handle the paper, right of it the EN 16931 XML of the current draft on a sheet surface, tags in `--text-success` (carbon blue). Focusing or hovering a field highlights its XML line with `--highlight-soft-bg` and its BT badge; hovering an XML line outlines the field, clicking it focuses the field. Keyboard steps glide; with reduced motion the reveal is not animated.
 - **Keyboard:** Tab order is form order, Enter moves to the next field (never submits), Ctrl+Enter = "Prüfen".
 
 ## Rules

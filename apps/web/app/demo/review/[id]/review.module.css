@@ -450,3 +450,147 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ----- X-ray: paper left of the handle, the EN 16931 XML "carbon copy" right of it ----- */
+
+.xray {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.xrayBar {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.xrayLabel {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.xrayTrack {
+  position: relative;
+  height: 1.5rem;
+  border-bottom: var(--border-width) solid var(--border-control);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.xrayThumb {
+  position: absolute;
+  top: 0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  translate: -50% 0;
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+  background-color: var(--surface-sheet);
+}
+
+.xrayThumb:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.xrayHint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.xrayStage {
+  position: relative;
+}
+
+.xrayXml {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background-color: var(--surface-sheet);
+  color: var(--text);
+  box-shadow: inset 1px 0 0 var(--border-control);
+}
+
+.xrayXml[hidden] {
+  display: none;
+}
+
+.xrayXml:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keyboard steps glide; dragging follows the pointer directly. Reduced motion: no animated reveal. */
+  .xrayXml[data-animate],
+  .xrayXml[data-animate] ~ .xrayHandle {
+    transition:
+      clip-path var(--duration-fast) var(--ease-out),
+      left var(--duration-fast) var(--ease-out);
+  }
+}
+
+.xrayNote,
+.xrayStatus {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.xrayCode {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.xrayLine {
+  color: var(--text-muted);
+}
+
+.xrayLine[data-xml-path] {
+  color: var(--text-success);
+  cursor: pointer;
+}
+
+.xrayLine[data-active] {
+  background-color: var(--highlight-soft-bg);
+  color: var(--highlight-text);
+}
+
+.xrayBt {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+
+.xrayLine[data-active] .xrayBt {
+  background-color: var(--highlight-bg);
+  color: var(--highlight-text);
+}
+
+.xrayHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.75rem;
+  translate: -50% 0;
+  cursor: ew-resize;
+  touch-action: none;
+  background: linear-gradient(var(--border-control), var(--border-control)) center / 2px 100%
+    no-repeat;
+}
+
+/* A field linked from the XML (hover on an XML line). */
+.linked {
+  outline: 2px solid var(--highlight-bg);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius);
+}

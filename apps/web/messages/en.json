@@ -288,6 +288,16 @@
       "source": "Source",
       "stand": "As of {date}",
       "disclaimer": "General information, not legal or tax advice."
+    },
+    "xray": {
+      "label": "Carbon copy: paper and XML",
+      "valueText": "{xml} % XML visible",
+      "hint": "Drag the handle or use the arrow keys: paper on the left, the EN 16931 XML carbon copy on the right.",
+      "region": "EN 16931 XML of the current draft",
+      "loading": "Generating the XML.",
+      "incomplete": "The XML appears once every required field is readable.",
+      "failed": "The XML could not be generated right now.",
+      "draft": "The draft carries the number ENTWURF; the real number is assigned at finalization."
     }
   }
 }

@@ -288,6 +288,16 @@
       "source": "Quelle",
       "stand": "Stand: {date}",
       "disclaimer": "Allgemeine Information, keine Rechts- oder Steuerberatung."
+    },
+    "xray": {
+      "label": "Durchschlag: Papier und XML",
+      "valueText": "{xml} % XML sichtbar",
+      "hint": "Regler ziehen oder Pfeiltasten: links liegt das Papier, rechts der Durchschlag in EN 16931 XML.",
+      "region": "EN 16931 XML des aktuellen Entwurfs",
+      "loading": "Das XML wird erzeugt.",
+      "incomplete": "Das XML entsteht, sobald alle Pflichtfelder lesbar sind.",
+      "failed": "Das XML konnte gerade nicht erzeugt werden.",
+      "draft": "Im Entwurf steht als Nummer ENTWURF; die echte Nummer wird bei der Festschreibung vergeben."
     }
   }
 }

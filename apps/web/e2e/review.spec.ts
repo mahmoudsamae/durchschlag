@@ -166,6 +166,72 @@ test('focusing a field marks its place on the original; clicking the original fo
   await expect(page.locator('#f-buyer-vatId')).toBeFocused();
 });
 
+/** Opens the X-ray fully with the keyboard and waits for the XML of the draft. */
+async function openXray(page: Page): Promise<void> {
+  await showOriginal(page);
+  const slider = page.getByRole('slider', { name: 'Durchschlag: Papier und XML' });
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('xray-xml')).toContainText('urn:cen.eu:en16931:2017');
+}
+
+test('X-ray: the slider works with the keyboard and reveals the XML', async ({ page }) => {
+  await open(page);
+  await showOriginal(page);
+  const slider = page.getByRole('slider', { name: 'Durchschlag: Papier und XML' });
+  const xml = page.getByTestId('xray-xml');
+  await expect(slider).toHaveAttribute('aria-valuenow', '100');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0 % XML sichtbar');
+  await expect(xml).toBeHidden();
+  await slider.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(slider).toHaveAttribute('aria-valuenow', '95');
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('PageDown');
+  await expect(slider).toHaveAttribute('aria-valuenow', '45');
+  await expect(slider).toHaveAttribute('aria-valuetext', '55 % XML sichtbar');
+  await expect(xml).toBeVisible();
+  await expect(xml).toContainText('<ram:ID>ENTWURF</ram:ID>');
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuenow', '0');
+  await page.keyboard.press('End');
+  await expect(slider).toHaveAttribute('aria-valuenow', '100');
+  await expect(xml).toBeHidden();
+});
+
+test('X-ray: a field lights up its XML element with the BT, and the XML follows edits', async ({
+  page,
+}) => {
+  await open(page);
+  await openXray(page);
+  const line = page.locator('[data-xml-path~="lines[1].quantity"]');
+  if (isMobile(page)) await page.getByRole('tab', { name: 'Felder' }).click();
+  await page.locator('#f-lines-1-quantity').fill('51');
+  if (isMobile(page)) await showOriginal(page);
+  await expect(line).toContainText('>51</ram:BilledQuantity>');
+  await expect(line).toContainText('BT-129');
+  if (!isMobile(page)) {
+    await page.locator('#f-buyer-vatId').focus();
+    await expect(page.locator('[data-xml-path~="buyer.vatId"]')).toHaveAttribute('data-active', '');
+    await page.locator('#f-lines-1-quantity').focus();
+    await expect(line).toHaveAttribute('data-active', '');
+  }
+});
+
+test('X-ray: clicking or hovering an XML element links back to its field', async ({ page }) => {
+  await open(page);
+  await openXray(page);
+  const vatLine = page.locator('[data-xml-path~="buyer.vatId"]');
+  if (!isMobile(page)) {
+    await page.locator('[data-xml-path~="buyer.name"]').hover();
+    await expect(
+      page.locator('#f-buyer-name').locator('xpath=ancestor::div[contains(@class, "linked")]'),
+    ).toHaveCount(1);
+  }
+  await vatLine.click();
+  await expect(page.locator('#f-buyer-vatId')).toBeFocused();
+});
+
 test('mobile: tabs switch between original and fields', async ({ page }) => {
   test.skip(!isMobile(page), 'tabs only on narrow screens');
   await open(page);
@@ -210,6 +276,17 @@ for (const theme of THEMES) {
     await open(page, 'baeckerei', theme);
     await showOriginal(page);
     await waitForPdf(page);
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test(`passes axe with the X-ray half open (${theme})`, async ({ page }) => {
+    await open(page, 'baeckerei', theme);
+    await openXray(page);
+    await page.keyboard.press('PageUp');
+    await page.keyboard.press('PageUp');
+    // A highlighted element and its BT badge are part of the scan (desktop: the field is beside the original).
+    if (!isMobile(page)) await page.locator('#f-lines-1-quantity').focus();
+    await expect(page.getByTestId('xray-xml')).toContainText('BT-129');
     expect(await seriousViolations(page)).toEqual([]);
   });
 
