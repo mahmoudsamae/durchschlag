@@ -460,6 +460,8 @@ test.describe('screenshots', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await open(page, 'baeckerei', theme);
         await fakePipeline(page, outcome);
+        // Desktop shows the original beside the result: draw it before the shot.
+        if (!isMobile(page)) await waitForPdf(page);
         await check(page);
         const verdict = page.getByTestId('verdict');
         await expect(verdict.getByRole('img')).toBeVisible();

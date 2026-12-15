@@ -670,14 +670,17 @@ export function ReviewScreen({
                     <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
                   </Button>
                 </div>
-                <p className={styles['summaryLine']} data-testid="check-summary">
-                  {result.findings.length === 0
-                    ? t('checks.none')
-                    : t('checks.count', { count: result.findings.length })}
-                  {result.problems.length > 0
-                    ? ` ${t('checks.inputs', { count: result.problems.length })}`
-                    : ''}
-                </p>
+                {/* The live line until "Prüfen" answers; then the verdict speaks for the same form. */}
+                {current === undefined ? (
+                  <p className={styles['summaryLine']} data-testid="check-summary">
+                    {result.findings.length === 0
+                      ? t('checks.none')
+                      : t('checks.count', { count: result.findings.length })}
+                    {result.problems.length > 0
+                      ? ` ${t('checks.inputs', { count: result.problems.length })}`
+                      : ''}
+                  </p>
+                ) : null}
                 {current !== undefined ? (
                   <div
                     className={styles['verdict']}

@@ -149,7 +149,8 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
             aria-valuenow={position}
             aria-valuetext={t('valueText', { xml: CLOSED - position })}
             className={styles['xrayThumb']}
-            style={{ left: `${String(position)}%` }}
+            // Inset by the thumb's radius, so it never sticks out of the track at either end.
+            style={{ left: `calc(0.625rem + (100% - 1.25rem) * ${String(position / 100)})` }}
             onKeyDown={onKeyDown}
             data-testid="xray-slider"
           />
@@ -171,7 +172,8 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
           // Scrollable, so it must be reachable by keyboard; hidden when the handle rests on the right edge.
           tabIndex={open ? 0 : -1}
           hidden={!open}
-          style={{ clipPath: `inset(0 0 0 ${String(position)}%)` }}
+          // The pane starts at the handle, so the XML lines start where the paper ends and stay readable.
+          style={{ left: `${String(position)}%` }}
           data-testid="xray-xml"
         >
           {xml.status === 'ready' ? (

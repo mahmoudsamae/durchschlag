@@ -504,7 +504,9 @@
 
 .xrayXml {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   overflow: auto;
   background-color: var(--surface-sheet);
   color: var(--text);
@@ -524,9 +526,7 @@
   /* Keyboard steps glide; dragging follows the pointer directly. Reduced motion: no animated reveal. */
   .xrayXml[data-animate],
   .xrayXml[data-animate] ~ .xrayHandle {
-    transition:
-      clip-path var(--duration-fast) var(--ease-out),
-      left var(--duration-fast) var(--ease-out);
+    transition: left var(--duration-fast) var(--ease-out);
   }
 }
 
