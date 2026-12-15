@@ -8,10 +8,11 @@
     "dev": "node scripts/copy-pdf-worker.mjs && next dev",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app i18n e2e lib content next.config.ts playwright.config.ts vitest.config.ts global.d.ts",
+    "lint": "eslint app i18n e2e lib content next.config.ts playwright.config.ts vitest.config.ts vitest.services.config.ts global.d.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "demo:build": "node scripts/build-demo.mts"
+    "demo:build": "node scripts/build-demo.mts",
+    "test:services": "vitest run --config vitest.services.config.ts"
   },
   "dependencies": {
     "@durchschlag/core": "workspace:*",

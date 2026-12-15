@@ -23,6 +23,7 @@
     "next.config.ts",
     "playwright.config.ts",
     "vitest.config.ts",
+    "vitest.services.config.ts",
     "app",
     "i18n",
     "e2e",

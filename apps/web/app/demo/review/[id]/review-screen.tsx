@@ -17,6 +17,7 @@ import {
   NumberInput,
   Select,
   Sheet,
+  Stamp,
   TextInput,
 } from '@durchschlag/ui';
 import dynamic from 'next/dynamic';
@@ -52,6 +53,8 @@ import {
   type ReviewForm,
 } from '../../../../lib/review/model';
 import styles from './review.module.css';
+import type { ValidationResult } from '../../../../lib/review/validate';
+import { checkDraft } from './actions';
 import { InfoRow, useWhy } from './why-note';
 
 // Only this route loads the viewer, and only in the browser: PDF.js stays out of every other page's bundle.
@@ -136,6 +139,13 @@ export function ReviewScreen({
   const [active, setActive] = useState<string>();
   const [fieldHover, setFieldHover] = useState<string>();
   const [xmlHover, setXmlHover] = useState<string>();
+  const [checking, setChecking] = useState(false);
+  const [verdict, setVerdict] = useState<{
+    readonly form: ReviewForm;
+    readonly result: ValidationResult;
+    readonly key: number;
+  }>();
+  const verdictCount = useRef(0);
   const link = useMemo(() => ({ fromXml: xmlHover, hoverField: setFieldHover }), [xmlHover]);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const [tab, setTab] = useState<'original' | 'fields'>('fields');
@@ -200,18 +210,41 @@ export function ReviewScreen({
     [narrow],
   );
 
+  /** "Prüfen": the real pipeline on the server. The verdict belongs to the form it was given for. */
   const runCheck = (): void => {
+    if (checking) return;
     const now = evaluate(form, demo);
     setResult(now);
-    const parts = [
-      now.findings.length === 0
-        ? t('checks.none')
-        : t('checks.count', { count: now.findings.length }),
-      ...(now.problems.length > 0 ? [t('checks.inputs', { count: now.problems.length })] : []),
-    ];
-    setAnnouncement(parts.join(' '));
     summaryHeading.current?.focus();
+    const sent = form;
+    if (now.problems.length > 0) {
+      verdictCount.current += 1;
+      setVerdict({ form: sent, result: { status: 'incomplete' }, key: verdictCount.current });
+      setAnnouncement(t('verdict.incomplete'));
+      return;
+    }
+    setChecking(true);
+    setAnnouncement(t('verdict.checking'));
+    const settle = (r: ValidationResult): void => {
+      verdictCount.current += 1;
+      setVerdict({ form: sent, result: r, key: verdictCount.current });
+      setAnnouncement(verdictText(r));
+      setChecking(false);
+    };
+    checkDraft(demo.id, sent).then(settle, () => {
+      settle({ status: 'unavailable' });
+    });
   };
+
+  const verdictText = (r: ValidationResult): string =>
+    r.status === 'passed'
+      ? t('verdict.passed')
+      : r.status === 'rejected'
+        ? `${t('verdict.rejectedStamp')} ${r.ruleId}. ${t('verdict.rejected')}`
+        : t(`verdict.${r.status}`);
+
+  /** The verdict, as long as the form is still the one that was checked. */
+  const current = verdict?.form === form ? verdict.result : undefined;
 
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>): void => {
     if (e.key !== 'Enter') return;
@@ -561,8 +594,14 @@ export function ReviewScreen({
                   >
                     {t('checks.title')}
                   </h2>
-                  <Button type="submit" size="sm" icon={<Icon name="check" size="sm" />}>
-                    {t('checks.run')} <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    icon={<Icon name="check" size="sm" />}
+                    aria-disabled={checking || undefined}
+                  >
+                    {checking ? t('verdict.checking') : t('checks.run')}{' '}
+                    <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
                   </Button>
                 </div>
                 <p className={styles['summaryLine']} data-testid="check-summary">
@@ -573,7 +612,57 @@ export function ReviewScreen({
                     ? ` ${t('checks.inputs', { count: result.problems.length })}`
                     : ''}
                 </p>
-                {result.findings.length > 0 ? (
+                {current !== undefined ? (
+                  <div
+                    className={styles['verdict']}
+                    data-testid="verdict"
+                    data-status={current.status}
+                  >
+                    {current.status === 'passed' || current.status === 'rejected' ? (
+                      <Stamp
+                        // A new verdict is a new stamp: it lands once.
+                        key={verdict?.key}
+                        className={styles['stamp'] ?? ''}
+                        label={t(
+                          current.status === 'passed'
+                            ? 'verdict.approved'
+                            : 'verdict.rejectedStamp',
+                        )}
+                        detail={
+                          current.status === 'passed' ? t('verdict.standard') : current.ruleId
+                        }
+                        tone={current.status === 'passed' ? 'approved' : 'rejected'}
+                        landing
+                      />
+                    ) : null}
+                    <p className={styles['verdictText']}>{verdictText(current)}</p>
+                  </div>
+                ) : null}
+                {current?.status === 'rejected' && current.findings.length > 0 ? (
+                  <section aria-label={t('verdict.findings')}>
+                    <ul className={styles['findings']} data-testid="verdict-findings">
+                      {current.findings.map((f, i) => (
+                        <li key={`${f.ruleId}-${String(i)}`}>
+                          <MarginNote reference={f.ruleId}>
+                            {typeof f.message === 'string' ? f.message : f.message[locale]}{' '}
+                            {f.target !== undefined ? (
+                              <button
+                                type="button"
+                                className={styles['jump']}
+                                onClick={() => {
+                                  if (f.target !== undefined) goTo(f.target);
+                                }}
+                              >
+                                {t('checks.jump')}
+                              </button>
+                            ) : null}
+                          </MarginNote>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+                {result.findings.length > 0 && current?.status !== 'rejected' ? (
                   <ul className={styles['findings']}>
                     {result.findings.map((f, i) => (
                       <li key={`${f.ruleId}-${String(i)}`}>

@@ -10,6 +10,7 @@ import {
   parseVatRate,
   type RuleId,
   runChecks,
+  type Severity,
   type Totals,
   type VatCategoryCode,
 } from '@durchschlag/core';
@@ -186,6 +187,8 @@ export interface FieldProblem {
 
 export interface ReviewFinding {
   readonly ruleId: RuleId;
+  /** Errors block "Prüfen"; warnings are shown but left to KoSIT to judge. */
+  readonly severity: Severity;
   readonly message: { readonly de: string; readonly en: string };
   /** Form path of the field to jump to, or "seller" for the master data row; undefined if no field fits. */
   readonly target: string | undefined;
@@ -383,6 +386,7 @@ export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
     problems,
     findings: findings.map((f) => ({
       ruleId: f.ruleId,
+      severity: f.severity,
       message: f.message,
       target: targetOfFinding(f.path),
     })),

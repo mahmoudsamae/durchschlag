@@ -78,6 +78,13 @@ The review screen shows the original with **PDF.js** (`pdfjs-dist` 6.5.438), bec
 - **Format.** ZUGFeRD in the EN 16931 profile; a unit test asserts the GuidelineID `urn:cen.eu:en16931:2017` for every demo (AGENTS.md rule 8).
 - **Linking.** `lib/review/xray-map.ts` maps the pretty-printed CII lines to form paths and Business Terms, unit-tested against the golden files. The XML is rendered as React text, never as HTML.
 
+### Validation stamp ("Prüfen")
+
+- **Real pipeline, on the server.** The server action `checkDraft` first runs the same `evaluate` the screen shows; any error finding (including BR-CO-15/16 on the printed totals, which the pipeline itself never sees) rejects with our own rule. Only an error-free draft goes to `buildEInvoice(…, 'zugferd')`: core checks → XML → KoSIT → Gotenberg → Mustang (ADR-0009). Passed: the `--approved` stamp "GEPRÜFT · EN 16931" lands once. Rejected: "ABGELEHNT" with the first rule id and red-pen notes for every error. A service that cannot be reached (or throws) is `unavailable`: a calm message, never a stamp.
+- **Load guard.** At most 2 pipeline runs at once per server process; a third gets the calm "busy" message ("Gerade laufen viele Prüfungen …") and no stamp. Input is capped by the zod schema (50 lines, 10 allowances/charges, string limits) and Next's 1 MB action body limit. Nothing about the invoice is logged. Per-visitor rate limiting is not done here; it belongs to the demo sandbox (ADR-0006).
+- **Fake-pipeline seam for browser tests.** With `DURCHSCHLAG_FAKE_PIPELINE=1`, the cookie `durchschlag-fake-pipeline` (`pass`, `reject`, `down`) replaces the external services AFTER our own checks, so CI needs no services. Two locks, unit-tested: without the variable the cookie is never read and never counts; with `DEPLOY_ENV=production` the variable makes `next.config.ts` throw, so `next build` and `next start` refuse to run. Playwright starts its own server with the variable and never reuses an existing one.
+- **Real services, measured.** `pnpm --filter @durchschlag/web test:services` runs the three unedited demos through the real pipeline (docs/evidence.md).
+
 ## Consequences
 
 - Easier: the look is ours and lives in one token file; a direction change does not touch components. Contrast, literal colors, message parity, focus rings, keyboard paths, axe and the font privacy rule are all checked automatically.

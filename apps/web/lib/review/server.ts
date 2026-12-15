@@ -3,7 +3,7 @@ import { generateXml } from '@durchschlag/einvoice';
 
 import { demoCase, type DemoCase } from './demo';
 import { parseReviewForm } from './form-schema';
-import { evaluate } from './model';
+import { type Evaluation, evaluate } from './model';
 
 // Server side of the review screen (imported by the server actions only; @durchschlag/einvoice is Node code).
 // The browser sends the form; the server rebuilds the invoice from it with the same pure `evaluate` and the demo's
@@ -19,7 +19,13 @@ export const REVIEW_FORMAT = 'zugferd';
 export const DRAFT_NUMBER = 'ENTWURF';
 
 export type DraftInvoice =
-  | { readonly ok: true; readonly demo: DemoCase; readonly invoice: Invoice }
+  | {
+      readonly ok: true;
+      readonly demo: DemoCase;
+      readonly invoice: Invoice;
+      /** The same evaluation the screen shows: findings include the printed-total checks. */
+      readonly evaluation: Evaluation;
+    }
   | { readonly ok: false; readonly reason: 'unknown-demo' | 'invalid' | 'incomplete' };
 
 /** Untrusted request -> the draft invoice with its placeholder number. */
@@ -28,9 +34,9 @@ export function draftInvoice(demoId: unknown, input: unknown): DraftInvoice {
   if (!demo) return { ok: false, reason: 'unknown-demo' };
   const form = parseReviewForm(input);
   if (!form) return { ok: false, reason: 'invalid' };
-  const { invoice } = evaluate(form, demo);
-  if (!invoice) return { ok: false, reason: 'incomplete' };
-  return { ok: true, demo, invoice: { ...invoice, number: DRAFT_NUMBER } };
+  const evaluation = evaluate(form, demo);
+  if (!evaluation.invoice) return { ok: false, reason: 'incomplete' };
+  return { ok: true, demo, invoice: { ...evaluation.invoice, number: DRAFT_NUMBER }, evaluation };
 }
 
 export type DraftXmlResult =

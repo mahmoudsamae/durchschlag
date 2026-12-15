@@ -18,6 +18,17 @@ async function open(page: Page, id = 'baeckerei', theme = 'light', locale = 'de'
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Picks what the fake pipeline answers to "Prüfen" (the test server runs with DURCHSCHLAG_FAKE_PIPELINE=1). */
+async function fakePipeline(page: Page, outcome: 'pass' | 'reject' | 'down'): Promise<void> {
+  await page
+    .context()
+    .addCookies([
+      { name: 'durchschlag-fake-pipeline', value: outcome, domain: '127.0.0.1', path: '/' },
+    ]);
+}
+
+const check = (page: Page) => page.getByRole('button', { name: /^Prüfen/ }).click();
+
 const isMobile = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
 
 /** On the phone layout the original lives in its own tab. */
@@ -251,9 +262,64 @@ test('keyboard: Enter moves to the next field, Ctrl+Enter checks', async ({ page
   await expect(page.locator('#f-buyer-city')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('#f-buyer-country')).toBeFocused();
+  await fakePipeline(page, 'pass');
   await page.keyboard.press('Control+Enter');
   await expect(page.getByRole('heading', { name: 'Prüfergebnis' })).toBeFocused();
-  await expect(page.getByRole('status')).toHaveText('Keine Fehler gefunden.');
+  await expect(page.getByRole('status')).toHaveText(
+    'KoSIT und Mustang haben die Rechnung als EN 16931 angenommen.',
+  );
+});
+
+test('stamp: a passing check lands the blue GEPRÜFT stamp', async ({ page }) => {
+  await open(page);
+  await fakePipeline(page, 'pass');
+  await check(page);
+  await expect(page.getByTestId('verdict')).toHaveAttribute('data-status', 'passed');
+  await expect(page.getByRole('img', { name: 'GEPRÜFT, EN 16931' })).toBeVisible();
+});
+
+test('stamp: a rejection lands ABGELEHNT with the first rule and red-pen notes', async ({
+  page,
+}) => {
+  await open(page);
+  await fakePipeline(page, 'reject');
+  await check(page);
+  await expect(page.getByRole('img', { name: 'ABGELEHNT, BR-CO-10' })).toBeVisible();
+  await expect(page.getByTestId('verdict-findings')).toContainText('BR-CO-10');
+  await expect(page.getByRole('img', { name: /GEPRÜFT/ })).toHaveCount(0);
+});
+
+test('stamp: our own rules reject a broken sum before any service, with "Zum Feld"', async ({
+  page,
+}) => {
+  // No fake outcome: the server's own checks answer, so this runs the real code path without services.
+  await open(page);
+  await page.locator('#f-printed-taxInclusive').fill('999,00');
+  await check(page);
+  await expect(page.getByRole('img', { name: 'ABGELEHNT, BR-CO-15' })).toBeVisible();
+  const findings = page.getByTestId('verdict-findings');
+  await expect(findings).toContainText('BR-CO-15');
+  await findings.getByRole('button', { name: 'Zum Feld' }).first().click();
+  await expect(page.locator('#f-printed-taxInclusive')).toBeFocused();
+});
+
+test('stamp: unreachable services get a calm message and never a stamp', async ({ page }) => {
+  await open(page);
+  await fakePipeline(page, 'down');
+  await check(page);
+  await expect(page.getByTestId('verdict')).toContainText(
+    'Die Prüfdienste sind gerade nicht erreichbar.',
+  );
+  await expect(page.getByTestId('verdict').getByRole('img')).toHaveCount(0);
+});
+
+test('stamp: a verdict does not outlive an edit', async ({ page }) => {
+  await open(page);
+  await fakePipeline(page, 'reject');
+  await check(page);
+  await expect(page.getByTestId('verdict')).toBeVisible();
+  await page.locator('#f-buyer-city').fill('Musterhausen');
+  await expect(page.getByTestId('verdict')).toHaveCount(0);
 });
 
 test('PDF.js and its worker come from our own origin', async ({ page }) => {
@@ -289,6 +355,16 @@ for (const theme of THEMES) {
     await expect(page.getByTestId('xray-xml')).toContainText('BT-129');
     expect(await seriousViolations(page)).toEqual([]);
   });
+
+  for (const outcome of ['pass', 'reject'] as const) {
+    test(`passes axe with the ${outcome} stamp (${theme})`, async ({ page }) => {
+      await open(page, 'baeckerei', theme);
+      await fakePipeline(page, outcome);
+      await check(page);
+      await expect(page.getByTestId('verdict').getByRole('img')).toBeVisible();
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+  }
 
   test(`passes axe with errors and an open note (${theme})`, async ({ page }) => {
     await open(page, 'fliesen', theme);

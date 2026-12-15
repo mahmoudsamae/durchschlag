@@ -4,5 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['app/**/*.test.ts', 'i18n/**/*.test.ts', 'lib/**/*.test.ts', 'content/**/*.test.ts'],
+    // Need the local stack: vitest.services.config.ts.
+    exclude: ['**/*.services.test.ts', '**/node_modules/**'],
   },
 });

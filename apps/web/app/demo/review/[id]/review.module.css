@@ -594,3 +594,23 @@
   outline-offset: var(--space-1);
   border-radius: var(--radius);
 }
+
+/* ----- Verdict of "Prüfen": the stamp lands on the result sheet ----- */
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.stamp {
+  width: 11rem;
+  rotate: -4deg;
+}
+
+.verdictText {
+  flex: 1 1 14rem;
+  margin: 0;
+}

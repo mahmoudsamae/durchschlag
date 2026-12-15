@@ -298,6 +298,18 @@
       "incomplete": "Das XML entsteht, sobald alle Pflichtfelder lesbar sind.",
       "failed": "Das XML konnte gerade nicht erzeugt werden.",
       "draft": "Im Entwurf steht als Nummer ENTWURF; die echte Nummer wird bei der Festschreibung vergeben."
+    },
+    "verdict": {
+      "checking": "Wird geprüft …",
+      "passed": "KoSIT und Mustang haben die Rechnung als EN 16931 angenommen.",
+      "rejected": "Die Prüfung hat die Rechnung abgelehnt. Die Befunde stehen darunter.",
+      "unavailable": "Die Prüfdienste sind gerade nicht erreichbar. Ihre Eingaben bleiben erhalten; bitte prüfen Sie später noch einmal.",
+      "busy": "Gerade laufen viele Prüfungen. Bitte prüfen Sie in einem Moment noch einmal.",
+      "incomplete": "Geprüft wird, sobald alle Felder lesbar sind.",
+      "approved": "GEPRÜFT",
+      "rejectedStamp": "ABGELEHNT",
+      "standard": "EN 16931",
+      "findings": "Befunde der Prüfung"
     }
   }
 }

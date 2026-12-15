@@ -298,6 +298,18 @@
       "incomplete": "The XML appears once every required field is readable.",
       "failed": "The XML could not be generated right now.",
       "draft": "The draft carries the number ENTWURF; the real number is assigned at finalization."
+    },
+    "verdict": {
+      "checking": "Checking …",
+      "passed": "KoSIT and Mustang accepted the invoice as EN 16931.",
+      "rejected": "The check rejected the invoice. The findings are listed below.",
+      "unavailable": "The validation services cannot be reached right now. Your input is kept; please check again later.",
+      "busy": "Many checks are running right now. Please check again in a moment.",
+      "incomplete": "The check runs once every field is readable.",
+      "approved": "VALIDATED",
+      "rejectedStamp": "REJECTED",
+      "standard": "EN 16931",
+      "findings": "Findings of the check"
     }
   }
 }

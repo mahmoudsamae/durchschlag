@@ -33,7 +33,10 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next start --hostname 127.0.0.1 --port ${String(PORT)}`,
     url: `http://127.0.0.1:${String(PORT)}/styleguide`,
-    reuseExistingServer: !process.env['CI'],
+    // Always a fresh server: a reused one may be an old build or lack the fake-pipeline seam below.
+    reuseExistingServer: false,
+    // Browser tests pick the outcome of "Prüfen" with a cookie (lib/pipeline/mode.ts); never set in production.
+    env: { DURCHSCHLAG_FAKE_PIPELINE: '1' },
     timeout: 60_000,
   },
 });
