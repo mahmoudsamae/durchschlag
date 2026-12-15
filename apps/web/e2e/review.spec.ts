@@ -136,6 +136,17 @@ test('the reverse-charge demo explains the required wording', async ({ page }) =
   );
 });
 
+test('the Kleinunternehmer demo explains the e-invoice exemption', async ({ page }) => {
+  await open(page, 'grafikbuero');
+  await page.getByRole('button', { name: 'Warum? Kleinunternehmer', exact: true }).click();
+  const note = page.locator('[data-note="kleinunternehmer-einvoice"]');
+  await expect(note).toContainText('sonstige Rechnung');
+  await expect(note.getByRole('link', { name: '§ 34a Satz 4 UStDV' })).toHaveAttribute(
+    'href',
+    'https://www.gesetze-im-internet.de/ustdv_1980/__34a.html',
+  );
+});
+
 test('low-confidence fields carry the marker label', async ({ page }) => {
   await open(page);
   const field = page.locator('#f-lines-1-quantity');
