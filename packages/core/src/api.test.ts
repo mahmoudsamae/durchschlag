@@ -76,6 +76,7 @@ const FROZEN_VALUE_EXPORTS = [
   'VatExemptionSchema',
   'DeliverySchema',
   'PeriodSchema',
+  'PrecedingInvoiceSchema',
   'InvoiceSchema',
   'VatBreakdownSchema',
   'TotalsSchema',

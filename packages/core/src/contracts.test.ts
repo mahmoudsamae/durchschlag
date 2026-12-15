@@ -17,6 +17,20 @@ describe('InvoiceSchema', () => {
     expect(r.success).toBe(true);
   });
 
+  it('accepts a preceding invoice reference (BG-3) and rejects unknown keys or a bad date in it', () => {
+    const withRef = makeInvoice((d) => {
+      d.documentType = '381';
+      d.precedingInvoice = { number: 'RE-2026-0001', issueDate: '2026-12-14' };
+    });
+    expect(withRef.precedingInvoice).toEqual({ number: 'RE-2026-0001', issueDate: '2026-12-14' });
+    const bad = (ref: unknown) =>
+      InvoiceSchema.safeParse({ ...clone(baseInput), precedingInvoice: ref }).success;
+    expect(bad({ number: 'RE-1' })).toBe(true);
+    expect(bad({ number: 'RE-1', issueDate: '2026-02-30' })).toBe(false);
+    expect(bad({ number: 'RE-1', iban: 'DE89370400440532013000' })).toBe(false);
+    expect(bad({})).toBe(false);
+  });
+
   it('fills defaults for optional lists', () => {
     const invoice = makeInvoice((d) => {
       delete d.allowances;

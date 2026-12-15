@@ -83,6 +83,48 @@ Added after a review of PR #12 found the contracts incomplete. Scope item 7 of p
 - **Credit notes.** A property test builds the same random invoice and its credit note (every quantity and every amount negated) and requires every total and every VAT breakdown to be the exact negation, to the cent. A mutation of the rounding (ties toward positive infinity, like `Math.round`) fails 18 tests, among them this one.
 - **"Adding a zero line changes nothing"** holds for all amounts always. The VAT breakdown is identical only when the zero line uses a category and rate that already exist; a zero line with a **new** rate adds an empty group (taxable 0, tax 0). Both cases are tested.
 
+## Credit notes, Storno and seller identification (prompt 07)
+
+Resolves ambiguities 6 and 8 below with evidence from KoSIT (1.6.3, configuration v2026-08-31) and primary legal texts. Tests: `packages/einvoice/src/storno.services.test.ts`, `rule-crosscheck.services.test.ts`.
+
+### How a German Stornorechnung is represented
+
+**Decision: document type 381 with positive amounts, plus a reference to the cancelled invoice in BT-25 (and BT-26).** A negative 381 is refused; a negative 380 stays possible but is not how we cancel.
+
+| Variant (Storno of the spike invoice) | KoSIT EN 16931 (CII) | KoSIT XRechnung 3.0.2 (CII) | Our verdict |
+|---|---|---|---|
+| 381, positive amounts, BT-25 | accepted | accepted | accepted |
+| 381, negative amounts | accepted | accepted | refused, `DS-381-SIGN` |
+| 380, negative amounts (negative quantities) | accepted | accepted | accepted (not our Storno form) |
+| 381, positive amounts, no BT-25 | accepted | accepted | refused, `DS-381-REF` |
+
+KoSIT accepts every variant, so **the validator does not decide the question**; the decision rests on the sources:
+
+- **Legal reference.** § 31 Abs. 5 UStDV: a correction must be transmitted "durch ein Dokument, das spezifisch und eindeutig auf die Rechnung bezogen ist" ([gesetze-im-internet.de, § 31 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__31.html), read 2026-12-15). BT-25 is the structured place for that reference; a free-text note is not machine-readable. Hence `DS-381-REF`.
+- **Semantics of 381.** Type 381 already says "credit". Practitioner sources agree that a 381 carries positive amounts and that negative amounts on a 381 are a double negation ([e-invoice.be](https://e-invoice.be/blog/stornorechnung-gutschrift-e-rechnung), [rechnungsapi.de](https://www.rechnungsapi.de/blog/stornorechnung-gutschrift-xrechnung-zugferd-bt-3-381-384), [finisma.de](https://finisma.de/blog/gutschrift-e-rechnung), [zugferdpro.com](https://www.zugferdpro.com/f-rechnungsstorno-mit-belegtyp-384-oder-gutschrift-381-welche-vorzeichen/)). Hence `DS-381-SIGN`. These are secondary sources; the EN 16931 text itself was not consulted (not freely available).
+- **XRechnung allows 381.** BR-DE-17 lists 326, 380, 384, 389, 381 and 875 as allowed type codes (rule text in `XRechnung-CII-validation.xsl`, same archive). BR-DE-26 asks for a preceding invoice reference when 384 is used.
+- **384 (Corrected invoice)** is named by several practitioner sources as an alternative for Storno with negative quantities. Core does not support 384 (`DOCUMENT_TYPE_CODES` is 380, 381), so it is not an option without an ADR; the sources disagree among themselves.
+- **"Gutschrift" is the wrong German label for 381.** § 14 Abs. 2 Satz 5 UStG defines a Gutschrift as an invoice issued by the *recipient* (self-billing, code 389), and § 14 Abs. 4 Nr. 10 requires that word on such a document ([gesetze-im-internet.de, § 14 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14.html)). A seller's credit note printed as "Gutschrift" invites confusion with self-billing. The rendered page therefore titles 381 "Rechnungskorrektur". `DOCUMENT_TYPES['381'].name.de` in core still says "Gutschrift"; it is an exported value of the frozen API and is **not** changed here (finding, open question).
+- **[VERIFY]** The BMF letters of 15 Oct 2025 and 15 Oct 2026 on mandatory e-invoicing (Rn. 20 and following, on corrections as e-invoices) could not be read: bundesfinanzministerium.de answered HTTP 503 on 2026-12-15. Secondary sources say a correction of an e-invoice must itself be an e-invoice and that the type code for corrections is "technically not settled yet"; check the originals before relying on this.
+
+**Contract change (additive):** `InvoiceSchema` gains an optional `precedingInvoice: { number, issueDate? }` (`PrecedingInvoiceSchema`, BG-3: BT-25, BT-26), exported from `index.ts` together with the type `PrecedingInvoice`. Nothing was removed or changed; `InvoiceDraftSchema` inherits the field through `omit`, so the review screen can set it. `api.test.ts` lists the new export. The two product rules live in `packages/einvoice` (`checkFormat`), not in core's `RULE_IDS`, because they are not EN 16931 rules and `RULE_IDS` is a frozen value.
+
+### Seller with a Steuernummer only
+
+- German law accepts either: § 14 Abs. 4 Nr. 2 UStG requires "die ... Steuernummer oder die ... Umsatzsteuer-Identifikationsnummer".
+- **EN 16931 BR-CO-26 does not:** it needs BT-29, BT-30 or BT-31. Measured: a seller with only BT-32 is rejected with `BR-CO-26` by KoSIT in both scenarios, and by core.
+- **XRechnung BR-DE-16 accepts BT-32** ("mindestens eines der Elemente Seller VAT identifier (BT-31), Seller tax registration identifier (BT-32)" for S, Z, E, AE, K, G, L, M), but BR-CO-26 still applies inside the XRechnung scenario, so XRechnung rejects it too.
+- **Accepted:** Steuernummer (BT-32, scheme `FC`) plus Handelsregisternummer (BT-30), fixture `steuernummer-only`, both formats. A sole trader without a register entry needs BT-29 (a seller identifier) or a VAT id.
+- **K and G need the VAT id.** With Steuernummer and HRB but no BT-31, KoSIT rejects K with `BR-IC-02` and G with `BR-G-02`, as core does (ambiguity 5 confirmed).
+
+### Cross-check of core rules against KoSIT
+
+24 broken invoices, 21 distinct rule ids: BR-CO-10, -13, -14, -15, -16, -17, -26, BR-S-05, -08, BR-Z-05, BR-E-10, BR-AE-02, -10, BR-IC-02, -11, -12, BR-G-02, BR-DE-1, -2, -10, -11, -15. Each was rejected by KoSIT **with the same rule id** our checks report. Differences found, all on rules other than the one under test:
+
+1. **BR-CO-17 tolerance (ambiguity 1), now measured:** a breakdown VAT amount 0.01 too high (totals consistent) is accepted by KoSIT and rejected by core (`BR-CO-17`, `BR-S-09`). Listed as a known mismatch in the test.
+2. **Taxable amount off by 1.00 (BR-S-08):** both report BR-S-08; core additionally reports BR-CO-17 and BR-S-09 (it recomputes 7 % of the declared taxable amount exactly), KoSIT does not (0.07 is within its tolerance). Same root cause as 1.
+3. **Line total off by 1.00 (BR-CO-10):** both report BR-CO-10; KoSIT additionally reports BR-CO-13 (it checks BT-109 against the *declared* BT-106), core reports only the root cause.
+
 ## Sources
 
 - Rule ids and texts: the official XRechnung validator configuration, release `v2026-08-31` (XRechnung 3.0.2), files `EN16931-CII-validation.xsl` and `resources/xrechnung/3.0.2/xsl/XRechnung-CII-validation.xsl`, archive SHA-256 `2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8` (Apache-2.0). The same archive is pinned in spike 01.
@@ -95,9 +137,9 @@ Added after a review of PR #12 found the contracts incomplete. Scope item 7 of p
 3. **BR-CO-10, BR-CO-13, BR-CO-14** are implemented by the validator as `round(sum x 100) / 100`, which is the identity for two-decimal amounts. We compare exactly.
 4. **BR-CO-09** checks the form (two capital letters), not the register of ISO 3166-1 country codes.
 5. **Seller identification.** For categories S, Z, E, AE the seller needs a VAT id (BT-31) or tax registration id (BT-32, the German Steuernummer). For K (BR-IC) and G the text names BT-31 or the tax representative's VAT id (BT-63), so a Steuernummer is **not** enough. The tax representative (BT-63) is not modelled.
-6. **BR-CO-26** needs BT-29, BT-30 or BT-31; a seller with only a Steuernummer (BT-32) fails it. How XRechnung handles that case (BR-DE rules) is not covered here.
+6. **BR-CO-26** needs BT-29, BT-30 or BT-31; a seller with only a Steuernummer (BT-32) fails it. XRechnung (BR-DE-16) accepts BT-32 but still applies BR-CO-26; measured in prompt 07, see "Seller with a Steuernummer only".
 7. **"Exactly one" breakdown** (BR-Z-01, BR-E-01, BR-AE-01, BR-IC-01, BR-G-01, BR-O-01): only category S may have several breakdowns (one per rate). A category other than S with two different rates fails.
-8. **Not modelled:** price base quantity (BT-149, BT-150), item price discount (BT-147), VAT categories L and M, currencies other than EUR, preceding invoice references for credit notes, tax representative, payment details. The credit note convention of EN 16931 (positive amounts) is **not enforced**: the arithmetic is sign-agnostic, and negative amounts work in both document types.
+8. **Not modelled:** price base quantity (BT-149, BT-150), item price discount (BT-147), VAT categories L and M, currencies other than EUR, tax representative, payment details. The arithmetic is sign-agnostic, and negative amounts work in both document types. Since prompt 07, a credit note (381) with negative amounts or without a preceding invoice reference is refused by `packages/einvoice` (`DS-381-SIGN`, `DS-381-REF`); the preceding invoice reference (BG-3) is modelled. See "Credit notes, Storno and seller identification".
 9. **Not implemented:** BR-DEC-* (cents are integers, so at most two decimals by construction) and the XRechnung-specific BR-DE-* rules other than BR-DE-1, BR-DE-19 and BR-DE-23-a (see "Payment, draft and extraction"); those belong to the XML mapping in `packages/einvoice`.
 10. **Rule texts in findings are our own wording** of the validator's rules, not quotations.
 11. **Rate of category O contradicts the prompt text.** Prompt 03 listed "AE/K/G/O/E -> 0 %". The validator rules BR-O-05, BR-O-06 and BR-O-07 say that a line, document allowance or document charge in category O "shall not contain" a VAT rate. We follow the validator: category O requires the rate to be **absent**, and a rate of `0` on category O is reported as BR-O-05/06/07. AE, K, G, E (and Z) require exactly `0`; S requires more than `0`.

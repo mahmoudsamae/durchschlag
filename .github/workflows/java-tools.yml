@@ -1,16 +1,25 @@
 name: java-tools
 
-# Builds the validation image and proves both services judge the known samples correctly (ADR-0009).
+# Builds the validation image, proves both services judge the known samples correctly (ADR-0009), then runs every
+# packages/einvoice fixture and negative case through the real services (KoSIT, Gotenberg, Mustang wrapper).
 on:
   pull_request:
     paths:
       - 'services/java-tools/**'
+      - 'packages/einvoice/**'
+      # einvoice builds on core's totals and checks; a change there changes the XML.
+      - 'packages/core/**'
+      - 'pnpm-lock.yaml'
       - 'compose.yaml'
       - '.github/workflows/java-tools.yml'
   push:
     branches: [main]
     paths:
       - 'services/java-tools/**'
+      - 'packages/einvoice/**'
+      # einvoice builds on core's totals and checks; a change there changes the XML.
+      - 'packages/core/**'
+      - 'pnpm-lock.yaml'
       - 'compose.yaml'
       - '.github/workflows/java-tools.yml'
 
@@ -25,7 +34,7 @@ jobs:
   validate:
     name: Build image and validate samples
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # compose.yaml includes the database; this job does not start it, but compose needs the variable to parse.
       POSTGRES_PASSWORD: ci-unused
@@ -36,8 +45,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build and start kosit and mustang (compose.yaml)
-        run: docker compose up -d --build --wait --wait-timeout 300 kosit mustang
+      - name: Build and start kosit, mustang and gotenberg (compose.yaml)
+        run: docker compose up -d --build --wait --wait-timeout 300 kosit mustang gotenberg
 
       - name: KoSIT accepts the EN 16931 and the XRechnung sample
         run: |
@@ -80,6 +89,33 @@ jobs:
           if docker compose logs mustang | grep -E '257\.30|BR-CO-15|Café|Bäckerei'; then exit 1; fi
           docker compose logs mustang | grep -q 'POST /validate status=200'
 
+      # The pnpm version comes from "packageManager" in package.json (Corepack), as in ci.yml.
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build core
+        run: pnpm --filter @durchschlag/core build
+
+      # Every fixture in every format: KoSIT must accept the golden XML with the right scenario, Gotenberg must embed
+      # it byte for byte, Mustang must accept the PDF/A-3b. Then the rule cross-check (each broken invoice must be
+      # rejected by KoSIT with the same rule id as our checks) and the Storno evidence.
+      - name: einvoice fixtures and negative cases against the real services
+        run: pnpm --filter @durchschlag/einvoice test:services
+
+      - name: Wrapper logs still carry no invoice content after the einvoice run
+        run: |
+          # Names and the grand total of the fixtures; the wrapper must have logged none of them.
+          if docker compose logs mustang | grep -E 'Bäckerei|Café|Fliesen|256\.30|DE89370400440532013000'; then exit 1; fi
+
       - name: Container logs
         if: failure()
-        run: docker compose logs kosit mustang
+        run: docker compose logs kosit mustang gotenberg

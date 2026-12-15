@@ -55,7 +55,9 @@ Findings that became rules:
 - **The library does not check arithmetic.** A wrong grand total was serialized without error. Totals come from `packages/core` (integer cents), and the validator is the release condition: the broken invoice was rejected with `BR-CO-15` by KoSIT and Mustang.
 - **PDF/A-3u versus 3b.** Mustang `combine` rewrites a PDF/A-3b input as PDF/A-3u (veraPDF reports it compliant as 3u); the library's and Gotenberg's Factur-X outputs stay 3b. Settled by ADR-0009: we use Gotenberg's Factur-X output, so our PDFs are 3b and the question no longer arises.
 - **The KoSIT daemon, the Mustang wrapper and Gotenberg have no authentication.** They stay on the internal network and are never published beyond `127.0.0.1` ([security.md](security.md), T12).
-- **Release order** (ADR-0009): KoSIT accepts the XML, then Gotenberg embeds it (residual `0`), then the Mustang wrapper accepts the PDF.
+- **Release order** (ADR-0009): KoSIT accepts the XML, then Gotenberg embeds it (residual `0`), then the Mustang wrapper accepts the PDF. Implemented as `buildEInvoice` in `packages/einvoice` (prompt 07); XRechnung is XML only and stops after KoSIT.
+- **Validator reports are parsed without DTDs** (`saxes`, any `<!DOCTYPE` refused), proven against XXE and billion-laughs payloads (ADR-0009).
+- **Storno = 381 with positive amounts and a BT-25 reference** (ADR-0007). KoSIT accepts negative variants too, so the rule is ours (`DS-381-SIGN`, `DS-381-REF`).
 
 Fallback for the XML step if it ever fails: our own typed CII builder in `packages/einvoice`, verified by the same golden files. It is not needed now.
 

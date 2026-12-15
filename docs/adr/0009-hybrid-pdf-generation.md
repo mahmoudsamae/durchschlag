@@ -74,6 +74,28 @@ All at least 14 days old on 2026-12-14; pinned by tag and digest (images) or by 
 | Temurin JRE / JDK | 21.0.13+9, `noble` | 2026-11-20 | JDK only in the builder stage |
 | veraPDF (standalone, benchmark only) | `verapdf/cli` v1.30.3 | 2026-10-27 | amd64 only; not part of the runtime |
 
+## Implementation (prompt 07, `packages/einvoice`)
+
+`buildEInvoice(invoice, format, { services, sellerContact? })` implements the release conditions above, in order, and returns either `{ xml, pdf?, sha256 of each, reports }` or a typed error `{ stage, reason, ruleIds, ... }`. There are no partial results.
+
+1. **Checks:** core `runChecks` (errors only) plus `checkFormat`. The format rules are BR-02 (a draft without a number), the XRechnung rules BR-DE-2, -10, -11 and -15 (ADR-0007 left the BR-DE rules to this package), and the product rules `DS-381-REF` and `DS-381-SIGN` (ADR-0007). A failure here means no service is called.
+2. **XML** from `computeTotals`, with the CustomizationID set from the format table (AGENTS.md rule 8).
+3. **KoSIT** must answer 200 + `<rep:accept>` **and** report the scenario of the requested format ("EN16931 (CII)" or "EN16931 XRechnung (CII)"). A wrong scenario is refused. That is the runtime guard against spike 01's risk R1, in addition to the GuidelineID tests.
+4. **Gotenberg** (format `zugferd` only): the stages are `set-metadata` and then `remediate` with profile Factur-X. The residual header must be `0`, and the body must start with `%PDF-`.
+5. **Mustang wrapper:** `valid`, `pdfaCompliant` and `xmlValid` must all be `true`. Its JSON is checked with a zod schema.
+
+**XRechnung is XML only.** For format `xrechnung` the pipeline stops after KoSIT and returns no PDF (decided with the user in prompt 07). The hybrid PDF always embeds EN 16931 CII (format `zugferd`).
+
+**Deterministic output.** The XML and the HTML page are byte-identical for the same invoice; they are golden files in `packages/einvoice/golden` (regenerated only with `UPDATE_GOLDEN=1`). Gotenberg stamps the current time into `CreationDate`, `ModDate` and the XMP by default. The `set-metadata` stage now pins all of them to the issue date (`D:YYYYMMDD000000Z`). It runs before `remediate` (Gotenberg runs remediate last), and Mustang still reports PDF/A-3b compliant. One difference remains: the trailer `/ID`, which Gotenberg generates per render. Measured: two renders of the same invoice are identical apart from `/ID`. So the PDF is not a byte-compared golden file. Instead the tests require that its embedded `factur-x.xml` equals the golden XML byte for byte, plus the XMP values (PDF/A part 3, conformance B, `factur-x.xml`, `EN 16931`, `/AFRelationship /Alternative`).
+
+**HTTP clients:** native `fetch`, a timeout per attempt, request and response size limits (Mustang 20 MiB, the wrapper's `MAX_BYTES`; KoSIT report 5 MiB), and up to 3 attempts with exponential backoff and jitter on **429 and 5xx only**. A 4xx is an answer (KoSIT 406 = rejected) and is not retried; neither are network errors and timeouts (on a 1-OCPU server a timeout usually means overload). All three calls are pure functions of their input, so a retry cannot duplicate a side effect.
+
+**Reports are parsed with `saxes`** (6.0.0, a non-validating SAX parser). Any document type declaration is refused, so neither external entities (XXE) nor entity expansion (billion laughs) can be declared, and size, depth and element count are capped. Tests feed XXE (file and http), parameter-entity, external-DTD and billion-laughs payloads; each is refused, the secret never appears and a canary HTTP server receives no request.
+
+**Measured (2026-12-15, amd64 laptop, WSL2, warm services):** `zugferd` end to end has a median of 656 ms (5 warm runs, max 723 ms; first call 1 579 ms). `xrechnung` has a median of 177 ms. All 10 fixtures (19 fixture/format pairs) pass all validators; table in [evidence.md](../evidence.md).
+
+**Restart policy.** `kosit`, `mustang` and `gotenberg` already had `restart: unless-stopped` (prompt 06), so `compose.yaml` is unchanged. Postgres, in `packages/db/docker-compose.yml`, has none, so it stays stopped after a WSL idle stop (observed again on 2026-12-15). That file was outside this prompt's scope (open question).
+
 ## Consequences
 
 - One fewer write path: no combine endpoint, Mustang is read-only in our system.
