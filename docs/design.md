@@ -108,6 +108,18 @@ Every pair a component paints, from `CONTRAST_PAIRS` in `packages/ui`, computed 
 3. **Red pen:** validation and check errors are circled on the sheet, with a margin note in plain German and a jump to the field.
 4. **The track:** the invoice state machine shown as a physical track; the sheet moves from station to station.
 
+## Review screen (prompt 06, part 2)
+
+Route `/demo/review/[id]` (noindex, demo data only). Screenshots: `docs/screenshots/review-{light,dark}-{desktop,mobile}.jpg`.
+
+- **Layout:** original (PDF.js) left, fields right from 64 rem; below that, two tabs "Original" / "Felder" (WAI-ARIA tabs, arrow keys switch).
+- **Field and original:** focusing a field draws a `--marker` box around its value on the PDF; clicking a box on the PDF focuses the field (a pointer shortcut; keyboard users reach every field through the form). Positions come from the PDF.js text content (`lib/review/locate.ts`, unit-tested), searched with the extracted value, not the edited one.
+- **Low confidence (below 0.8):** permanent marker stroke on the PDF and the flag "KI-gestützt erkannt · bitte prüfen" on the field, exposed as its accessible description.
+- **Red pen:** findings of the core checks appear as `MarginNote`s with the rule ID, the plain German message and "Zum Feld". Checks run 200 ms after the last change; Ctrl+Enter runs them at once and moves focus to the result.
+- **Totals:** recomputed by `computeTotals` on every change and shown next to the printed totals. A difference (the bakery demo is off by one cent) is a calm info note with both values; code never changes a printed amount.
+- **"Warum?":** a disclosure button next to key fields opens a note from `apps/web/content/legal-notes.ts` with the norm linked to its official source, the Stand date and "Allgemeine Information, keine Rechts- oder Steuerberatung." Unverified notes never render.
+- **Keyboard:** Tab order is form order, Enter moves to the next field (never submits), Ctrl+Enter = "Prüfen".
+
 ## Rules
 
 - Tokens first, then components.

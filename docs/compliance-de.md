@@ -12,7 +12,7 @@
 | until 31 Dec 2027 | Businesses at or below €800,000 may continue the transition rules. EDI formats are allowed with consent. |
 | 1 Jan 2028 | Only e-invoices in a format compliant with **EN 16931**. |
 
-Exempt from issuing (may keep "other invoices"): small-business owners under § 19 UStG (Kleinunternehmer), invoices up to €250 (Kleinbetragsrechnungen) and travel tickets (§§ 33, 34 UStDV).
+Exempt from issuing (may keep "other invoices"): small-business owners under § 19 UStG (Kleinunternehmer; § 34a Satz 4 UStDV: their invoice "kann abweichend von § 14 Absatz 2 Satz 2 des Gesetzes immer als sonstige Rechnung … übermittelt werden", checked on gesetze-im-internet.de on 15 Dec 2026), invoices up to €250 (Kleinbetragsrechnungen) and travel tickets (§§ 33, 34 UStDV).
 
 Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und-steuern/fokus-erechnung/uebergangsregelung-6246184), [IHK Schwerin, changes 2027](https://www.ihk.de/schwerin/recht/gesetzliche-aenderungen-2027-was-auf-unternehmen-zukommt-7205372)
 
@@ -52,3 +52,24 @@ Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und
 | Cookies / device access | § 25 TDDDG | No non-essential cookies, so no consent banner needed |
 | Accessibility | Barrierefreiheitsstärkungsgesetz (BFSG), since 28 Jun 2025, mainly for consumer-facing services | WCAG 2.1 AA as a quality goal, although this is a B2B tool **[VERIFY]** whether it applies |
 | AI | EU AI Act: invoice extraction is not a high-risk use; Art. 4 requires AI literacy of deployers **[VERIFY]** | AI use disclosed in the UI and the docs |
+
+## 6. "Warum?" notes in the review screen
+
+The review screen explains key fields with short notes from one registry, `apps/web/content/legal-notes.ts` (German and English, norm, official URL, Stand date). They are general information, not legal or tax advice, and each note says so. Every shown note was checked against the linked text on gesetze-im-internet.de on 15 Dec 2026; the pages carry no date of their own, so the Stand date is the date of our check. A note whose wording we cannot find in a primary source stays in the registry marked **[VERIFY]** with `verified: false` and is never shown (unit test).
+
+| Note | Norm | Source |
+|------|------|--------|
+| Invoice number | § 14 Abs. 4 Satz 1 Nr. 4 UStG | [§ 14 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14.html) |
+| Issue date | § 14 Abs. 4 Satz 1 Nr. 3 UStG | same |
+| Delivery date | § 14 Abs. 4 Satz 1 Nr. 6 UStG | same |
+| Seller tax number / VAT ID | § 14 Abs. 4 Satz 1 Nr. 2 UStG | same |
+| VAT rate and category | § 14 Abs. 4 Satz 1 Nr. 8 UStG | same |
+| E-invoice obligation | § 14 Abs. 2 Satz 2 Nr. 1 UStG | same |
+| Buyer VAT ID | § 14a Abs. 1 Satz 3 UStG | [§ 14a UStG](https://www.gesetze-im-internet.de/ustg_1980/__14a.html) |
+| Reverse charge, required wording | § 14a Abs. 5 UStG | same |
+| Retention (8 years) | § 14b Abs. 1 UStG | [§ 14b UStG](https://www.gesetze-im-internet.de/ustg_1980/__14b.html) |
+| Transition rules 2026/2027 | § 27 Abs. 38 UStG | [§ 27 UStG](https://www.gesetze-im-internet.de/ustg_1980/__27.html) |
+| Kleinunternehmer invoice | § 34a Satz 1 Nr. 5 UStDV | [§ 34a UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__34a.html) |
+| Kleinunternehmer and e-invoices | § 34a Satz 4 UStDV | same |
+| Correction / cancellation | § 31 Abs. 5 UStDV | [§ 31 UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__31.html) |
+| Receiving e-invoices | **[VERIFY]** not found in the texts above | hidden |
