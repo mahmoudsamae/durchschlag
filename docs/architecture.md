@@ -35,11 +35,12 @@ finalized ──► (only) cancelled by a Stornorechnung, never edited
 ## Asynchronous pipeline
 
 - Upload returns `202 Accepted` with a `job_id`. The UI shows the status in real time.
-- Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` (or pg-boss). No Redis is needed at this scale.
-- Each job has a **lease**. If a worker dies, the lease expires and another worker picks the job up.
-- **Idempotency:** a unique `(tenant_id, file_sha256)` prevents double processing; each side effect (email sent) is recorded once.
-- Retries use exponential backoff with jitter. After N failures the job goes to `failed` (dead letter) and is visible in an admin view.
-- Concurrency limits: at most 2 conversions at a time on 1 OCPU; the UI shows the queue position.
+- Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` inside `app.claim_jobs`. No Redis is needed at this scale. Details and the access model: [ADR-0012](adr/0012-job-queue.md).
+- Each job has a **lease**. The worker renews it while the job runs. If a worker dies, the lease expires and another worker picks the job up; the old holder is fenced out by `(job, worker, attempt)`, so a late result is discarded. A worker that cannot renew stops its own handler.
+- **Idempotency:** `UNIQUE (tenant_id, sha256)` on `documents` makes a duplicate upload the same document; `UNIQUE (tenant_id, type, dedupe_key)` on `jobs` makes enqueueing idempotent. Delivery is at least once, so each side effect (email sent) is recorded once and handlers are idempotent.
+- Retries use exponential backoff with equal jitter (`min(base · 2^(attempt−1), 1 h) · [0.5, 1)`). After `max_attempts` the job is `dead` (dead letter) with a short error code; `failed` only means a retry is scheduled. An admin view is not built yet.
+- The worker reads tenant data only inside `withJob`, and only while it holds the lease of a job of that tenant (RLS asks the database). It has its own role, `durchschlag_worker`, with no privilege to change a table.
+- Concurrency limits: at most 2 conversions at a time on 1 OCPU (`WORKER_CONCURRENCY`, default 2); the UI shows the queue position.
 
 ## Load profile
 

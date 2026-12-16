@@ -4,13 +4,7 @@ import { JOB_STATUSES, JOB_TYPES } from '@durchschlag/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 
 import { createDb } from './db.js';
-import {
-  createWorkerDb,
-  enqueueJob,
-  readJob,
-  registerDocument,
-  type JobContext,
-} from './queue.js';
+import { createWorkerDb, enqueueJob, readJob, registerDocument, type JobContext } from './queue.js';
 import { asRole, seedWorld, sqlState, type World } from './test-support/seed.js';
 
 // Job queue, worker access model and documents against a real PostgreSQL (ADR-0012).
