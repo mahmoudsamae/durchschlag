@@ -18,7 +18,7 @@ describe('@durchschlag/db public API', () => {
         'finalizeInvoice',
         'getInvoice',
         'insertInvoice',
-        'readJobPayload',
+        'readJob',
         'registerDocument',
         'withTenant',
       ].sort(),

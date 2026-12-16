@@ -239,12 +239,17 @@ export function createWorkerDb(connectionString: string, options: { max?: number
   };
 }
 
-/** Reads the payload of the job whose lease the transaction holds (inside `withJob`). */
-export async function readJobPayload(tx: Tx): Promise<JobPayload> {
-  const r = await tx.query<{ payload: unknown }>(
-    'SELECT payload FROM jobs WHERE id = app.current_job_id()',
+export interface JobData {
+  readonly payload: JobPayload;
+  readonly traceId: string;
+}
+
+/** Reads payload and trace id of the job whose lease the transaction holds (inside `withJob`). */
+export async function readJob(tx: Tx): Promise<JobData> {
+  const r = await tx.query<{ payload: unknown; trace_id: string }>(
+    'SELECT payload, trace_id FROM jobs WHERE id = app.current_job_id()',
   );
   const row = r.rows[0];
   if (!row) throw new Error('no job lease is held in this transaction');
-  return JobPayloadSchema.parse(row.payload);
+  return { payload: JobPayloadSchema.parse(row.payload), traceId: row.trace_id };
 }

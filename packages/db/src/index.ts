@@ -9,13 +9,14 @@ export type { Db, TenantContext, Tx } from './db.js';
 export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
 export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
 
-export { createWorkerDb, enqueueJob, readJobPayload, registerDocument } from './queue.js';
+export { createWorkerDb, enqueueJob, readJob, registerDocument } from './queue.js';
 export type {
   ClaimedJob,
   DocumentInput,
   EnqueueInput,
   EnqueueResult,
   FailOptions,
+  JobData,
   JobContext,
   JobLease,
   RegisterDocumentResult,

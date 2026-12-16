@@ -7,7 +7,7 @@ import { createDb } from './db.js';
 import {
   createWorkerDb,
   enqueueJob,
-  readJobPayload,
+  readJob,
   registerDocument,
   type JobContext,
 } from './queue.js';
@@ -369,7 +369,7 @@ describe('the worker reads tenant data only while it holds a lease', () => {
     await worker.withJob(context, async (tx) => {
       expect(await count(tx, 'documents')).toBe(1);
       expect(await count(tx, 'jobs')).toBe(1);
-      expect(Object.keys(await readJobPayload(tx))).toEqual(['documentId']);
+      expect(Object.keys((await readJob(tx)).payload)).toEqual(['documentId']);
     });
   });
 
