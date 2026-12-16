@@ -1,6 +1,6 @@
 import pg from 'pg';
 
-import { APP_ROLE, MIGRATOR_ROLE } from './roles.js';
+import { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';
 
 export interface BootstrapOptions {
   /** Superuser connection (local container or CI service). Never used by the application. */
@@ -8,6 +8,7 @@ export interface BootstrapOptions {
   readonly database: string;
   readonly migratorPassword: string;
   readonly appPassword: string;
+  readonly workerPassword: string;
 }
 
 const DATABASE_NAME = /^[a-z][a-z0-9_]{0,62}$/;
@@ -28,6 +29,7 @@ function withDatabase(adminUrl: string, database: string): string {
  *    function it owns can read memberships under FORCE ROW LEVEL SECURITY (ADR-0008). As the table owner it could
  *    disable RLS anyway, so BYPASSRLS adds no power.
  *  - durchschlag_app: runtime role. NOBYPASSRLS, NOINHERIT, not superuser, owns nothing, member of no role.
+ *  - durchschlag_worker: same attributes; the job worker (ADR-0012).
  */
 export async function bootstrap(options: BootstrapOptions): Promise<void> {
   checkName(options.database);
@@ -45,6 +47,11 @@ export async function bootstrap(options: BootstrapOptions): Promise<void> {
         'LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT',
         options.appPassword,
       ],
+      [
+        WORKER_ROLE,
+        'LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT',
+        options.workerPassword,
+      ],
     ];
     for (const [role, attributes, password] of roles) {
       const exists = await admin.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [role]);
@@ -53,16 +60,18 @@ export async function bootstrap(options: BootstrapOptions): Promise<void> {
         `ALTER ROLE ${admin.escapeIdentifier(role)} WITH ${attributes} PASSWORD ${admin.escapeLiteral(password)}`,
       );
     }
-    // The app role must never be able to become the migrator.
-    const membership = await admin.query(
-      `SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid JOIN pg_roles u ON u.oid = m.member
-       WHERE r.rolname = $1 AND u.rolname = $2`,
-      [MIGRATOR_ROLE, APP_ROLE],
-    );
-    if ((membership.rowCount ?? 0) > 0) {
-      await admin.query(
-        `REVOKE ${admin.escapeIdentifier(MIGRATOR_ROLE)} FROM ${admin.escapeIdentifier(APP_ROLE)}`,
+    // Neither runtime role must ever be able to become the migrator.
+    for (const runtimeRole of [APP_ROLE, WORKER_ROLE]) {
+      const membership = await admin.query(
+        `SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid JOIN pg_roles u ON u.oid = m.member
+         WHERE r.rolname = $1 AND u.rolname = $2`,
+        [MIGRATOR_ROLE, runtimeRole],
       );
+      if ((membership.rowCount ?? 0) > 0) {
+        await admin.query(
+          `REVOKE ${admin.escapeIdentifier(MIGRATOR_ROLE)} FROM ${admin.escapeIdentifier(runtimeRole)}`,
+        );
+      }
     }
 
     const db = admin.escapeIdentifier(options.database);
@@ -74,7 +83,7 @@ export async function bootstrap(options: BootstrapOptions): Promise<void> {
     }
     await admin.query(`REVOKE ALL ON DATABASE ${db} FROM PUBLIC`);
     await admin.query(
-      `GRANT CONNECT ON DATABASE ${db} TO ${admin.escapeIdentifier(MIGRATOR_ROLE)}, ${admin.escapeIdentifier(APP_ROLE)}`,
+      `GRANT CONNECT ON DATABASE ${db} TO ${admin.escapeIdentifier(MIGRATOR_ROLE)}, ${admin.escapeIdentifier(APP_ROLE)}, ${admin.escapeIdentifier(WORKER_ROLE)}`,
     );
   } finally {
     await admin.end();

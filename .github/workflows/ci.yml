@@ -70,7 +70,7 @@ jobs:
 
       - name: Generate database role passwords
         run: |
-          for name in DB_MIGRATOR_PASSWORD DB_APP_PASSWORD; do
+          for name in DB_MIGRATOR_PASSWORD DB_APP_PASSWORD DB_WORKER_PASSWORD; do
             value="$(openssl rand -hex 24)"
             echo "::add-mask::$value"
             echo "$name=$value" >> "$GITHUB_ENV"

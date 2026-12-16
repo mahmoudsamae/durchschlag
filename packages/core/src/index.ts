@@ -4,6 +4,10 @@
 
 export const PACKAGE_NAME = '@durchschlag/core';
 
+// Job queue contract (session 5, ADR-0012). Additive.
+export { JOB_PAYLOAD_MAX_BYTES, JOB_STATUSES, JOB_TYPES, JobPayloadSchema } from './jobs.js';
+export type { JobPayload, JobStatus, JobType } from './jobs.js';
+
 export { err, ok } from './result.js';
 export type { Err, Ok, Result } from './result.js';
 

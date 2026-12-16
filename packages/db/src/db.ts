@@ -22,49 +22,70 @@ export interface Db {
   close(): Promise<void>;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * One transaction on a pooled connection with its context settings applied by set_config(..., true) (transaction
+ * local). Shared by `withTenant` and the worker's `withJob`; not exported from the package.
+ */
+export async function inTransaction<T>(
+  pool: pg.Pool,
+  settings: ReadonlyArray<readonly [name: string, value: string]>,
+  fn: (tx: Tx) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  let open = true;
+  const tx: Tx = {
+    query: (text, values) => {
+      if (!open)
+        return Promise.reject(
+          new Error('this transaction has ended; use the tx inside its callback only'),
+        );
+      return client.query(text, values ? [...values] : undefined);
+    },
+  };
+  let broken = false;
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `SELECT ${settings.map((_, i) => `set_config($${String(2 * i + 1)}, $${String(2 * i + 2)}, true)`).join(', ')}`,
+      settings.flat(),
+    );
+    const result = await fn(tx);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      broken = true; // the connection is unusable: destroy it instead of returning it to the pool
+    }
+    throw error;
+  } finally {
+    open = false;
+    client.release(broken);
+  }
+}
 
 /** A database handle for one connection string (the runtime role, durchschlag_app). */
 export function createDb(connectionString: string, options: { max?: number } = {}): Db {
   const pool = new pg.Pool({ connectionString, max: options.max ?? 10 });
 
   return {
-    async withTenant<T>(context: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    withTenant<T>(context: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
       if (!UUID.test(context.tenantId) || !UUID.test(context.userId)) {
-        throw new TypeError('withTenant needs a tenantId and a userId that are UUIDs');
-      }
-      const client = await pool.connect();
-      let open = true;
-      const tx: Tx = {
-        query: (text, values) => {
-          if (!open)
-            return Promise.reject(
-              new Error('this transaction has ended; use the tx inside its callback only'),
-            );
-          return client.query(text, values ? [...values] : undefined);
-        },
-      };
-      let broken = false;
-      try {
-        await client.query('BEGIN');
-        await client.query(
-          "SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true)",
-          [context.tenantId, context.userId],
+        return Promise.reject(
+          new TypeError('withTenant needs a tenantId and a userId that are UUIDs'),
         );
-        const result = await fn(tx);
-        await client.query('COMMIT');
-        return result;
-      } catch (error) {
-        try {
-          await client.query('ROLLBACK');
-        } catch {
-          broken = true; // the connection is unusable: destroy it instead of returning it to the pool
-        }
-        throw error;
-      } finally {
-        open = false;
-        client.release(broken);
       }
+      return inTransaction(
+        pool,
+        [
+          ['app.tenant_id', context.tenantId],
+          ['app.user_id', context.userId],
+        ],
+        fn,
+      );
     },
     close: () => pool.end(),
   };

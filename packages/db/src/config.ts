@@ -4,9 +4,15 @@ export interface AdminConfig {
   readonly adminUrl: string;
   readonly migratorPassword: string;
   readonly appPassword: string;
+  readonly workerPassword: string;
 }
 
-const REQUIRED = ['DB_ADMIN_URL', 'DB_MIGRATOR_PASSWORD', 'DB_APP_PASSWORD'] as const;
+const REQUIRED = [
+  'DB_ADMIN_URL',
+  'DB_MIGRATOR_PASSWORD',
+  'DB_APP_PASSWORD',
+  'DB_WORKER_PASSWORD',
+] as const;
 
 /** Reads the admin settings. The error names the missing keys, never any value. */
 export function readAdminConfig(env: NodeJS.ProcessEnv = process.env): AdminConfig {
@@ -21,6 +27,7 @@ export function readAdminConfig(env: NodeJS.ProcessEnv = process.env): AdminConf
     adminUrl: env['DB_ADMIN_URL'] ?? '',
     migratorPassword: env['DB_MIGRATOR_PASSWORD'] ?? '',
     appPassword: env['DB_APP_PASSWORD'] ?? '',
+    workerPassword: env['DB_WORKER_PASSWORD'] ?? '',
   };
 }
 

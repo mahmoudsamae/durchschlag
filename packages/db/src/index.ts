@@ -9,4 +9,17 @@ export type { Db, TenantContext, Tx } from './db.js';
 export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
 export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
 
-export { APP_ROLE, MIGRATOR_ROLE } from './roles.js';
+export { createWorkerDb, enqueueJob, readJobPayload, registerDocument } from './queue.js';
+export type {
+  ClaimedJob,
+  DocumentInput,
+  EnqueueInput,
+  EnqueueResult,
+  FailOptions,
+  JobContext,
+  JobLease,
+  RegisterDocumentResult,
+  WorkerDb,
+} from './queue.js';
+
+export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';
