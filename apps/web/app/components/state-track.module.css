@@ -1,4 +1,5 @@
-/* The state track: a vertical list on phones, a horizontal track from 48rem. */
+/* The state track as progress bars (ADR-0011): one segment per station, passed ones filled, the current one
+   filling up once in the accent. A vertical list on phones, a horizontal track from 44rem. Tokens only. */
 
 .track {
   container-type: inline-size;
@@ -8,65 +9,79 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 1.75rem;
   list-style: none;
 }
 
 .station {
   position: relative;
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-columns: 0.25rem minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: center;
 }
 
+/* The segment: a short vertical bar on phones, a full-width bar on the wide track. */
 .dot {
-  display: grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  justify-self: center;
-  border: var(--border-width) solid var(--border-control);
-  border-radius: 50%;
-  background-color: var(--surface-page);
-  color: var(--text-success);
+  position: relative;
+  overflow: hidden;
+  inline-size: 0.25rem;
+  block-size: 1.25rem;
+  border-radius: var(--radius-full);
+  background-color: var(--border-hairline);
 }
 
-/* Passed: a small stamp, double ring in stamp ink. */
+.dot svg {
+  display: none;
+}
+
 .station[data-done] .dot {
-  border: 2px solid var(--text-success);
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 3px var(--text-success);
+  background-color: var(--text);
 }
 
-/* Current: the text marker. */
+/* Current: an accent fill with a dark edge (3:1 on both grounds) that grows in once. */
 .station[data-current] .dot {
-  border: 2px solid var(--text);
-  background-color: var(--highlight-bg);
+  background-color: var(--border-hairline);
+  box-shadow: inset 0 0 0 1px var(--text-accent);
+}
+
+.station[data-current] .dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--accent);
+  transform-origin: top;
+  animation: fill-in var(--duration-count) var(--ease-out) both;
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 .name {
-  font-size: var(--text-sm);
   color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
-.station[data-done] .name,
-.station[data-current] .name {
+.station[data-done] .name {
   color: var(--text);
 }
 
 .station[data-current] .name {
+  color: var(--text-accent);
   font-weight: var(--weight-semibold);
 }
 
 .sheet {
   position: absolute;
-  top: 50%;
-  left: -1.75rem;
+  inset-block-start: 50%;
+  inset-inline-start: -1.75rem;
   translate: 0 -50%;
   display: inline-grid;
-  color: var(--text);
+  color: var(--text-accent);
 }
 
 .branches {
@@ -77,7 +92,7 @@
   margin: var(--space-1) 0 0;
   padding: 0 0 0 var(--space-3);
   list-style: none;
-  border-left: 1px dashed var(--border-control);
+  border-inline-start: 1px dashed var(--border-control);
 }
 
 .branch {
@@ -103,62 +118,58 @@
   color: var(--text-danger);
 }
 
-/* Room for the sheet: left of the dots on phones, above them on the wide track. */
-.line {
-  padding-left: 1.75rem;
-}
-
 @container (min-width: 44rem) {
   .line {
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 0;
-    padding-top: 1.75rem;
-    padding-left: 0;
+    gap: var(--space-2);
+    padding: var(--space-6) 0 0;
   }
 
   .station {
     grid-template-columns: none;
     align-content: start;
-    justify-items: center;
+    justify-items: start;
     row-gap: var(--space-2);
-    text-align: center;
   }
 
-  /* The rail between two stations, at the height of the dots. */
-  .station + .station::before {
-    position: absolute;
-    top: 0.625rem;
-    right: calc(50% + 0.625rem);
-    left: calc(-50% + 0.625rem);
-    border-top: 1px solid var(--border-control);
-    content: '';
+  .dot {
+    inline-size: 100%;
+    block-size: 0.3125rem;
   }
 
-  /* Inked only where the sheet actually went: into a passed station or the current one. */
-  .station[data-done] + .station:is([data-done], [data-current])::before {
-    border-top: 2px solid var(--text-success);
+  .station[data-current] .dot::after {
+    inset-inline-end: 45%;
+    transform-origin: left;
+    animation-name: fill-across;
   }
 
   .sheet {
-    top: -1.75rem;
-    left: 50%;
-    translate: -50% 0;
+    inset-block-start: calc(-1 * var(--space-6));
+    inset-inline-start: 0;
+    translate: none;
   }
 
   .branches {
     grid-column: auto;
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: var(--space-1);
-    margin-top: var(--space-1);
+    margin-block-start: 0;
     padding: var(--space-2) 0 0;
-    border-left: 0;
-    border-top: 1px dashed var(--border-control);
+    border-inline-start: 0;
+    border-block-start: 1px dashed var(--border-control);
   }
+}
 
-  .branch .sheet {
-    position: static;
-    translate: none;
+@keyframes fill-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station[data-current] .dot::after {
+    animation: none;
   }
 }
 

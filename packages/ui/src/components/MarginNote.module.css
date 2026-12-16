@@ -1,22 +1,16 @@
 .note {
   display: flex;
   gap: var(--space-2);
-  align-items: stretch;
+  align-items: start;
   color: var(--text-danger);
-  font-family: var(--font-serif);
-  font-size: var(--text-md);
-  font-style: italic;
-  line-height: 1.35;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.4;
 }
 
-.stroke {
+.mark {
   flex: none;
-  width: 0.6rem;
-  min-height: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+  margin-block-start: 0.1rem;
 }
 
 .body {
@@ -27,6 +21,5 @@
   margin-inline-end: var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-style: normal;
   letter-spacing: 0.02em;
 }

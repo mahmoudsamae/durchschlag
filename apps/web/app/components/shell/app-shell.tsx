@@ -1,0 +1,69 @@
+import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { getLocale, getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
+
+import { parseLocale, parseTheme, THEME_COOKIE } from '../../../i18n/preferences';
+import { DEMO_CASES } from '../../../lib/review/demo';
+import { SITE_NAME } from '../../site';
+import { LogoMark } from './logo-mark';
+import { NavLinks, type NavGroup, type NavItem } from './nav-links';
+import { PageCommandsProvider } from './page-commands';
+import styles from './shell.module.css';
+import { TopBar } from './top-bar';
+
+// App frame (ADR-0011): dark brand sidebar on desktop, sticky top bar with breadcrumb, command palette,
+// language and theme. On phones the sidebar is hidden and the top bar shows the logo and a menu button
+// that opens the same navigation in a drawer. Pages render inside <main id="main"> (the skip link target).
+
+export async function AppShell({ children }: { children: ReactNode }) {
+  const t = await getTranslations('shell');
+  const locale = parseLocale(await getLocale());
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+
+  const home: NavItem = { href: '/', label: t('home'), icon: 'home' };
+  const groups: NavGroup[] = [
+    {
+      label: t('demos'),
+      items: [
+        home,
+        ...DEMO_CASES.map((demo) => ({
+          href: `/demo/review/${demo.id}`,
+          label: demo.master.seller.name,
+          icon: 'invoice' as const,
+        })),
+      ],
+    },
+    {
+      label: t('system'),
+      items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
+    },
+  ];
+
+  return (
+    <PageCommandsProvider>
+      <div className={styles['app']}>
+        <aside className={styles['sidebar']}>
+          <Link href="/" className={styles['logo']}>
+            <LogoMark />
+            <span>{SITE_NAME}</span>
+          </Link>
+          <NavLinks groups={groups} label={t('navLabel')} />
+          <div className={styles['demoCard']}>
+            <p className={styles['demoBadge']}>
+              <span className={styles['demoDot']} aria-hidden="true" />
+              {t('demoBadge')}
+            </p>
+            <p className={styles['demoNote']}>{t('demoNote')}</p>
+          </div>
+        </aside>
+        <div className={styles['column']}>
+          <TopBar groups={groups} home={home} theme={theme} locale={locale} />
+          <main id="main" className={styles['main']}>
+            {children}
+          </main>
+        </div>
+      </div>
+    </PageCommandsProvider>
+  );
+}

@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { DURATION_MS, EASE, seconds } from '../motion.js';
 import styles from './Badge.module.css';
 import { cx } from './cx.js';
+import { useInView } from './in-view.js';
 
 export type BadgeTone = 'quiet' | 'progress' | 'attention' | 'ready' | 'done' | 'problem' | 'void';
 
@@ -34,14 +35,15 @@ export interface BadgeProps {
 }
 
 /**
- * Invoice status. The tone carries meaning twice: color and the mark shape, never color alone.
- * When the state changes, the new label drops in briefly (a fade with reduced motion); the first render
- * does not animate.
+ * Invoice status as a pill. The tone carries meaning twice: color and the mark shape, never color alone.
+ * States that wait for someone ("attention", "progress") pulse or turn, only while on screen. When the state changes, the new label drops
+ * in briefly; the first render and reduced motion do not animate.
  */
 export function Badge({ state, label, className }: BadgeProps) {
   const tone = STATE_TONE[state];
   const reduce = useReducedMotion() ?? false;
   const mounted = useRef(false);
+  const inView = useInView();
   useEffect(() => {
     mounted.current = true;
   }, []);
@@ -51,7 +53,8 @@ export function Badge({ state, label, className }: BadgeProps) {
       key={state}
       className={cx(styles['badge'], styles[tone], className)}
       data-state={state}
-      initial={mounted.current ? { opacity: 0, y: reduce ? 0 : -4 } : false}
+      {...inView}
+      initial={mounted.current && !reduce ? { opacity: 0, y: -4 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: seconds(DURATION_MS.slow), ease: EASE.out }}
     >

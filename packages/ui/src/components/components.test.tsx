@@ -22,7 +22,7 @@ import {
   Select,
   Sheet,
   Skeleton,
-  Stamp,
+  Seal,
   STATE_TONE,
   Table,
   TableCell,
@@ -229,24 +229,6 @@ describe('Badge', () => {
   });
 });
 
-describe('Stamp', () => {
-  it('is an image with all its words as the accessible name', () => {
-    render(<Stamp label="GEPRÜFT" detail="EN 16931" note="15.12.2026" />);
-    expect(screen.getByRole('img', { name: 'GEPRÜFT, EN 16931, 15.12.2026' })).toBeTruthy();
-  });
-
-  it('gives two stamps on one page different filter ids', () => {
-    const { container } = render(
-      <>
-        <Stamp label="GEPRÜFT" detail="EN 16931" />
-        <Stamp label="ABGELEHNT" detail="BR-CO-15" tone="rejected" />
-      </>,
-    );
-    const ids = [...container.querySelectorAll('filter')].map((f) => f.id);
-    expect(new Set(ids).size).toBe(2);
-  });
-});
-
 describe('Sheet, Table, MarginNote, Skeleton', () => {
   it('marks the sheet as a paper surface', () => {
     render(
@@ -374,10 +356,10 @@ describe('Icon', () => {
 });
 
 describe('motion', () => {
-  it('lands the stamp inside the motion provider and keeps its accessible name', () => {
+  it('stamps the seal in inside the motion provider and keeps its accessible name', () => {
     render(
       <MotionProvider>
-        <Stamp label="GEPRÜFT" detail="EN 16931" landing />
+        <Seal label="GEPRÜFT" detail="EN 16931" ring="EN 16931 · KOSIT" landing />
       </MotionProvider>,
     );
     expect(screen.getByRole('img', { name: 'GEPRÜFT, EN 16931' })).toBeTruthy();

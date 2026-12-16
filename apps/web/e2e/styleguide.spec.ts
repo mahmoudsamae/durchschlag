@@ -1,12 +1,8 @@
-import { join } from 'node:path';
-
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const THEMES = ['light', 'dark'] as const;
 const LOCALES = ['de', 'en'] as const;
-const SCREENSHOT_DIR = join(import.meta.dirname, '..', '..', '..', 'docs', 'screenshots');
-
 async function open(page: Page, theme: string, locale: string): Promise<void> {
   await page.context().addCookies([
     { name: 'theme', value: theme, domain: '127.0.0.1', path: '/' },
@@ -65,7 +61,7 @@ test('the page never scrolls sideways', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('sheets stay light on the dark desk', async ({ page }) => {
+test('the invoice paper stays light in dark mode', async ({ page }) => {
   await open(page, 'dark', 'de');
   const colors = await page.evaluate(() => {
     const sheet = document.querySelector('#forms [data-surface="sheet"]') as Element;
@@ -76,11 +72,11 @@ test('sheets stay light on the dark desk', async ({ page }) => {
       input: getComputedStyle(sheet.querySelector('input') as Element).backgroundColor,
     };
   });
-  expect(colors.body).toBe('rgb(20, 22, 27)');
-  expect(colors.sheet).toBe('rgb(255, 253, 248)');
-  // Text and controls on the sheet use the light (ink) values, not the desk values.
-  expect(colors.label).toBe('rgb(30, 42, 68)');
-  expect(colors.input).toBe('rgb(255, 253, 248)');
+  expect(colors.body).toBe('rgb(11, 19, 16)');
+  expect(colors.sheet).toBe('rgb(255, 255, 255)');
+  // Text and controls on the paper use the light values (ink, light panel), not the night values.
+  expect(colors.label).toBe('rgb(16, 26, 22)');
+  expect(colors.input).toBe('rgb(251, 251, 247)');
 });
 
 test('fonts are self-hosted: no request leaves for Google', async ({ page }) => {
@@ -98,13 +94,21 @@ test('fonts are self-hosted: no request leaves for Google', async ({ page }) => 
   expect(fonts.every((p) => p.startsWith('/_next/static/media/'))).toBe(true);
 });
 
-test('theme and language switch through the preference forms', async ({ page }) => {
+test('theme and language switch through the shell controls', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 960, 'phones switch in the menu (shell.spec.ts)');
   await open(page, 'light', 'de');
-  await page.getByRole('button', { name: 'Nachtschicht' }).click();
+  const bar = page.getByRole('banner');
+  await bar.getByRole('button', { name: 'Dunkle Darstellung' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Night shift' })).toHaveAttribute(
+  // Next.js runs server actions one after another: this one waits for the theme action and its re-render,
+  // which took more than 5 s with the whole suite running in parallel (never lost, only late).
+  await bar.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 20_000 });
+  await expect(bar.getByRole('button', { name: 'English' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(bar.getByRole('button', { name: 'Dark appearance' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -137,14 +141,12 @@ test('with reduced motion the dialog only fades (no movement)', async ({ page })
   expect(new Set(transforms)).toEqual(new Set(['none']));
 });
 
-test('the stamp lands again on request and ends fully inked', async ({ page }) => {
+test('the seal stamps in again on request and ends fully visible', async ({ page }) => {
   await open(page, 'light', 'de');
-  await page.getByRole('button', { name: 'Stempel erneut setzen' }).click();
+  await page.getByRole('button', { name: 'Siegel erneut setzen' }).click();
   const stamp = page.getByRole('img', { name: /GEPRÜFT/ });
   await expect(stamp).toBeVisible();
-  await expect
-    .poll(() => stamp.evaluate((el) => getComputedStyle(el.parentElement as Element).opacity))
-    .toBe('1');
+  await expect.poll(() => stamp.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
 test.describe('keyboard', () => {
@@ -156,7 +158,8 @@ test.describe('keyboard', () => {
     await open(page, 'light', 'de');
     const seen = new Map<string, { outline: string; width: number }>();
     await page.locator('body').focus();
-    for (let i = 0; i < 80; i += 1) {
+    // The shell (sidebar, top bar) comes first: about a dozen stops before the page content.
+    for (let i = 0; i < 110; i += 1) {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLInputElement | null;
@@ -174,10 +177,12 @@ test.describe('keyboard', () => {
     const keys = [...seen.keys()];
     const expected = [
       'a:Zum Inhalt springen',
-      'button[submit]:Nachtschicht',
-      'button[submit]:English',
+      'a:Gestaltungssystem',
+      'button[button]:Suchen oder BefehlStrg K',
+      'button[submit]:EN (English)',
+      'button[submit]:Dunkle Darstellung',
       'button[button]:Rechnung erzeugen',
-      'button[button]:Stempel erneut setzen',
+      'button[button]:Siegel erneut setzen',
       'button[button]:Nächster Status',
       'button[button]:Entwurf speichern',
       'button[button]:Abbrechen',
@@ -242,26 +247,4 @@ test.describe('keyboard', () => {
     await page.keyboard.press('F8');
     await expect.poll(() => region.evaluate((r) => r.contains(document.activeElement))).toBe(true);
   });
-});
-
-test.describe('screenshots', () => {
-  test.skip(
-    !process.env['UPDATE_SCREENSHOTS'],
-    'set UPDATE_SCREENSHOTS=1 to refresh docs/screenshots',
-  );
-
-  for (const theme of THEMES) {
-    test(`styleguide ${theme}`, async ({ page }, info) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await open(page, theme, 'de');
-      await page.screenshot({
-        path: join(SCREENSHOT_DIR, `styleguide-${theme}-${info.project.name}.jpg`),
-        // JPEG: the paper grain makes full-page PNGs 2-4 MB each.
-        type: 'jpeg',
-        quality: 85,
-        fullPage: true,
-        animations: 'disabled',
-      });
-    });
-  }
 });

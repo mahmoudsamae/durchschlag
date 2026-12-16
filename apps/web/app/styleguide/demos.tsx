@@ -2,8 +2,10 @@
 
 import { cents, INVOICE_STATES, type Cents } from '@durchschlag/core';
 import {
+  AnimatedMoney,
   Badge,
   Button,
+  Card,
   Checkbox,
   Dialog,
   DialogClose,
@@ -13,8 +15,9 @@ import {
   Icon,
   NumberInput,
   Select,
+  formatAmountDe,
+  Seal,
   Sheet,
-  Stamp,
   TextInput,
   useToast,
 } from '@durchschlag/ui';
@@ -104,21 +107,26 @@ export function OverlayDemo() {
   );
 }
 
-export function StampDemo() {
-  const t = useTranslations('styleguide.stamp');
+export function SealDemo() {
+  const t = useTranslations('styleguide.seal');
   const stamp = useTranslations('stamp');
   const [round, setRound] = useState(0);
   return (
     <div className={styles['stampDemo']}>
       <div className={styles['stamps']}>
-        <Stamp
+        <Seal
           key={round}
           landing={round > 0}
           label={stamp('approved')}
           detail={stamp('standard')}
-          note={stamp('date')}
+          ring={stamp('ring')}
         />
-        <Stamp label={stamp('rejected')} detail={stamp('ruleRef')} tone="rejected" />
+        <Seal
+          label={stamp('rejected')}
+          detail={stamp('ruleRef')}
+          ring={stamp('ring')}
+          tone="rejected"
+        />
       </div>
       <Button
         variant="secondary"
@@ -131,6 +139,58 @@ export function StampDemo() {
         {t('replay')}
       </Button>
     </div>
+  );
+}
+
+export function CardDemo() {
+  const t = useTranslations('styleguide.cards');
+  const [total, setTotal] = useState<Cents>(cents(25630));
+  const [busy, setBusy] = useState(false);
+  const euro = (c: Cents) => `${formatAmountDe(c)} €`;
+  return (
+    <Card
+      title={t('title')}
+      meta={t('meta')}
+      className={styles['cardDemo']}
+      footer={
+        <>
+          <Button
+            loading={busy}
+            icon={<Icon name="check" size="sm" />}
+            onClick={() => {
+              setBusy(true);
+              setTimeout(() => {
+                setBusy(false);
+              }, 1500);
+            }}
+          >
+            {busy ? t('checking') : t('check')}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setTotal((c) => cents(c + 1234));
+            }}
+          >
+            {t('more')}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setTotal((c) => cents(Math.max(0, c - 1234)));
+            }}
+          >
+            {t('less')}
+          </Button>
+        </>
+      }
+    >
+      <p className={styles['help']}>{t('help')}</p>
+      <p className={styles['moneyRow']}>
+        <span>{t('total')}</span>
+        <AnimatedMoney cents={total} format={euro} className={styles['money']} />
+      </p>
+    </Card>
   );
 }
 

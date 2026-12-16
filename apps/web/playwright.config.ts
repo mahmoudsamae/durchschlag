@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'test-results',
   fullyParallel: true,
+  // Every worker is a Chromium plus PDF.js; more than two at once overloaded a 4-core laptop (it shut down).
+  ...(process.env['CI'] ? {} : { workers: 2 }),
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['github']] : 'list',
@@ -17,6 +19,9 @@ export default defineConfig({
     // German users in Germany: dates are typed as 14.12.2026, and no time zone may shift a day.
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
+    // Functional specs test behaviour, not animation: reduced motion for all of them. visual.spec.ts turns
+    // motion back on for the animations that must play and for the screenshots.
+    reducedMotion: 'reduce',
   },
   projects: [
     {

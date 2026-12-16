@@ -7,6 +7,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { parseTheme, THEME_COOKIE } from '../i18n/preferences';
+import { AppShell } from './components/shell/app-shell';
 import { fontVariables } from './fonts';
 import { Providers } from './providers';
 import { SITE_NAME } from './site';
@@ -27,7 +28,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {t('skipToContent')}
         </a>
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <Providers>
+            <AppShell>{children}</AppShell>
+          </Providers>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -24,6 +24,11 @@ export interface ToastMessage {
   readonly title: string;
   readonly description?: string;
   readonly tone?: ToastTone;
+  /**
+   * Visual only: screen readers do not hear it. For a toast that repeats what the page already announced in
+   * its own live region, so the message is not read twice.
+   */
+  readonly silent?: boolean;
 }
 
 interface ToastApi {
@@ -76,12 +81,13 @@ export function ToastProvider({
     setEntries((list) => [...list, { ...message, id }]);
   }, []);
   const api = useMemo(() => ({ show }), [show]);
+  // Slides in from the right edge (bottom right); with reduced motion it is simply there.
   const slip = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, x: 24 },
+        initial: { opacity: 0, x: 32 },
         animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: 24 },
+        exit: { opacity: 0, x: 32 },
       };
 
   return (
@@ -104,12 +110,15 @@ export function ToastProvider({
               >
                 <m.li
                   className={cx(styles['toast'], styles[tone])}
-                  data-surface="sheet"
                   {...slip}
-                  transition={{ duration: seconds(DURATION_MS.base), ease: EASE.out }}
+                  transition={{ duration: reduce ? 0 : seconds(DURATION_MS.base), ease: EASE.out }}
                 >
                   <Icon name={TONE_ICON[tone]} className={styles['icon']} />
-                  <div className={styles['text']}>
+                  <div
+                    className={styles['text']}
+                    // Radix reads the toast aloud from its text, skipping nodes marked like this.
+                    {...(entry.silent ? { 'data-radix-toast-announce-exclude': '' } : {})}
+                  >
                     <RadixToast.Title className={styles['title']}>{entry.title}</RadixToast.Title>
                     {entry.description ? (
                       <RadixToast.Description className={styles['description']}>

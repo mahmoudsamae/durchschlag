@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -44,6 +45,14 @@ export interface XrayProps {
 }
 
 const clamp = (v: number): number => Math.min(CLOSED, Math.max(0, Math.round(v)));
+
+/** One XML line in parts: tags (`<ram:ID>`) and the text between them, for the syntax colours. */
+function xmlParts(text: string): { readonly tag: boolean; readonly text: string }[] {
+  return text
+    .split(/(<[^>]+>)/)
+    .filter((part) => part !== '')
+    .map((part) => ({ tag: part.startsWith('<'), text: part }));
+}
 
 export default function Xray({ demoId, form, linked, onHover, onPick, children }: XrayProps) {
   const t = useTranslations('review.xray');
@@ -137,7 +146,12 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
         <span id={labelId} className={styles['xrayLabel']}>
           {t('label')}
         </span>
-        <div className={styles['xrayTrack']} {...drag}>
+        <div
+          className={styles['xrayTrack']}
+          // The accent fill runs from the left edge to the knob: how much of the paper is still showing.
+          style={{ '--xray-pos': `${String(position)}%` } as CSSProperties}
+          {...drag}
+        >
           <div
             role="slider"
             tabIndex={0}
@@ -165,7 +179,6 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
         <div
           ref={overlay}
           className={styles['xrayXml']}
-          data-surface="sheet"
           data-animate={dragging ? undefined : ''}
           role="region"
           aria-label={t('region')}
@@ -188,6 +201,9 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
                         // The XML never changes order between renders of one document.
                         key={i}
                         className={styles['xrayLine']}
+                        // Indent by padding, not by the leading spaces: a wrapped line then breaks inside its
+                        // content, and its continuation stays under the tag.
+                        style={{ paddingInlineStart: `${String(l.depth)}ch` }}
                         data-xml-path={l.paths.length > 0 ? l.paths.join(' ') : undefined}
                         data-bt={l.bt}
                         data-active={linkedSet(l) ? '' : undefined}
@@ -213,11 +229,18 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
                               }
                         }
                       >
-                        {l.text}
+                        {xmlParts(l.text.trimStart()).map((part, j) =>
+                          part.tag ? (
+                            <span key={j} className={styles['xmlTag']}>
+                              {part.text}
+                            </span>
+                          ) : (
+                            part.text
+                          ),
+                        )}
                         {l.bt === undefined ? null : (
                           <span className={styles['xrayBt']}>{l.bt}</span>
                         )}
-                        {'\n'}
                       </span>
                     );
                   })}

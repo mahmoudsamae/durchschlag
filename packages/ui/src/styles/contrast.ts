@@ -25,12 +25,6 @@ export function contrastRatio(a: Rgb, b: Rgb): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** `top` painted over `bottom` with the given opacity. */
-export function blend(bottom: Rgb, top: Rgb, alpha: number): Rgb {
-  const mix = (b: number, t: number) => Math.round(b * (1 - alpha) + t * alpha);
-  return [mix(bottom[0], top[0]), mix(bottom[1], top[1]), mix(bottom[2], top[2])];
-}
-
 /** The rule blocks of a stylesheet without comments: selector and the custom properties declared in it. */
 export function parseBlocks(
   css: string,
@@ -100,12 +94,4 @@ function splitTopLevel(args: string): string[] {
   }
   parts.push(current);
   return parts.map((p) => p.trim());
-}
-
-/** Highest opacity of the black grain inside the `--texture-grain` data URI. */
-export function grainOpacity(tokens: Map<string, string>): number {
-  const uri = tokens.get('--texture-grain');
-  const m = uri === undefined ? null : /opacity='([\d.]+)'/.exec(uri);
-  if (!m?.[1]) throw new Error('--texture-grain has no opacity');
-  return Number(m[1]);
 }

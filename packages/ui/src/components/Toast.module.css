@@ -13,7 +13,7 @@
   outline: none;
 }
 
-/* A paper slip: always light, a coloured edge on the left says what kind of message it is. */
+/* A panel in the current theme; the icon and a coloured edge say what kind of message it is. */
 .toast {
   position: relative;
   display: grid;
@@ -21,12 +21,11 @@
   align-items: start;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-10) var(--space-3) var(--space-4);
-  color-scheme: light;
-  border-left: 4px solid var(--text);
-  border-radius: var(--radius);
-  background-color: var(--surface-sheet);
-  background-image: var(--texture-grain);
-  box-shadow: var(--shadow-paper);
+  border: var(--border-width) solid var(--border-hairline);
+  border-left: 3px solid var(--text);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
   color: var(--text);
 }
 
