@@ -1,6 +1,6 @@
 # ADR-0010: UI foundation
 
-- Status: accepted (prompt 05, session 4 part 1)
+- Status: accepted (prompt 05, session 4 part 1); superseded in part by [ADR-0011](0011-design-v2.md): the visual parts (palette, paper grain, serif type, paper-coloured dialog and toast, the stamp)
 - Date: 2026-12-15
 - Builds on [design.md](../design.md) ("paper with data inside") and the language rules in [tech-decisions.md](../tech-decisions.md#language-and-voice).
 

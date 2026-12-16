@@ -72,4 +72,4 @@ The functional e2e specs run with `reducedMotion: 'reduce'`: they test behaviour
 - Easier: one accent rule to remember, the shell gives every later page navigation, search, theme and language for free, the palette is the place for page actions.
 - Harder: lime is unusable for text on light ground, so accent text needs its own token; every new animation must fit the motion rules, and the guard test will say so.
 - To test from now on: every new painted pair in `contrast-pairs.ts`; every new animation against `motion-css.test.ts`; every new overlay for focus return in a real browser, not only jsdom.
-- Not changed by this ADR, and still open: ADR-0010 itself does not carry a "superseded in part by ADR-0011" line, because this session was not allowed to edit it.
+- The first X-ray or "Prüfen" after a server start no longer waits for the e-invoice library: `apps/web/instrumentation.ts` loads it once at start (import only, no request handling; measured in `docs/evidence.md`).
