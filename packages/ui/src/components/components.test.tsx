@@ -461,3 +461,37 @@ describe('DateInput', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 });
+
+describe('TextInput as a number field', () => {
+  it('right-aligns decimal and numeric input in mono, and leaves plain text alone', () => {
+    render(
+      <>
+        <TextInput aria-label="Text" />
+        <TextInput aria-label="Menge" inputMode="decimal" />
+        <TextInput aria-label="Anzahl" inputMode="numeric" />
+      </>,
+    );
+    expect(screen.getByLabelText('Text').className).not.toContain('numeric');
+    expect(screen.getByLabelText('Menge').className).toContain('numeric');
+    expect(screen.getByLabelText('Anzahl').className).toContain('numeric');
+    expect(screen.getByLabelText('Menge').getAttribute('inputmode')).toBe('decimal');
+  });
+
+  it('shows the suffix inside the field, hidden from assistive technology, label unchanged', () => {
+    render(
+      <Field label="Einzelpreis netto">
+        <TextInput inputMode="decimal" suffix="€" />
+      </Field>,
+    );
+    const input = screen.getByRole('textbox', { name: 'Einzelpreis netto' });
+    const suffix = screen.getByText('€');
+    expect(suffix.getAttribute('aria-hidden')).toBe('true');
+    expect(suffix.parentElement).toBe(input.parentElement);
+    expect(input.className).toContain('withSuffix');
+  });
+
+  it('without a suffix the input is not wrapped', () => {
+    const { container } = render(<TextInput aria-label="Menge" inputMode="decimal" />);
+    expect(container.firstElementChild?.tagName).toBe('INPUT');
+  });
+});

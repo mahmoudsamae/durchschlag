@@ -385,6 +385,8 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
     options: {
       type?: 'text' | 'email';
       inputMode?: 'decimal' | 'text';
+      /** Unit inside the field, e.g. "€" for a price. */
+      suffix?: string;
       why?: LegalNoteId | undefined;
       autoComplete?: string;
     } = {},
@@ -399,6 +401,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
       <TextInput
         type={options.type ?? 'text'}
         inputMode={options.inputMode}
+        {...(options.suffix ? { suffix: options.suffix } : {})}
         autoComplete={options.autoComplete ?? 'off'}
         value={value}
         onChange={(e) => {
@@ -962,7 +965,7 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
                             (v) => {
                               setLine(i, 'unitPrice', v);
                             },
-                            { inputMode: 'decimal' },
+                            { inputMode: 'decimal', suffix: '€' },
                           )}
                           {text(
                             `${at}.vatRate`,
