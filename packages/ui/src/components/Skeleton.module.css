@@ -5,6 +5,10 @@
   animation: breathe 1.6s var(--ease-out) infinite alternate;
 }
 
+.skeleton:not([data-inview]) {
+  animation-play-state: paused;
+}
+
 .line {
   inline-size: 100%;
   block-size: 0.85em;
@@ -15,7 +19,7 @@
   block-size: 6rem;
 }
 
-/* A slow breath of the paper, no shimmer sweep. Reduced motion stops it (base.css). */
+/* A slow breath (opacity only, no shimmer sweep). Reduced motion stops it. */
 @keyframes breathe {
   from {
     opacity: 1;

@@ -93,6 +93,10 @@
   animation: spin 0.7s linear infinite;
 }
 
+.spinner:not([data-inview]) {
+  animation-play-state: paused;
+}
+
 @keyframes spin {
   to {
     transform: rotate(1turn);

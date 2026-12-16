@@ -201,6 +201,9 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
                         // The XML never changes order between renders of one document.
                         key={i}
                         className={styles['xrayLine']}
+                        // Indent by padding, not by the leading spaces: a wrapped line then breaks inside its
+                        // content, and its continuation stays under the tag.
+                        style={{ paddingInlineStart: `${String(l.depth)}ch` }}
                         data-xml-path={l.paths.length > 0 ? l.paths.join(' ') : undefined}
                         data-bt={l.bt}
                         data-active={linkedSet(l) ? '' : undefined}
@@ -226,7 +229,7 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
                               }
                         }
                       >
-                        {xmlParts(l.text).map((part, j) =>
+                        {xmlParts(l.text.trimStart()).map((part, j) =>
                           part.tag ? (
                             <span key={j} className={styles['xmlTag']}>
                               {part.text}
@@ -238,7 +241,6 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
                         {l.bt === undefined ? null : (
                           <span className={styles['xrayBt']}>{l.bt}</span>
                         )}
-                        {'\n'}
                       </span>
                     );
                   })}

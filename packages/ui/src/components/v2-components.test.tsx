@@ -11,6 +11,7 @@ import {
   interpolateCents,
   MotionProvider,
   Seal,
+  Skeleton,
   TextInput,
   ToastProvider,
   useToast,
@@ -182,6 +183,37 @@ describe('Toast silent', () => {
       });
     } else {
       expect(announced()).toBe(false);
+    }
+  });
+});
+
+describe('useInView (animations run only on screen)', () => {
+  it('marks a skeleton only while the observer reports it visible', () => {
+    let report: (visible: boolean) => void = () => {};
+    class FakeObserver {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        report = (visible) => {
+          callback([{ isIntersecting: visible }]);
+        };
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    try {
+      const { container } = render(<Skeleton />);
+      const skeleton = container.firstElementChild;
+      expect(skeleton?.hasAttribute('data-inview')).toBe(false);
+      act(() => {
+        report(true);
+      });
+      expect(skeleton?.hasAttribute('data-inview')).toBe(true);
+      act(() => {
+        report(false);
+      });
+      expect(skeleton?.hasAttribute('data-inview')).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

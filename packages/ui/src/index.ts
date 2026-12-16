@@ -43,8 +43,6 @@ export { Sheet } from './components/Sheet.js';
 export type { SheetProps } from './components/Sheet.js';
 export { Skeleton } from './components/Skeleton.js';
 export type { SkeletonProps } from './components/Skeleton.js';
-export { Stamp } from './components/Stamp.js';
-export type { StampProps } from './components/Stamp.js';
 export { Table, TableCell, TableHeaderCell } from './components/Table.js';
 export type { TableProps } from './components/Table.js';
 export { TextInput } from './components/TextInput.js';

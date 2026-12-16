@@ -4,6 +4,7 @@ import { createContext, useContext, useId, type ReactNode } from 'react';
 
 import styles from './Field.module.css';
 import { Icon } from './Icon.js';
+import { useInView } from './in-view.js';
 import { MarginNote } from './MarginNote.js';
 
 interface FieldContextValue {
@@ -69,6 +70,7 @@ export function Field({
   const errorId = error ? `${controlId}-error` : undefined;
   const flagId = flag ? `${controlId}-flag` : undefined;
   const describedBy = [errorId, flagId, helpId].filter(Boolean).join(' ') || undefined;
+  const inView = useInView();
 
   const labelElement = (
     <label className={styles['label']} htmlFor={controlId}>
@@ -94,7 +96,14 @@ export function Field({
         ) : (
           labelElement
         )}
-        {children}
+        {flag ? (
+          // The frame carries the moving accent border of a flagged value (Field.module.css).
+          <div className={styles['aiFrame']} {...inView}>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
         {flag ? (
           <p id={flagId} className={styles['flag']}>
             <Icon name="sparkle" size="sm" />

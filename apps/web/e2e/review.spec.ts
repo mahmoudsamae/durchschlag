@@ -1,71 +1,25 @@
-import { join } from 'node:path';
-
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+
+import {
+  check,
+  fakePipeline,
+  isMobile,
+  openReview as open,
+  openXray,
+  seriousViolations,
+  showOriginal,
+  THEMES,
+  waitForPdf,
+} from './helpers';
 
 // Review screen with demo data (/demo/review/[id]): live checks, field <-> original link, "Warum?" notes,
 // keyboard flow, accessibility. Runs in the desktop and the mobile project.
-
-const THEMES = ['light', 'dark'] as const;
-const SCREENSHOT_DIR = join(import.meta.dirname, '..', '..', '..', 'docs', 'screenshots');
-
-async function open(page: Page, id = 'baeckerei', theme = 'light', locale = 'de'): Promise<void> {
-  await page.context().addCookies([
-    { name: 'theme', value: theme, domain: '127.0.0.1', path: '/' },
-    { name: 'locale', value: locale, domain: '127.0.0.1', path: '/' },
-  ]);
-  await page.goto(`/demo/review/${id}`);
-  await page.evaluate(() => document.fonts.ready);
-}
-
-/** Picks what the fake pipeline answers to "Prüfen" (the test server runs with DURCHSCHLAG_FAKE_PIPELINE=1). */
-async function fakePipeline(page: Page, outcome: 'pass' | 'reject' | 'down'): Promise<void> {
-  await page
-    .context()
-    .addCookies([
-      { name: 'durchschlag-fake-pipeline', value: outcome, domain: '127.0.0.1', path: '/' },
-    ]);
-}
-
-const check = (page: Page) => page.getByRole('button', { name: /^Prüfen/ }).click();
 
 /** A computed total: the digits run to the value (display only), screen readers get it at once. */
 async function expectTotal(page: Page, key: string, text: string): Promise<void> {
   const cell = page.getByTestId(`computed-${key}`);
   await expect(cell.locator('.visually-hidden')).toHaveText(text);
   await expect(cell.locator('[aria-hidden="true"]')).toHaveText(text);
-}
-
-const isMobile = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
-
-/** On the phone layout the original lives in its own tab. */
-async function showOriginal(page: Page): Promise<void> {
-  if (isMobile(page)) await page.getByRole('tab', { name: 'Original' }).click();
-}
-
-async function waitForPdf(page: Page): Promise<void> {
-  await expect(page.locator('[data-path]').first()).toBeAttached({ timeout: 30_000 });
-}
-
-async function seriousViolations(page: Page) {
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-    .analyze();
-  const serious = result.violations.filter(
-    (v) => v.impact === 'serious' || v.impact === 'critical',
-  );
-  console.log(
-    `axe: ${String(result.passes.length)} rules passed, ${String(result.violations.length)} violations ` +
-      `(${String(serious.length)} serious/critical)` +
-      (result.violations.length
-        ? `: ${result.violations.map((v) => `${v.id} [${String(v.impact)}]`).join(', ')}`
-        : ''),
-  );
-  return serious.map((v) => ({
-    id: v.id,
-    impact: v.impact,
-    nodes: v.nodes.map((n) => n.target.join(' ')),
-  }));
 }
 
 test('is not indexed and unknown demos are a 404', async ({ page }) => {
@@ -180,18 +134,23 @@ test('focusing a field marks its place on the original; clicking the original fo
   await waitForPdf(page);
   await page.locator('#f-lines-1-quantity').focus();
   await expect(page.locator('[data-path="lines[1].quantity"]')).toHaveAttribute('data-active', '');
+  // Nothing lies on top of a field mark while the X-ray is closed (its line and knob rest on the right edge).
+  const covered = await page.locator('[data-path]').evaluateAll((marks) =>
+    marks.flatMap((mark) => {
+      const box = mark.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      // Only marks whose middle is visible: inside the window and inside the scrolling original card.
+      const pane = mark.closest('section')?.getBoundingClientRect();
+      if (!pane || y < Math.max(0, pane.top) || y > Math.min(innerHeight, pane.bottom)) return [];
+      const top = document.elementFromPoint(x, y);
+      return top === mark || mark.contains(top) ? [] : [mark.getAttribute('data-path')];
+    }),
+  );
+  expect(covered).toEqual([]);
   await page.locator('[data-path="buyer.vatId"]').click();
   await expect(page.locator('#f-buyer-vatId')).toBeFocused();
 });
-
-/** Opens the X-ray fully with the keyboard and waits for the XML of the draft. */
-async function openXray(page: Page): Promise<void> {
-  await showOriginal(page);
-  const slider = page.getByRole('slider', { name: 'Durchschlag: Papier und XML' });
-  await slider.focus();
-  await page.keyboard.press('Home');
-  await expect(page.getByTestId('xray-xml')).toContainText('urn:cen.eu:en16931:2017');
-}
 
 test('X-ray: the slider works with the keyboard and reveals the XML', async ({ page }) => {
   await open(page);
@@ -209,7 +168,9 @@ test('X-ray: the slider works with the keyboard and reveals the XML', async ({ p
   await expect(slider).toHaveAttribute('aria-valuenow', '45');
   await expect(slider).toHaveAttribute('aria-valuetext', '55 % XML sichtbar');
   await expect(xml).toBeVisible();
-  await expect(xml).toContainText('<ram:ID>ENTWURF</ram:ID>');
+  // The first X-ray of a fresh server is a cold server action (it loads the XML library); with two browsers
+  // starting at once it took longer than the default 5 s. Later ones answer in well under a second.
+  await expect(xml).toContainText('<ram:ID>ENTWURF</ram:ID>', { timeout: 15_000 });
   await page.keyboard.press('Home');
   await expect(slider).toHaveAttribute('aria-valuenow', '0');
   await page.keyboard.press('End');
@@ -439,109 +400,6 @@ for (const theme of THEMES) {
     await page.getByRole('button', { name: 'Warum? USt-IdNr.', exact: true }).click();
     await expect(page.locator('li').filter({ hasText: 'BR-AE-02' })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
-  });
-}
-
-test.describe('screenshots', () => {
-  test.skip(
-    !process.env['UPDATE_SCREENSHOTS'],
-    'set UPDATE_SCREENSHOTS=1 to refresh docs/screenshots',
-  );
-
-  for (const theme of THEMES) {
-    test(`review ${theme}`, async ({ page }, info) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await open(page, 'baeckerei', theme);
-      // Desktop: show the marker link on the original by focusing a low-confidence field. Mobile shows the
-      // fields tab, where the original is not drawn until its tab opens.
-      if (!isMobile(page)) {
-        await waitForPdf(page);
-        await page.locator('#f-lines-1-quantity').focus();
-      }
-      await originalDrawn(page);
-      await page.evaluate(() => {
-        window.scrollTo(0, 0);
-      });
-      await page.screenshot({
-        path: join(SCREENSHOT_DIR, `review-${theme}-${info.project.name}.jpg`),
-        type: 'jpeg',
-        quality: 85,
-        animations: 'disabled',
-      });
-    });
-
-    test(`x-ray at 50 % ${theme}`, async ({ page }, info) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await open(page, 'baeckerei', theme);
-      await waitForPdfIn(page);
-      await openXray(page);
-      await page.keyboard.press('PageUp');
-      await page.keyboard.press('PageUp');
-      await expect(
-        page.getByRole('slider', { name: 'Durchschlag: Papier und XML' }),
-      ).toHaveAttribute('aria-valuenow', '50');
-      if (!isMobile(page)) await page.locator('#f-lines-1-quantity').focus();
-      await page.locator('[data-xml-path~="lines[1].quantity"]').evaluate((el) => {
-        el.scrollIntoView({ block: 'center' });
-      });
-      await shot(
-        page,
-        `review-xray-${theme}-${info.project.name}.jpg`,
-        page.getByTestId('xray-xml'),
-      );
-    });
-
-    for (const outcome of ['pass', 'reject'] as const) {
-      test(`stamp ${outcome} ${theme}`, async ({ page }, info) => {
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        await open(page, 'baeckerei', theme);
-        await fakePipeline(page, outcome);
-        // Desktop shows the original beside the result: draw it before the shot.
-        if (!isMobile(page)) await waitForPdf(page);
-        await check(page);
-        const verdict = page.getByTestId('verdict');
-        await expect(verdict.getByRole('img')).toBeVisible();
-        const name = outcome === 'pass' ? 'approved' : 'rejected';
-        await shot(page, `review-stamp-${name}-${theme}-${info.project.name}.jpg`, verdict);
-      });
-    }
-
-    test(`state track ${theme}`, async ({ page }, info) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await open(page, 'baeckerei', theme);
-      // After a rejection: stamped stations, the reviewed station done, the sheet on the red branch.
-      await fakePipeline(page, 'reject');
-      await check(page);
-      const track = page.getByTestId('state-track');
-      await expect(track).toHaveAttribute('data-state', 'validation_failed');
-      await shot(page, `review-track-${theme}-${info.project.name}.jpg`, track);
-    });
-  }
-});
-
-/** The original is drawn (on the phone layout: in its tab). */
-async function waitForPdfIn(page: Page): Promise<void> {
-  await showOriginal(page);
-  await waitForPdf(page);
-}
-
-/** Never photograph a loading original: wait until it is drawn wherever it is on screen. */
-async function originalDrawn(page: Page): Promise<void> {
-  if (await page.getByRole('region', { name: 'Original' }).isVisible()) await waitForPdf(page);
-  await expect(page.getByText('Das Original wird geladen.')).toBeHidden({ timeout: 30_000 });
-}
-
-/** A viewport screenshot with `focus` scrolled into the middle of the screen, the original fully drawn. */
-async function shot(page: Page, file: string, focus: ReturnType<Page['locator']>): Promise<void> {
-  await originalDrawn(page);
-  await focus.evaluate((el) => {
-    el.scrollIntoView({ block: 'center' });
-  });
-  await page.screenshot({
-    path: join(SCREENSHOT_DIR, file),
-    type: 'jpeg',
-    quality: 85,
-    animations: 'disabled',
   });
 }
 

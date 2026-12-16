@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
 
 import styles from './Button.module.css';
 import { cx } from './cx.js';
+import { Spinner } from './Spinner.js';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
@@ -42,7 +43,7 @@ export function Button({
       {...(!loading && onClick ? { onClick } : {})}
       {...rest}
     >
-      {loading ? <span className={styles['spinner']} aria-hidden="true" /> : icon}
+      {loading ? <Spinner /> : icon}
       {children}
     </button>
   );

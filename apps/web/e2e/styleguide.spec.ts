@@ -1,12 +1,8 @@
-import { join } from 'node:path';
-
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const THEMES = ['light', 'dark'] as const;
 const LOCALES = ['de', 'en'] as const;
-const SCREENSHOT_DIR = join(import.meta.dirname, '..', '..', '..', 'docs', 'screenshots');
-
 async function open(page: Page, theme: string, locale: string): Promise<void> {
   await page.context().addCookies([
     { name: 'theme', value: theme, domain: '127.0.0.1', path: '/' },
@@ -251,26 +247,4 @@ test.describe('keyboard', () => {
     await page.keyboard.press('F8');
     await expect.poll(() => region.evaluate((r) => r.contains(document.activeElement))).toBe(true);
   });
-});
-
-test.describe('screenshots', () => {
-  test.skip(
-    !process.env['UPDATE_SCREENSHOTS'],
-    'set UPDATE_SCREENSHOTS=1 to refresh docs/screenshots',
-  );
-
-  for (const theme of THEMES) {
-    test(`styleguide ${theme}`, async ({ page }, info) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await open(page, theme, 'de');
-      await page.screenshot({
-        path: join(SCREENSHOT_DIR, `styleguide-${theme}-${info.project.name}.jpg`),
-        // JPEG: the paper grain makes full-page PNGs 2-4 MB each.
-        type: 'jpeg',
-        quality: 85,
-        fullPage: true,
-        animations: 'disabled',
-      });
-    });
-  }
 });

@@ -130,8 +130,10 @@
   font-size: var(--text-sm);
 }
 
+/* The original is printed paper: light in both themes, like its tokens (data-surface="sheet"). */
 .pdfHost {
   display: grid;
+  background-color: var(--surface-sheet);
   gap: var(--space-4);
   min-height: 20rem;
   overflow: hidden;
@@ -605,7 +607,9 @@
   tab-size: 2;
 }
 
+/* One block per XML line, indented by its depth (inline padding set in xray.tsx). */
 .xrayLine {
+  display: block;
   color: var(--xml-punct);
 }
 

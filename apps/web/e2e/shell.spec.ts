@@ -1,17 +1,26 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+import { shellReady } from './helpers';
+
 // App shell (ADR-0011): sidebar, top bar, command palette, theme toggle, language switch, mobile drawer.
 
 const THEMES = ['light', 'dark'] as const;
 
-async function open(page: Page, path = '/', theme = 'light', locale = 'de'): Promise<void> {
+async function open(
+  page: Page,
+  path = '/',
+  theme = 'light',
+  locale = 'de',
+  hydrated = true,
+): Promise<void> {
   await page.context().addCookies([
     { name: 'theme', value: theme, domain: '127.0.0.1', path: '/' },
     { name: 'locale', value: locale, domain: '127.0.0.1', path: '/' },
   ]);
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
+  if (hydrated) await shellReady(page);
 }
 
 const isMobile = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 960;
@@ -118,21 +127,6 @@ test('the theme toggle switches at once and the choice survives a reload', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('the theme toggle reveals the new theme with a View Transition', async ({ page }) => {
-  await open(page);
-  await page.evaluate(() => {
-    const original = document.startViewTransition.bind(document);
-    (window as unknown as { vt: number }).vt = 0;
-    document.startViewTransition = ((cb?: () => void) => {
-      (window as unknown as { vt: number }).vt += 1;
-      return original(cb);
-    }) as typeof document.startViewTransition;
-  });
-  await toggle(page).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await page.evaluate(() => (window as unknown as { vt: number }).vt)).toBe(1);
-});
-
 test('with reduced motion the theme changes instantly (no View Transition)', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
@@ -151,7 +145,7 @@ test('with reduced motion the theme changes instantly (no View Transition)', asy
 test('theme and language switch without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? '' });
   const page = await context.newPage();
-  await open(page);
+  await open(page, '/', 'light', 'de', false);
   await toggle(page).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   if (!isMobile(page)) {

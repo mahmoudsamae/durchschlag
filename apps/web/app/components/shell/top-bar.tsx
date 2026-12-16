@@ -52,6 +52,8 @@ export function TopBar({ groups, home, theme, locale }: TopBarProps) {
       }
     };
     window.addEventListener('keydown', onKeyDown);
+    // From here on Ctrl/Cmd+K works. Browser tests wait for this before using the shortcut.
+    document.documentElement.dataset['shellReady'] = '';
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };

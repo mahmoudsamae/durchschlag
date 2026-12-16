@@ -35,20 +35,53 @@
 }
 
 /*
- * A value the AI was unsure about: an accent border that sweeps twice when the field appears (gradient on
- * the border box, the field colour on the padding box) and a short note. Reduced motion: no sweep.
+ * A value the AI was unsure about: an accent border that sweeps twice when the field comes into view, and a
+ * short note. The gradient is a wide pseudo-element behind the control that slides sideways (transform
+ * only, so the compositor runs it); the control keeps its fill inside its border (background-clip), so the
+ * gradient shows only through its transparent 1 px border. Off screen it waits; reduced motion: no sweep.
  */
-.field[data-flagged] :is(input, select):not([aria-invalid='true']) {
+.aiFrame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.aiFrame::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  inline-size: 300%;
+  background: var(--gradient-ai);
+  /* Two sweeps (4.8 s), then still: under 5 s (WCAG 2.2.2). */
+  animation: ai-sweep 2.4s linear 2;
+}
+
+.aiFrame:not([data-inview])::before {
+  animation-play-state: paused;
+}
+
+/* While the reviewer is in the field, it shows the normal focus ring and glow instead of the sweep. */
+.aiFrame:focus-within {
+  overflow: visible;
+}
+
+.aiFrame:focus-within::before {
+  display: none;
+}
+
+/* An error wins: the danger border shows, the sweep stops. */
+.aiFrame:has([aria-invalid='true'])::before {
+  display: none;
+}
+
+.aiFrame :is(input, select):not([aria-invalid='true']) {
   border-color: transparent;
-  background:
-    linear-gradient(var(--accent-soft-bg), var(--accent-soft-bg)) padding-box,
-    var(--gradient-ai) border-box;
-  background-size:
-    100% 100%,
-    300% 100%;
+  background-clip: padding-box;
+  background-color: var(--accent-soft-bg);
   color: var(--text);
-  /* Two sweeps (4.8 s), then still: under 5 s (WCAG 2.2.2) and no endless repaint. */
-  animation: ai-border 2.4s linear 2;
 }
 
 .flag {
@@ -64,16 +97,14 @@
   font-weight: var(--weight-medium);
 }
 
-@keyframes ai-border {
+@keyframes ai-sweep {
   to {
-    background-position:
-      0 0,
-      -300% 0;
+    transform: translateX(-66.667%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field[data-flagged] :is(input, select) {
+  .aiFrame::before {
     animation: none;
   }
 }

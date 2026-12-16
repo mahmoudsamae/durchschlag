@@ -103,4 +103,6 @@ export const DECORATIVE_BACKGROUNDS: ReadonlySet<string> = new Set([
   '--border-hairline',
   '--overlay',
   '--pattern-dot',
+  '--pulse-ring',
+  '--gradient-ai',
 ]);
