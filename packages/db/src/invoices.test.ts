@@ -40,8 +40,8 @@ describe('insertInvoice', () => {
     expect(record?.status).toBe('uploaded');
     expect(record?.failedOrigin).toBeNull();
     expect(record?.documentType).toBe('380');
-    expect(record?.draft.buyer.name).toBe('Café Beispiel GmbH');
-    expect(record?.draft.lines[0]?.unitPrice).toBe('4.50');
+    expect(record?.draft?.buyer.name).toBe('Café Beispiel GmbH');
+    expect(record?.draft?.lines[0]?.unitPrice).toBe('4.50');
     expect(record?.totals).toBeNull();
     expect(record?.invoiceNumber).toBeNull();
   });

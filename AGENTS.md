@@ -49,12 +49,13 @@ UPDATE_SCREENSHOTS=1 pnpm --filter @durchschlag/web test:e2e  # also refreshes d
 Docker Engine runs inside WSL2, not Docker Desktop: always `wsl docker ...` and `wsl docker compose ...`. From Git Bash set `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
 ```sh
-wsl docker compose up -d --build --wait          # whole local stack from the repo root (needs the root .env)
+wsl docker compose --profile dev up -d --build --wait   # whole local stack from the repo root (needs the root .env)
 wsl docker compose up -d --build --wait kosit mustang   # validation services only
+pnpm --filter @durchschlag/db db:seed:demo               # demo tenant for uploads (idempotent; never automatic in production)
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
 ```
 
-KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`.
+KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`. Gotenberg sits on the internal network only (no egress, ADR-0013); the `dev` profile adds `gotenberg-port`, the relay that publishes it on `127.0.0.1:3000` for the host-side web app, worker and services tests. Without `--profile dev` nothing on the host reaches Gotenberg.
 
 All five commands must pass before a pull request is opened. CI runs the same ones.
 

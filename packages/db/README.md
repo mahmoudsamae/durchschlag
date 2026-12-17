@@ -24,7 +24,9 @@ const id = await withTenant({ tenantId, userId }, (tx) => insertInvoice(tx, draf
    DB_NAME=durchschlag
    DB_MIGRATOR_PASSWORD=
    DB_APP_PASSWORD=
+   DB_WORKER_PASSWORD=           # role of the job worker (ADR-0012)
    DATABASE_URL=postgresql://durchschlag_app:<DB_APP_PASSWORD>@127.0.0.1:54329/durchschlag
+   WORKER_DATABASE_URL=postgresql://durchschlag_worker:<DB_WORKER_PASSWORD>@127.0.0.1:54329/durchschlag
    ```
 
 2. From the repository root:
@@ -44,4 +46,4 @@ Plain SQL in `migrations/NNNN_name.sql`, applied in order, one transaction per f
 
 ## Tests
 
-`pnpm test` runs against a real PostgreSQL: a throwaway database per run, created, migrated with the real migrations and dropped. It needs `DB_ADMIN_URL`, `DB_MIGRATOR_PASSWORD` and `DB_APP_PASSWORD` (root `.env` locally, generated in CI). Without them the tests fail with a message; they do not skip. Turborepo passes these three variables through (`turbo.json` in this package, `passThroughEnv`), because its strict environment mode would otherwise hide them.
+`pnpm test` runs against a real PostgreSQL: a throwaway database per run, created, migrated with the real migrations and dropped. It needs `DB_ADMIN_URL`, `DB_MIGRATOR_PASSWORD`, `DB_APP_PASSWORD` and `DB_WORKER_PASSWORD` (root `.env` locally, generated in CI). Without them the tests fail with a message; they do not skip. Turborepo passes these four variables through (`turbo.json` in this package, `passThroughEnv`), because its strict environment mode would otherwise hide them.

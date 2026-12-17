@@ -186,8 +186,10 @@
   "review": {
     "metaTitle": "Review invoice (demo)",
     "kicker": "Demo · fictitious sample data",
+    "uploadKicker": "Uploaded · {name}",
     "title": "Review invoice",
     "intro": "The original on the left, the extracted fields on the right. Every change is checked right away.",
+    "uploadIntro": "Your original on the left, the fields on the right. No AI reads along yet: please enter the values by hand; every change is checked at once.",
     "keyboardHint": "Enter moves to the next field, Ctrl + Enter checks.",
     "viewLabel": "View",
     "tabOriginal": "Original",
@@ -374,7 +376,8 @@
     "commandThemeDark": "Appearance: night shift",
     "commandThemeSystem": "Appearance: like the system",
     "commandLocaleDe": "Language: German",
-    "commandLocaleEn": "Language: English"
+    "commandLocaleEn": "Language: English",
+    "upload": "Upload an invoice"
   },
   "home": {
     "metaTitle": "Home",
@@ -382,5 +385,57 @@
     "title": "Word and Excel invoices become e-invoices.",
     "intro": "Three fictitious invoices to try. Open one, check the recognised fields and have the result checked against EN 16931.",
     "open": "Check invoice"
+  },
+  "upload": {
+    "metaTitle": "Upload an invoice (demo)",
+    "kicker": "Demo · fictitious data only",
+    "title": "Upload an invoice",
+    "intro": "Upload an invoice as a PDF, Word or Excel file. We check the file, convert it to PDF and put it in front of you for review.",
+    "dropzone": "Drop a file here",
+    "allowed": "PDF, Word (DOCX) or Excel (XLSX), at most 10 MB",
+    "choose": "Choose a file",
+    "fictitious": "Please upload fictitious sample data only, no real invoices.",
+    "stepsLabel": "Progress",
+    "stepsFor": "Progress for “{name}”",
+    "steps": {
+      "uploaded": "Uploaded",
+      "checked": "Checked",
+      "converted": "Converted",
+      "ready": "Ready for review"
+    },
+    "stepState": {
+      "done": "done",
+      "active": "in progress",
+      "pending": "pending",
+      "failed": "failed"
+    },
+    "percent": "{percent} % uploaded",
+    "working": "The file is being converted …",
+    "duplicate": "This file was uploaded before. It is the same invoice; you continue working on it.",
+    "openReview": "Review the invoice",
+    "failure": {
+      "network": "The connection was interrupted. Please try again.",
+      "internal": "Something went wrong. Please try again later.",
+      "timeout": "The conversion takes longer than expected. Please reload the page later."
+    },
+    "errors": {
+      "file_empty": "The file is empty.",
+      "file_too_large": "The file is larger than 10 MB.",
+      "type_not_allowed": "This file type is not accepted. Allowed are PDF, Word (DOCX) and Excel (XLSX).",
+      "zip_malformed": "The file is damaged and cannot be read.",
+      "zip_too_many_entries": "The file contains an unusual number of parts and is rejected for security reasons.",
+      "zip_bomb": "The file would become far too large when unpacked and is rejected for security reasons.",
+      "zip_path_traversal": "The file contains invalid paths and is rejected for security reasons.",
+      "ooxml_encrypted": "The file is password protected. Please save it without a password and upload it again.",
+      "ooxml_macro": "The file contains macros. Please save it as a normal document (DOCX or XLSX) without macros.",
+      "ooxml_missing_part": "The file is not a complete Word or Excel document.",
+      "ooxml_doctype": "The file contains forbidden XML declarations and is rejected for security reasons.",
+      "ooxml_external_relationship": "The file loads content from the internet (for example a template) and is rejected for security reasons.",
+      "ooxml_unsafe_hyperlink": "The file contains a link to a network share or a local drive. Only web and email links are allowed.",
+      "pdf_malformed": "The PDF file is damaged and cannot be read.",
+      "pdf_encrypted": "The PDF file is encrypted or password protected. Please upload an unprotected version.",
+      "pdf_too_many_pages": "The document has more than 50 pages. Please upload the invoice only.",
+      "convert_failed": "The file could not be converted to PDF. Please try a PDF instead."
+    }
   }
 }

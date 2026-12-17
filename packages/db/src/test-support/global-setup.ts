@@ -6,7 +6,7 @@ import type { TestProject } from 'vitest/node';
 import { bootstrap, dropDatabase } from '../bootstrap.js';
 import { readAdminConfig, roleUrl } from '../config.js';
 import { migrate } from '../migrate.js';
-import { APP_ROLE, MIGRATOR_ROLE } from '../roles.js';
+import { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from '../roles.js';
 import { loadRootEnv } from './env.js';
 
 export const MIGRATIONS_DIR = fileURLToPath(new URL('../../migrations', import.meta.url));
@@ -16,8 +16,10 @@ export interface TestDatabase {
   adminUrl: string;
   migratorUrl: string;
   appUrl: string;
+  workerUrl: string;
   migratorPassword: string;
   appPassword: string;
+  workerPassword: string;
 }
 
 /**
@@ -36,8 +38,10 @@ export default async function setup(project: TestProject): Promise<() => Promise
     adminUrl: config.adminUrl,
     migratorUrl,
     appUrl: roleUrl(config.adminUrl, APP_ROLE, config.appPassword, database),
+    workerUrl: roleUrl(config.adminUrl, WORKER_ROLE, config.workerPassword, database),
     migratorPassword: config.migratorPassword,
     appPassword: config.appPassword,
+    workerPassword: config.workerPassword,
   });
   return async () => {
     await dropDatabase(config.adminUrl, database);

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 
 import { parseLocale, parseTheme, THEME_COOKIE } from '../../../i18n/preferences';
+import { uploadsEnabled } from '../../../lib/intake/config';
 import { DEMO_CASES } from '../../../lib/review/demo';
 import { SITE_NAME } from '../../site';
 import { LogoMark } from './logo-mark';
@@ -27,6 +28,10 @@ export async function AppShell({ children }: { children: ReactNode }) {
       label: t('demos'),
       items: [
         home,
+        // Only while uploads are switched on (ADR-0013): no link to a route that answers 404.
+        ...(uploadsEnabled(process.env)
+          ? [{ href: '/demo/upload', label: t('upload'), icon: 'document' as const }]
+          : []),
         ...DEMO_CASES.map((demo) => ({
           href: `/demo/review/${demo.id}`,
           label: demo.master.seller.name,

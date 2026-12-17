@@ -98,6 +98,16 @@ const FROZEN_VALUE_EXPORTS = [
   'ExtractedLineSchema',
   'ExtractedAdjustmentSchema',
   'ExtractionResultSchema',
+  // job queue (session 5)
+  'JOB_TYPES',
+  'JOB_STATUSES',
+  'JOB_PAYLOAD_MAX_BYTES',
+  'JobPayloadSchema',
+  // safe intake (session 5, part 2)
+  'INTAKE_ERROR_CODES',
+  'INTAKE_LIMITS',
+  'INTAKE_MIME',
+  'isIntakeErrorCode',
   // package
   'PACKAGE_NAME',
 ] as const;

@@ -1,17 +1,29 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
+import { assertUploadConfig } from './lib/intake/config';
 import { assertPipelineConfig } from './lib/pipeline/mode';
 
-// Refuses `next build` and `next start` when the browser-test pipeline seam is switched on in production.
+// Local runs read the root .env (DATABASE_URL, FILE_URL_SECRET, DURCHSCHLAG_UPLOADS), like packages/db does.
+// Variables already set in the environment win; a deployment sets them there and has no such file.
+const ROOT_ENV = fileURLToPath(new URL('../../.env', import.meta.url));
+if (existsSync(ROOT_ENV)) process.loadEnvFile(ROOT_ENV);
+
+// Refuses `next build` and `next start` when the browser-test pipeline seam is switched on in production, and when
+// uploads are switched on in production (session 8 adds the abuse limits) or without FILE_URL_SECRET.
 assertPipelineConfig(process.env);
+assertUploadConfig(process.env);
 
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@durchschlag/ui'],
   // The e-invoice library reads files and spawns processes in some code paths: Node's require, not the bundler.
-  serverExternalPackages: ['@e-invoice-eu/core'],
+  // pg loads optional native bindings at runtime; it stays a plain Node require as well.
+  serverExternalPackages: ['@e-invoice-eu/core', 'pg'],
 };
 
 // Links i18n/request.ts (locale from a cookie, ADR-0010).

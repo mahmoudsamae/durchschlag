@@ -119,8 +119,10 @@ describe('every table is protected', () => {
     );
     expect(r.rows).toEqual([
       { table_name: 'customers', is_nullable: 'NO' },
+      { table_name: 'documents', is_nullable: 'NO' },
       { table_name: 'invoice_counters', is_nullable: 'NO' },
       { table_name: 'invoices', is_nullable: 'NO' },
+      { table_name: 'jobs', is_nullable: 'NO' },
       { table_name: 'memberships', is_nullable: 'NO' },
     ]);
   });

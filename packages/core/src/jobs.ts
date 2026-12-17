@@ -1,0 +1,32 @@
+import { z } from 'zod';
+
+// Contract of the job queue (ADR-0012). The queue itself lives in PostgreSQL (packages/db); the database CHECK
+// constraints mirror these lists exactly and a test compares both.
+
+/**
+ * Job types. `noop` only exists for tests. `convert` turns an uploaded DOCX/XLSX into a PDF (a PDF passes through),
+ * checks its page count and creates the invoice (ADR-0013). Payload: `{ documentId }`.
+ */
+export const JOB_TYPES = ['noop', 'convert'] as const;
+export type JobType = (typeof JOB_TYPES)[number];
+
+/**
+ * `failed` means: the last attempt failed and a retry is scheduled (`run_after`). `dead` means: no attempts left
+ * (or not retryable) and the job needs a human.
+ */
+export const JOB_STATUSES = ['queued', 'running', 'done', 'failed', 'dead'] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Largest payload the queue accepts, as JSON text (the database enforces the same limit). */
+export const JOB_PAYLOAD_MAX_BYTES = 1024;
+
+/** Payloads carry ids only: a few named UUIDs, never file content, file names or personal data. */
+export const JobPayloadSchema = z
+  .record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,39}$/), z.uuid())
+  .refine((payload) => Object.keys(payload).length <= 10, 'at most 10 ids')
+  // Keys and values are ASCII by the rules above, so characters equal bytes (core has no TextEncoder types).
+  .refine(
+    (payload) => JSON.stringify(payload).length <= JOB_PAYLOAD_MAX_BYTES,
+    'payload too large',
+  );
+export type JobPayload = z.infer<typeof JobPayloadSchema>;

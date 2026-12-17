@@ -15,7 +15,7 @@ import {
   type VatCategoryCode,
 } from '@durchschlag/core';
 
-import type { DemoCase, Regime } from './demo';
+import type { Regime, ReviewSubject } from './demo';
 
 // The review form: what the reviewer edits, as text, plus the pure step from the form to a checked invoice.
 // AI extracts, code decides (ADR-0001): the extraction only fills the form. The VAT category comes from a code rule,
@@ -101,14 +101,14 @@ export function parseGermanDecimal(text: string): string | undefined {
   return t.replaceAll('.', '').replace(',', '.');
 }
 
-const centsOf = (decimal: string | undefined): Cents | null => {
-  if (decimal === undefined) return null;
+const centsOf = (decimal: string | null | undefined): Cents | null => {
+  if (decimal === undefined || decimal === null) return null;
   const r = parseCents(decimal);
   return r.ok ? r.value : null;
 };
 
 /** Fills the form from the extraction. Confidence stays outside the form (see `confidences`). */
-export function formFromDemo(demo: DemoCase): ReviewForm {
+export function formFromDemo(demo: ReviewSubject): ReviewForm {
   const x = demo.extraction;
   const b = x.buyer;
   const adjustment = (a: (typeof x.allowances)[number]): AdjustmentForm => ({
@@ -154,7 +154,7 @@ export function formFromDemo(demo: DemoCase): ReviewForm {
 }
 
 /** Confidence per form path, e.g. { "lines[1].quantity": 0.62 }. Paths match the form's. */
-export function confidences(demo: DemoCase): Record<string, number> {
+export function confidences(demo: ReviewSubject): Record<string, number> {
   const out: Record<string, number> = {};
   const walk = (value: unknown, path: string): void => {
     if (Array.isArray(value)) {
@@ -262,7 +262,7 @@ const PRINTED_ARITHMETIC: ReadonlySet<RuleId> = new Set<RuleId>(['BR-CO-15', 'BR
  *  - findings: the core checks on the invoice with OUR totals, plus BR-CO-15/16 on the PRINTED totals
  *  - mismatches: printed total differs from ours. Shown calmly with both values, never "fixed" by code.
  */
-export function evaluate(form: ReviewForm, demo: DemoCase): Evaluation {
+export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
   const problems: FieldProblem[] = [];
   const need = (path: string, value: string): string | undefined => {
     if (value.trim() === '') problems.push({ path, problem: 'required' });

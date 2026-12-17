@@ -8,6 +8,17 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "start": "node dist/main.js",
+    "test": "tsc -p tsconfig.build.json && vitest run",
+    "test:services": "vitest run --config vitest.services.config.ts"
+  },
+  "dependencies": {
+    "@durchschlag/core": "workspace:*",
+    "@durchschlag/db": "workspace:*",
+    "@durchschlag/einvoice": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
   }
 }

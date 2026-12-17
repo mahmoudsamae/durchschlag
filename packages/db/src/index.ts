@@ -9,4 +9,29 @@ export type { Db, TenantContext, Tx } from './db.js';
 export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
 export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
 
-export { APP_ROLE, MIGRATOR_ROLE } from './roles.js';
+export { createWorkerDb, enqueueJob, readJob, registerDocument } from './queue.js';
+export type {
+  ClaimedJob,
+  DocumentInput,
+  EnqueueInput,
+  EnqueueResult,
+  FailOptions,
+  JobData,
+  JobContext,
+  JobLease,
+  RegisterDocumentResult,
+  WorkerDb,
+} from './queue.js';
+
+export {
+  convertDedupeKey,
+  createIntakeInvoice,
+  getIntakeStatus,
+  readDocument,
+  setInvoiceStatus,
+} from './intake.js';
+export type { DocumentRecord, IntakeInvoice, IntakeStatus } from './intake.js';
+
+export { DEMO_TENANT_ID, DEMO_TENANT_NAME, DEMO_USER_ID } from './seed-demo.js';
+
+export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

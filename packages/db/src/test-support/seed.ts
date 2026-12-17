@@ -134,4 +134,6 @@ export const TABLES = [
   'customers',
   'invoices',
   'invoice_counters',
+  'documents',
+  'jobs',
 ] as const;

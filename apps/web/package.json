@@ -8,14 +8,15 @@
     "dev": "node scripts/copy-pdf-worker.mjs && next dev",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app i18n e2e lib content scripts/demo-generator.ts scripts/demo-generator.test.ts next.config.ts instrumentation.ts playwright.config.ts vitest.config.ts vitest.services.config.ts global.d.ts",
-    "test": "vitest run",
+    "lint": "eslint app i18n e2e lib content scripts/demo-generator.ts scripts/demo-generator.test.ts next.config.ts instrumentation.ts playwright.config.ts vitest.config.ts vitest.services.config.ts vitest.db.config.ts global.d.ts",
+    "test": "vitest run && vitest run --config vitest.db.config.ts",
     "test:e2e": "playwright test",
     "demo:build": "node scripts/build-demo.mts",
     "test:services": "vitest run --config vitest.services.config.ts"
   },
   "dependencies": {
     "@durchschlag/core": "workspace:*",
+    "@durchschlag/db": "workspace:*",
     "@durchschlag/einvoice": "workspace:*",
     "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
@@ -23,12 +24,17 @@
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "saxes": "6.0.0",
+    "yauzl": "3.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "@types/yauzl": "3.4.0",
+    "pg": "8.23.1"
   }
 }

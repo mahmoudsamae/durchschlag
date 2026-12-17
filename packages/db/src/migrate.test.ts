@@ -25,6 +25,7 @@ beforeEach(async () => {
     database,
     migratorPassword: db.migratorPassword,
     appPassword: db.appPassword,
+    workerPassword: db.workerPassword,
   });
   url = roleUrl(db.adminUrl, MIGRATOR_ROLE, db.migratorPassword, database);
   dir = await mkdtemp(join(tmpdir(), 'durchschlag-migrations-'));

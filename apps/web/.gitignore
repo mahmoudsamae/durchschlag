@@ -2,3 +2,5 @@
 /public/pdfjs/
 # Playwright output
 /test-results/
+# Written by `next dev` (Next 16). Tool output, never agent instructions: the root AGENTS.md is the only rules file.
+/AGENTS.md
