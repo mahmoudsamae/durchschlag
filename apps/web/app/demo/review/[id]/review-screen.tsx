@@ -56,6 +56,7 @@ import {
   formFromDemo,
   type LineForm,
   LOW_CONFIDENCE,
+  notOnOriginal,
   type PrintedKey,
   type ReviewForm,
 } from '../../../../lib/review/model';
@@ -1168,6 +1169,13 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
                                       : {})}
                                     {...control(path)}
                                   />
+                                ) : null}
+                                {row.printed &&
+                                form.printed[row.printed] === null &&
+                                notOnOriginal(demo, row.printed) ? (
+                                  <span className={styles['notPrinted']}>
+                                    {t('totals.notPrinted')}
+                                  </span>
                                 ) : null}
                               </td>
                             </tr>,

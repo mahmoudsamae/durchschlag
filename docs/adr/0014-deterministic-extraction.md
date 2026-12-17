@@ -56,7 +56,7 @@ Constraints: the same untrusted files as ADR-0013 (Word, Excel, PDF), parsed by 
 
 - An upload of a known layout opens pre-filled, each field with its source ("Per Regel erkannt", "Aus Vorlage"), low confidence highlighted until a person looks at it. Nothing is accepted automatically.
 - Measured on 12 generated fixtures ([evidence](../evidence.md)): rules alone fill 89.1 % of the expected fields, with 0 wrong values; the template pass fills 91.7 % of an unusual layout the rules cannot read. The fixtures and the rules come from the same author, so these numbers are a regression gate and an upper bound, not accuracy on real invoices.
-- A PDF costs a process start (about 0.55 s per document on the development machine), a DOCX or XLSX a few milliseconds.
+- A PDF costs a process start (about 0.55 s per document on the development machine), a DOCX or XLSX a few milliseconds. Accepted on purpose: isolation first, no process pool (decided 2026-12-17).
 - `ENGINE_VERSION` (`rules-1+fp1`) is recorded with every extraction and template. A fingerprint version change makes old templates unreachable (new hashes), which is safe: they are simply not used.
 - Two jobs per upload instead of one; the upload screen reports the extract job once it exists.
 
@@ -64,5 +64,5 @@ Constraints: the same untrusted files as ADR-0013 (Word, Excel, PDF), parsed by 
 
 - OCR for scans (Tier 4 today): needs its own isolation decision.
 - Headers, footers and text boxes of DOCX are not read yet.
-- Template management (list, delete) in the UI: not built. A template can be replaced by confirming the same layout again.
+- Template management (list, delete): decided for the settings of session 7 ([roadmap](../roadmap.md)). Until then a template can be replaced by confirming the same layout again.
 - Real-world layouts and adversarial fixtures (hidden text, injected instructions) come with Part 2.

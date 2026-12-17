@@ -278,7 +278,8 @@
       "taxTotal": "VAT",
       "taxInclusive": "Total gross",
       "payable": "Amount due",
-      "unavailable": "Cannot be calculated while fields are missing."
+      "unavailable": "Cannot be calculated while fields are missing.",
+      "notPrinted": "Not on the original"
     },
     "mismatch": {
       "title": "Differs from the original",

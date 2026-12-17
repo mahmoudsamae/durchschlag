@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +10,7 @@ import { roleUrl } from './config.js';
 import { migrate, MigrationError } from './migrate.js';
 import { MIGRATOR_ROLE } from './roles.js';
 import { MIGRATIONS_DIR } from './test-support/global-setup.js';
+import { throwawayName } from './test-support/throwaway.js';
 
 // Every test gets its own empty database and its own folder of migration files.
 const db = inject('db');
@@ -19,7 +19,7 @@ let url = '';
 let dir = '';
 
 beforeEach(async () => {
-  database = `durchschlag_mig_${randomBytes(6).toString('hex')}`;
+  database = throwawayName('mig');
   await bootstrap({
     adminUrl: db.adminUrl,
     database,

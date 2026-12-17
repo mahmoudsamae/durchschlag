@@ -278,7 +278,8 @@
       "taxTotal": "Umsatzsteuer",
       "taxInclusive": "Gesamt brutto",
       "payable": "Zahlbetrag",
-      "unavailable": "Nicht berechenbar, solange Felder fehlen."
+      "unavailable": "Nicht berechenbar, solange Felder fehlen.",
+      "notPrinted": "Nicht auf dem Original"
     },
     "mismatch": {
       "title": "Abweichung zum Original",

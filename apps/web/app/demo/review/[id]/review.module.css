@@ -710,3 +710,15 @@
   padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--border);
 }
+
+/* Under an empty "laut Original" field the original does not print: optional, said plainly, never an error. */
+.notPrinted {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
