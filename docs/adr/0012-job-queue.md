@@ -47,13 +47,13 @@ Intake, extraction, conversion and validation take seconds and must not run insi
 
 - A bug in a job handler can read only the documents of the tenant of the job it holds, and only while it holds it. Honest limit: someone who steals the worker credentials can claim every job and then read what those jobs may read. The role bounds bugs, not a compromised worker.
 - Delivery is **at least once**. A crash after a side effect and before `complete_job` runs the job again; every side effect must be idempotent (AGENTS.md rule 9). The lease must be longer than the worst pause of a healthy worker.
-- Recovery after a worker dies takes up to one lease (default 30 s) plus a poll interval.
+- Recovery after a worker dies takes up to one lease (default 30 s, 15 s since ADR-0013) plus a poll interval.
 - Part 2 adds the real handlers, upload and file storage. `JOB_TYPES` grows with them (migration for the CHECK, core constant, and the existing comparison test).
 - `bootstrap` now needs `DB_WORKER_PASSWORD`; the worker needs `WORKER_DATABASE_URL`.
 
 ## Open questions
 
-- Lease and poll defaults (30 s, 1 s) are guesses until a real handler's duration is measured.
-- Local lease expiry uses the wall clock of the worker; a clock jump could abort a handler early. A monotonic clock would fix it; deferred until it matters.
+- ~~Lease and poll defaults (30 s, 1 s) are guesses until a real handler's duration is measured.~~ Resolved in [ADR-0013](0013-safe-intake.md): measured, now 15 s and 500 ms.
+- ~~Local lease expiry uses the wall clock of the worker; a clock jump could abort a handler early.~~ Resolved in [ADR-0013](0013-safe-intake.md): lease timers use `performance.now()`; a test steps the wall clock by one hour during a claim.
 - A released job counts as an attempt. If rolling deploys release long jobs often, `release_job` should return the attempt, which needs a separate fencing counter.
 - Admin view and alert for `dead` jobs: not built.

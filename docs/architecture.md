@@ -30,17 +30,20 @@ finalized ──► (only) cancelled by a Stornorechnung, never edited
 ```
 
 - The database enforces the transitions of the core state machine (`packages/core` `TRANSITIONS`): a trigger on `invoices` rejects every other status change. `failed` records where it failed, and a retry may only return there; `cancelled` requires a reference to a finalized cancellation document (381). Illegal transitions raise an error.
+- An uploaded invoice has no draft until it is reviewed: `draft` may be NULL up to `in_review` (CHECK), and approving without a draft fails.
 - `finalized` is the point of no return. It is reached only through `app.finalize_invoice`, which assigns the invoice number in the same transaction ([ADR-0005](adr/0005-invoice-number-at-finalize.md)); from then on the content is read-only (trigger) and the row cannot be deleted. XML and PDF are generated after the commit (`artifacts_status`), then hashed.
 
 ## Asynchronous pipeline
 
-- Upload returns `202 Accepted` with a `job_id`. The UI shows the status in real time.
+- Upload (`POST /api/uploads`) checks the file by content, stores it write-once under `<tenant>/<sha256>`, registers the document and enqueues job `convert` in one transaction, and returns `202 Accepted` with `documentId` and `jobId`. The upload screen polls `GET /api/uploads/<documentId>` every second for the steps Hochgeladen → Geprüft → Umgewandelt → Bereit zur Prüfung ([ADR-0013](adr/0013-safe-intake.md)).
+- Job `convert`: DOCX/XLSX → PDF in Gotenberg (LibreOffice, no egress), PDF passes through; page count and encryption are read by Gotenberg; then the invoice is created and moved `uploaded → extracting → extracted → in_review` with an empty extraction (manual entry). AI extraction becomes job `extract` (session 6). Files are served only through 5-minute signed URLs bound to tenant and document.
 - Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` inside `app.claim_jobs`. No Redis is needed at this scale. Details and the access model: [ADR-0012](adr/0012-job-queue.md).
 - Each job has a **lease**. The worker renews it while the job runs. If a worker dies, the lease expires and another worker picks the job up; the old holder is fenced out by `(job, worker, attempt)`, so a late result is discarded. A worker that cannot renew stops its own handler.
 - **Idempotency:** `UNIQUE (tenant_id, sha256)` on `documents` makes a duplicate upload the same document; `UNIQUE (tenant_id, type, dedupe_key)` on `jobs` makes enqueueing idempotent. Delivery is at least once, so each side effect (email sent) is recorded once and handlers are idempotent.
 - Retries use exponential backoff with equal jitter (`min(base · 2^(attempt−1), 1 h) · [0.5, 1)`). After `max_attempts` the job is `dead` (dead letter) with a short error code; `failed` only means a retry is scheduled. An admin view is not built yet.
 - The worker reads tenant data only inside `withJob`, and only while it holds the lease of a job of that tenant (RLS asks the database). It has its own role, `durchschlag_worker`, with no privilege to change a table.
 - Concurrency limits: at most 2 conversions at a time on 1 OCPU (`WORKER_CONCURRENCY`, default 2); the UI shows the queue position.
+- Defaults from measured job durations (docs/evidence.md): poll 500 ms, lease 15 s, renewal every 5 s; lease timers use a monotonic clock.
 
 ## Load profile
 

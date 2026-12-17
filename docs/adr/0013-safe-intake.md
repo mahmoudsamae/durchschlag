@@ -1,0 +1,50 @@
+# ADR-0013: Safe intake
+
+- Status: accepted (session 5, part 2)
+- Date: 2026-12-17
+- Builds on [ADR-0012](0012-job-queue.md) (queue, worker role, leases), [ADR-0009](0009-hybrid-pdf-generation.md) (Gotenberg) and security threats T1, T2, T7 and T12 ([security.md](../security.md)).
+
+## Context
+
+People upload the Word, Excel and PDF invoices they already have. An upload is untrusted input that ends up in a converter (LibreOffice) and in a reviewer's browser. The known attacks: files whose name lies about their type, zip bombs (by ratio, by count, by lying size headers), `../` names, macros, password-protected files that hide content from checks, **external relationships** (a DOCX that loads a remote template when opened, or a link to `\\host\share` that makes Windows send NTLM credentials), XML entities (XXE, billion laughs), encrypted or scripted PDFs, and plain size. After the upload, the file must be served back to the reviewer without becoming a stored XSS or an IDOR, and the queue must not create work twice for a double click.
+
+## Options
+
+1. **Trust extension and Content-Type, convert everything.** Cheapest; every attack above reaches LibreOffice or the browser.
+2. **Extract the ZIP to disk and inspect the files.** Easy to write; the extraction itself is the zip bomb and the path traversal.
+3. **Content checks without extraction (chosen), then conversion in an isolated converter.** The web app reads the ZIP central directory and inflates every entry into a byte counter; only the small XML parts that declare content types and relationships are kept and parsed. Anything that needs a real PDF parser (page count, encryption flags in the object graph) runs inside Gotenberg, which has no internet access.
+4. **A commercial file scanner (ClamAV, a CDR service).** Adds a service and a dependency for checks that are cheap to write and to test here; a scanner can come in front later without changing this design.
+
+## Decision
+
+Uploads are checked by content in the request, converted and page-checked in the isolated converter, stored content-addressed and write-once, and served only through short-lived signed URLs bound to tenant and document.
+
+1. **Upload** (`POST /api/uploads`, `apps/web`): the raw body streams into a temporary file with a hard cap of 10 MB (one byte more stops reading and deletes the file; a declared `Content-Length` above it is refused before reading). The sha256 is computed while streaming; the file is never held in memory. Answer `202 { documentId, jobId, duplicate }`, or `413/422 { error: <code> }`. Cross-site requests (`Sec-Fetch-Site`) are refused. The display name comes from `X-File-Name`, cut to its last segment, without control characters, and is used for display only.
+2. **Type by content** (`apps/web/lib/intake`): the first bytes decide (`%PDF-`, `PK\3\4`, OLE `D0CF11E0`); extension and Content-Type are never read. Allowed: PDF, DOCX, XLSX.
+3. **OOXML** with [yauzl](https://github.com/thejoshwolfe/yauzl) 3.4.0 (central directory reader, maintained, released 2026-06-07): entry count (≤ 1000, checked again while reading because the end record can lie), declared total (≤ 50 MiB), per-entry ratio (≤ 100 for entries over 1 MiB), names (absolute, drive letter, backslash, control characters or a `..` segment, checked in UTF-8, Latin-1 and the Unicode path extra field), duplicate names, the encryption flag, compression method, macro parts (`vbaProject.bin`, `vbaData.xml`), and the required parts (`[Content_Types].xml` plus `word/document.xml` or `xl/workbook.xml`). Then every entry is inflated into a counter: yauzl's size validation turns a lying size header into an error (`zip_bomb`). `[Content_Types].xml` and every `*.rels` part (each ≤ 1 MiB) are parsed with saxes, refusing any DOCTYPE: macro content types are rejected, and **external relationships are rejected except hyperlinks, and hyperlinks only to `http:`, `https:` or `mailto:`** (`file:`, UNC paths and every other scheme are refused: NTLM credential leak). Encrypted OOXML is an OLE container with an `EncryptedPackage` stream; legacy `.doc`/`.xls` (OLE without it) are not accepted.
+4. **PDF**: header (`%PDF-1.0` to `2.0`) and `%%EOF` near the end; a streaming name scanner decodes `#xx` escapes, so `/Encr#79pt` is `/Encrypt`. `/Encrypt` is rejected. `/JavaScript`, `/JS`, `/OpenAction`, `/AA`, `/Launch` are **flagged** (`documents.active_content`), not rejected: the review viewer (pdf.js) never runs scripts. Honest limit: names inside compressed object streams are not seen; that only affects the flag.
+5. **Stable codes** (`INTAKE_ERROR_CODES` in `packages/core`, add, never rename) with a plain German and English message each (a test keeps the message files and the codes equal).
+6. **Storage** (`StorageAdapter`: `put`, `getStream`, `signedUrl`): local disk outside the web root (`DURCHSCHLAG_STORAGE_DIR`, default `~/.durchschlag/storage`). Keys are exactly `<tenant id>/<sha256>` and `<tenant id>/<sha256>.pdf` (the rendition); anything else, or a path that would leave the root, is refused. **Write-once**: the file is copied next to the target and hard-linked; `link` fails when the key exists, so a finished file is never replaced and never seen half-written. The same bytes twice are the same file, the same document (`UNIQUE (tenant_id, sha256)`) and the same job (`UNIQUE (tenant_id, type, dedupe_key)` with `convert:<documentId>`). Document and job are written in one transaction.
+7. **Signed file URLs** (`GET /api/files/<documentId>?e=&s=`): HMAC-SHA256 under `FILE_URL_SECRET` (at least 32 characters) over `tenant, document, expiry`, valid 5 minutes, compared in constant time. The tenant is not in the URL: the route verifies against the tenant of the request, so a URL made for another tenant fails like a tampered or expired one (one answer, `403`). Responses: always `application/pdf`, `X-Content-Type-Options: nosniff`, `Content-Disposition: inline; filename="dokument.pdf"`, `Cache-Control: private, no-store`, `Content-Security-Policy: sandbox`, `Cross-Origin-Resource-Policy: same-origin`.
+8. **Job `convert`** (`apps/worker`): DOCX/XLSX through Gotenberg's LibreOffice route under a fixed file name (60 s timeout, 40 MiB response cap); a PDF passes through. Gotenberg's `/forms/pdf/info` then reads page count and encryption **inside the container**, so no untrusted PDF object graph is parsed by our processes: more than 50 pages is `pdf_too_many_pages`, encrypted is `pdf_encrypted`. A 4xx from the converter is permanent (`convert_failed`, straight to `dead`); 5xx and timeouts are retried (`converter_unavailable`). The rendition is stored write-once and reused by a rerun. Then the invoice is created (one per document, `UNIQUE (tenant_id, source_document_id)`) with an **empty** `ExtractionResult` and moved `uploaded → extracting → extracted → in_review` by core `transition()`, each step a compare-and-set, all in one transaction; the database guard enforces the same transitions. AI extraction becomes job `extract` (session 6).
+9. **Worker access** (migration 0005): the worker may insert and update (status and extraction only) exactly the invoice whose `source_document_id` is the `documentId` of the job it holds, and only while it holds the lease. Never the draft, the totals or the number.
+10. **Draft NULL until review**: an uploaded invoice has no valid draft. `invoices.draft` may be NULL in `uploaded`, `extracting`, `extracted`, `in_review` and `failed` from extraction (CHECK); approving without a draft fails. `InvoiceRecord.draft` is `InvoiceDraft | null`.
+11. **Gotenberg has no internet access**: attached to the `internal` network only. The host-side web app and worker reach it through `gotenberg-port`, a socat relay in the compose profile `dev`, which is not part of the default or the production stack. Checked in CI (`curl` out of the container fails, by name and by IP).
+12. **Feature flag**: all intake routes and the upload page answer 404 unless `DURCHSCHLAG_UPLOADS=1`, and that flag together with `DEPLOY_ENV=production` refuses to start (`next.config.ts`) until the abuse limits of session 8 (T7) exist. Until accounts exist (session 7) every upload goes to the demo tenant, created by `db:seed:demo` (seed data, not a migration; never run automatically in production).
+13. **Lease and poll from measurements** (docs/evidence.md): a convert job takes about 0.1 s warm and 1.3 s with a cold converter; defaults are now **poll 500 ms** (what a person waits on the upload screen) and **lease 15 s** (what a crash costs; renewal every 5 s). The lease timer uses a monotonic clock (`performance.now()`), closing the open question of ADR-0012.
+
+## Consequences
+
+- Every attack file in the list above has a generated test (no binaries in the repository) that asserts its exact code; the happy paths run through the real Gotenberg in the services workflow.
+- The web process parses no PDF object graph and extracts no ZIP; the converter that does parse them has no network.
+- A stored file whose transaction failed stays on disk unreferenced; the next upload of the same bytes reuses it. A cleanup job is not built.
+- The 5-minute signed URL can expire while a review screen stays open; reopening the screen makes a new one.
+- Next 16's `next dev` writes `apps/web/AGENTS.md` (its own agent notes) on every start. It is git-ignored: the root `AGENTS.md` is the only rules file, and **files written by tools never become agent instructions**.
+- Storage key rules exist twice (`apps/web/lib/intake/storage.ts`, `apps/worker/src/storage.ts`), tested against the same cases. A shared `packages/storage` would remove the copy.
+
+## Open questions
+
+- Turnstile, per-IP and per-tenant rate limits and daily caps (T7) before the flag may be on in production: session 8.
+- Object storage instead of the local disk at the ~1,000 tenant stage (architecture.md); the adapter interface is the seam.
+- A shared storage package for web and worker.
+- Cleanup of unreferenced files and of renditions of rejected conversions.
