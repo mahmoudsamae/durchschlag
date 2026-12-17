@@ -1,0 +1,92 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Café Beispiel GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Beispielweg 2",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93049",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-09",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-08",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-07",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "K-3001",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Sauerteigbrot 750 g",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "30",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.80",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Croissant",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "80",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "1.20",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

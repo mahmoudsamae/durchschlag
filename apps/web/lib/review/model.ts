@@ -253,6 +253,19 @@ export function targetOfFinding(path: string): string | undefined {
   return undefined;
 }
 
+/**
+ * A printed total the original does not print: the extraction read the document (ADR-0014) and found no such value.
+ * Then the field is optional and shows "Nicht auf dem Original". It is never filled from our own totals: that
+ * column compares the original with our calculation, and filling it from ourselves would make the check pass
+ * against itself. Demos print every total; a document nothing could be read from (tier `manual`) stays required,
+ * because there we cannot know what is printed.
+ */
+export function notOnOriginal(demo: ReviewSubject, key: PrintedKey): boolean {
+  return (
+    demo.provenance !== undefined && demo.provenance.tier !== 'manual' && demo.printed[key] === null
+  );
+}
+
 /** BR-CO rules that check the printed totals against each other (not against our calculation). */
 const PRINTED_ARITHMETIC: ReadonlySet<RuleId> = new Set<RuleId>(['BR-CO-15', 'BR-CO-16']);
 
@@ -388,7 +401,9 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
     );
   }
   for (const key of PRINTED_KEYS) {
-    if (p[key] === null) problems.push({ path: `printed.${key}`, problem: 'amount' });
+    if (p[key] === null && !notOnOriginal(demo, key)) {
+      problems.push({ path: `printed.${key}`, problem: 'amount' });
+    }
   }
 
   const mismatches = PRINTED_KEYS.flatMap((key): Mismatch[] => {

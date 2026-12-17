@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 
 import { INTAKE_LIMITS, INTAKE_MIME, type IntakeErrorCode } from '@durchschlag/core';
+import { safeHyperlink, unsafeEntryName } from '@durchschlag/ooxml';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { PdfNameScanner } from './pdf';
-import { safeHyperlink, unsafeEntryName } from './ooxml';
 import {
   buildZip,
   docxEntries,

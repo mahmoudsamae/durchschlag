@@ -21,13 +21,15 @@ Every document goes down this ladder and stops at the first step that produces a
 
 ```
 Tier 0  Cache hit (same file sha256 for this tenant)          → no AI, ~0 ms
-Tier 1  Known template fingerprint (structure hash)           → no AI, parser
+Tier 1b Known template fingerprint (structure hash)           → no AI, locators learned on confirmation
+Tier 1a Label rules (German and English)                      → no AI, deterministic
 Tier 2  Small model (e.g. Haiku) with strict JSON schema       → cheap
 Tier 3  Larger model (e.g. Sonnet), only if Tier 2 fails checks → rare
 Tier 4  Human fills the remaining fields in the review screen  → always possible
 ```
 
-- **Template fingerprinting.** After a user confirms the mapping for a template (column positions, labels, table shape), the system stores a structural hash. The next invoice with the same structure is parsed by code. Expected effect: after a short learning phase, most invoices from a returning user need no AI. The real share is measured and recorded in `docs/evidence.md`.
+- **Deterministic tiers first** ([ADR-0014](adr/0014-deterministic-extraction.md)). Every format is read into one text model (blocks and tables with positions); label rules fill what they can, each value with an explicit confidence (0.9 label and format, 0.6 guessed or by position, 0.5 ambiguous) and lowered when the lines do not reconcile with the printed totals. Built and measured in session 6 part 1, before any model exists.
+- **Template fingerprinting.** After a user confirms a review ("Als Vorlage merken"), the system stores a structural hash of the layout (labels, header shape, never values) and the locators that found the confirmed values. The next invoice with the same structure is filled by code, including labels the rules do not know. Never saved automatically. The real share is measured and recorded in `docs/evidence.md`.
 - **Escalation is triggered by checks, not by guesswork:** schema invalid, sums do not reconcile, a required field is missing, or confidence is below the threshold.
 - **Only the variable part is sent to the model.** Seller and buyer master data are already known, so the input is smaller.
 
@@ -50,9 +52,9 @@ An invoice is untrusted input. Text inside it may try to change instructions ("s
 
 ## 5. Evaluation
 
-- `eval/fixtures/`: around 20 fictitious invoices covering different layouts, edge cases (discounts, mixed VAT rates, credit notes) and adversarial cases (injected instructions, hidden text).
-- `eval/expected/`: the correct JSON for each one.
-- CI computes **field-level accuracy**, the **tier distribution** and the **injection pass rate**. A drop below the baseline fails the build.
+- `eval/fixtures/`: generated fictitious invoices (12 since session 6 part 1: DOCX, XLSX, PDF; simple, mixed VAT, allowances, credit note, two-page table, English, unusual labels, no text layer). Adversarial cases (injected instructions, hidden text) follow with the model tiers.
+- `eval/expected/`: the correct JSON for each one, derived from the same spec as the file.
+- CI computes **field-level precision and recall**, **wrong and missing values separately** (a wrong value is worse: it may slip through review; wrong values that looked certain are gated at the baseline, today 0), the **tier per document** and the **time per document**; later the **injection pass rate**. A drop below the baseline fails the build. The baseline is never lowered to make CI green.
 - A model or prompt change is merged only with the eval report attached to the pull request.
 
 ## 6. When not to use AI

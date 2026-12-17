@@ -1,0 +1,88 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Gärtnerei Beispiel KG",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Blumenweg 5",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93051",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-10",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2026-12-24",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-08",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Topfpflanzen Mischung",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "10",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.50",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Pflanzerde 40 l",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.90",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

@@ -11,3 +11,5 @@ export { stdoutLogger } from './log.js';
 export type { LogFields, Logger, LogLevel } from './log.js';
 export { createRunner } from './runner.js';
 export type { Runner, RunnerOptions } from './runner.js';
+export { readTextModel } from './extract/text-model.js';
+export type { ReadResult } from './extract/text-model.js';

@@ -1,0 +1,114 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Malerbetrieb Beispiel",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Farbgasse 12",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93053",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-13",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-12",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-13",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "K-2079",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Wandfarbe weiß 10 l",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "6",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "42.90",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Abdeckfolie",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "10",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.20",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Arbeitszeit Geselle",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "7",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "HUR",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "52.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

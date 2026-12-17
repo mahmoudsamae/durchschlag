@@ -48,6 +48,11 @@ export interface FieldProps {
    * extraction. Shown with a moving accent border and a ✦ note, and announced with the control.
    */
   readonly flag?: ReactNode;
+  /**
+   * Where a pre-filled value came from, e.g. "Per Regel erkannt". A quiet tag below the control; when the field is
+   * also flagged, the flag says it instead.
+   */
+  readonly source?: ReactNode;
   /** Small control beside the label, e.g. a "Warum?" link. Rendered outside the `<label>`. */
   readonly action?: ReactNode;
   readonly children: ReactNode;
@@ -61,6 +66,7 @@ export function Field({
   requiredLabel,
   id,
   flag,
+  source,
   action,
   children,
 }: FieldProps) {
@@ -69,7 +75,8 @@ export function Field({
   const helpId = help ? `${controlId}-help` : undefined;
   const errorId = error ? `${controlId}-error` : undefined;
   const flagId = flag ? `${controlId}-flag` : undefined;
-  const describedBy = [errorId, flagId, helpId].filter(Boolean).join(' ') || undefined;
+  const sourceId = !flag && source ? `${controlId}-source` : undefined;
+  const describedBy = [errorId, flagId, sourceId, helpId].filter(Boolean).join(' ') || undefined;
   const inView = useInView();
 
   const labelElement = (
@@ -108,6 +115,11 @@ export function Field({
           <p id={flagId} className={styles['flag']}>
             <Icon name="sparkle" size="sm" />
             {flag}
+          </p>
+        ) : null}
+        {sourceId ? (
+          <p id={sourceId} className={styles['source']}>
+            {source}
           </p>
         ) : null}
         {help ? (

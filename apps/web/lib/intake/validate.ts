@@ -7,8 +7,8 @@ import {
   type IntakeErrorCode,
   type IntakeFileType,
 } from '@durchschlag/core';
+import { checkOoxml } from '@durchschlag/ooxml';
 
-import { checkOoxml } from './ooxml';
 import { checkPdf } from './pdf';
 
 // Safe intake, synchronous part (ADR-0013, security T1). The type is decided by the file's first bytes and its

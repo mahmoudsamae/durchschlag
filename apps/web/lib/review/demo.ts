@@ -1,5 +1,7 @@
 import {
   ExtractionResultSchema,
+  type ExtractionTier,
+  type FieldSource,
   TenantMasterDataSchema,
   VatExemptionSchema,
 } from '@durchschlag/core';
@@ -38,8 +40,8 @@ export type Regime = DemoCase['regime'];
 
 /**
  * What the review screen works on: one of the demos above, or an uploaded invoice of the demo tenant (ADR-0013),
- * resolved on the server only (lib/intake/review.ts). An upload has no printed totals yet (manual entry, Tier 4):
- * the reviewer types them. Master data (seller, IBAN) always comes from the server, never from the browser.
+ * resolved on the server only (lib/intake/review.ts). An upload is pre-filled by deterministic extraction where it
+ * could be read (ADR-0014), printed totals included; the reviewer confirms or types the rest. Master data (seller, IBAN) always comes from the server, never from the browser.
  */
 export interface ReviewSubject {
   /** Demo slug, or the invoice id of an upload. */
@@ -53,6 +55,15 @@ export interface ReviewSubject {
   readonly extraction: DemoCase['extraction'];
   /** Present for uploads: the name the file was uploaded under (display only). */
   readonly upload?: { readonly displayName: string };
+  /**
+   * Present for uploads with a deterministic extraction (ADR-0014): where each pre-filled field came from, and
+   * whether the layout can be remembered as a template (it has a fingerprint).
+   */
+  readonly provenance?: {
+    readonly tier: ExtractionTier;
+    readonly fields: Readonly<Record<string, FieldSource>>;
+    readonly canRemember: boolean;
+  };
 }
 
 export const DEMO_CASES: readonly DemoCase[] = [baeckerei, fliesen, grafikbuero].map((d) =>

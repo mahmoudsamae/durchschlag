@@ -13,3 +13,6 @@ next-env.d.ts
 /tmp/
 .claude/settings.local.json
 .playwright-mcp/
+
+# Eval output of the last local run (timings change every run; the numbers that count are in docs/evidence.md).
+eval/report.json

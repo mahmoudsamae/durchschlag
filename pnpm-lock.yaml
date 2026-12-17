@@ -41,6 +41,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@durchschlag/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@durchschlag/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -50,6 +53,9 @@ importers:
       '@durchschlag/einvoice':
         specifier: workspace:*
         version: link:../../packages/einvoice
+      '@durchschlag/ooxml':
+        specifier: workspace:*
+        version: link:../../packages/ooxml
       '@durchschlag/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -68,12 +74,6 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      saxes:
-        specifier: 6.0.0
-        version: 6.0.0
-      yauzl:
-        specifier: 3.4.0
-        version: 3.4.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -93,15 +93,15 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      '@types/yauzl':
-        specifier: 3.4.0
-        version: 3.4.0
       pg:
         specifier: 8.23.1
         version: 8.23.1
 
   apps/worker:
     dependencies:
+      '@durchschlag/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@durchschlag/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -111,6 +111,15 @@ importers:
       '@durchschlag/einvoice':
         specifier: workspace:*
         version: link:../../packages/einvoice
+      '@durchschlag/ooxml':
+        specifier: workspace:*
+        version: link:../../packages/ooxml
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/pg':
         specifier: 8.23.1
@@ -119,7 +128,32 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
-  packages/ai: {}
+  eval:
+    dependencies:
+      '@durchschlag/ai':
+        specifier: workspace:*
+        version: link:../packages/ai
+      '@durchschlag/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@durchschlag/ooxml':
+        specifier: workspace:*
+        version: link:../packages/ooxml
+      '@durchschlag/worker':
+        specifier: workspace:*
+        version: link:../apps/worker
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  packages/ai:
+    dependencies:
+      '@durchschlag/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/core:
     dependencies:
@@ -161,6 +195,22 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/ooxml:
+    dependencies:
+      '@durchschlag/core':
+        specifier: workspace:*
+        version: link:../core
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
+      yauzl:
+        specifier: 3.4.0
+        version: 3.4.0
+    devDependencies:
+      '@types/yauzl':
+        specifier: 3.4.0
+        version: 3.4.0
 
   packages/ui:
     dependencies:

@@ -1,0 +1,796 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Kantine Beispielwerk GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Industriestraße 40",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93057",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-10",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-09",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-10",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "K-3002",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Artikel 01 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "2.10",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 02 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.11",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 03 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.12",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 04 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "5.13",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 05 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.14",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 06 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "7.15",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 07 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "8.16",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 08 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "2.17",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 09 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.18",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 10 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.19",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 11 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "5.20",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 12 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.21",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 13 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "7.22",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 14 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "8.23",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 15 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "2.24",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 16 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.25",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 17 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.26",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 18 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "5.27",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 19 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.28",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 20 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "7.29",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 21 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "8.30",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 22 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "2.31",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 23 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.32",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 24 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.33",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 25 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "5.34",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 26 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.35",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 27 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "7.36",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 28 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "8.37",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 29 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "2.38",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 30 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.39",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 31 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.40",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 32 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "5.41",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 33 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "6.42",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Artikel 34 Backwaren",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "4",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "7.43",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

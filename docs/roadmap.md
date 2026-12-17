@@ -21,6 +21,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 ## Phase 2: Multi-tenant product
 
 - Auth, tenants, roles, master data, archive, immutability, audit hash chain
+- Settings (session 7): list and delete the tenant's learned templates (ADR-0014). Until then a template can only be replaced, by confirming the same layout again
 - Cross-tenant negative tests
 
 **Done when:** security tests green; immutability proven by test.

@@ -1,0 +1,92 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Example Trading Ltd",
+      "confidence": 1
+    },
+    "street": {
+      "value": "12 High Street",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "SW1A 1AA",
+      "confidence": 1
+    },
+    "city": {
+      "value": "London",
+      "confidence": 1
+    },
+    "country": {
+      "value": "GB",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-14",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-13",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-11",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "C-2201",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Consulting workshop",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "DAY",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "1250.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Travel expenses (flat rate)",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "C62",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "380.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

@@ -48,7 +48,7 @@ Intake, extraction, conversion and validation take seconds and must not run insi
 - A bug in a job handler can read only the documents of the tenant of the job it holds, and only while it holds it. Honest limit: someone who steals the worker credentials can claim every job and then read what those jobs may read. The role bounds bugs, not a compromised worker.
 - Delivery is **at least once**. A crash after a side effect and before `complete_job` runs the job again; every side effect must be idempotent (AGENTS.md rule 9). The lease must be longer than the worst pause of a healthy worker.
 - Recovery after a worker dies takes up to one lease (default 30 s, 15 s since ADR-0013) plus a poll interval.
-- Part 2 adds the real handlers, upload and file storage. `JOB_TYPES` grows with them (migration for the CHECK, core constant, and the existing comparison test).
+- Part 2 adds the real handlers, upload and file storage. `JOB_TYPES` grows with them (migration for the CHECK, core constant, and the existing comparison test). Session 6 added `extract`, enqueued by `convert` through `app.enqueue_extract()` (ADR-0014): the worker role still has no privilege on `jobs`.
 - `bootstrap` now needs `DB_WORKER_PASSWORD`; the worker needs `WORKER_DATABASE_URL`.
 
 ## Open questions

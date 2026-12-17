@@ -5,7 +5,12 @@ import {
   type InvoiceState,
   transition,
 } from '@durchschlag/core';
-import { createIntakeInvoice, readDocument, setInvoiceStatus } from '@durchschlag/db';
+import {
+  createIntakeInvoice,
+  enqueueExtract,
+  readDocument,
+  setInvoiceStatus,
+} from '@durchschlag/db';
 import {
   convertOfficeToPdf,
   type GotenbergClientOptions,
@@ -16,12 +21,13 @@ import {
 import { JobError, type JobHandler } from './handlers.js';
 import type { WorkerStorage } from './storage.js';
 
-// Job `convert` (ADR-0013): the uploaded document becomes the PDF a person reviews, and its invoice is created and
-// moved to `in_review` with an EMPTY extraction (manual entry, Tier 4; AI extraction is job `extract`, session 6).
+// Job `convert` (ADR-0013): the uploaded document becomes the PDF a person reviews, and its invoice is created with
+// an EMPTY extraction and moved to `extracting`. In the same transaction it enqueues job `extract` (ADR-0014), which
+// fills the extraction and moves the invoice on to `in_review`.
 //
 // Idempotent, because a job runs at least once: the rendition is write-once and reused when it exists, the invoice
-// is one per document (UNIQUE), and every status change is a compare-and-set along the core state machine. A rerun
-// after a crash continues where the last attempt stopped.
+// is one per document (UNIQUE), the extract job is one per document (dedupe key), and every status change is a
+// compare-and-set along the core state machine. A rerun after a crash continues where the last attempt stopped.
 
 export interface ConvertDeps {
   readonly storage: WorkerStorage;
@@ -78,18 +84,9 @@ export async function prepareReviewPdf(
   return { pdf, pages: info.value.pages, converted };
 }
 
-/** The event that moves an intake invoice one step towards review, or null once it is there (or past it). */
+/** The event that moves an intake invoice one step towards `extracting`, or null once it is there (or past it). */
 function nextEvent(state: InvoiceState) {
-  switch (state) {
-    case 'uploaded':
-      return { type: 'start_extraction' } as const;
-    case 'extracting':
-      return { type: 'extraction_succeeded' } as const;
-    case 'extracted':
-      return { type: 'start_review' } as const;
-    default:
-      return null;
-  }
+  return state === 'uploaded' ? ({ type: 'start_extraction' } as const) : null;
 }
 
 export function createConvertHandler(deps: ConvertDeps): JobHandler {
@@ -119,7 +116,7 @@ export function createConvertHandler(deps: ConvertDeps): JobHandler {
     if (signal.aborted) throw new JobError('aborted');
     if (review.converted) await deps.storage.write(renditionKey, review.pdf);
 
-    // One transaction: the invoice exists in `in_review`, or not at all.
+    // One transaction: the invoice exists in `extracting` with its extract job enqueued, or neither exists.
     await withJob(async (tx) => {
       const invoice = await createIntakeInvoice(tx, {
         documentId,
@@ -134,6 +131,7 @@ export function createConvertHandler(deps: ConvertDeps): JobHandler {
         }
         state = next.value;
       }
+      await enqueueExtract(tx);
     });
   };
 }

@@ -1,0 +1,118 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Hotel Beispielhof GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Am Ufer 3",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93047",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-12",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-11",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "K-2078",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Handtücher Frottee",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "40",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "9.50",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Badematten",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "20",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "12.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [
+    {
+      "reason": {
+        "value": "Rabatt 5 %",
+        "confidence": 1
+      },
+      "amount": {
+        "value": "31.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "charges": [
+    {
+      "reason": {
+        "value": "Versandkosten",
+        "confidence": 1
+      },
+      "amount": {
+        "value": "12.90",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ]
+}

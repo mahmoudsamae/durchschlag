@@ -1,0 +1,7 @@
+{
+  "engine": "rules-1+fp1",
+  "coldPrecision": 1,
+  "coldRecall": 0.8914141414141414,
+  "templateRecall": 0.9166666666666666,
+  "maxWrongUnflagged": 0
+}

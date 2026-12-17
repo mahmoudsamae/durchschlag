@@ -186,10 +186,10 @@
   "review": {
     "metaTitle": "Rechnung prüfen (Demo)",
     "kicker": "Demo · erfundene Beispieldaten",
-    "uploadKicker": "Hochgeladen · {name}",
+    "uploadKicker": "Hochgeladen · <file>{name}</file>",
     "title": "Rechnung prüfen",
     "intro": "Links das Original, rechts die erkannten Felder. Jede Änderung wird sofort geprüft.",
-    "uploadIntro": "Links Ihr Original, rechts die Felder. Noch liest keine KI mit: Bitte tragen Sie die Werte von Hand ein, jede Änderung wird sofort geprüft.",
+    "uploadIntro": "Links Ihr Original, rechts die Felder. Was eindeutig lesbar war, ist per Regel oder Vorlage vorausgefüllt (keine KI); bitte prüfen und ergänzen Sie alles, jede Änderung wird sofort geprüft.",
     "keyboardHint": "Enter springt zum nächsten Feld, Strg + Enter prüft.",
     "viewLabel": "Ansicht",
     "tabOriginal": "Original",
@@ -278,7 +278,8 @@
       "taxTotal": "Umsatzsteuer",
       "taxInclusive": "Gesamt brutto",
       "payable": "Zahlbetrag",
-      "unavailable": "Nicht berechenbar, solange Felder fehlen."
+      "unavailable": "Nicht berechenbar, solange Felder fehlen.",
+      "notPrinted": "Nicht auf dem Original"
     },
     "mismatch": {
       "title": "Abweichung zum Original",
@@ -342,6 +343,23 @@
     "fieldsMeta": "{count, plural, =0 {0 Fehler} one {# Fehler} other {# Fehler}}",
     "commands": {
       "check": "Rechnung prüfen (Strg + Enter)"
+    },
+    "source": {
+      "rule": "Per Regel erkannt",
+      "template": "Aus Vorlage"
+    },
+    "sourceFlag": {
+      "rule": "Per Regel erkannt · bitte prüfen",
+      "template": "Aus Vorlage · bitte prüfen"
+    },
+    "lookRemaining": "{count, plural, one {# markiertes Feld} other {# markierte Felder}} noch ansehen.",
+    "template": {
+      "explain": "Beim nächsten Dokument mit demselben Aufbau füllen wir diese Felder an denselben Stellen vor. Gespeichert wird nur die Anordnung, keine Werte.",
+      "button": "Als Vorlage merken",
+      "saved": "Als Vorlage gemerkt.",
+      "nothing": "An diesem Dokument war nichts zu lernen: Die bestätigten Werte stehen an keiner erkennbaren Stelle.",
+      "failed": "Die Vorlage konnte nicht gespeichert werden. Ihre Prüfung ist davon nicht betroffen.",
+      "lookFirst": "Sehen Sie zuerst alle markierten Felder an."
     }
   },
   "track": {

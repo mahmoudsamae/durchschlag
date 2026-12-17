@@ -27,10 +27,21 @@ export {
   convertDedupeKey,
   createIntakeInvoice,
   getIntakeStatus,
+  intakeInvoiceOf,
   readDocument,
   setInvoiceStatus,
 } from './intake.js';
 export type { DocumentRecord, IntakeInvoice, IntakeStatus } from './intake.js';
+
+export {
+  enqueueExtract,
+  findTemplate,
+  insertExtraction,
+  latestExtraction,
+  saveTemplate,
+  setInvoiceExtraction,
+} from './extraction.js';
+export type { ExtractionRecord, NewExtraction, TemplateRecord } from './extraction.js';
 
 export { DEMO_TENANT_ID, DEMO_TENANT_NAME, DEMO_USER_ID } from './seed-demo.js';
 

@@ -1,0 +1,22 @@
+{
+  "name": "@durchschlag/eval",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "generate": "node dist/generate.js",
+    "eval": "node dist/run.js",
+    "eval:check": "node dist/run.js --check"
+  },
+  "dependencies": {
+    "@durchschlag/ai": "workspace:*",
+    "@durchschlag/core": "workspace:*",
+    "@durchschlag/ooxml": "workspace:*",
+    "@durchschlag/worker": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

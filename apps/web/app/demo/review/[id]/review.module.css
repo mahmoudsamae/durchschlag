@@ -20,6 +20,12 @@
   text-transform: uppercase;
 }
 
+.fileName {
+  /* The uploaded file name exactly as it was named: no capitals, no letter spacing. */
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .titleRow {
   display: flex;
   flex-wrap: wrap;
@@ -695,4 +701,24 @@
   font-family: var(--font-sans);
   font-size: var(--text-xs);
   font-style: normal;
+}
+
+.remember {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+}
+
+/* Under an empty "laut Original" field the original does not print: optional, said plainly, never an error. */
+.notPrinted {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
