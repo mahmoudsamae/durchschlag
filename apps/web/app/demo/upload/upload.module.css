@@ -87,6 +87,8 @@
 .progress {
   display: grid;
   gap: var(--space-4);
+  /* Card wraps its children in its own body element, so the card's gap does not reach this section. */
+  margin-block-start: var(--space-6);
 }
 
 .progressTitle {
