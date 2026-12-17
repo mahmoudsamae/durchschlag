@@ -28,6 +28,13 @@ export interface Runner {
 
 type JobState = 'running' | 'lost' | 'released';
 
+/**
+ * Milliseconds on a monotonic clock. Lease timers and durations use it, never the wall clock: an NTP step or a
+ * changed system time must not abort a healthy handler early or keep a lost one running (ADR-0012, open question).
+ * Expiry itself is decided by the database's now(); this clock only drives the local safety timer.
+ */
+const monotonicNow = (): number => performance.now();
+
 interface RunningJob {
   readonly job: ClaimedJob;
   /** Taken before the claim was asked for, so a deadline computed from it is never later than the real one. */
@@ -82,7 +89,7 @@ export function createRunner(options: RunnerOptions): Runner {
 
   async function runJob(entry: RunningJob): Promise<void> {
     const { job, abort } = entry;
-    const started = Date.now();
+    const started = monotonicNow();
     const fields = (extra: object = {}) => ({
       worker_id: workerId,
       job_id: job.jobId,
@@ -104,7 +111,7 @@ export function createRunner(options: RunnerOptions): Runner {
     async function renew(): Promise<void> {
       try {
         if (entry.state !== 'running') return;
-        const askedAt = Date.now();
+        const askedAt = monotonicNow();
         const held = await db.renewLease(lease(job), leaseSeconds);
         if (!held) {
           entry.state = 'lost';
@@ -131,7 +138,7 @@ export function createRunner(options: RunnerOptions): Runner {
           log('warn', 'lease expired locally', fields({ code: 'lease_expired' }));
           abort.abort(new Error('lease_expired'));
         },
-        Math.max(0, leaseStartedAt + leaseSeconds * 1000 - Date.now()),
+        Math.max(0, leaseStartedAt + leaseSeconds * 1000 - monotonicNow()),
       );
     }
     armExpiry(entry.claimedAt);
@@ -162,7 +169,7 @@ export function createRunner(options: RunnerOptions): Runner {
         done ? 'job done' : 'job result discarded',
         fields({
           ...(traceId ? { trace_id: traceId } : {}),
-          duration_ms: Date.now() - started,
+          duration_ms: Math.round(monotonicNow() - started),
           ...(done ? {} : { code: 'lease_lost' }),
         }),
       );
@@ -180,7 +187,7 @@ export function createRunner(options: RunnerOptions): Runner {
           'job failed',
           fields({
             ...(traceId ? { trace_id: traceId } : {}),
-            duration_ms: Date.now() - started,
+            duration_ms: Math.round(monotonicNow() - started),
             code,
             status: status ?? 'lease_lost',
           }),
@@ -223,7 +230,7 @@ export function createRunner(options: RunnerOptions): Runner {
       const free = concurrency - running.size - deferred;
       if (free > 0) {
         try {
-          const claimedAt = Date.now();
+          const claimedAt = monotonicNow();
           const claimed = await db.claimJobs(workerId, free, leaseSeconds);
           if (isStopping()) {
             // Shutdown began while claiming: give these back at once.

@@ -13,14 +13,18 @@ describe('@durchschlag/worker', () => {
 describe('configuration', () => {
   const base = { WORKER_DATABASE_URL: 'postgresql://x:secret-pw@localhost/db' };
 
-  it('has the defaults of the plan: two jobs at a time, 30 second lease', () => {
+  it('has the measured defaults: two jobs at a time, 500 ms poll, 15 second lease (ADR-0013)', () => {
     const config = readConfig(base);
     expect(config).toMatchObject({
       concurrency: 2,
-      pollMs: 1000,
-      leaseSeconds: 30,
+      pollMs: 500,
+      leaseSeconds: 15,
       noopDelayMs: 0,
+      gotenbergUrl: 'http://127.0.0.1:3000',
     });
+    expect(() => readConfig({ ...base, GOTENBERG_URL: 'file:///etc/passwd' })).toThrow(
+      /GOTENBERG_URL/,
+    );
     expect(config.workerId.length).toBeGreaterThan(0);
   });
 

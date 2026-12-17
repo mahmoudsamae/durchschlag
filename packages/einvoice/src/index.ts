@@ -29,6 +29,12 @@ export type {
   MustangFinding,
   MustangReport,
 } from './mustang.js';
-export { renderFacturX } from './gotenberg.js';
-export type { GotenbergClientOptions, GotenbergError, GotenbergResult } from './gotenberg.js';
+export { convertOfficeToPdf, readPdfInfo, renderFacturX } from './gotenberg.js';
+export type {
+  GotenbergClientOptions,
+  GotenbergError,
+  GotenbergResult,
+  OfficeKind,
+  PdfInfo,
+} from './gotenberg.js';
 export type { HttpError, HttpErrorCode, HttpOptions } from './http.js';

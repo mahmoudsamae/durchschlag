@@ -1,9 +1,11 @@
 import { createWorkerDb } from '@durchschlag/db';
 
 import { readConfig } from './config.js';
+import { createConvertHandler } from './convert.js';
 import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
 import { createRunner } from './runner.js';
+import { createWorkerStorage } from './storage.js';
 
 // Entry point: `node dist/main.js`. Settings from the environment (see config.ts).
 // SIGTERM and SIGINT stop claiming, let running jobs finish for WORKER_SHUTDOWN_MS, release the rest, then exit.
@@ -13,7 +15,13 @@ function main(): void {
   const db = createWorkerDb(config.databaseUrl, { max: config.concurrency + 2 });
   const runner = createRunner({
     db,
-    handlers: defaultHandlers({ noopDelayMs: config.noopDelayMs }),
+    handlers: defaultHandlers({
+      noopDelayMs: config.noopDelayMs,
+      convert: createConvertHandler({
+        storage: createWorkerStorage(config.storageDir),
+        gotenberg: { baseUrl: config.gotenbergUrl },
+      }),
+    }),
     log: stdoutLogger,
     workerId: config.workerId,
     concurrency: config.concurrency,

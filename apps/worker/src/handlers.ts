@@ -65,6 +65,11 @@ export function createNoopHandler(delayMs = 0): JobHandler {
   };
 }
 
-export function defaultHandlers(options: { noopDelayMs?: number } = {}): HandlerRegistry {
-  return { noop: createNoopHandler(options.noopDelayMs ?? 0) };
+export function defaultHandlers(
+  options: { noopDelayMs?: number; convert?: JobHandler } = {},
+): HandlerRegistry {
+  return {
+    noop: createNoopHandler(options.noopDelayMs ?? 0),
+    ...(options.convert ? { convert: options.convert } : {}),
+  };
 }

@@ -85,11 +85,11 @@ export async function waitFor<T>(
   what: string,
   intervalMs = 20,
 ): Promise<T> {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = performance.now() + timeoutMs;
   for (;;) {
     const value = await check();
     if (value !== undefined && value !== false) return value;
-    if (Date.now() > deadline)
+    if (performance.now() > deadline)
       throw new Error(`timed out after ${String(timeoutMs)} ms waiting for: ${what}`);
     await sleep(intervalMs);
   }

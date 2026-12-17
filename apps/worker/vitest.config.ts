@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     globalSetup: ['../../packages/db/src/test-support/global-setup.ts'],
+    // Need the real Gotenberg: vitest.services.config.ts (`pnpm test:services`).
+    exclude: ['**/*.services.test.ts', '**/node_modules/**', '**/dist/**'],
     fileParallelism: false,
     testTimeout: 60_000,
     hookTimeout: 60_000,

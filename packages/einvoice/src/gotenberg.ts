@@ -74,3 +74,86 @@ export async function renderFacturX(
     value: { pdf: body, residual: headers.get('Gotenberg-Remediation-Residual') },
   };
 }
+
+// --- intake (ADR-0013) ----------------------------------------------------------------------------------------------
+// LibreOffice route: an uploaded DOCX or XLSX (already checked by the web app: no macros, no external relationships)
+// becomes the PDF a person reviews. Gotenberg runs without internet access (compose.yaml), so a document cannot
+// fetch anything while it is converted. The page count is read by Gotenberg as well, so the untrusted PDF object
+// graph is parsed only inside the isolated container.
+
+export type OfficeKind = 'docx' | 'xlsx';
+
+/** Converts one DOCX or XLSX to PDF. A 4xx answer means LibreOffice could not convert it (never retried). */
+export async function convertOfficeToPdf(
+  file: Uint8Array,
+  kind: OfficeKind,
+  options: GotenbergClientOptions,
+): Promise<{ ok: true; value: Uint8Array } | { ok: false; error: GotenbergError }> {
+  const form = new FormData();
+  // A fixed name: the uploaded name never reaches the converter. The extension tells LibreOffice the filter.
+  form.append('files', new Blob([file]), `document.${kind}`);
+  const res = await request(
+    'gotenberg',
+    `${options.baseUrl.replace(/\/$/, '')}/forms/libreoffice/convert`,
+    { method: 'POST', body: form },
+    { timeoutMs: 60_000, ...options },
+  );
+  if (!res.ok) return res;
+  const { status, body } = res.value;
+  const fail = (message: string) => ({
+    ok: false as const,
+    error: { kind: 'gotenberg-response' as const, status, message },
+  });
+  if (status !== 200) return fail(`unexpected HTTP ${String(status)}`);
+  if (!PDF_MAGIC.every((b, i) => body[i] === b)) return fail('response is not a PDF');
+  return { ok: true, value: body };
+}
+
+export interface PdfInfo {
+  readonly pages: number;
+  readonly encrypted: boolean;
+}
+
+/** Page count and encryption of a PDF, read by Gotenberg (POST /forms/pdf/info). */
+export async function readPdfInfo(
+  pdf: Uint8Array,
+  options: GotenbergClientOptions,
+): Promise<{ ok: true; value: PdfInfo } | { ok: false; error: GotenbergError }> {
+  const form = new FormData();
+  form.append(
+    'files',
+    new Blob([pdf], { type: 'application/pdf' }),
+    'document.pdf',
+  );
+  const res = await request(
+    'gotenberg',
+    `${options.baseUrl.replace(/\/$/, '')}/forms/pdf/info`,
+    { method: 'POST', body: form },
+    { timeoutMs: 30_000, maxResponseBytes: 64 * 1024, ...options },
+  );
+  if (!res.ok) return res;
+  const { status, body } = res.value;
+  const fail = (message: string) => ({
+    ok: false as const,
+    error: { kind: 'gotenberg-response' as const, status, message },
+  });
+  if (status !== 200) return fail(`unexpected HTTP ${String(status)}`);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    return fail('PDF info is not JSON');
+  }
+  const entry = (parsed as Record<string, unknown> | null)?.['document.pdf'] as
+    { pages?: unknown; encrypted?: unknown } | undefined;
+  if (
+    !entry ||
+    typeof entry.pages !== 'number' ||
+    !Number.isInteger(entry.pages) ||
+    entry.pages < 0 ||
+    typeof entry.encrypted !== 'boolean'
+  ) {
+    return fail('PDF info has an unexpected shape');
+  }
+  return { ok: true, value: { pages: entry.pages, encrypted: entry.encrypted } };
+}

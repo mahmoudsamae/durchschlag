@@ -1,7 +1,8 @@
 name: java-tools
 
 # Builds the validation image, proves both services judge the known samples correctly (ADR-0009), then runs every
-# packages/einvoice fixture and negative case through the real services (KoSIT, Gotenberg, Mustang wrapper).
+# packages/einvoice fixture and negative case through the real services (KoSIT, Gotenberg, Mustang wrapper), and
+# converts DOCX, XLSX and PDF uploads through the real Gotenberg (ADR-0013). Gotenberg has no egress (checked).
 on:
   pull_request:
     paths:
@@ -10,6 +11,7 @@ on:
       # einvoice builds on core's totals and checks; a change there changes the XML.
       - 'packages/core/**'
       - 'pnpm-lock.yaml'
+      - 'apps/worker/**'
       - 'compose.yaml'
       - '.github/workflows/java-tools.yml'
   push:
@@ -20,6 +22,7 @@ on:
       # einvoice builds on core's totals and checks; a change there changes the XML.
       - 'packages/core/**'
       - 'pnpm-lock.yaml'
+      - 'apps/worker/**'
       - 'compose.yaml'
       - '.github/workflows/java-tools.yml'
 
@@ -45,8 +48,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # Profile `dev` adds gotenberg-port, the relay that publishes Gotenberg (itself on the internal network only).
       - name: Build and start kosit, mustang and gotenberg (compose.yaml)
-        run: docker compose up -d --build --wait --wait-timeout 300 kosit mustang gotenberg
+        run: docker compose --profile dev up -d --build --wait --wait-timeout 300 kosit mustang gotenberg gotenberg-port
+
+      - name: Gotenberg has no internet access (internal network only)
+        run: |
+          docker compose exec -T gotenberg curl -fsS -m 5 -o /dev/null http://localhost:3000/health
+          if docker compose exec -T gotenberg curl -sS -m 5 -o /dev/null https://example.com; then
+            echo "Gotenberg reached the internet"; exit 1
+          fi
+          if docker compose exec -T gotenberg curl -sS -m 5 -o /dev/null http://1.1.1.1; then
+            echo "Gotenberg reached an IP address outside"; exit 1
+          fi
 
       - name: KoSIT accepts the EN 16931 and the XRechnung sample
         run: |
@@ -111,6 +125,15 @@ jobs:
       - name: einvoice fixtures and negative cases against the real services
         run: pnpm --filter @durchschlag/einvoice test:services
 
+      - name: Build the worker's dependencies
+        run: pnpm --filter "@durchschlag/worker^..." build
+
+      # DOCX, XLSX and PDF through the LibreOffice route and the PDF info route; prints the measured durations.
+      - name: Upload conversion against the real Gotenberg
+        run: pnpm --filter @durchschlag/worker test:services
+        env:
+          CONVERT_RUNS: '5'
+
       - name: Wrapper logs still carry no invoice content after the einvoice run
         run: |
           # Names and the grand total of the fixtures; the wrapper must have logged none of them.
@@ -118,4 +141,4 @@ jobs:
 
       - name: Container logs
         if: failure()
-        run: docker compose logs kosit mustang gotenberg
+        run: docker compose --profile dev logs kosit mustang gotenberg gotenberg-port

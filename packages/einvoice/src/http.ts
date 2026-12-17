@@ -17,6 +17,8 @@ export interface HttpOptions {
   readonly backoffMs?: number;
   readonly maxRequestBytes?: number;
   readonly maxResponseBytes?: number;
+  /** Aborts the call from outside (for example: the worker lost its job lease). Counts as a timeout, not retried. */
+  readonly signal?: AbortSignal;
   /** Injected for tests. */
   readonly sleep?: (ms: number) => Promise<void>;
   readonly random?: () => number;
@@ -150,7 +152,9 @@ export async function request(
         ...(init.headers === undefined ? {} : { headers: init.headers }),
         // Uint8Array is a valid body at runtime; Node's typings want a view of a plain ArrayBuffer.
         ...(init.body === undefined ? {} : { body: init.body as NonNullable<RequestInit['body']> }),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: options.signal
+          ? AbortSignal.any([AbortSignal.timeout(timeoutMs), options.signal])
+          : AbortSignal.timeout(timeoutMs),
       });
     } catch (e) {
       const name = e instanceof Error ? e.name : '';

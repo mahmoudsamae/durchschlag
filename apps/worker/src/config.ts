@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
 
+import { defaultStorageRoot } from './storage.js';
+
 // Worker settings come from the environment. Errors name the key, never the value (the database URL holds a password).
 
 export interface WorkerConfig {
@@ -18,6 +20,10 @@ export interface WorkerConfig {
   readonly retryBaseSeconds: number;
   /** Test hook of the `noop` handler: how long it takes. 0 = returns at once. */
   readonly noopDelayMs: number;
+  /** Gotenberg on the internal network (compose.yaml); no authentication, never public. */
+  readonly gotenbergUrl: string;
+  /** Root of the file storage, shared with the web app (ADR-0013). */
+  readonly storageDir: string;
 }
 
 function integer(
@@ -52,6 +58,20 @@ function decimal(
   return value;
 }
 
+function httpUrl(env: NodeJS.ProcessEnv, key: string, fallback: string): string {
+  const raw = env[key];
+  if (raw === undefined || raw === '') return fallback;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error(`${key} must be an http(s) URL`);
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:')
+    throw new Error(`${key} must be an http(s) URL`);
+  return raw;
+}
+
 export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
   const databaseUrl = env['WORKER_DATABASE_URL'];
   if (!databaseUrl)
@@ -64,10 +84,14 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     databaseUrl,
     workerId,
     concurrency: integer(env, 'WORKER_CONCURRENCY', 2, 1, 50),
-    pollMs: integer(env, 'WORKER_POLL_MS', 1000, 10, 60_000),
-    leaseSeconds: integer(env, 'WORKER_LEASE_SECONDS', 30, 1, 3600),
+    // Measured (docs/evidence.md, ADR-0013): a convert job takes about 0.1 s warm, 1.3 s with a cold converter.
+    // The poll interval is what a person waits for on the upload screen; the lease is what a crash costs.
+    pollMs: integer(env, 'WORKER_POLL_MS', 500, 10, 60_000),
+    leaseSeconds: integer(env, 'WORKER_LEASE_SECONDS', 15, 1, 3600),
     shutdownMs: integer(env, 'WORKER_SHUTDOWN_MS', 20_000, 0, 600_000),
     retryBaseSeconds: decimal(env, 'WORKER_RETRY_BASE_SECONDS', 5, 0, 3600),
     noopDelayMs: integer(env, 'WORKER_NOOP_DELAY_MS', 0, 0, 3_600_000),
+    gotenbergUrl: httpUrl(env, 'GOTENBERG_URL', 'http://127.0.0.1:3000'),
+    storageDir: defaultStorageRoot(env),
   };
 }

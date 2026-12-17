@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { createDb, createWorkerDb, enqueueJob, registerDocument } from '@durchschlag/db';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JobError, type HandlerRegistry } from './handlers.js';
 import type { LogFields, Logger } from './log.js';
@@ -191,6 +191,49 @@ describe('retry', () => {
 });
 
 describe('leases', () => {
+  it('a wall clock jump of one hour does not abort a healthy job (monotonic lease timer)', async () => {
+    const id = await enqueue('clock-jump');
+    let aborted = false;
+    const realNow = Date.now.bind(Date);
+    // The system time steps forward by an hour while the claim is in flight (NTP step, manual change). A timer
+    // that mixes a reading from before the step with one from after it would see the lease as long expired.
+    const db = createWorkerDb(env.workerUrl, { max: 8 });
+    dbs.push(db);
+    let clock: { mockRestore(): void } | undefined;
+    const jumpingDb = {
+      ...db,
+      claimJobs: async (...args: Parameters<typeof db.claimJobs>) => {
+        const claimed = await db.claimJobs(...args);
+        if (claimed.length > 0 && !clock) {
+          clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + 3_600_000);
+        }
+        return claimed;
+      },
+    };
+    const runner = runnerFor(
+      'w-clock',
+      {
+        noop: async ({ signal }) => {
+          signal.addEventListener('abort', () => {
+            aborted = true;
+          });
+          await sleep(1500);
+        },
+      },
+      { leaseSeconds: 3, db: jumpingDb },
+    );
+    try {
+      runner.start();
+      await waitFor(async () => (await jobRow(id)).status === 'done' || undefined, 10_000, 'done');
+      await runner.stop();
+    } finally {
+      clock?.mockRestore();
+    }
+    expect(clock).toBeDefined();
+    expect(aborted).toBe(false);
+    expect(await jobRow(id)).toMatchObject({ attempts: 1, status: 'done' });
+  });
+
   it('renewal keeps a long job away from other workers', async () => {
     const id = await enqueue('long');
     const runner = runnerFor('w-l', { noop: () => sleep(2500) }, { leaseSeconds: 1 });

@@ -13,6 +13,11 @@
 # also allows egress. Ports are bound to 127.0.0.1 only. KoSIT, the Mustang wrapper and Gotenberg have no
 # authentication: they must never be reachable beyond 127.0.0.1 (docs/security.md, T12). The production layout
 # (prompt 20) attaches them to `internal` only and publishes nothing.
+#
+# Gotenberg converts uploaded DOCX/XLSX (ADR-0013), so it is attached to `internal` ONLY, already here: no egress,
+# a document cannot fetch anything while LibreOffice renders it. The host-side web app and worker reach it through
+# `gotenberg-port`, a TCP relay that exists only in the `dev` profile:
+#   wsl docker compose --profile dev up -d --build --wait
 name: durchschlag
 
 include:
@@ -115,14 +120,34 @@ services:
     image: gotenberg/gotenberg:9.11.0@sha256:af079892eed11cd6e39a04a30bd5f59b7b212dadac944e6d89cecad2d7a34c81
     mem_limit: 1g
     security_opt: ['no-new-privileges:true']
-    networks: [internal, published]
-    ports:
-      - '127.0.0.1:3000:3000'
+    # internal only: no egress, no published port (see the header and gotenberg-port).
+    networks: [internal]
     healthcheck:
       test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost:3000/health']
       interval: 10s
       timeout: 5s
       retries: 12
+    restart: unless-stopped
+
+  # Development only (profile `dev`): publishes Gotenberg on 127.0.0.1:3000 for the web app and the worker on the
+  # host. A plain TCP relay; it sits on both networks, Gotenberg itself stays on `internal`. Not part of the default
+  # or the production stack: there the worker joins `internal` and needs no relay.
+  gotenberg-port:
+    # 1.8.1.1 (2026-06-20): 1.8.1.3 is newer than 14 days. Tag and digest.
+    image: alpine/socat:1.8.1.1@sha256:7f9a06753033f2b7de18edc2353f2c15153413d95a039163c6db270fc7a6c3b0
+    profiles: [dev]
+    command: ['TCP-LISTEN:3000,fork,reuseaddr', 'TCP:gotenberg:3000']
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 32m
+    networks: [internal, published]
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      gotenberg:
+        condition: service_healthy
     restart: unless-stopped
 
 networks:

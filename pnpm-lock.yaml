@@ -108,6 +108,9 @@ importers:
       '@durchschlag/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@durchschlag/einvoice':
+        specifier: workspace:*
+        version: link:../../packages/einvoice
     devDependencies:
       '@types/pg':
         specifier: 8.23.1
