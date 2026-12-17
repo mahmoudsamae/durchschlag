@@ -229,12 +229,13 @@ function checkRelationships(elements: readonly XmlElement[]): void {
 
 /**
  * Inflates every entry into a counter; keeps and checks the parts that declare content types and relationships, and
- * returns the parts `wanted` asks for (each capped at MAX_CONTENT_PART_BYTES).
+ * returns the parts `wanted` asks for (each capped at `maxPartBytes`).
  */
 async function inflateAll(
   zip: ZipFile,
   entries: readonly Entry[],
   wanted: (name: string) => boolean,
+  maxPartBytes: number,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   let total = 0;
@@ -242,7 +243,7 @@ async function inflateAll(
     const name = entryNames(entry)[0]?.toLowerCase() ?? '';
     const check = name === '[content_types].xml' || name.endsWith('.rels');
     const content = !name.endsWith('/') && wanted(name);
-    const cap = check ? INTAKE_LIMITS.maxXmlPartBytes : MAX_CONTENT_PART_BYTES;
+    const cap = check ? INTAKE_LIMITS.maxXmlPartBytes : maxPartBytes;
     const chunks: Buffer[] = [];
     let size = 0;
     let stream;
@@ -292,11 +293,12 @@ const ZIP_OPTIONS = {
 async function readZip(
   zip: ZipFile,
   wanted: (name: string) => boolean = () => false,
+  maxPartBytes = MAX_CONTENT_PART_BYTES,
 ): Promise<{ type: 'docx' | 'xlsx'; parts: Map<string, string> }> {
   if (zip.entryCount > INTAKE_LIMITS.maxZipEntries) throw new Rejection('zip_too_many_entries');
   const entries = await readCentralDirectory(zip);
   const { type } = checkEntries(entries);
-  const parts = await inflateAll(zip, entries, wanted);
+  const parts = await inflateAll(zip, entries, wanted, maxPartBytes);
   return { type, parts };
 }
 
@@ -323,10 +325,12 @@ export async function checkOoxml(path: string): Promise<OoxmlVerdict> {
 /**
  * Runs every check of `checkOoxml` on bytes in memory and returns the requested parts (lower-case names). Used by
  * extraction: the upload was checked already, but the reader does not rely on that and checks again.
+ * `maxPartBytes` caps each requested part (default MAX_CONTENT_PART_BYTES; never raised by callers).
  */
 export async function readOoxmlParts(
   bytes: Uint8Array,
   wanted: (name: string) => boolean,
+  maxPartBytes = MAX_CONTENT_PART_BYTES,
 ): Promise<OoxmlParts> {
   let zip: ZipFile;
   try {
@@ -338,7 +342,11 @@ export async function readOoxmlParts(
     return { ok: false, code: 'zip_malformed' };
   }
   try {
-    const { type, parts } = await readZip(zip, wanted);
+    const { type, parts } = await readZip(
+      zip,
+      wanted,
+      Math.min(maxPartBytes, MAX_CONTENT_PART_BYTES),
+    );
     return { ok: true, type, parts };
   } catch (error) {
     return { ok: false, code: error instanceof Rejection ? error.code : 'zip_malformed' };

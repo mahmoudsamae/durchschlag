@@ -46,12 +46,14 @@ describe('readOoxmlParts', () => {
   });
 
   it('caps a content part with its own code', async () => {
-    // Random hex compresses about 2:1, so the ratio check (zip_bomb) does not fire first.
-    const big = `<w:document>${randomBytes(MAX_CONTENT_PART_BYTES / 2).toString('hex')}</w:document>`;
-    expect(await readOoxmlParts(docxFile([], big), wantDocument)).toEqual({
+    // The same code path as the 16 MiB default, with a 1 KiB cap so the test stays fast on a busy runner. Random hex
+    // compresses about 2:1, so the ratio check (zip_bomb) cannot fire first.
+    const big = `<w:document>${randomBytes(1024).toString('hex')}</w:document>`;
+    expect(await readOoxmlParts(docxFile([], big), wantDocument, 1024)).toEqual({
       ok: false,
       code: 'text_too_long',
     });
+    expect((await readOoxmlParts(docxFile([], big), wantDocument)).ok).toBe(true);
   });
 
   it('refuses bytes that are not a ZIP', async () => {
