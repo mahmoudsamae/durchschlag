@@ -120,11 +120,7 @@ export async function readPdfInfo(
   options: GotenbergClientOptions,
 ): Promise<{ ok: true; value: PdfInfo } | { ok: false; error: GotenbergError }> {
   const form = new FormData();
-  form.append(
-    'files',
-    new Blob([pdf], { type: 'application/pdf' }),
-    'document.pdf',
-  );
+  form.append('files', new Blob([pdf], { type: 'application/pdf' }), 'document.pdf');
   const res = await request(
     'gotenberg',
     `${options.baseUrl.replace(/\/$/, '')}/forms/pdf/info`,
