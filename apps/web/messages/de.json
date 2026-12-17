@@ -382,5 +382,26 @@
     "title": "Aus Word und Excel wird eine E-Rechnung.",
     "intro": "Drei erfundene Rechnungen zum Ausprobieren. Öffnen Sie eine, prüfen Sie die erkannten Felder und lassen Sie das Ergebnis gegen EN 16931 prüfen.",
     "open": "Rechnung prüfen"
+  },
+  "upload": {
+    "errors": {
+      "file_empty": "Die Datei ist leer.",
+      "file_too_large": "Die Datei ist größer als 10 MB.",
+      "type_not_allowed": "Dieser Dateityp wird nicht angenommen. Erlaubt sind PDF, Word (DOCX) und Excel (XLSX).",
+      "zip_malformed": "Die Datei ist beschädigt und kann nicht gelesen werden.",
+      "zip_too_many_entries": "Die Datei enthält ungewöhnlich viele Bestandteile und wird aus Sicherheitsgründen abgelehnt.",
+      "zip_bomb": "Die Datei würde entpackt viel zu groß werden und wird aus Sicherheitsgründen abgelehnt.",
+      "zip_path_traversal": "Die Datei enthält unzulässige Pfadangaben und wird aus Sicherheitsgründen abgelehnt.",
+      "ooxml_encrypted": "Die Datei ist mit einem Passwort geschützt. Bitte speichern Sie sie ohne Passwort und laden Sie sie erneut hoch.",
+      "ooxml_macro": "Die Datei enthält Makros. Bitte speichern Sie sie als normales Dokument (DOCX oder XLSX) ohne Makros.",
+      "ooxml_missing_part": "Die Datei ist kein vollständiges Word- oder Excel-Dokument.",
+      "ooxml_doctype": "Die Datei enthält unzulässige XML-Deklarationen und wird aus Sicherheitsgründen abgelehnt.",
+      "ooxml_external_relationship": "Die Datei lädt Inhalte aus dem Internet nach (zum Beispiel eine Vorlage) und wird aus Sicherheitsgründen abgelehnt.",
+      "ooxml_unsafe_hyperlink": "Die Datei enthält einen Link auf eine Netzwerkfreigabe oder ein lokales Laufwerk. Erlaubt sind nur Web- und E-Mail-Links.",
+      "pdf_malformed": "Die PDF-Datei ist beschädigt und kann nicht gelesen werden.",
+      "pdf_encrypted": "Die PDF-Datei ist verschlüsselt oder mit einem Passwort geschützt. Bitte laden Sie eine ungeschützte Fassung hoch.",
+      "pdf_too_many_pages": "Das Dokument hat mehr als 50 Seiten. Bitte laden Sie nur die Rechnung hoch.",
+      "convert_failed": "Die Datei konnte nicht in ein PDF umgewandelt werden. Bitte versuchen Sie es mit einem PDF."
+    }
   }
 }

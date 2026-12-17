@@ -136,3 +136,6 @@ export type {
   VatExemption,
   VatInfo,
 } from './contracts.js';
+
+export { INTAKE_ERROR_CODES, INTAKE_LIMITS, INTAKE_MIME, isIntakeErrorCode } from './intake.js';
+export type { IntakeErrorCode, IntakeFileType } from './intake.js';
