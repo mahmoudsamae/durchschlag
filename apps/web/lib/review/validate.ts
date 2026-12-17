@@ -3,7 +3,8 @@ import { type BuildError, buildEInvoice, localServices } from '@durchschlag/einv
 import type { FakeOutcome } from '../pipeline/mode';
 import { targetOfFinding } from './model';
 import { RULE_TARGETS, ruleText } from './rule-texts';
-import { draftInvoice, REVIEW_FORMAT } from './server';
+import { demoCase, type ReviewSubject } from './demo';
+import { draftInvoiceFor, REVIEW_FORMAT } from './server';
 
 // "Prüfen": the real release pipeline of ADR-0009 for the current draft (core checks -> XML -> KoSIT -> Gotenberg
 // -> Mustang), on the server. The result is a verdict for the stamp, never a fake one: if a service cannot be
@@ -115,7 +116,16 @@ export async function validateDraft(
   input: unknown,
   fake?: FakeOutcome,
 ): Promise<ValidationResult> {
-  const draft = draftInvoice(demoId, input);
+  return validateDraftFor(typeof demoId === 'string' ? demoCase(demoId) : undefined, input, fake);
+}
+
+/** "Prüfen" for a subject the server resolved (demo or upload); see `draftInvoiceFor`. */
+export async function validateDraftFor(
+  subject: ReviewSubject | undefined,
+  input: unknown,
+  fake?: FakeOutcome,
+): Promise<ValidationResult> {
+  const draft = draftInvoiceFor(subject, input);
   if (!draft.ok) return { status: 'incomplete' };
 
   // Our own checks first, on the same evaluation the screen shows, so the printed totals count too: a broken

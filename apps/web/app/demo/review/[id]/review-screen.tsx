@@ -45,7 +45,7 @@ import {
 
 import type { LegalNoteId } from '../../../../content/legal-notes';
 import { locateFields } from '../../../../lib/review/anchors';
-import type { DemoCase } from '../../../../lib/review/demo';
+import type { ReviewSubject } from '../../../../lib/review/demo';
 import type { Box, TextItem } from '../../../../lib/review/locate';
 import {
   type AdjustmentForm,
@@ -133,7 +133,7 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
   );
 }
 
-export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
+export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
   const tTrack = useTranslations('track');
@@ -615,12 +615,14 @@ export function ReviewScreen({ demo }: { readonly demo: DemoCase }) {
     <LinkContext value={link}>
       <div className={styles['page']}>
         <header className={styles['masthead']}>
-          <p className={styles['kicker']}>{t('kicker')}</p>
+          <p className={styles['kicker']}>
+            {demo.upload ? t('uploadKicker', { name: demo.upload.displayName }) : t('kicker')}
+          </p>
           <div className={styles['titleRow']}>
             <h1 className={styles['title']}>{t('title')}</h1>
             <Badge state={machine.state} label={tStatus(machine.state)} />
           </div>
-          <p className={styles['intro']}>{t('intro')}</p>
+          <p className={styles['intro']}>{demo.upload ? t('uploadIntro') : t('intro')}</p>
           <p className={styles['hint']}>{t('keyboardHint')}</p>
           <StateTrack state={machine.state} previous={machine.previous} label={tTrack('label')} />
         </header>

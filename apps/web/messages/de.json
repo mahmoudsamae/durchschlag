@@ -186,8 +186,10 @@
   "review": {
     "metaTitle": "Rechnung prüfen (Demo)",
     "kicker": "Demo · erfundene Beispieldaten",
+    "uploadKicker": "Hochgeladen · {name}",
     "title": "Rechnung prüfen",
     "intro": "Links das Original, rechts die erkannten Felder. Jede Änderung wird sofort geprüft.",
+    "uploadIntro": "Links Ihr Original, rechts die Felder. Noch liest keine KI mit: Bitte tragen Sie die Werte von Hand ein, jede Änderung wird sofort geprüft.",
     "keyboardHint": "Enter springt zum nächsten Feld, Strg + Enter prüft.",
     "viewLabel": "Ansicht",
     "tabOriginal": "Original",
@@ -374,7 +376,8 @@
     "commandThemeDark": "Darstellung: Nachtschicht",
     "commandThemeSystem": "Darstellung: wie System",
     "commandLocaleDe": "Sprache: Deutsch",
-    "commandLocaleEn": "Sprache: Englisch"
+    "commandLocaleEn": "Sprache: Englisch",
+    "upload": "Rechnung hochladen"
   },
   "home": {
     "metaTitle": "Start",
@@ -384,6 +387,37 @@
     "open": "Rechnung prüfen"
   },
   "upload": {
+    "metaTitle": "Rechnung hochladen (Demo)",
+    "kicker": "Demo · nur erfundene Daten",
+    "title": "Rechnung hochladen",
+    "intro": "Laden Sie eine Rechnung als PDF, Word- oder Excel-Datei hoch. Wir prüfen die Datei, wandeln sie in ein PDF um und legen sie Ihnen zur Prüfung vor.",
+    "dropzone": "Datei hierher ziehen",
+    "allowed": "PDF, Word (DOCX) oder Excel (XLSX), höchstens 10 MB",
+    "choose": "Datei auswählen",
+    "fictitious": "Bitte nur erfundene Beispieldaten hochladen, keine echten Rechnungen.",
+    "stepsLabel": "Fortschritt",
+    "stepsFor": "Fortschritt für „{name}“",
+    "steps": {
+      "uploaded": "Hochgeladen",
+      "checked": "Geprüft",
+      "converted": "Umgewandelt",
+      "ready": "Bereit zur Prüfung"
+    },
+    "stepState": {
+      "done": "erledigt",
+      "active": "läuft",
+      "pending": "ausstehend",
+      "failed": "fehlgeschlagen"
+    },
+    "percent": "{percent} % hochgeladen",
+    "working": "Die Datei wird umgewandelt …",
+    "duplicate": "Diese Datei wurde schon einmal hochgeladen. Es ist dieselbe Rechnung; Sie arbeiten an ihr weiter.",
+    "openReview": "Rechnung prüfen",
+    "failure": {
+      "network": "Die Verbindung ist abgebrochen. Bitte versuchen Sie es erneut.",
+      "internal": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.",
+      "timeout": "Die Umwandlung dauert länger als erwartet. Bitte laden Sie die Seite später neu."
+    },
     "errors": {
       "file_empty": "Die Datei ist leer.",
       "file_too_large": "Die Datei ist größer als 10 MB.",

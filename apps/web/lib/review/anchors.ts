@@ -1,4 +1,4 @@
-import type { DemoCase } from './demo';
+import type { ReviewSubject } from './demo';
 import { type Box, locateValue, type TextItem, type ValueKind } from './locate';
 import type { PrintedKey } from './model';
 
@@ -16,7 +16,7 @@ const PRINTED_LABELS: Readonly<Record<PrintedKey, string>> = {
 
 export function locateFields(
   pages: readonly (readonly TextItem[])[],
-  demo: DemoCase,
+  demo: ReviewSubject,
 ): Record<string, Box> {
   const out: Record<string, Box> = {};
   const put = (path: string, value: string | undefined, kind: ValueKind, near?: Box): void => {
@@ -51,7 +51,8 @@ export function locateFields(
   put('exemptionText', demo.exemptions[0]?.text, 'text');
   for (const [key, label] of Object.entries(PRINTED_LABELS)) {
     const anchor = locateValue(pages, label, 'text');
-    if (anchor) put(`printed.${key}`, demo.printed[key as PrintedKey], 'amount', anchor);
+    if (anchor)
+      put(`printed.${key}`, demo.printed[key as PrintedKey] ?? undefined, 'amount', anchor);
   }
   return out;
 }
