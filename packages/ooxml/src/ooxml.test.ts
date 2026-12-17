@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { MAX_CONTENT_PART_BYTES, parseXml, readOoxmlParts } from './ooxml.js';
+import { parseXml, readOoxmlParts } from './ooxml.js';
 import { buildZip, docxFile, xlsxFile } from './testing.js';
 
 // The checks themselves are tested through the upload route in apps/web (validate.test.ts, every attack file).
