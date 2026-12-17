@@ -10,7 +10,7 @@ export default defineConfig({
       'content/**/*.test.ts',
       'scripts/**/*.test.ts',
     ],
-    // Need the local stack: vitest.services.config.ts.
-    exclude: ['**/*.services.test.ts', '**/node_modules/**'],
+    // Need the local stack: vitest.services.config.ts. Need PostgreSQL: vitest.db.config.ts.
+    exclude: ['**/*.services.test.ts', '**/*.db.test.ts', '**/node_modules/**'],
   },
 });

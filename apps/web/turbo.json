@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "passThroughEnv": [
+        "DB_ADMIN_URL",
+        "DB_MIGRATOR_PASSWORD",
+        "DB_APP_PASSWORD",
+        "DB_WORKER_PASSWORD"
+      ]
+    }
+  }
+}
