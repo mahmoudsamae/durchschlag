@@ -267,6 +267,21 @@ describe('Tier 1b: templates', () => {
     expect(warm.provenance.fields['issueDate']?.source).toBe('template');
   });
 
+  it('learns each date at its own label, never at the label of the line above', () => {
+    const model = invoice();
+    const confirmed = ExtractionResultSchema.parse({
+      issueDate: { value: '2026-12-14', confidence: 1 },
+      deliveryDate: { value: '2026-12-12', confidence: 1 },
+      dueDate: { value: '2027-01-13', confidence: 1 },
+      lines: [],
+    });
+    expect(learnTemplate(model, confirmed, 'de')?.scalars).toEqual({
+      issueDate: { label: 'rechnungsdatum', via: 'same' },
+      deliveryDate: { label: 'leistungsdatum', via: 'same' },
+      dueDate: { label: 'zahlbar bis', via: 'same' },
+    });
+  });
+
   it('a mapping whose label carries a value is refused', () => {
     expect(
       TemplateMappingSchema.safeParse({

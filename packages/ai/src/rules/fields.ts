@@ -42,15 +42,18 @@ export function cellBelow(rows: readonly Row[], row: Row, cell: Cell): Cell | un
   return next.cells.find((c) => c.col === cell.col);
 }
 
-/** Candidate values for a label cell, in order of preference. */
+/**
+ * Candidate values for a label cell, in order of preference. A cell to the right or below that carries its own label
+ * ("Leistungsdatum: 12.12.") is another field, never this one's value.
+ */
 export function candidates(rows: readonly Row[], row: Row, index: number, rest: string): Found[] {
   const out: Found[] = [];
   if (rest.trim()) out.push({ text: rest.trim(), via: 'same' });
   const right = row.cells[index + 1];
-  if (right) out.push({ text: right.text, via: 'right' });
+  if (right && !splitLabel(right.text)) out.push({ text: right.text, via: 'right' });
   const cell = row.cells[index];
   const below = cell ? cellBelow(rows, row, cell) : undefined;
-  if (below) out.push({ text: below.text, via: 'below' });
+  if (below && !splitLabel(below.text)) out.push({ text: below.text, via: 'below' });
   return out;
 }
 

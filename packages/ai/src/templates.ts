@@ -132,12 +132,17 @@ function locate(
   rows: readonly Row[],
   matches: (text: string) => boolean,
 ): { label: string; via: Via } | null {
-  for (const row of rows) {
-    for (const [index, cell] of row.cells.entries()) {
-      const parts = cellLabel(cell);
-      if (!parts?.label || parts.label.length > 60 || hasDigit(parts.label)) continue;
-      for (const found of candidates(rows, row, index, parts.rest)) {
-        if (matches(found.text)) return { label: parts.label, via: found.via };
+  // A value's own label (same cell, or the cell to its left) wins over a label above it, in the whole document:
+  // "Rechnungsdatum: 14.12." above "Leistungsdatum: 12.12." must not become the locator of the delivery date.
+  for (const pass of [['same', 'right'], ['below']] as const) {
+    for (const row of rows) {
+      for (const [index, cell] of row.cells.entries()) {
+        const parts = cellLabel(cell);
+        if (!parts?.label || parts.label.length > 60 || hasDigit(parts.label)) continue;
+        for (const found of candidates(rows, row, index, parts.rest)) {
+          if (!(pass as readonly Via[]).includes(found.via)) continue;
+          if (matches(found.text)) return { label: parts.label, via: found.via };
+        }
       }
     }
   }

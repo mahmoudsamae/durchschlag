@@ -189,7 +189,7 @@
     "uploadKicker": "Uploaded · <file>{name}</file>",
     "title": "Review invoice",
     "intro": "The original on the left, the extracted fields on the right. Every change is checked right away.",
-    "uploadIntro": "Your original on the left, the fields on the right. No AI reads along yet: please enter the values by hand; every change is checked at once.",
+    "uploadIntro": "Your original on the left, the fields on the right. What could be read clearly is pre-filled by rule or template (no AI); please check and complete everything, every change is checked at once.",
     "keyboardHint": "Enter moves to the next field, Ctrl + Enter checks.",
     "viewLabel": "View",
     "tabOriginal": "Original",

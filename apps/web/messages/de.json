@@ -189,7 +189,7 @@
     "uploadKicker": "Hochgeladen · <file>{name}</file>",
     "title": "Rechnung prüfen",
     "intro": "Links das Original, rechts die erkannten Felder. Jede Änderung wird sofort geprüft.",
-    "uploadIntro": "Links Ihr Original, rechts die Felder. Noch liest keine KI mit: Bitte tragen Sie die Werte von Hand ein, jede Änderung wird sofort geprüft.",
+    "uploadIntro": "Links Ihr Original, rechts die Felder. Was eindeutig lesbar war, ist per Regel oder Vorlage vorausgefüllt (keine KI); bitte prüfen und ergänzen Sie alles, jede Änderung wird sofort geprüft.",
     "keyboardHint": "Enter springt zum nächsten Feld, Strg + Enter prüft.",
     "viewLabel": "Ansicht",
     "tabOriginal": "Original",
