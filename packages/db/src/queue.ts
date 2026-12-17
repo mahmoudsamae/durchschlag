@@ -64,6 +64,8 @@ export interface DocumentInput {
   readonly displayName: string;
   /** Must start with `<tenant id>/` (checked by the database). */
   readonly storageKey: string;
+  /** The upload check found JavaScript or an OpenAction in a PDF (flagged, not rejected; ADR-0013). Default false. */
+  readonly activeContent?: boolean;
 }
 
 export interface RegisterDocumentResult {
@@ -78,11 +80,18 @@ export async function registerDocument(
   input: DocumentInput,
 ): Promise<RegisterDocumentResult> {
   const inserted = await tx.query<{ id: string }>(
-    `INSERT INTO documents (tenant_id, sha256, mime, size_bytes, display_name, storage_key)
-     VALUES (app.current_tenant_id(), $1, $2, $3, $4, $5)
+    `INSERT INTO documents (tenant_id, sha256, mime, size_bytes, display_name, storage_key, active_content)
+     VALUES (app.current_tenant_id(), $1, $2, $3, $4, $5, $6)
      ON CONFLICT (tenant_id, sha256) DO NOTHING
      RETURNING id`,
-    [input.sha256, input.mime, input.sizeBytes, input.displayName, input.storageKey],
+    [
+      input.sha256,
+      input.mime,
+      input.sizeBytes,
+      input.displayName,
+      input.storageKey,
+      input.activeContent ?? false,
+    ],
   );
   const row = inserted.rows[0];
   if (row) return { id: row.id, created: true };

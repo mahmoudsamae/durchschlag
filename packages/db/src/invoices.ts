@@ -3,6 +3,8 @@ import {
   cents,
   type DocumentTypeCode,
   DOCUMENT_TYPE_CODES,
+  type ExtractionResult,
+  ExtractionResultSchema,
   INVOICE_STATES,
   type InvoiceDraft,
   InvoiceDraftSchema,
@@ -50,7 +52,12 @@ export interface InvoiceRecord {
   readonly artifactsStatus: 'pending' | 'ready' | 'failed' | null;
   /** The cancellation document (381) that cancels this invoice. */
   readonly cancelledByInvoiceId: string | null;
-  readonly draft: InvoiceDraft;
+  /** NULL until the invoice is reviewed: an uploaded invoice has no draft yet (migration 0005, CHECK). */
+  readonly draft: InvoiceDraft | null;
+  /** What extraction found (empty for manual entry), validated with the core contract. NULL for typed-in invoices. */
+  readonly extraction: ExtractionResult | null;
+  /** The uploaded document this invoice came from, or NULL. */
+  readonly sourceDocumentId: string | null;
   readonly totals: InvoiceTotals | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -65,6 +72,12 @@ function parseDraft(value: unknown): InvoiceDraft {
       result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
     );
   }
+  return result.data;
+}
+
+function parseExtraction(value: unknown): ExtractionResult {
+  const result = ExtractionResultSchema.safeParse(value);
+  if (!result.success) throw new Error('invoice extraction does not match the core contract');
   return result.data;
 }
 
@@ -101,6 +114,8 @@ interface InvoiceRow {
   artifacts_status: string | null;
   cancelled_by_invoice_id: string | null;
   draft: unknown;
+  extraction: unknown;
+  source_document_id: string | null;
   line_total: string | null;
   allowance_total: string | null;
   charge_total: string | null;
@@ -160,7 +175,9 @@ export async function getInvoice(tx: Tx, id: string): Promise<InvoiceRecord | nu
         ? row.artifacts_status
         : null,
     cancelledByInvoiceId: row.cancelled_by_invoice_id,
-    draft: parseDraft(row.draft),
+    draft: row.draft === null ? null : parseDraft(row.draft),
+    extraction: row.extraction === null ? null : parseExtraction(row.extraction),
+    sourceDocumentId: row.source_document_id,
     totals:
       row.line_total === null
         ? null

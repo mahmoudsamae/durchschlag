@@ -23,6 +23,7 @@ afterAll(async () => {
 // The queue is global: every test starts with an empty one.
 beforeEach(async () => {
   await asRole(env.migratorUrl, 'DELETE FROM jobs');
+  await asRole(env.migratorUrl, 'DELETE FROM invoices WHERE source_document_id IS NOT NULL');
   await asRole(env.migratorUrl, 'DELETE FROM documents');
 });
 
@@ -408,7 +409,7 @@ describe('the worker reads tenant data only while it holds a lease', () => {
       'DELETE FROM jobs',
       'DELETE FROM documents',
       `UPDATE documents SET size_bytes = 1`,
-      'SELECT * FROM invoices',
+      // invoices: readable since migration 0005, but only the invoice of the job's document (intake.test.ts).
       'SELECT * FROM tenants',
       'SELECT status FROM jobs',
       'SELECT * FROM schema_migrations',

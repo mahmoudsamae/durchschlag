@@ -23,4 +23,15 @@ export type {
   WorkerDb,
 } from './queue.js';
 
+export {
+  convertDedupeKey,
+  createIntakeInvoice,
+  getIntakeStatus,
+  readDocument,
+  setInvoiceStatus,
+} from './intake.js';
+export type { DocumentRecord, IntakeInvoice, IntakeStatus } from './intake.js';
+
+export { DEMO_TENANT_ID, DEMO_TENANT_NAME, DEMO_USER_ID } from './seed-demo.js';
+
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

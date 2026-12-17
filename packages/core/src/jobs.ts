@@ -3,8 +3,11 @@ import { z } from 'zod';
 // Contract of the job queue (ADR-0012). The queue itself lives in PostgreSQL (packages/db); the database CHECK
 // constraints mirror these lists exactly and a test compares both.
 
-/** Job types. `noop` only exists for tests; the real types come with the pipeline handlers. */
-export const JOB_TYPES = ['noop'] as const;
+/**
+ * Job types. `noop` only exists for tests. `convert` turns an uploaded DOCX/XLSX into a PDF (a PDF passes through),
+ * checks its page count and creates the invoice (ADR-0013). Payload: `{ documentId }`.
+ */
+export const JOB_TYPES = ['noop', 'convert'] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
 /**
