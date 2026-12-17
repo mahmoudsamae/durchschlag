@@ -116,6 +116,26 @@ describe('Field + TextInput', () => {
     expect(input.closest('[data-flagged]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Warum?' }).closest('label')).toBeNull();
   });
+
+  it('names the source of a pre-filled value quietly, and lets a flag say it instead', () => {
+    const { rerender } = render(
+      <Field label="Datum" source="Per Regel erkannt">
+        <TextInput />
+      </Field>,
+    );
+    const input = screen.getByLabelText('Datum');
+    const ids = (input.getAttribute('aria-describedby') ?? '').split(' ');
+    expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
+      'Per Regel erkannt',
+    ]);
+    expect(input.closest('[data-flagged]')).toBeNull();
+    rerender(
+      <Field label="Datum" source="Per Regel erkannt" flag="Per Regel erkannt · bitte prüfen">
+        <TextInput />
+      </Field>,
+    );
+    expect(screen.getAllByText(/Per Regel erkannt/)).toHaveLength(1);
+  });
 });
 
 describe('money text (de-DE)', () => {

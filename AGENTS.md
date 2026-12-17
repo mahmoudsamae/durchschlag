@@ -18,12 +18,13 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `apps/worker` | Node worker: queue consumer, invoice pipeline |
 | `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
 | `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
-| `packages/ai` | Extraction tiers, versioned prompts, schemas, budgets |
+| `packages/ai` | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O |
+| `packages/ooxml` | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers |
 | `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`. No pool is exported (ADR-0008). Tests need a running database (see its README) |
 | `packages/ui` | Design tokens and components |
 | `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here |
 | `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang. Ports on `127.0.0.1` only, memory limits for the 4 GB server |
-| `eval/` | AI evaluation fixtures and expected results |
+| `eval/` | Workspace package `@durchschlag/eval`: generated extraction fixtures, expected results, runner and CI baseline (`eval:check`). Never lower `baseline.json` to pass |
 | `docs/` | Architecture, security, compliance, ADRs, spike reports, evidence |
 | `spikes/` | Historical evidence. **Read-only**, outside the workspace, lint and CI |
 

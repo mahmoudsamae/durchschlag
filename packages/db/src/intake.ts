@@ -101,6 +101,20 @@ export async function createIntakeInvoice(
   return { id: found.id, status: toState(found.status), created: false };
 }
 
+/** The invoice created from a document, or null (not created yet, or not visible in this transaction). */
+export async function intakeInvoiceOf(
+  tx: Tx,
+  documentId: string,
+): Promise<{ id: string; status: InvoiceState } | null> {
+  checkId(documentId, 'document id');
+  const r = await tx.query<{ id: string; status: string }>(
+    'SELECT id, status FROM invoices WHERE source_document_id = $1',
+    [documentId],
+  );
+  const row = r.rows[0];
+  return row ? { id: row.id, status: toState(row.status) } : null;
+}
+
 /**
  * Compare-and-set of the status: changes it only while it is still `from`. Returns false when it was not (another
  * attempt moved it already). The caller computes `to` with the core state machine; the database guard enforces
@@ -132,13 +146,18 @@ export interface IntakeStatus {
   readonly invoice: { readonly id: string; readonly status: InvoiceState } | null;
 }
 
-/** Where the upload of a document stands: its convert job and its invoice. Null when the document is not visible. */
+/**
+ * Where the upload of a document stands: its newest pipeline job (the extract job once the convert job created it,
+ * else the convert job) and its invoice. Null when the document is not visible.
+ */
 export async function getIntakeStatus(tx: Tx, documentId: string): Promise<IntakeStatus | null> {
   const document = await readDocument(tx, documentId);
   if (!document) return null;
   const job = await tx.query<{ id: string; status: string; last_error: string | null }>(
-    `SELECT id, status, last_error FROM jobs WHERE type = 'convert' AND dedupe_key = $1`,
-    [convertDedupeKey(documentId)],
+    `SELECT id, status, last_error FROM jobs
+      WHERE (type = 'convert' AND dedupe_key = $1) OR (type = 'extract' AND dedupe_key = $2)
+      ORDER BY (type = 'extract') DESC LIMIT 1`,
+    [convertDedupeKey(documentId), `extract:${documentId}`],
   );
   const invoice = await tx.query<{ id: string; status: string }>(
     'SELECT id, status FROM invoices WHERE source_document_id = $1',

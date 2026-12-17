@@ -1,0 +1,114 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Café Beispiel GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Beispielweg 2",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93049",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    },
+    "country": {
+      "value": "DE",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-14",
+    "confidence": 1
+  },
+  "dueDate": {
+    "value": "2027-01-13",
+    "confidence": 1
+  },
+  "deliveryDate": {
+    "value": "2026-12-12",
+    "confidence": 1
+  },
+  "buyerReference": {
+    "value": "K-1042",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Roggenbrot 1 kg",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "20",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "4.50",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Butterbrezel",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "60",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "0.95",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Apfelkuchen (Blech)",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "2",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "24.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

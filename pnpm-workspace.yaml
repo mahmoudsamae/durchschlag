@@ -3,6 +3,7 @@ packages:
   - apps/*
   - packages/*
   - services/*
+  - eval
 
 # Supply chain: refuse any version published less than 14 days ago (minutes).
 # Raise an exception only with a written reason in the PR (see AGENTS.md).

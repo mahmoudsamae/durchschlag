@@ -82,6 +82,12 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Extraction eval (ADR-0014): 12 generated fixtures through the real readers and rules. Fails when precision,
+      # recall or the template pass drops below eval/baseline.json, or when one more wrong value looks certain.
+      # Never lower the baseline to get green: report the drop in the pull request.
+      - name: Extraction eval
+        run: pnpm --filter @durchschlag/eval eval:check
+
       # Browser tests of the UI (ADR-0010): Playwright + axe on /styleguide against the production build above.
       - name: Install Playwright browser
         run: pnpm --filter @durchschlag/web exec playwright install --with-deps chromium

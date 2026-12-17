@@ -1,22 +1,39 @@
-import { INTAKE_LIMITS, type IntakeErrorCode } from '@durchschlag/core';
+import { type ExtractionErrorCode, INTAKE_LIMITS, type IntakeErrorCode } from '@durchschlag/core';
 import { SaxesParser } from 'saxes';
 import yauzl, { type Entry, type ZipFile } from 'yauzl';
 
-// OOXML (DOCX, XLSX) check of ADR-0013. Two passes over the ZIP, nothing is ever written to disk:
+// OOXML (DOCX, XLSX) reader of ADR-0013, shared by the upload check (web) and text extraction (worker, ADR-0014), so
+// there is exactly one ZIP and XML parser for untrusted office files. Two passes over the ZIP, nothing is ever
+// written to disk:
 //  1. the central directory only: entry count, names, encryption, declared sizes and ratios, macro parts, required
 //     parts. Cheap, and it rejects most attacks before a single byte is inflated;
 //  2. every entry is inflated into a counter (yauzl's validateEntrySizes makes a lying size header an error), and
 //     only `[Content_Types].xml` and `*.rels` are kept and parsed: macro content types, DOCTYPE (XXE, billion
-//     laughs) and external relationships.
+//     laughs) and external relationships. Extraction asks for more parts (document.xml, sheets); they are kept under
+//     their own cap and parsed by the caller with `parseXml`, which refuses any DOCTYPE as well.
+
+export type OoxmlCode = IntakeErrorCode | Extract<ExtractionErrorCode, 'text_too_long'>;
 
 export type OoxmlVerdict =
   | { readonly ok: true; readonly type: 'docx' | 'xlsx' }
   | { readonly ok: false; readonly code: IntakeErrorCode };
 
+export type OoxmlParts =
+  | {
+      readonly ok: true;
+      readonly type: 'docx' | 'xlsx';
+      /** Requested parts by lower-case name, as UTF-8 text. */
+      readonly parts: ReadonlyMap<string, string>;
+    }
+  | { readonly ok: false; readonly code: OoxmlCode };
+
+/** Largest content part kept for extraction (document.xml, a sheet, sharedStrings.xml). */
+export const MAX_CONTENT_PART_BYTES = 16 * 1024 * 1024;
+
 const reject = (code: IntakeErrorCode): OoxmlVerdict => ({ ok: false, code });
 
 class Rejection extends Error {
-  constructor(readonly code: IntakeErrorCode) {
+  constructor(readonly code: OoxmlCode) {
     super(code);
   }
 }
@@ -134,17 +151,37 @@ interface XmlElement {
   readonly attributes: Readonly<Record<string, string>>;
 }
 
-/** Non-validating parse; any DOCTYPE is refused, so no entity can be declared (XXE, billion laughs). */
-function parseXmlPart(text: string): XmlElement[] {
-  const elements: XmlElement[] = [];
+export interface XmlHandlers {
+  /** Element names without their namespace prefix (`w:t` is `t`). */
+  open?(name: string, attributes: Readonly<Record<string, string>>): void;
+  close?(name: string): void;
+  text?(text: string): void;
+}
+
+/**
+ * Non-validating streaming parse; any DOCTYPE is refused, so no entity can be declared (XXE, billion laughs).
+ * Returns null, or the code of the first problem; after a problem no handler is called again.
+ */
+export function parseXml(
+  text: string,
+  handlers: XmlHandlers,
+): 'ooxml_doctype' | 'zip_malformed' | null {
   const parser = new SaxesParser<{ xmlns: false }>({ xmlns: false });
-  let failure: IntakeErrorCode | undefined;
+  let failure: 'ooxml_doctype' | 'zip_malformed' | undefined;
+  const local = (name: string) => name.slice(name.indexOf(':') + 1);
   parser.on('doctype', () => {
     failure ??= 'ooxml_doctype';
   });
   parser.on('opentag', (tag) => {
-    const local = tag.name.slice(tag.name.indexOf(':') + 1);
-    elements.push({ name: local, attributes: { ...tag.attributes } });
+    if (failure) return;
+    handlers.open?.(local(tag.name), { ...tag.attributes });
+  });
+  parser.on('closetag', (tag) => {
+    if (failure) return;
+    handlers.close?.(local(tag.name));
+  });
+  parser.on('text', (t) => {
+    if (!failure) handlers.text?.(t);
   });
   parser.on('error', () => {
     failure ??= 'zip_malformed';
@@ -154,6 +191,14 @@ function parseXmlPart(text: string): XmlElement[] {
   } catch {
     failure ??= 'zip_malformed';
   }
+  return failure ?? null;
+}
+
+function parseXmlPart(text: string): XmlElement[] {
+  const elements: XmlElement[] = [];
+  const failure = parseXml(text, {
+    open: (name, attributes) => elements.push({ name, attributes }),
+  });
   if (failure) throw new Rejection(failure);
   return elements;
 }
@@ -182,12 +227,22 @@ function checkRelationships(elements: readonly XmlElement[]): void {
   }
 }
 
-/** Inflates every entry into a counter; keeps and checks the parts that declare content types and relationships. */
-async function inflateAll(zip: ZipFile, entries: readonly Entry[]): Promise<void> {
+/**
+ * Inflates every entry into a counter; keeps and checks the parts that declare content types and relationships, and
+ * returns the parts `wanted` asks for (each capped at MAX_CONTENT_PART_BYTES).
+ */
+async function inflateAll(
+  zip: ZipFile,
+  entries: readonly Entry[],
+  wanted: (name: string) => boolean,
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
   let total = 0;
   for (const entry of entries) {
     const name = entryNames(entry)[0]?.toLowerCase() ?? '';
-    const keep = name === '[content_types].xml' || name.endsWith('.rels');
+    const check = name === '[content_types].xml' || name.endsWith('.rels');
+    const content = !name.endsWith('/') && wanted(name);
+    const cap = check ? INTAKE_LIMITS.maxXmlPartBytes : MAX_CONTENT_PART_BYTES;
     const chunks: Buffer[] = [];
     let size = 0;
     let stream;
@@ -201,8 +256,8 @@ async function inflateAll(zip: ZipFile, entries: readonly Entry[]): Promise<void
         size += chunk.length;
         total += chunk.length;
         if (total > INTAKE_LIMITS.maxZipUncompressedBytes) throw new Rejection('zip_bomb');
-        if (keep) {
-          if (size > INTAKE_LIMITS.maxXmlPartBytes) throw new Rejection('zip_bomb');
+        if (check || content) {
+          if (size > cap) throw new Rejection(check ? 'zip_bomb' : 'text_too_long');
           chunks.push(chunk);
         }
       }
@@ -213,36 +268,80 @@ async function inflateAll(zip: ZipFile, entries: readonly Entry[]): Promise<void
       const message = error instanceof Error ? error.message : '';
       throw new Rejection(/bytes in the stream/i.test(message) ? 'zip_bomb' : 'zip_malformed');
     }
-    if (!keep) continue;
-    const elements = parseXmlPart(Buffer.concat(chunks).toString('utf8'));
-    if (name === '[content_types].xml') checkContentTypes(elements);
-    else checkRelationships(elements);
+    if (!check && !content) continue;
+    const text = Buffer.concat(chunks).toString('utf8');
+    if (check) {
+      const elements = parseXmlPart(text);
+      if (name === '[content_types].xml') checkContentTypes(elements);
+      else checkRelationships(elements);
+    }
+    // A relationship part can be wanted too (sheet order of a workbook); it is returned after its check.
+    if (content) out.set(name, text);
   }
+  return out;
+}
+
+const ZIP_OPTIONS = {
+  lazyEntries: true,
+  autoClose: false,
+  // Names are checked here, with exact rejection codes, instead of yauzl's generic error.
+  decodeStrings: false,
+  validateEntrySizes: true,
+} as const;
+
+async function readZip(
+  zip: ZipFile,
+  wanted: (name: string) => boolean = () => false,
+): Promise<{ type: 'docx' | 'xlsx'; parts: Map<string, string> }> {
+  if (zip.entryCount > INTAKE_LIMITS.maxZipEntries) throw new Rejection('zip_too_many_entries');
+  const entries = await readCentralDirectory(zip);
+  const { type } = checkEntries(entries);
+  const parts = await inflateAll(zip, entries, wanted);
+  return { type, parts };
 }
 
 /** Checks a ZIP file on disk as DOCX or XLSX. Never extracts anything. */
 export async function checkOoxml(path: string): Promise<OoxmlVerdict> {
   let zip: ZipFile;
   try {
-    zip = await yauzl.openPromise(path, {
-      lazyEntries: true,
-      autoClose: false,
-      // Names are checked here, with exact rejection codes, instead of yauzl's generic error.
-      decodeStrings: false,
-      validateEntrySizes: true,
-    });
+    zip = await yauzl.openPromise(path, ZIP_OPTIONS);
   } catch {
     return reject('zip_malformed');
   }
   try {
-    if (zip.entryCount > INTAKE_LIMITS.maxZipEntries) return reject('zip_too_many_entries');
-    const entries = await readCentralDirectory(zip);
-    const { type } = checkEntries(entries);
-    await inflateAll(zip, entries);
+    // Without `wanted` no content part is kept, so `text_too_long` cannot happen here.
+    const { type } = await readZip(zip);
     return { ok: true, type };
   } catch (error) {
-    if (error instanceof Rejection) return reject(error.code);
+    if (error instanceof Rejection && error.code !== 'text_too_long') return reject(error.code);
     return reject('zip_malformed');
+  } finally {
+    zip.close();
+  }
+}
+
+/**
+ * Runs every check of `checkOoxml` on bytes in memory and returns the requested parts (lower-case names). Used by
+ * extraction: the upload was checked already, but the reader does not rely on that and checks again.
+ */
+export async function readOoxmlParts(
+  bytes: Uint8Array,
+  wanted: (name: string) => boolean,
+): Promise<OoxmlParts> {
+  let zip: ZipFile;
+  try {
+    zip = await yauzl.fromBufferPromise(
+      Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+      ZIP_OPTIONS,
+    );
+  } catch {
+    return { ok: false, code: 'zip_malformed' };
+  }
+  try {
+    const { type, parts } = await readZip(zip, wanted);
+    return { ok: true, type, parts };
+  } catch (error) {
+    return { ok: false, code: error instanceof Rejection ? error.code : 'zip_malformed' };
   } finally {
     zip.close();
   }

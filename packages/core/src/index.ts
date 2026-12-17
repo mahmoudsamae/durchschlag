@@ -139,3 +139,35 @@ export type {
 
 export { INTAKE_ERROR_CODES, INTAKE_LIMITS, INTAKE_MIME, isIntakeErrorCode } from './intake.js';
 export type { IntakeErrorCode, IntakeFileType } from './intake.js';
+
+// Document text model and extraction provenance (session 6, ADR-0014). Additive.
+export {
+  CONFIDENCE_REASONS,
+  EMPTY_PRINTED_TOTALS,
+  EXTRACTION_ERROR_CODES,
+  EXTRACTION_TIERS,
+  ExtractionProvenanceSchema,
+  FIELD_SOURCES,
+  FieldProvenanceSchema,
+  isExtractionErrorCode,
+  PrintedTotalsSchema,
+  TEXT_MODEL_LIMITS,
+  TextBlockSchema,
+  TextCellSchema,
+  textModelLimitCode,
+  TextModelSchema,
+  TextTableSchema,
+} from './text-model.js';
+export type {
+  ConfidenceReason,
+  ExtractionErrorCode,
+  ExtractionProvenance,
+  ExtractionTier,
+  FieldProvenance,
+  FieldSource,
+  PrintedTotals,
+  TextBlock,
+  TextCell,
+  TextModel,
+  TextTable,
+} from './text-model.js';

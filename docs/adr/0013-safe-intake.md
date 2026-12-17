@@ -36,10 +36,11 @@ Uploads are checked by content in the request, converted and page-checked in the
 ## Consequences
 
 - Every attack file in the list above has a generated test (no binaries in the repository) that asserts its exact code; the happy paths run through the real Gotenberg in the services workflow.
-- The web process parses no PDF object graph and extracts no ZIP; the converter that does parse them has no network.
+- The web process parses no PDF object graph and extracts no ZIP; the converter that does parse them has no network. *Amended by [ADR-0014](0014-deterministic-extraction.md): the worker now reads the PDF text layer with pdfjs, in a child process with an empty environment, a heap cap and a hard timeout.*
 - A stored file whose transaction failed stays on disk unreferenced; the next upload of the same bytes reuses it. A cleanup job is not built.
 - The 5-minute signed URL can expire while a review screen stays open; reopening the screen makes a new one.
 - Next 16's `next dev` writes `apps/web/AGENTS.md` (its own agent notes) on every start. It is git-ignored: the root `AGENTS.md` is the only rules file, and **files written by tools never become agent instructions**.
+- The OOXML reader moved to `packages/ooxml` in session 6 so that text extraction uses the same checks (ADR-0014).
 - Storage key rules exist twice (`apps/web/lib/intake/storage.ts`, `apps/worker/src/storage.ts`), tested against the same cases. A shared `packages/storage` would remove the copy.
 
 ## Open questions

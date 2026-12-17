@@ -61,7 +61,7 @@ import {
 } from '../../../../lib/review/model';
 import styles from './review.module.css';
 import type { ValidationResult } from '../../../../lib/review/validate';
-import { checkDraft } from './actions';
+import { checkDraft, rememberTemplate } from './actions';
 import { usePageCommands } from '../../../components/shell/page-commands';
 import { StateTrack } from '../../../components/state-track';
 import { InfoRow, useWhy } from './why-note';
@@ -76,6 +76,15 @@ const LinkContext = createContext<{
   readonly fromXml: string | undefined;
   readonly hoverField: (path: string | undefined) => void;
 }>({ fromXml: undefined, hoverField: () => undefined });
+
+/**
+ * Provenance marks of an upload (ADR-0014): where a pre-filled value came from, and the record that a person looked
+ * at a low-confidence field (focus counts as looking). Demos have no provenance and keep their own flag.
+ */
+const MarksContext = createContext<{
+  readonly sourceOf: (path: string) => string | undefined;
+  readonly look: (path: string) => void;
+}>({ sourceOf: () => undefined, look: () => undefined });
 
 const UNIT_CODES = ['H87', 'C62', 'HUR', 'DAY', 'MTK', 'MTR', 'KGM', 'LTR'] as const;
 /** Checks run this long after the last keystroke. */
@@ -109,9 +118,13 @@ interface ReviewFieldProps {
 function ReviewField({ path, label, flag, error, why, children }: ReviewFieldProps) {
   const w = useWhy(why ?? 'issue-date', label);
   const link = useContext(LinkContext);
+  const marks = useContext(MarksContext);
   return (
     <div
       className={link.fromXml === path ? styles['linked'] : undefined}
+      onFocus={() => {
+        marks.look(path);
+      }}
       onMouseEnter={() => {
         link.hoverField(path);
       }}
@@ -123,6 +136,7 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
         id={fieldId(path)}
         label={label}
         flag={flag}
+        source={marks.sourceOf(path)}
         error={error}
         action={why ? w.button : undefined}
         help={why ? w.note : undefined}
@@ -219,8 +233,47 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
       ),
     [demo],
   );
-  const flag = (path: string): string | undefined =>
-    flaggedPaths.has(path) ? t('flag') : undefined;
+  // Uploads: a low-confidence field stays highlighted until a person has looked at it (focused it); every
+  // pre-filled field names its source ("Per Regel erkannt", "Aus Vorlage"). Nothing is accepted automatically.
+  const sources = demo.provenance?.fields;
+  const [looked, setLooked] = useState<ReadonlySet<string>>(() => new Set());
+  const marks = useMemo(
+    () => ({
+      sourceOf: (path: string) => {
+        const source = sources?.[path];
+        return source ? t(`source.${source}`) : undefined;
+      },
+      look: (path: string) => {
+        if (!sources || !flaggedPaths.has(path)) return;
+        setLooked((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
+      },
+    }),
+    [sources, flaggedPaths, t],
+  );
+  const toLook = sources ? [...flaggedPaths].filter((p) => !looked.has(p)).length : 0;
+  const flag = (path: string): string | undefined => {
+    if (!flaggedPaths.has(path)) return undefined;
+    if (!sources) return t('flag');
+    if (looked.has(path)) return undefined;
+    const source = sources[path];
+    return source ? t(`sourceFlag.${source}`) : t('flag');
+  };
+
+  // "Als Vorlage merken": offered after a passed check of an upload whose layout has a fingerprint.
+  const [remember, setRemember] = useState<'idle' | 'saving' | 'saved' | 'nothing' | 'failed'>(
+    'idle',
+  );
+  const rememberLayout = (): void => {
+    setRemember('saving');
+    rememberTemplate(demo.id, form).then(
+      (r) => {
+        setRemember(r.status === 'saved' ? 'saved' : r.status === 'nothing' ? 'nothing' : 'failed');
+      },
+      () => {
+        setRemember('failed');
+      },
+    );
+  };
 
   const money = (c: Cents): string =>
     locale === 'de' ? formatCentsDe(c) : `${formatCents(c)} EUR`;
@@ -612,159 +665,220 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
   );
 
   return (
-    <LinkContext value={link}>
-      <div className={styles['page']}>
-        <header className={styles['masthead']}>
-          <p className={styles['kicker']}>
-            {demo.upload ? t('uploadKicker', { name: demo.upload.displayName }) : t('kicker')}
-          </p>
-          <div className={styles['titleRow']}>
-            <h1 className={styles['title']}>{t('title')}</h1>
-            <Badge state={machine.state} label={tStatus(machine.state)} />
-          </div>
-          <p className={styles['intro']}>{demo.upload ? t('uploadIntro') : t('intro')}</p>
-          <p className={styles['hint']}>{t('keyboardHint')}</p>
-          <StateTrack state={machine.state} previous={machine.previous} label={tTrack('label')} />
-        </header>
+    <MarksContext value={marks}>
+      <LinkContext value={link}>
+        <div className={styles['page']}>
+          <header className={styles['masthead']}>
+            <p className={styles['kicker']}>
+              {demo.upload
+                ? t.rich('uploadKicker', {
+                    name: demo.upload.displayName,
+                    // The file name keeps its own case; only the label is set in capitals.
+                    file: (chunks) => <span className={styles['fileName']}>{chunks}</span>,
+                  })
+                : t('kicker')}
+            </p>
+            <div className={styles['titleRow']}>
+              <h1 className={styles['title']}>{t('title')}</h1>
+              <Badge state={machine.state} label={tStatus(machine.state)} />
+            </div>
+            <p className={styles['intro']}>{demo.upload ? t('uploadIntro') : t('intro')}</p>
+            <p className={styles['hint']}>{t('keyboardHint')}</p>
+            <StateTrack state={machine.state} previous={machine.previous} label={tTrack('label')} />
+          </header>
 
-        {narrow ? (
-          <div role="tablist" aria-label={t('viewLabel')} className={styles['tabs']}>
-            {(['original', 'fields'] as const).map((name) => (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                id={`${tabsId}-tab-${name}`}
-                aria-selected={tab === name}
-                aria-controls={`${tabsId}-${name}`}
-                tabIndex={tab === name ? 0 : -1}
-                className={styles['tab']}
-                onClick={() => {
-                  setTab(name);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                    const next = name === 'original' ? 'fields' : 'original';
-                    setTab(next);
-                    document.getElementById(`${tabsId}-tab-${next}`)?.focus();
-                  }
+          {narrow ? (
+            <div role="tablist" aria-label={t('viewLabel')} className={styles['tabs']}>
+              {(['original', 'fields'] as const).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  id={`${tabsId}-tab-${name}`}
+                  aria-selected={tab === name}
+                  aria-controls={`${tabsId}-${name}`}
+                  tabIndex={tab === name ? 0 : -1}
+                  className={styles['tab']}
+                  onClick={() => {
+                    setTab(name);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                      const next = name === 'original' ? 'fields' : 'original';
+                      setTab(next);
+                      document.getElementById(`${tabsId}-tab-${next}`)?.focus();
+                    }
+                  }}
+                >
+                  {t(name === 'original' ? 'tabOriginal' : 'tabFields')}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className={styles['split']}>
+            {originalPane}
+
+            <Card
+              as="section"
+              id={`${tabsId}-fields`}
+              className={styles['fieldsPane']}
+              hidden={!fieldsVisible}
+              title={t('fieldsHeading')}
+              titleId={`${tabsId}-fields-title`}
+              meta={
+                <span data-testid="fields-meta">
+                  {t('fieldsMeta', { count: result.findings.length + result.problems.length })}
+                </span>
+              }
+              {...(narrow
+                ? { role: 'tabpanel', 'aria-labelledby': `${tabsId}-tab-fields` }
+                : { 'aria-labelledby': `${tabsId}-fields-title` })}
+            >
+              <form
+                ref={formRef}
+                noValidate
+                className={styles['form']}
+                onKeyDown={onKeyDown}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runCheck();
                 }}
               >
-                {t(name === 'original' ? 'tabOriginal' : 'tabFields')}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className={styles['split']}>
-          {originalPane}
-
-          <Card
-            as="section"
-            id={`${tabsId}-fields`}
-            className={styles['fieldsPane']}
-            hidden={!fieldsVisible}
-            title={t('fieldsHeading')}
-            titleId={`${tabsId}-fields-title`}
-            meta={
-              <span data-testid="fields-meta">
-                {t('fieldsMeta', { count: result.findings.length + result.problems.length })}
-              </span>
-            }
-            {...(narrow
-              ? { role: 'tabpanel', 'aria-labelledby': `${tabsId}-tab-fields` }
-              : { 'aria-labelledby': `${tabsId}-fields-title` })}
-          >
-            <form
-              ref={formRef}
-              noValidate
-              className={styles['form']}
-              onKeyDown={onKeyDown}
-              onSubmit={(e) => {
-                e.preventDefault();
-                runCheck();
-              }}
-            >
-              <section className={styles['summary']} aria-labelledby={`${tabsId}-summary`}>
-                <div className={styles['summaryHead']}>
-                  <h2
-                    id={`${tabsId}-summary`}
-                    ref={summaryHeading}
-                    tabIndex={-1}
-                    className={styles['sectionTitle']}
-                  >
-                    {t('checks.title')}
-                  </h2>
-                  <Button
-                    type="submit"
-                    size="sm"
-                    icon={<Icon name="check" size="sm" />}
-                    loading={checking}
-                  >
-                    {checking ? t('verdict.checking') : t('checks.run')}{' '}
-                    <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
-                  </Button>
-                </div>
-                {/* The live line until "Prüfen" answers; then the verdict speaks for the same form. */}
-                {current === undefined ? (
-                  <p className={styles['summaryLine']} data-testid="check-summary">
-                    {result.findings.length === 0
-                      ? t('checks.none')
-                      : t('checks.count', { count: result.findings.length })}
-                    {result.problems.length > 0
-                      ? ` ${t('checks.inputs', { count: result.problems.length })}`
-                      : ''}
-                  </p>
-                ) : null}
-                {current !== undefined ? (
-                  <div
-                    className={styles['verdict']}
-                    data-testid="verdict"
-                    data-status={current.status}
-                  >
-                    {current.status === 'passed' || current.status === 'rejected' ? (
-                      <Seal
-                        // A new verdict is a new seal: it stamps in once.
-                        key={verdict?.key}
-                        label={t(
-                          current.status === 'passed'
-                            ? 'verdict.approved'
-                            : 'verdict.rejectedStamp',
-                        )}
-                        detail={
-                          current.status === 'passed' ? t('verdict.standard') : current.ruleId
-                        }
-                        ring={t('verdict.sealRing')}
-                        tone={current.status === 'passed' ? 'approved' : 'rejected'}
-                        landing
-                      />
-                    ) : null}
-                    <p className={styles['verdictText']}>{verdictText(current)}</p>
-                    {validated ? (
-                      <p className={styles['verdictText']}>
-                        {t('verdict.locked')}{' '}
-                        {/* A full page load: a fresh draft, back in review. */}
-                        <a href={`/demo/review/${demo.id}`} className={styles['restart']}>
-                          {t('verdict.restart')}
-                        </a>
-                      </p>
-                    ) : null}
+                <section className={styles['summary']} aria-labelledby={`${tabsId}-summary`}>
+                  <div className={styles['summaryHead']}>
+                    <h2
+                      id={`${tabsId}-summary`}
+                      ref={summaryHeading}
+                      tabIndex={-1}
+                      className={styles['sectionTitle']}
+                    >
+                      {t('checks.title')}
+                    </h2>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      icon={<Icon name="check" size="sm" />}
+                      loading={checking}
+                    >
+                      {checking ? t('verdict.checking') : t('checks.run')}{' '}
+                      <kbd className={styles['kbd']}>{t('checks.shortcut')}</kbd>
+                    </Button>
                   </div>
-                ) : null}
-                {current?.status === 'rejected' && current.findings.length > 0 ? (
-                  <section aria-label={t('verdict.findings')}>
-                    <ul className={styles['findings']} data-testid="verdict-findings">
-                      {current.findings.map((f, i) => (
+                  {/* The live line until "Prüfen" answers; then the verdict speaks for the same form. */}
+                  {current === undefined ? (
+                    <p className={styles['summaryLine']} data-testid="check-summary">
+                      {result.findings.length === 0
+                        ? t('checks.none')
+                        : t('checks.count', { count: result.findings.length })}
+                      {result.problems.length > 0
+                        ? ` ${t('checks.inputs', { count: result.problems.length })}`
+                        : ''}
+                    </p>
+                  ) : null}
+                  {toLook > 0 ? (
+                    <p className={styles['summaryLine']} data-testid="look-remaining">
+                      {t('lookRemaining', { count: toLook })}
+                    </p>
+                  ) : null}
+                  {current !== undefined ? (
+                    <div
+                      className={styles['verdict']}
+                      data-testid="verdict"
+                      data-status={current.status}
+                    >
+                      {current.status === 'passed' || current.status === 'rejected' ? (
+                        <Seal
+                          // A new verdict is a new seal: it stamps in once.
+                          key={verdict?.key}
+                          label={t(
+                            current.status === 'passed'
+                              ? 'verdict.approved'
+                              : 'verdict.rejectedStamp',
+                          )}
+                          detail={
+                            current.status === 'passed' ? t('verdict.standard') : current.ruleId
+                          }
+                          ring={t('verdict.sealRing')}
+                          tone={current.status === 'passed' ? 'approved' : 'rejected'}
+                          landing
+                        />
+                      ) : null}
+                      <p className={styles['verdictText']}>{verdictText(current)}</p>
+                      {current.status === 'passed' && demo.provenance?.canRemember ? (
+                        <div className={styles['remember']} data-testid="remember-template">
+                          <p className={styles['verdictText']}>{t('template.explain')}</p>
+                          {remember === 'saved' ||
+                          remember === 'nothing' ||
+                          remember === 'failed' ? (
+                            <p className={styles['verdictText']} role="status">
+                              {t(`template.${remember}`)}
+                            </p>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              disabled={toLook > 0}
+                              loading={remember === 'saving'}
+                              onClick={rememberLayout}
+                            >
+                              {t('template.button')}
+                            </Button>
+                          )}
+                          {toLook > 0 ? (
+                            <p className={styles['verdictText']}>{t('template.lookFirst')}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {validated ? (
+                        <p className={styles['verdictText']}>
+                          {t('verdict.locked')}{' '}
+                          {/* A full page load: a fresh draft, back in review. */}
+                          <a href={`/demo/review/${demo.id}`} className={styles['restart']}>
+                            {t('verdict.restart')}
+                          </a>
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {current?.status === 'rejected' && current.findings.length > 0 ? (
+                    <section aria-label={t('verdict.findings')}>
+                      <ul className={styles['findings']} data-testid="verdict-findings">
+                        {current.findings.map((f, i) => (
+                          <li key={`${f.ruleId}-${String(i)}`}>
+                            <MarginNote reference={f.ruleId}>
+                              {'message' in f ? (
+                                f.message[locale]
+                              ) : (
+                                // A rule core does not know: the validator's own words, as a secondary note.
+                                <span className={styles['technical']}>
+                                  {t('verdict.technical')} {f.technical}
+                                </span>
+                              )}{' '}
+                              {f.target !== undefined ? (
+                                <button
+                                  type="button"
+                                  className={styles['jump']}
+                                  onClick={() => {
+                                    if (f.target !== undefined) goTo(f.target);
+                                  }}
+                                >
+                                  {t('checks.jump')}
+                                </button>
+                              ) : null}
+                            </MarginNote>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ) : null}
+                  {result.findings.length > 0 && current?.status !== 'rejected' ? (
+                    <ul className={styles['findings']}>
+                      {result.findings.map((f, i) => (
                         <li key={`${f.ruleId}-${String(i)}`}>
                           <MarginNote reference={f.ruleId}>
-                            {'message' in f ? (
-                              f.message[locale]
-                            ) : (
-                              // A rule core does not know: the validator's own words, as a secondary note.
-                              <span className={styles['technical']}>
-                                {t('verdict.technical')} {f.technical}
-                              </span>
-                            )}{' '}
+                            {f.message[locale]}{' '}
                             {f.target !== undefined ? (
                               <button
                                 type="button"
@@ -780,387 +894,367 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
                         </li>
                       ))}
                     </ul>
-                  </section>
-                ) : null}
-                {result.findings.length > 0 && current?.status !== 'rejected' ? (
-                  <ul className={styles['findings']}>
-                    {result.findings.map((f, i) => (
-                      <li key={`${f.ruleId}-${String(i)}`}>
-                        <MarginNote reference={f.ruleId}>
-                          {f.message[locale]}{' '}
-                          {f.target !== undefined ? (
-                            <button
-                              type="button"
-                              className={styles['jump']}
-                              onClick={() => {
-                                if (f.target !== undefined) goTo(f.target);
-                              }}
-                            >
-                              {t('checks.jump')}
-                            </button>
-                          ) : null}
-                        </MarginNote>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <p role="status" className={styles['visuallyHidden']} data-testid="announcement">
-                  {announcement}
-                </p>
-              </section>
-
-              {/* Everything the reviewer can change; locked while a check runs and once the invoice is validated. */}
-              <fieldset
-                disabled={locked}
-                className={styles['lock']}
-                aria-busy={checking || undefined}
-                data-testid="draft-fields"
-              >
-                <fieldset className={styles['section']}>
-                  <legend className={styles['sectionTitle']}>{t('sections.document')}</legend>
-                  <div className={styles['grid']}>
-                    <ReviewField
-                      path="documentType"
-                      label={t('fields.documentType')}
-                      flag={flag('documentType')}
-                      error={errorFor('documentType')}
-                      why="correction"
-                    >
-                      <Select
-                        value={form.documentType}
-                        onChange={(e) => {
-                          set('documentType', e.target.value === '381' ? '381' : '380');
-                        }}
-                        {...control('documentType')}
-                      >
-                        <option value="380">{t('fields.documentType380')}</option>
-                        <option value="381">{t('fields.documentType381')}</option>
-                      </Select>
-                    </ReviewField>
-                    {dateField('issueDate', t('fields.issueDate'), 'issue-date')}
-                    {dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')}
-                    {dateField('dueDate', t('fields.dueDate'))}
-                    <div className={styles['wide']}>
-                      {text(
-                        'buyerReference',
-                        t('fields.buyerReference'),
-                        form.buyerReference,
-                        (v) => {
-                          set('buyerReference', v);
-                        },
-                      )}
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset className={styles['section']}>
-                  <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
-                  <div className={styles['grid']}>
-                    <div className={styles['wide']}>
-                      {text(
-                        'buyer.name',
-                        t('fields.name'),
-                        form.buyer.name,
-                        (v) => {
-                          setBuyer('name', v);
-                        },
-                        { autoComplete: 'organization' },
-                      )}
-                    </div>
-                    <div className={styles['wide']}>
-                      {text('buyer.street', t('fields.street'), form.buyer.street, (v) => {
-                        setBuyer('street', v);
-                      })}
-                    </div>
-                    {text(
-                      'buyer.postalCode',
-                      t('fields.postalCode'),
-                      form.buyer.postalCode,
-                      (v) => {
-                        setBuyer('postalCode', v);
-                      },
-                    )}
-                    {text('buyer.city', t('fields.city'), form.buyer.city, (v) => {
-                      setBuyer('city', v);
-                    })}
-                    {text('buyer.country', t('fields.country'), form.buyer.country, (v) => {
-                      setBuyer('country', v.toUpperCase());
-                    })}
-                    {text(
-                      'buyer.vatId',
-                      t('fields.vatId'),
-                      form.buyer.vatId,
-                      (v) => {
-                        setBuyer('vatId', v);
-                      },
-                      { why: 'buyer-vat-id' },
-                    )}
-                    <div className={styles['wide']}>
-                      {text(
-                        'buyer.email',
-                        t('fields.email'),
-                        form.buyer.email,
-                        (v) => {
-                          setBuyer('email', v);
-                        },
-                        { type: 'email' },
-                      )}
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset className={styles['section']}>
-                  <legend className={styles['sectionTitle']}>{t('sections.lines')}</legend>
-                  {form.lines.map((l, i) => {
-                    const at = `lines[${String(i)}]`;
-                    const units: readonly string[] = UNIT_CODES.includes(
-                      l.unitCode as (typeof UNIT_CODES)[number],
-                    )
-                      ? UNIT_CODES
-                      : [...UNIT_CODES, l.unitCode];
-                    return (
-                      <fieldset key={at} className={styles['item']}>
-                        <legend className={styles['itemTitle']}>
-                          {t('fields.line', { n: i + 1 })}
-                        </legend>
-                        <div className={styles['grid']}>
-                          <div className={styles['wide']}>
-                            {text(`${at}.name`, t('fields.lineName'), l.name, (v) => {
-                              setLine(i, 'name', v);
-                            })}
-                          </div>
-                          {text(
-                            `${at}.quantity`,
-                            t('fields.quantity'),
-                            l.quantity,
-                            (v) => {
-                              setLine(i, 'quantity', v);
-                            },
-                            { inputMode: 'decimal' },
-                          )}
-                          <ReviewField
-                            path={`${at}.unitCode`}
-                            label={t('fields.unitCode')}
-                            flag={flag(`${at}.unitCode`)}
-                            error={errorFor(`${at}.unitCode`)}
-                          >
-                            <Select
-                              value={l.unitCode}
-                              onChange={(e) => {
-                                setLine(i, 'unitCode', e.target.value);
-                              }}
-                              {...control(`${at}.unitCode`)}
-                            >
-                              {units.map((code) => (
-                                <option key={code} value={code}>
-                                  {(UNIT_CODES as readonly string[]).includes(code)
-                                    ? t(`units.${code as (typeof UNIT_CODES)[number]}`)
-                                    : code}
-                                </option>
-                              ))}
-                            </Select>
-                          </ReviewField>
-                          {text(
-                            `${at}.unitPrice`,
-                            t('fields.unitPrice'),
-                            l.unitPrice,
-                            (v) => {
-                              setLine(i, 'unitPrice', v);
-                            },
-                            { inputMode: 'decimal', suffix: '€' },
-                          )}
-                          {text(
-                            `${at}.vatRate`,
-                            t('fields.vatRate'),
-                            l.vatRate,
-                            (v) => {
-                              setLine(i, 'vatRate', v);
-                            },
-                            { inputMode: 'decimal', why: i === 0 ? 'vat-rate' : undefined },
-                          )}
-                          <div className={styles['wide']}>
-                            {categorySelect(
-                              `${at}.category`,
-                              l.category,
-                              (v) => {
-                                setLine(i, 'category', v);
-                              },
-                              i === 0 && demo.regime === 'reverse-charge'
-                                ? 'reverse-charge'
-                                : undefined,
-                            )}
-                          </div>
-                        </div>
-                      </fieldset>
-                    );
-                  })}
-                </fieldset>
-
-                {adjustments('allowances')}
-                {adjustments('charges')}
-
-                {exemption ? (
-                  <fieldset className={styles['section']}>
-                    <legend className={styles['sectionTitle']}>{t('sections.tax')}</legend>
-                    {text(
-                      'exemptionText',
-                      t('fields.exemptionText'),
-                      form.exemptionText,
-                      (v) => {
-                        set('exemptionText', v);
-                      },
-                      {
-                        why:
-                          demo.regime === 'kleinunternehmer'
-                            ? 'kleinunternehmer'
-                            : 'reverse-charge',
-                      },
-                    )}
-                  </fieldset>
-                ) : null}
-
-                <section className={styles['section']} aria-labelledby={`${tabsId}-totals`}>
-                  <h2 id={`${tabsId}-totals`} className={styles['sectionTitle']}>
-                    {t('sections.totals')}
-                  </h2>
-                  {totals === undefined ? (
-                    <p className={styles['hint']}>{t('totals.unavailable')}</p>
                   ) : null}
-                  <table className={styles['totals']}>
-                    <caption className={styles['visuallyHidden']}>{t('totals.caption')}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('totals.item')}</th>
-                        <th scope="col" className={styles['num']}>
-                          {t('totals.computed')}
-                        </th>
-                        <th scope="col" className={styles['num']}>
-                          {t('totals.printed')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {totalRows.map((row) => {
-                        const path = row.printed ? `printed.${row.printed}` : undefined;
-                        const error = path ? errorFor(path) : undefined;
-                        const errorId = path ? `${fieldId(path)}-error` : undefined;
-                        return [
-                          <tr
-                            key={row.key}
-                            data-total={row.key}
-                            className={
-                              path !== undefined && xmlHover === path ? styles['linked'] : undefined
-                            }
-                          >
-                            <th scope="row">{row.label}</th>
-                            <td className={styles['num']} data-testid={`computed-${row.key}`}>
-                              {row.computed === undefined ? (
-                                '–'
-                              ) : (
-                                <AnimatedMoney cents={row.computed} format={money} />
-                              )}
-                            </td>
-                            <td className={styles['num']}>
-                              {row.printed && path ? (
-                                <NumberInput
-                                  id={fieldId(path)}
-                                  aria-label={t('totals.printedLabel', { label: row.label })}
-                                  value={form.printed[row.printed]}
-                                  suffix="€"
-                                  onValueChange={(v) => {
-                                    if (row.printed) setPrinted(row.printed, v);
-                                  }}
-                                  {...(error
-                                    ? { 'aria-invalid': true, 'aria-describedby': errorId }
-                                    : {})}
-                                  {...control(path)}
-                                />
-                              ) : null}
-                            </td>
-                          </tr>,
-                          error ? (
-                            <tr key={`${row.key}-error`}>
-                              <td colSpan={3}>
-                                <MarginNote id={errorId}>{error}</MarginNote>
-                              </td>
-                            </tr>
-                          ) : null,
-                        ];
-                      })}
-                    </tbody>
-                  </table>
-                  {result.mismatches.length > 0 ? (
-                    <div className={styles['mismatch']} role="note" data-testid="mismatch">
-                      <p className={styles['mismatchTitle']}>
-                        <Icon name="info" size="sm" />
-                        {t('mismatch.title')}
-                      </p>
-                      <ul>
-                        {result.mismatches.map((m) => (
-                          <li key={m.key}>
-                            {t('mismatch.row', {
-                              label: labelOf(m.key),
-                              printed: money(m.printed),
-                              computed: money(m.computed),
-                            })}
-                          </li>
-                        ))}
-                      </ul>
-                      <p>{t('mismatch.hint')}</p>
-                    </div>
-                  ) : null}
+                  <p role="status" className={styles['visuallyHidden']} data-testid="announcement">
+                    {announcement}
+                  </p>
                 </section>
-              </fieldset>
 
-              <section className={styles['section']} aria-labelledby={`${tabsId}-master`}>
-                <h2 id={`${tabsId}-master`} className={styles['sectionTitle']}>
-                  {t('sections.master')}
-                </h2>
-                <dl className={styles['info']}>
-                  <InfoRow id={fieldId('number')} term={t('fields.number')} why="invoice-number">
-                    {t('fields.numberValue')}
-                  </InfoRow>
-                  <InfoRow id={fieldId('seller')} term={t('fields.seller')}>
-                    {demo.master.seller.name}
-                  </InfoRow>
-                  <InfoRow term={t('fields.sellerTaxId')} why="seller-tax-id">
-                    <span className={styles['mono']}>
-                      {demo.master.seller.vatId ?? demo.master.seller.taxRegistrationId ?? '–'}
-                    </span>
-                  </InfoRow>
-                  <InfoRow term={t('fields.iban')}>
-                    <span className={styles['mono']}>
-                      {demo.master.payment.iban.replace(/(.{4})(?=.)/g, '$1 ')}
-                    </span>
-                  </InfoRow>
-                </dl>
-              </section>
+                {/* Everything the reviewer can change; locked while a check runs and once the invoice is validated. */}
+                <fieldset
+                  disabled={locked}
+                  className={styles['lock']}
+                  aria-busy={checking || undefined}
+                  data-testid="draft-fields"
+                >
+                  <fieldset className={styles['section']}>
+                    <legend className={styles['sectionTitle']}>{t('sections.document')}</legend>
+                    <div className={styles['grid']}>
+                      <ReviewField
+                        path="documentType"
+                        label={t('fields.documentType')}
+                        flag={flag('documentType')}
+                        error={errorFor('documentType')}
+                        why="correction"
+                      >
+                        <Select
+                          value={form.documentType}
+                          onChange={(e) => {
+                            set('documentType', e.target.value === '381' ? '381' : '380');
+                          }}
+                          {...control('documentType')}
+                        >
+                          <option value="380">{t('fields.documentType380')}</option>
+                          <option value="381">{t('fields.documentType381')}</option>
+                        </Select>
+                      </ReviewField>
+                      {dateField('issueDate', t('fields.issueDate'), 'issue-date')}
+                      {dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')}
+                      {dateField('dueDate', t('fields.dueDate'))}
+                      <div className={styles['wide']}>
+                        {text(
+                          'buyerReference',
+                          t('fields.buyerReference'),
+                          form.buyerReference,
+                          (v) => {
+                            set('buyerReference', v);
+                          },
+                        )}
+                      </div>
+                    </div>
+                  </fieldset>
 
-              <section className={styles['section']} aria-labelledby={`${tabsId}-legal`}>
-                <h2 id={`${tabsId}-legal`} className={styles['sectionTitle']}>
-                  {t('sections.legal')}
-                </h2>
-                <dl className={styles['info']}>
-                  <InfoRow term={t('fields.einvoice')} why="einvoice-obligation">
-                    {t('fields.einvoiceValue')}
-                  </InfoRow>
-                  <InfoRow term={t('fields.transition')} why="einvoice-transition">
-                    {t('fields.transitionValue')}
-                  </InfoRow>
-                  {demo.regime === 'kleinunternehmer' ? (
-                    <InfoRow term={t('fields.smallBusiness')} why="kleinunternehmer-einvoice">
-                      {t('fields.smallBusinessValue')}
-                    </InfoRow>
+                  <fieldset className={styles['section']}>
+                    <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
+                    <div className={styles['grid']}>
+                      <div className={styles['wide']}>
+                        {text(
+                          'buyer.name',
+                          t('fields.name'),
+                          form.buyer.name,
+                          (v) => {
+                            setBuyer('name', v);
+                          },
+                          { autoComplete: 'organization' },
+                        )}
+                      </div>
+                      <div className={styles['wide']}>
+                        {text('buyer.street', t('fields.street'), form.buyer.street, (v) => {
+                          setBuyer('street', v);
+                        })}
+                      </div>
+                      {text(
+                        'buyer.postalCode',
+                        t('fields.postalCode'),
+                        form.buyer.postalCode,
+                        (v) => {
+                          setBuyer('postalCode', v);
+                        },
+                      )}
+                      {text('buyer.city', t('fields.city'), form.buyer.city, (v) => {
+                        setBuyer('city', v);
+                      })}
+                      {text('buyer.country', t('fields.country'), form.buyer.country, (v) => {
+                        setBuyer('country', v.toUpperCase());
+                      })}
+                      {text(
+                        'buyer.vatId',
+                        t('fields.vatId'),
+                        form.buyer.vatId,
+                        (v) => {
+                          setBuyer('vatId', v);
+                        },
+                        { why: 'buyer-vat-id' },
+                      )}
+                      <div className={styles['wide']}>
+                        {text(
+                          'buyer.email',
+                          t('fields.email'),
+                          form.buyer.email,
+                          (v) => {
+                            setBuyer('email', v);
+                          },
+                          { type: 'email' },
+                        )}
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className={styles['section']}>
+                    <legend className={styles['sectionTitle']}>{t('sections.lines')}</legend>
+                    {form.lines.map((l, i) => {
+                      const at = `lines[${String(i)}]`;
+                      const units: readonly string[] = UNIT_CODES.includes(
+                        l.unitCode as (typeof UNIT_CODES)[number],
+                      )
+                        ? UNIT_CODES
+                        : [...UNIT_CODES, l.unitCode];
+                      return (
+                        <fieldset key={at} className={styles['item']}>
+                          <legend className={styles['itemTitle']}>
+                            {t('fields.line', { n: i + 1 })}
+                          </legend>
+                          <div className={styles['grid']}>
+                            <div className={styles['wide']}>
+                              {text(`${at}.name`, t('fields.lineName'), l.name, (v) => {
+                                setLine(i, 'name', v);
+                              })}
+                            </div>
+                            {text(
+                              `${at}.quantity`,
+                              t('fields.quantity'),
+                              l.quantity,
+                              (v) => {
+                                setLine(i, 'quantity', v);
+                              },
+                              { inputMode: 'decimal' },
+                            )}
+                            <ReviewField
+                              path={`${at}.unitCode`}
+                              label={t('fields.unitCode')}
+                              flag={flag(`${at}.unitCode`)}
+                              error={errorFor(`${at}.unitCode`)}
+                            >
+                              <Select
+                                value={l.unitCode}
+                                onChange={(e) => {
+                                  setLine(i, 'unitCode', e.target.value);
+                                }}
+                                {...control(`${at}.unitCode`)}
+                              >
+                                {units.map((code) => (
+                                  <option key={code} value={code}>
+                                    {(UNIT_CODES as readonly string[]).includes(code)
+                                      ? t(`units.${code as (typeof UNIT_CODES)[number]}`)
+                                      : code}
+                                  </option>
+                                ))}
+                              </Select>
+                            </ReviewField>
+                            {text(
+                              `${at}.unitPrice`,
+                              t('fields.unitPrice'),
+                              l.unitPrice,
+                              (v) => {
+                                setLine(i, 'unitPrice', v);
+                              },
+                              { inputMode: 'decimal', suffix: '€' },
+                            )}
+                            {text(
+                              `${at}.vatRate`,
+                              t('fields.vatRate'),
+                              l.vatRate,
+                              (v) => {
+                                setLine(i, 'vatRate', v);
+                              },
+                              { inputMode: 'decimal', why: i === 0 ? 'vat-rate' : undefined },
+                            )}
+                            <div className={styles['wide']}>
+                              {categorySelect(
+                                `${at}.category`,
+                                l.category,
+                                (v) => {
+                                  setLine(i, 'category', v);
+                                },
+                                i === 0 && demo.regime === 'reverse-charge'
+                                  ? 'reverse-charge'
+                                  : undefined,
+                              )}
+                            </div>
+                          </div>
+                        </fieldset>
+                      );
+                    })}
+                  </fieldset>
+
+                  {adjustments('allowances')}
+                  {adjustments('charges')}
+
+                  {exemption ? (
+                    <fieldset className={styles['section']}>
+                      <legend className={styles['sectionTitle']}>{t('sections.tax')}</legend>
+                      {text(
+                        'exemptionText',
+                        t('fields.exemptionText'),
+                        form.exemptionText,
+                        (v) => {
+                          set('exemptionText', v);
+                        },
+                        {
+                          why:
+                            demo.regime === 'kleinunternehmer'
+                              ? 'kleinunternehmer'
+                              : 'reverse-charge',
+                        },
+                      )}
+                    </fieldset>
                   ) : null}
-                  <InfoRow term={t('fields.archive')} why="retention">
-                    {t('fields.archiveValue')}
-                  </InfoRow>
-                </dl>
-              </section>
-            </form>
-          </Card>
+
+                  <section className={styles['section']} aria-labelledby={`${tabsId}-totals`}>
+                    <h2 id={`${tabsId}-totals`} className={styles['sectionTitle']}>
+                      {t('sections.totals')}
+                    </h2>
+                    {totals === undefined ? (
+                      <p className={styles['hint']}>{t('totals.unavailable')}</p>
+                    ) : null}
+                    <table className={styles['totals']}>
+                      <caption className={styles['visuallyHidden']}>{t('totals.caption')}</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">{t('totals.item')}</th>
+                          <th scope="col" className={styles['num']}>
+                            {t('totals.computed')}
+                          </th>
+                          <th scope="col" className={styles['num']}>
+                            {t('totals.printed')}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {totalRows.map((row) => {
+                          const path = row.printed ? `printed.${row.printed}` : undefined;
+                          const error = path ? errorFor(path) : undefined;
+                          const errorId = path ? `${fieldId(path)}-error` : undefined;
+                          return [
+                            <tr
+                              key={row.key}
+                              data-total={row.key}
+                              className={
+                                path !== undefined && xmlHover === path
+                                  ? styles['linked']
+                                  : undefined
+                              }
+                            >
+                              <th scope="row">{row.label}</th>
+                              <td className={styles['num']} data-testid={`computed-${row.key}`}>
+                                {row.computed === undefined ? (
+                                  '–'
+                                ) : (
+                                  <AnimatedMoney cents={row.computed} format={money} />
+                                )}
+                              </td>
+                              <td className={styles['num']}>
+                                {row.printed && path ? (
+                                  <NumberInput
+                                    id={fieldId(path)}
+                                    aria-label={t('totals.printedLabel', { label: row.label })}
+                                    value={form.printed[row.printed]}
+                                    suffix="€"
+                                    onValueChange={(v) => {
+                                      if (row.printed) setPrinted(row.printed, v);
+                                    }}
+                                    {...(error
+                                      ? { 'aria-invalid': true, 'aria-describedby': errorId }
+                                      : {})}
+                                    {...control(path)}
+                                  />
+                                ) : null}
+                              </td>
+                            </tr>,
+                            error ? (
+                              <tr key={`${row.key}-error`}>
+                                <td colSpan={3}>
+                                  <MarginNote id={errorId}>{error}</MarginNote>
+                                </td>
+                              </tr>
+                            ) : null,
+                          ];
+                        })}
+                      </tbody>
+                    </table>
+                    {result.mismatches.length > 0 ? (
+                      <div className={styles['mismatch']} role="note" data-testid="mismatch">
+                        <p className={styles['mismatchTitle']}>
+                          <Icon name="info" size="sm" />
+                          {t('mismatch.title')}
+                        </p>
+                        <ul>
+                          {result.mismatches.map((m) => (
+                            <li key={m.key}>
+                              {t('mismatch.row', {
+                                label: labelOf(m.key),
+                                printed: money(m.printed),
+                                computed: money(m.computed),
+                              })}
+                            </li>
+                          ))}
+                        </ul>
+                        <p>{t('mismatch.hint')}</p>
+                      </div>
+                    ) : null}
+                  </section>
+                </fieldset>
+
+                <section className={styles['section']} aria-labelledby={`${tabsId}-master`}>
+                  <h2 id={`${tabsId}-master`} className={styles['sectionTitle']}>
+                    {t('sections.master')}
+                  </h2>
+                  <dl className={styles['info']}>
+                    <InfoRow id={fieldId('number')} term={t('fields.number')} why="invoice-number">
+                      {t('fields.numberValue')}
+                    </InfoRow>
+                    <InfoRow id={fieldId('seller')} term={t('fields.seller')}>
+                      {demo.master.seller.name}
+                    </InfoRow>
+                    <InfoRow term={t('fields.sellerTaxId')} why="seller-tax-id">
+                      <span className={styles['mono']}>
+                        {demo.master.seller.vatId ?? demo.master.seller.taxRegistrationId ?? '–'}
+                      </span>
+                    </InfoRow>
+                    <InfoRow term={t('fields.iban')}>
+                      <span className={styles['mono']}>
+                        {demo.master.payment.iban.replace(/(.{4})(?=.)/g, '$1 ')}
+                      </span>
+                    </InfoRow>
+                  </dl>
+                </section>
+
+                <section className={styles['section']} aria-labelledby={`${tabsId}-legal`}>
+                  <h2 id={`${tabsId}-legal`} className={styles['sectionTitle']}>
+                    {t('sections.legal')}
+                  </h2>
+                  <dl className={styles['info']}>
+                    <InfoRow term={t('fields.einvoice')} why="einvoice-obligation">
+                      {t('fields.einvoiceValue')}
+                    </InfoRow>
+                    <InfoRow term={t('fields.transition')} why="einvoice-transition">
+                      {t('fields.transitionValue')}
+                    </InfoRow>
+                    {demo.regime === 'kleinunternehmer' ? (
+                      <InfoRow term={t('fields.smallBusiness')} why="kleinunternehmer-einvoice">
+                        {t('fields.smallBusinessValue')}
+                      </InfoRow>
+                    ) : null}
+                    <InfoRow term={t('fields.archive')} why="retention">
+                      {t('fields.archiveValue')}
+                    </InfoRow>
+                  </dl>
+                </section>
+              </form>
+            </Card>
+          </div>
         </div>
-      </div>
-    </LinkContext>
+      </LinkContext>
+    </MarksContext>
   );
 }

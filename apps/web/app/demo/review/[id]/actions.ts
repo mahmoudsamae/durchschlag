@@ -9,6 +9,7 @@ import {
   fakeOutcome,
 } from '../../../../lib/pipeline/mode';
 import { resolveReviewSubject } from '../../../../lib/intake/review';
+import { rememberTemplateFor, type RememberResult } from '../../../../lib/intake/template';
 import { draftXmlFor, type DraftXmlResult } from '../../../../lib/review/server';
 import { validateDraftFor, type ValidationResult } from '../../../../lib/review/validate';
 
@@ -34,4 +35,12 @@ export async function checkDraft(demoId: string, form: unknown): Promise<Validat
     form,
     fakeOutcome(process.env, cookie),
   );
+}
+
+/**
+ * "Als Vorlage merken": remembers the layout of a confirmed upload for this tenant (ADR-0014). Only for uploads of
+ * the request's tenant; the form is validated on the server like every other action.
+ */
+export async function rememberTemplate(demoId: string, form: unknown): Promise<RememberResult> {
+  return rememberTemplateFor(await resolveReviewSubject(demoId), form);
 }

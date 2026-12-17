@@ -15,5 +15,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@durchschlag/core": "workspace:*",
+    "zod": "4.6.7"
   }
 }

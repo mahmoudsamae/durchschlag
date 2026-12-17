@@ -130,7 +130,7 @@ const invoiceOf = async (documentId: string) =>
   ).rows;
 
 describe('convert job', () => {
-  it('DOCX: converts, stores the rendition, creates the invoice in in_review with an empty extraction', async () => {
+  it('DOCX: converts, stores the rendition, creates the invoice in extracting and enqueues its extract job', async () => {
     const { fetch, calls } = fakeGotenberg({ pages: 2 });
     const { documentId, jobId, storageKey } = await upload(INTAKE_MIME.docx);
     start(fetch);
@@ -144,11 +144,17 @@ describe('convert job', () => {
       (tx) => getInvoice(tx, row?.id ?? ''),
     );
     expect(invoice).toMatchObject({
-      status: 'in_review',
+      status: 'extracting',
       draft: null,
       sourceDocumentId: documentId,
     });
     expect(invoice?.extraction).toEqual({ lines: [], allowances: [], charges: [] });
+    // This runner has no extract handler; the job's existence is what counts here (extract.test.ts runs it).
+    const extract = await sql<{ type: string; payload: unknown }>(
+      env.migratorUrl,
+      `SELECT type, payload FROM jobs WHERE type = 'extract'`,
+    );
+    expect(extract.rows).toEqual([{ type: 'extract', payload: { documentId } }]);
   });
 
   it('PDF: passes through, only the page count is asked', async () => {
@@ -158,7 +164,7 @@ describe('convert job', () => {
     expect(await settled(jobId)).toMatchObject({ status: 'done' });
     expect(calls).toEqual(['/forms/pdf/info']);
     expect(existsSync(keyPath(root, `${storageKey}.pdf`))).toBe(false);
-    expect((await invoiceOf(documentId))[0]?.status).toBe('in_review');
+    expect((await invoiceOf(documentId))[0]?.status).toBe('extracting');
   });
 
   it('a rerun (at least once delivery) reuses the rendition and keeps one invoice', async () => {
@@ -182,6 +188,8 @@ describe('convert job', () => {
     );
     expect(second.calls).toEqual(['/forms/pdf/info']); // no second conversion
     expect(await invoiceOf(documentId)).toHaveLength(1);
+    const extract = await sql(env.migratorUrl, `SELECT id FROM jobs WHERE type = 'extract'`);
+    expect(extract.rows).toHaveLength(1); // enqueued once
   });
 
   it('more pages than the limit: dead with pdf_too_many_pages, no invoice', async () => {

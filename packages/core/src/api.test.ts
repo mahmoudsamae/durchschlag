@@ -108,6 +108,22 @@ const FROZEN_VALUE_EXPORTS = [
   'INTAKE_LIMITS',
   'INTAKE_MIME',
   'isIntakeErrorCode',
+  // text model and extraction provenance (session 6)
+  'TEXT_MODEL_LIMITS',
+  'EXTRACTION_ERROR_CODES',
+  'isExtractionErrorCode',
+  'TextModelSchema',
+  'TextBlockSchema',
+  'TextCellSchema',
+  'TextTableSchema',
+  'textModelLimitCode',
+  'EXTRACTION_TIERS',
+  'FIELD_SOURCES',
+  'CONFIDENCE_REASONS',
+  'PrintedTotalsSchema',
+  'FieldProvenanceSchema',
+  'ExtractionProvenanceSchema',
+  'EMPTY_PRINTED_TOTALS',
   // package
   'PACKAGE_NAME',
 ] as const;

@@ -108,3 +108,10 @@
     animation: none;
   }
 }
+
+/* Provenance of a pre-filled value: quiet, never mistaken for a warning. */
+.source {
+  justify-self: start;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}

@@ -2,6 +2,7 @@ import { createWorkerDb } from '@durchschlag/db';
 
 import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
+import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
 import { createRunner } from './runner.js';
@@ -13,14 +14,13 @@ import { createWorkerStorage } from './storage.js';
 function main(): void {
   const config = readConfig();
   const db = createWorkerDb(config.databaseUrl, { max: config.concurrency + 2 });
+  const storage = createWorkerStorage(config.storageDir);
   const runner = createRunner({
     db,
     handlers: defaultHandlers({
       noopDelayMs: config.noopDelayMs,
-      convert: createConvertHandler({
-        storage: createWorkerStorage(config.storageDir),
-        gotenberg: { baseUrl: config.gotenbergUrl },
-      }),
+      convert: createConvertHandler({ storage, gotenberg: { baseUrl: config.gotenbergUrl } }),
+      extract: createExtractHandler({ storage }),
     }),
     log: stdoutLogger,
     workerId: config.workerId,
