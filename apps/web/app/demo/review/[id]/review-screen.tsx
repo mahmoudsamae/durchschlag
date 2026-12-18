@@ -259,7 +259,9 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
         const source = sources?.[path];
         return source ? t(`source.${source}`) : undefined;
       },
-      kindOf: (path: string) => (aiPaths.has(path) ? ('ai' as const) : ('look' as const)),
+      // Without provenance (the fixture demos) a flag keeps the original mark; with it, only a model's value is AI-marked.
+      kindOf: (path: string) =>
+        !sources || aiPaths.has(path) ? ('ai' as const) : ('look' as const),
       look: (path: string) => {
         if (!sources || !flaggedPaths.has(path)) return;
         setLooked((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
