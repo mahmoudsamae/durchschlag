@@ -130,6 +130,8 @@
       "iban": "IBAN",
       "ibanValue": "DE00 1234 5678 9012 3456 78",
       "ibanError": "Die IBAN hat eine falsche Prüfziffer. Bitte vergleichen Sie sie mit dem Briefkopf.",
+      "aiFlag": "KI-gestützt erkannt · bitte prüfen",
+      "lookFlag": "Per Regel erkannt · bitte prüfen",
       "smallBusiness": "Kleinunternehmer",
       "smallBusinessHelp": "Nach § 19 UStG wird keine Umsatzsteuer ausgewiesen."
     },

@@ -37,13 +37,13 @@ export function FormDemo() {
         <Field label={t('number')} help={t('numberHelp')}>
           <TextInput placeholder={t('numberPlaceholder')} />
         </Field>
-        <Field label={t('buyer')} required requiredLabel={common('required')}>
+        <Field label={t('buyer')} required requiredLabel={common('required')} flag={t('aiFlag')}>
           <TextInput defaultValue={t('buyerValue')} autoComplete="organization" />
         </Field>
         <Field label={t('amount')} help={t('amountHelp')}>
           <NumberInput value={amount} onValueChange={setAmount} suffix={common('currency')} />
         </Field>
-        <Field label={t('vat')}>
+        <Field label={t('vat')} flag={t('lookFlag')} flagKind="look">
           <Select defaultValue="19">
             <option value="19">{t('vat19')}</option>
             <option value="7">{t('vat7')}</option>
