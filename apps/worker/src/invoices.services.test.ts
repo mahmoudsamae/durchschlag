@@ -79,8 +79,7 @@ const CASES: readonly [string, Invoice][] = [
 /** The text of a PDF, page by page, with the same reader the worker uses for uploads. */
 async function pdfText(bytes: Uint8Array): Promise<string> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), isEvalSupported: false })
-    .promise;
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise;
   let text = '';
   for (let n = 1; n <= doc.numPages; n++) {
     const page = await doc.getPage(n);
@@ -97,14 +96,14 @@ describe.each(CASES)('%s', (label, invoice) => {
       const started = performance.now();
       const built = await buildEInvoice(invoice, format, {
         services,
-        sellerContact: MASTER.contact,
+        ...(MASTER.contact ? { sellerContact: MASTER.contact } : {}),
       });
       const ms = Math.round(performance.now() - started);
       if (!built.ok)
         throw new Error(`${label} ${format}: ${JSON.stringify(built.error).slice(0, 600)}`);
       const { kosit, mustang } = built.value.reports;
       console.log(
-        `[services] ${label} | ${format} | KoSIT accepted=${String(kosit.accepted)} scenario="${kosit.scenario}" ` +
+        `[services] ${label} | ${format} | KoSIT accepted=${String(kosit.accepted)} scenario="${String(kosit.scenario)}" ` +
           `errors=${String(kosit.findings.filter((f) => f.level === 'error').length)} ` +
           `warnings=${String(kosit.findings.filter((f) => f.level !== 'error').length)} | ` +
           `Mustang=${mustang ? `valid=${String(mustang.valid)} pdfa=${String(mustang.pdfaCompliant)} xml=${String(mustang.xmlValid)}` : 'n/a'} | xml ${String(built.value.xml.bytes.length)} B ` +

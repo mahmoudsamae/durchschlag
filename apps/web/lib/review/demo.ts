@@ -82,8 +82,7 @@ export interface ReviewSubject {
     readonly precedingInvoice?: PrecedingInvoice | undefined;
     readonly note?: string | undefined;
     readonly period?:
-      | { readonly start?: string | undefined; readonly end?: string | undefined }
-      | undefined;
+      { readonly start?: string | undefined; readonly end?: string | undefined } | undefined;
   };
 }
 
