@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import type { IncomingHttpHeaders } from 'node:http';
 
 import {
   DEMO_MASTER_DATA,
@@ -12,7 +11,6 @@ import {
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
-import { stampClientIp } from './client-ip';
 import { SESSION_COOKIE } from './config';
 import { deliver } from './test-support/mail';
 
@@ -73,6 +71,7 @@ let mail: MailDb;
 beforeAll(() => {
   process.env['DATABASE_URL'] = env.appUrl;
   process.env['RATE_LIMIT_SECRET'] = SECRET;
+  process.env['TRUSTED_PROXY'] = 'cf-connecting-ip';
   mail = createMailDb(env.workerUrl);
 });
 afterAll(async () => {
@@ -90,11 +89,10 @@ const randomIp = () => {
   nextIp += 1;
   return `10.${String((nextIp >> 16) & 255)}.${String((nextIp >> 8) & 255)}.${String(nextIp & 255)}`;
 };
+/** The proxy of production sets one header with the client address; TRUSTED_PROXY names it (ADR-0016). */
 function setClient(ip: string): void {
-  const headers: IncomingHttpHeaders = {};
-  stampClientIp(headers, ip, { secret: SECRET });
   hoisted.headers.clear();
-  for (const [k, v] of Object.entries(headers)) hoisted.headers.set(k, String(v));
+  hoisted.headers.set('cf-connecting-ip', ip);
 }
 
 async function sql<T extends pg.QueryResultRow>(text: string, values: unknown[] = []) {

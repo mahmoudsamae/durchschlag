@@ -4,6 +4,11 @@
 // Node's module cache, which the route handlers share. docs/evidence.md has the measurement.
 export async function register(): Promise<void> {
   if (process.env['NEXT_RUNTIME'] !== 'nodejs') return;
+  // Sign-in settings (ADR-0016): with DEPLOY_ENV=production a missing RATE_LIMIT_SECRET or TRUSTED_PROXY stops the
+  // server here, before it answers a request. Not in next.config.ts: a Docker build has no runtime settings.
+  // Imported here, not at the top: the file is also compiled for the Edge runtime, which has no node:crypto.
+  const { assertAuthConfig } = await import('./lib/auth/config');
+  assertAuthConfig(process.env);
   try {
     await import('@durchschlag/einvoice');
   } catch {

@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import type { IncomingHttpHeaders } from 'node:http';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +18,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import de from '../../messages/de.json';
-import { stampClientIp } from './client-ip';
 import { SESSION_COOKIE } from './config';
 import { deliver } from './test-support/mail';
 
@@ -86,18 +84,17 @@ let mail: MailDb;
 beforeAll(() => {
   process.env['DATABASE_URL'] = env.appUrl;
   process.env['RATE_LIMIT_SECRET'] = SECRET;
+  process.env['TRUSTED_PROXY'] = 'cf-connecting-ip';
   mail = createMailDb(env.workerUrl);
 });
 afterAll(() => mail.close());
 let nextIp = Math.floor(Math.random() * 60_000);
 beforeEach(() => {
   hoisted.jar.clear();
-  const headers: IncomingHttpHeaders = {};
   nextIp += 1;
   const ip = `10.${String((nextIp >> 16) & 255)}.${String((nextIp >> 8) & 255)}.${String(nextIp & 255)}`;
-  stampClientIp(headers, ip, { secret: SECRET });
   hoisted.headers.clear();
-  for (const [k, v] of Object.entries(headers)) hoisted.headers.set(k, String(v));
+  hoisted.headers.set('cf-connecting-ip', ip);
 });
 
 async function sql<T extends pg.QueryResultRow>(text: string, values: unknown[] = []) {

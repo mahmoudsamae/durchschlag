@@ -54,7 +54,7 @@ wsl docker compose --profile dev up -d --build --wait   # whole local stack from
 wsl docker compose up -d --build --wait kosit mustang   # validation services only
 pnpm --filter @durchschlag/db db:seed:demo               # demo tenant for uploads (idempotent; never automatic in production)
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
-pnpm --filter @durchschlag/web dev                     # `node server.ts` (stamps the client address, ADR-0016); web on 127.0.0.1:3001; sign-in mail in Mailpit on 127.0.0.1:8025
+pnpm --filter @durchschlag/web dev                     # `next dev --port 3001` (`start`: `next start --port 3001`); sign-in mail in Mailpit on 127.0.0.1:8025; TRUSTED_PROXY is empty in development (no client address, ADR-0016)
 pnpm --filter @durchschlag/worker start                  # sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL in the root .env)
 ```
 

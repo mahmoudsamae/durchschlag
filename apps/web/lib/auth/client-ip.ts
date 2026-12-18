@@ -1,19 +1,13 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { IncomingHttpHeaders } from 'node:http';
 import { isIP } from 'node:net';
 
-// The client address for rate limiting (ADR-0016). Next.js route handlers and server actions do not see the socket,
-// and a header the client sends is the client's word. So the custom server (server.ts) STAMPS the address itself: it
-// deletes whatever the client sent under our two header names, reads the address from the socket (or from the one
-// header of our own proxy, TRUSTED_PROXY), and writes it with a proof, an HMAC under a secret the client does not
-// know. The app trusts the address only when the proof is right. Without the custom server (plain `next start`) no
-// proof exists, the address is unknown, and everybody shares one bucket: it fails closed, it cannot be spoofed.
+import { trustedProxyHeader } from './config';
 
-export const CLIENT_IP_HEADER = 'x-durchschlag-client-ip';
-export const CLIENT_IP_PROOF_HEADER = 'x-durchschlag-client-ip-proof';
-
-const proof = (secret: string, ip: string): string =>
-  createHmac('sha256', secret).update(`client-ip:${ip}`).digest('hex');
+// The client address for rate limiting (ADR-0016). Route handlers and server actions do not see the socket, and a
+// header the client sends is the client's word. In production the app is reachable only through our own proxy (the
+// Cloudflare Tunnel on an internal network), which sets ONE header with the real address (for example
+// CF-Connecting-IP); TRUSTED_PROXY names it, and only that header is read. Without TRUSTED_PROXY (development) there
+// is no client address at all: every request counts against the per-address buckets and one shared "local" bucket.
+// X-Forwarded-For, CF-Connecting-IP and everything else are ignored unless they are the configured header.
 
 /** Strips the IPv4-mapped IPv6 prefix and anything that is not an address. */
 export function normalizeIp(value: string | undefined): string | null {
@@ -23,40 +17,19 @@ export function normalizeIp(value: string | undefined): string | null {
   return isIP(ip) === 0 ? null : ip.toLowerCase();
 }
 
-export interface StampOptions {
-  readonly secret: string;
-  /** Lower-case name of the header of our own proxy; see `trustedProxyHeader`. */
-  readonly trustedHeader?: string | undefined;
-}
-
-/** Mutates the headers of an incoming request: the only writer of the two headers. */
-export function stampClientIp(
-  headers: IncomingHttpHeaders,
-  remoteAddress: string | undefined,
-  options: StampOptions,
-): void {
-  Reflect.deleteProperty(headers, CLIENT_IP_HEADER);
-  Reflect.deleteProperty(headers, CLIENT_IP_PROOF_HEADER);
-  let candidate: string | undefined = remoteAddress;
-  if (options.trustedHeader !== undefined) {
-    const raw = headers[options.trustedHeader];
-    // One address, as set by our proxy. A list (a chain somebody extended) is not trusted.
-    candidate = typeof raw === 'string' && !raw.includes(',') ? raw : undefined;
-  }
-  const ip = normalizeIp(candidate);
-  if (ip === null) return;
-  headers[CLIENT_IP_HEADER] = ip;
-  headers[CLIENT_IP_PROOF_HEADER] = proof(options.secret, ip);
-}
-
-/** The stamped client address, or null when it is missing or its proof is wrong. */
-export function readClientIp(get: (name: string) => string | null, secret: string): string | null {
-  const ip = normalizeIp(get(CLIENT_IP_HEADER) ?? undefined);
-  const given = get(CLIENT_IP_PROOF_HEADER);
-  if (ip === null || given === null) return null;
-  const expected = Buffer.from(proof(secret, ip), 'hex');
-  const actual = Buffer.from(given, 'hex');
-  return actual.length === expected.length && timingSafeEqual(actual, expected) ? ip : null;
+/**
+ * The client address of a request: the value of the one trusted header, if it is a single valid address. A list
+ * ("a, b": a chain somebody extended), a malformed value, a missing header or no TRUSTED_PROXY give null.
+ */
+export function readClientIp(
+  get: (name: string) => string | null,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string | null {
+  const header = trustedProxyHeader(env);
+  if (header === undefined) return null;
+  const raw = get(header);
+  if (raw === null || raw.includes(',')) return null;
+  return normalizeIp(raw);
 }
 
 /** Expands an IPv6 address to 8 groups of 4 digits. */
@@ -72,10 +45,10 @@ function expandV6(ip: string): string[] {
 
 /**
  * What one client is, for rate limiting: an IPv4 address, or the /64 of an IPv6 address (a single customer
- * usually holds a whole /64, so rotating inside it must not buy more attempts). Null: unknown.
+ * usually holds a whole /64, so rotating inside it must not buy more attempts). Null: the shared "local" bucket.
  */
 export function ipBucketId(ip: string | null): string {
-  if (ip === null) return 'unknown';
+  if (ip === null) return 'local';
   if (isIP(ip) === 4) return ip;
   return `${expandV6(ip).slice(0, 4).join(':')}::/64`;
 }

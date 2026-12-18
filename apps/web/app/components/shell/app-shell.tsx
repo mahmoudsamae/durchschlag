@@ -9,6 +9,7 @@ import { accountView } from '../../../lib/auth/shell';
 import { DEMO_CASES } from '../../../lib/review/demo';
 import { SITE_NAME } from '../../site';
 import { AccountMenu } from './account-menu';
+import { DemoNotice } from './demo-notice';
 import { LogoMark } from './logo-mark';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
@@ -82,13 +83,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <NavLinks groups={groups} label={t('navLabel')} />
           {account ? <AccountMenu account={account} /> : null}
-          <div className={styles['demoCard']}>
-            <p className={styles['demoBadge']}>
-              <span className={styles['demoDot']} aria-hidden="true" />
-              {t('demoBadge')}
-            </p>
-            <p className={styles['demoNote']}>{t('demoNote')}</p>
-          </div>
+          <DemoNotice badge={t('demoBadge')} note={t('demoNote')} />
         </aside>
         <div className={styles['column']}>
           <TopBar

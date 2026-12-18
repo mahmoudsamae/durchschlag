@@ -61,12 +61,21 @@ Fixed windows of 15 minutes in the table `rate_limits`, one atomic `INSERT ... O
 
 ### The client address
 
-Next.js route handlers and server actions do not see the socket, and a header the client sends is the client's word. So:
+Route handlers and server actions do not see the socket, and a header the client sends is the client's word. The earlier draft of this ADR wrapped Next.js in a custom server that stamped the socket address on every request. **That was dropped**, because the Next.js documentation rules it out for the Docker image of session 9:
 
-- A small **custom server** (`apps/web/server.ts`) stamps every request: it deletes any `x-durchschlag-client-ip` and proof the client sent, reads the address from the **socket** (or from the one header our own proxy sets, named by `TRUSTED_PROXY`, never `X-Forwarded-For`), and writes the address with an **HMAC proof** under a secret the client does not know.
-- The app trusts the address only if the proof is right. Without the custom server (plain `next start`) there is no proof, the address is unknown, and everyone shares one bucket: **fail closed**, not spoofable.
-- IPv6 clients count as their /64.
-- Tests: a spoofed `X-Forwarded-For` or `x-durchschlag-client-ip` does not change the bucket; a forged stamp falls into the shared "unknown" bucket.
+- "When using standalone output mode, it does not trace custom server files. This mode outputs a separate minimal `server.js` file, instead. These cannot be used together."
+- "`server.js` does not run through the Next.js Compiler or bundling process."
+
+(Next.js 16 guide "Custom Server", `docs/01-app/02-guides/custom-server.mdx`.) We need `output: 'standalone'` for the image, so the app runs with `next dev` and `next start` on port 3001.
+
+What replaces it:
+
+- **In production the app is reachable only through our own proxy** (the Cloudflare Tunnel, internal network). The proxy sets **one** header with the real address, for example `CF-Connecting-IP`. `TRUSTED_PROXY` names that header, and **only that header** is read, and only if it holds a single valid address (a list, a malformed value or a missing header give no address). `X-Forwarded-For` is refused as a value of `TRUSTED_PROXY`: a client can write it.
+- With `DEPLOY_ENV=production` and no `TRUSTED_PROXY` (or no `RATE_LIMIT_SECRET`) **the app refuses to start**: the check runs in `instrumentation.ts`, when the server starts, and not in `next.config.ts`, because a Docker build has no runtime settings.
+- **Without `TRUSTED_PROXY` (development) there is no client address.** Every request counts against the per-address buckets and one shared "local" bucket (20 per 15 minutes for the whole machine, which is plenty for one developer). X-Forwarded-For, CF-Connecting-IP and the rest are ignored.
+- The bucket keeps the **HMAC** (SHA-256 under `RATE_LIMIT_SECRET`) of the address, never the address. IPv6 clients count as their /64.
+- Tests: with `TRUSTED_PROXY` unset, `X-Forwarded-For` and `CF-Connecting-IP` are ignored and the bucket is the shared one; with it set, only the named header counts and a spoofed `X-Forwarded-For` changes nothing; the start-up check is tested for production with and without each setting.
+- What this does **not** protect against: a proxy that passes a client-written copy of the trusted header through. Cloudflare overwrites `CF-Connecting-IP`, and the deployment must keep the app unreachable except through the proxy (security.md, T10).
 
 ### Sessions
 
@@ -104,11 +113,11 @@ The runtime roles have **no privilege** on `users`, `login_tokens`, `sessions`, 
 ## Consequences
 
 - Sign-in works with no external service beyond a mail transport. Development uses Mailpit (`--profile dev`, bound to `127.0.0.1`); tests use an in-memory sender. A real provider comes with the deployment (session 9). With no sender configured nothing is sent and nobody can sign in: there is no fallback that prints a link.
-- The web app runs behind our own small server (`node server.ts`) instead of `next start`. Next.js's standalone output is not used.
+- The web app runs with `next dev` and `next start` on port 3001 (the Gotenberg relay holds 3000 in the dev profile); standalone output stays possible for the Docker image.
 - Seller data now comes from `tenant_master_data`; the review reads it from the database. The demo tenant is seeded by `db:seed:demo` with master data and a user whose address (`.invalid`) cannot receive mail.
 - Anyone who can read the mailbox can sign in. That is the model of every magic link; step-up and the IBAN log narrow what a stolen mailbox buys. Two-factor sign-in (TOTP for owners) is on the roadmap, not built.
 - The outbox is at-least-once: a crash between mailing and recording sends the mail again with a new link, and the new link replaces the old one, so never two working links.
-- Nothing about the real client address is stored (only a keyed hash, for 24 hours).
+- Nothing about the real client address is stored (only a keyed hash, for 24 hours). In development there is none to store.
 
 ## Alternatives not taken
 

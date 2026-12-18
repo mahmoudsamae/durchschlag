@@ -1,6 +1,6 @@
 import { can } from '@durchschlag/core';
-import { myTenants, pendingInvites, team, type Role } from '@durchschlag/db';
-import { Button, Card, Field, Select, TextInput } from '@durchschlag/ui';
+import { myTenants, pendingInvites, team } from '@durchschlag/db';
+import { Button, Card, Field, TextInput } from '@durchschlag/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -15,6 +15,7 @@ import {
   resendInviteAction,
   withdrawInviteAction,
 } from './actions';
+import { RoleDays } from './role-days';
 
 // Team and roles (ADR-0016). Everyone who may read the team sees it; only owners see the controls. The company is the
 // one of the session, and every control posts to an action that checks the session and the role again.
@@ -56,7 +57,10 @@ export default async function TeamPage({
     company: (await myTenants(tx)).find((c) => c.tenantId === member.tenantId)?.name ?? '',
   }));
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
-  const roleOptions: readonly Role[] = ['owner', 'member', 'advisor'];
+  const roleChoices = (['owner', 'member', 'advisor'] as const).map((r) => ({
+    value: r,
+    label: roles(r),
+  }));
 
   return (
     <div className={styles['page']}>
@@ -104,19 +108,12 @@ export default async function TeamPage({
                       <td>
                         <form action={changeRoleAction} className={styles['rowForm']}>
                           <input type="hidden" name="userId" value={m.userId} />
-                          <Select name="role" defaultValue={m.role} aria-label={t('roleLabel')}>
-                            {roleOptions.map((r) => (
-                              <option key={r} value={r}>
-                                {roles(r)}
-                              </option>
-                            ))}
-                          </Select>
-                          <TextInput
-                            name="days"
-                            inputMode="numeric"
-                            defaultValue="30"
-                            className={styles['smallInput']}
-                            aria-label={t('daysLabel')}
+                          <RoleDays
+                            layout="row"
+                            defaultRole={m.role}
+                            roles={roleChoices}
+                            roleLabel={t('roleLabel')}
+                            daysLabel={t('daysLabel')}
                           />
                           <Button type="submit" variant="secondary" size="sm">
                             {t('apply')}
@@ -157,18 +154,14 @@ export default async function TeamPage({
                 <Field label={t('emailLabel')} required requiredLabel={required}>
                   <TextInput name="email" type="email" autoComplete="off" />
                 </Field>
-                <Field label={t('roleLabel')}>
-                  <Select name="role" defaultValue="member">
-                    {roleOptions.map((r) => (
-                      <option key={r} value={r}>
-                        {roles(r)}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-                <Field label={t('daysLabel')} help={t('daysHelp')}>
-                  <TextInput name="days" inputMode="numeric" defaultValue="30" />
-                </Field>
+                <RoleDays
+                  layout="form"
+                  defaultRole="member"
+                  roles={roleChoices}
+                  roleLabel={t('roleLabel')}
+                  daysLabel={t('daysLabel')}
+                  daysHelp={t('daysHelp')}
+                />
               </div>
               <div className={styles['actions']}>
                 <Button type="submit">{t('send')}</Button>

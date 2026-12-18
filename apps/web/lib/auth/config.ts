@@ -7,11 +7,11 @@ type Env = Readonly<Record<string, string | undefined>>;
 /** `__Host-` makes the browser refuse the cookie unless it is Secure, has Path=/ and no Domain: no subdomain can set it. */
 export const SESSION_COOKIE = '__Host-durchschlag_session';
 
-const production = (env: Env): boolean =>
-  env['DEPLOY_ENV'] === 'production' || env['NODE_ENV'] === 'production';
+/** Same marker as the upload flag (lib/intake/config.ts): `next start` on a developer machine is not production. */
+const production = (env: Env): boolean => env['DEPLOY_ENV'] === 'production';
 
 /**
- * RATE_LIMIT_SECRET keys the HMAC of the client IP, of the address and of the IP proof header. In production it is
+ * RATE_LIMIT_SECRET keys the HMAC of the client IP and of the address in the rate-limit buckets. In production it is
  * required (32+ characters). In development a missing secret is replaced by a random one per process, so a local run
  * works and the same code path is used.
  */
@@ -28,8 +28,8 @@ export function authSecret(env: Env = process.env): string {
 }
 
 /**
- * The one header of our own proxy that carries the client address (for example `cf-connecting-ip` behind
- * Cloudflare). Unset: the address comes from the socket. Never X-Forwarded-For: a client can write that.
+ * The one header of our own proxy that carries the client address (for example `cf-connecting-ip` behind the
+ * Cloudflare Tunnel). Unset (development): there is no client address. Never X-Forwarded-For: a client can write it.
  */
 export function trustedProxyHeader(env: Env = process.env): string | undefined {
   const value = env['TRUSTED_PROXY']?.trim().toLowerCase();
@@ -41,8 +41,17 @@ export function trustedProxyHeader(env: Env = process.env): string | undefined {
   return value;
 }
 
-/** Refuses to start (`next build`, `next start`) with a broken sign-in configuration in production. */
+/**
+ * Called from instrumentation.ts when the server starts. With DEPLOY_ENV=production the app is reachable only through
+ * our proxy, so it must know which header carries the client address, and it needs its secret: otherwise it refuses
+ * to start. Outside production both are optional.
+ */
 export function assertAuthConfig(env: Env): void {
   authSecret(env);
-  trustedProxyHeader(env);
+  const header = trustedProxyHeader(env);
+  if (production(env) && header === undefined) {
+    throw new Error(
+      'TRUSTED_PROXY is not set: with DEPLOY_ENV=production the client address needs a trusted proxy header',
+    );
+  }
 }

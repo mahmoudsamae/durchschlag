@@ -70,10 +70,10 @@ export async function requireUser(): Promise<Caller> {
 export const inTenant = <T>(member: Member, fn: (tx: Tx) => Promise<T>): Promise<T> =>
   sharedDb().withTenant({ tenantId: member.tenantId, userId: member.userId }, fn);
 
-/** The client address stamped by server.ts, or null (see lib/auth/client-ip.ts). */
+/** The client address from the trusted proxy header, or null: development, or no usable header (lib/auth/client-ip.ts). */
 export async function clientIp(): Promise<string | null> {
   const h = await headers();
-  return readClientIp((name) => h.get(name), authSecret());
+  return readClientIp((name) => h.get(name));
 }
 
 // --- step-up ---------------------------------------------------------------------------------------------------

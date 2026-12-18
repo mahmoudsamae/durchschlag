@@ -1,124 +1,92 @@
-import type { IncomingHttpHeaders } from 'node:http';
-
 import { describe, expect, it } from 'vitest';
 
 import { emailBucket, ipBucket } from './buckets';
-import {
-  CLIENT_IP_HEADER,
-  CLIENT_IP_PROOF_HEADER,
-  ipBucketId,
-  normalizeIp,
-  readClientIp,
-  stampClientIp,
-} from './client-ip';
+import { ipBucketId, normalizeIp, readClientIp } from './client-ip';
 import { assertAuthConfig, authSecret, trustedProxyHeader } from './config';
 
 const SECRET = 'a'.repeat(40);
 const OTHER = 'b'.repeat(40);
-const getter = (headers: IncomingHttpHeaders) => (name: string) => {
-  const v = headers[name];
-  return typeof v === 'string' ? v : null;
-};
+const headersOf = (values: Record<string, string>) => (name: string) =>
+  values[name.toLowerCase()] ?? null;
 
-describe('client address stamping', () => {
-  it('takes the address from the socket and signs it', () => {
-    const headers: IncomingHttpHeaders = {};
-    stampClientIp(headers, '203.0.113.7', { secret: SECRET });
-    expect(headers[CLIENT_IP_HEADER]).toBe('203.0.113.7');
-    expect(readClientIp(getter(headers), SECRET)).toBe('203.0.113.7');
-  });
-
-  it('removes IPv4-mapped IPv6 notation', () => {
-    const headers: IncomingHttpHeaders = {};
-    stampClientIp(headers, '::ffff:203.0.113.7', { secret: SECRET });
-    expect(readClientIp(getter(headers), SECRET)).toBe('203.0.113.7');
-  });
-
-  it('ignores X-Forwarded-For and every other header a client can send', () => {
-    const headers: IncomingHttpHeaders = {
+describe('client address', () => {
+  it('without TRUSTED_PROXY there is no client address: X-Forwarded-For, CF-Connecting-IP and the rest are ignored', () => {
+    const get = headersOf({
       'x-forwarded-for': '198.51.100.1',
-      'x-real-ip': '198.51.100.2',
-      forwarded: 'for=198.51.100.3',
-      'cf-connecting-ip': '198.51.100.4',
-    };
-    stampClientIp(headers, '203.0.113.7', { secret: SECRET });
-    expect(readClientIp(getter(headers), SECRET)).toBe('203.0.113.7');
+      'cf-connecting-ip': '198.51.100.2',
+      'x-real-ip': '198.51.100.3',
+      forwarded: 'for=198.51.100.4',
+      'x-durchschlag-client-ip': '198.51.100.5',
+    });
+    expect(readClientIp(get, {})).toBeNull();
+    expect(readClientIp(get, { TRUSTED_PROXY: '' })).toBeNull();
   });
 
-  it('a client-written stamp is thrown away, even a correctly shaped one', () => {
-    const headers: IncomingHttpHeaders = {
-      [CLIENT_IP_HEADER]: '198.51.100.1',
-      [CLIENT_IP_PROOF_HEADER]: 'ab'.repeat(32),
-    };
-    stampClientIp(headers, '203.0.113.7', { secret: SECRET });
-    expect(readClientIp(getter(headers), SECRET)).toBe('203.0.113.7');
+  it('with TRUSTED_PROXY it reads exactly that header, and no other', () => {
+    const get = headersOf({
+      'cf-connecting-ip': '203.0.113.7',
+      'x-forwarded-for': '198.51.100.1',
+      'x-real-ip': '198.51.100.3',
+    });
+    expect(readClientIp(get, { TRUSTED_PROXY: 'CF-Connecting-IP' })).toBe('203.0.113.7');
+    expect(readClientIp(get, { TRUSTED_PROXY: 'x-real-ip' })).toBe('198.51.100.3');
+    expect(
+      readClientIp(headersOf({ 'x-forwarded-for': '198.51.100.1' }), {
+        TRUSTED_PROXY: 'cf-connecting-ip',
+      }),
+    ).toBeNull();
   });
 
-  it('without a socket address nothing is stamped, and the old headers are gone', () => {
-    const headers: IncomingHttpHeaders = {
-      [CLIENT_IP_HEADER]: '198.51.100.1',
-      [CLIENT_IP_PROOF_HEADER]: 'x',
-    };
-    stampClientIp(headers, undefined, { secret: SECRET });
-    expect(headers[CLIENT_IP_HEADER]).toBeUndefined();
-    expect(headers[CLIENT_IP_PROOF_HEADER]).toBeUndefined();
-    expect(readClientIp(getter(headers), SECRET)).toBeNull();
-  });
-
-  it('behind our proxy: reads exactly its one header, a single address', () => {
-    const headers: IncomingHttpHeaders = {
-      'cf-connecting-ip': '198.51.100.9',
-      'x-forwarded-for': '1.2.3.4',
-    };
-    stampClientIp(headers, '10.0.0.1', { secret: SECRET, trustedHeader: 'cf-connecting-ip' });
-    expect(readClientIp(getter(headers), SECRET)).toBe('198.51.100.9');
-  });
-
-  it('behind our proxy: a missing, malformed or chained header gives no address (one shared bucket)', () => {
-    for (const value of [undefined, 'not-an-ip', '1.2.3.4, 5.6.7.8']) {
-      const headers: IncomingHttpHeaders = value === undefined ? {} : { 'cf-connecting-ip': value };
-      stampClientIp(headers, '10.0.0.1', { secret: SECRET, trustedHeader: 'cf-connecting-ip' });
-      expect(readClientIp(getter(headers), SECRET), String(value)).toBeNull();
+  it('a missing, malformed or chained value gives no address', () => {
+    for (const value of [
+      undefined,
+      '',
+      'not-an-ip',
+      '1.2.3.4:80',
+      '1.2.3.4, 5.6.7.8',
+      '999.1.1.1',
+    ]) {
+      const get = headersOf(value === undefined ? {} : { 'cf-connecting-ip': value });
+      expect(readClientIp(get, { TRUSTED_PROXY: 'cf-connecting-ip' }), String(value)).toBeNull();
     }
   });
 
-  it('rejects an address with a wrong proof, a missing proof or the proof of another address', () => {
-    const stamped: IncomingHttpHeaders = {};
-    stampClientIp(stamped, '203.0.113.7', { secret: SECRET });
-    const proof = stamped[CLIENT_IP_PROOF_HEADER] as string;
-    expect(readClientIp(getter(stamped), OTHER)).toBeNull();
-    expect(readClientIp(getter({ [CLIENT_IP_HEADER]: '203.0.113.7' }), SECRET)).toBeNull();
+  it('removes IPv4-mapped IPv6 notation', () => {
     expect(
-      readClientIp(
-        getter({ [CLIENT_IP_HEADER]: '198.51.100.1', [CLIENT_IP_PROOF_HEADER]: proof }),
-        SECRET,
-      ),
-    ).toBeNull();
-    expect(
-      readClientIp(
-        getter({ [CLIENT_IP_HEADER]: '203.0.113.7', [CLIENT_IP_PROOF_HEADER]: 'zz' }),
-        SECRET,
-      ),
-    ).toBeNull();
+      readClientIp(headersOf({ 'cf-connecting-ip': '::ffff:203.0.113.7' }), {
+        TRUSTED_PROXY: 'cf-connecting-ip',
+      }),
+    ).toBe('203.0.113.7');
+  });
+
+  it('normalizeIp refuses what is not an address', () => {
+    for (const bad of ['', 'abc', '999.1.1.1', '1.2.3.4:80', undefined])
+      expect(normalizeIp(bad), String(bad)).toBeNull();
   });
 });
 
 describe('rate-limit buckets', () => {
-  it('a spoofed X-Forwarded-For does not change the bucket', () => {
-    const honest: IncomingHttpHeaders = {};
-    const spoofed: IncomingHttpHeaders = { 'x-forwarded-for': '198.51.100.77' };
-    stampClientIp(honest, '203.0.113.7', { secret: SECRET });
-    stampClientIp(spoofed, '203.0.113.7', { secret: SECRET });
-    const bucket = (h: IncomingHttpHeaders) => ipBucket(SECRET, readClientIp(getter(h), SECRET));
+  it('a spoofed X-Forwarded-For or CF-Connecting-IP does not change the bucket while TRUSTED_PROXY is unset', () => {
+    const honest = headersOf({});
+    const spoofed = headersOf({
+      'x-forwarded-for': '198.51.100.77',
+      'cf-connecting-ip': '198.51.100.88',
+    });
+    const bucket = (get: (n: string) => string | null) => ipBucket(SECRET, readClientIp(get, {}));
     expect(bucket(spoofed)).toBe(bucket(honest));
+    expect(bucket(spoofed)).toBe(ipBucket(SECRET, null));
   });
 
-  it('a spoofed x-durchschlag-client-ip falls into nobody’s bucket but the shared unknown one', () => {
-    const forged: IncomingHttpHeaders = {
-      [CLIENT_IP_HEADER]: '198.51.100.1',
-      [CLIENT_IP_PROOF_HEADER]: 'ab'.repeat(32),
-    };
-    expect(ipBucket(SECRET, readClientIp(getter(forged), SECRET))).toBe(ipBucket(SECRET, null));
+  it('a spoofed X-Forwarded-For does not change the bucket while another header is trusted', () => {
+    const env = { TRUSTED_PROXY: 'cf-connecting-ip' };
+    const a = headersOf({ 'cf-connecting-ip': '203.0.113.7' });
+    const b = headersOf({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '198.51.100.77' });
+    expect(ipBucket(SECRET, readClientIp(a, env))).toBe(ipBucket(SECRET, readClientIp(b, env)));
+  });
+
+  it('without an address everyone shares one "local" bucket', () => {
+    expect(ipBucketId(null)).toBe('local');
+    expect(ipBucket(SECRET, null)).toBe(ipBucket(SECRET, null));
   });
 
   it('holds keyed hashes only: no address and no IP in the clear, different under another secret', () => {
@@ -136,13 +104,6 @@ describe('rate-limit buckets', () => {
     expect(ipBucketId('2001:db8:1:2:aaaa:bbbb:cccc:dddd')).toBe(ipBucketId('2001:db8:1:2::1'));
     expect(ipBucketId('2001:db8:1:2::1')).not.toBe(ipBucketId('2001:db8:1:3::1'));
     expect(ipBucketId('203.0.113.7')).toBe('203.0.113.7');
-    expect(ipBucketId(null)).toBe('unknown');
-  });
-
-  it('normalizeIp refuses what is not an address', () => {
-    for (const bad of ['', 'abc', '999.1.1.1', '1.2.3.4:80', undefined]) {
-      expect(normalizeIp(bad), String(bad)).toBeNull();
-    }
   });
 });
 
@@ -160,8 +121,28 @@ describe('configuration', () => {
     expect(trustedProxyHeader({ TRUSTED_PROXY: 'CF-Connecting-IP' })).toBe('cf-connecting-ip');
     expect(() => trustedProxyHeader({ TRUSTED_PROXY: 'X-Forwarded-For' })).toThrow(/forwarded/);
     expect(() => trustedProxyHeader({ TRUSTED_PROXY: 'a b' })).toThrow(/header name/);
+  });
+
+  it('the server refuses to start in production without TRUSTED_PROXY or without a secret; development needs neither', () => {
+    const production = { DEPLOY_ENV: 'production', RATE_LIMIT_SECRET: SECRET };
     expect(() => {
-      assertAuthConfig({ DEPLOY_ENV: 'production', RATE_LIMIT_SECRET: SECRET });
+      assertAuthConfig(production);
+    }).toThrow(/TRUSTED_PROXY is not set/);
+    expect(() => {
+      assertAuthConfig({ ...production, TRUSTED_PROXY: '' });
+    }).toThrow(/TRUSTED_PROXY is not set/);
+    expect(() => {
+      assertAuthConfig({ DEPLOY_ENV: 'production', TRUSTED_PROXY: 'cf-connecting-ip' });
+    }).toThrow(/RATE_LIMIT_SECRET is not set/);
+    expect(() => {
+      assertAuthConfig({ ...production, TRUSTED_PROXY: 'cf-connecting-ip' });
+    }).not.toThrow();
+    expect(() => {
+      assertAuthConfig({});
+    }).not.toThrow();
+    // `next start` on a developer machine (NODE_ENV=production, no DEPLOY_ENV) is development for this purpose.
+    expect(() => {
+      assertAuthConfig({ NODE_ENV: 'production' });
     }).not.toThrow();
   });
 });
