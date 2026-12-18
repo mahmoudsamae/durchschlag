@@ -262,6 +262,12 @@ export async function removeMember(tx: Tx, userId: string): Promise<boolean> {
   return r.rowCount === 1;
 }
 
+/** The caller leaves the current company. The database keeps the last owner (55000). */
+export async function leaveCompany(tx: Tx): Promise<boolean> {
+  const r = await tx.query<{ ok: boolean }>('SELECT auth.leave_company() AS ok');
+  return r.rows[0]?.ok === true;
+}
+
 /** True when the error is the database refusing to remove or demote the last owner. */
 export const isLastOwnerError = (error: unknown): boolean =>
   (error as { code?: string }).code === '55000' &&

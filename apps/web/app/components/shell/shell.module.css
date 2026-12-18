@@ -449,3 +449,58 @@
     background-color: Highlight;
   }
 }
+
+/* ---------- Account (ADR-0016): who is signed in, which company, sign out ---------- */
+
+.account {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-brand-raised);
+  color: var(--text-on-brand);
+  font-size: var(--text-sm);
+}
+
+.accountLabel {
+  color: var(--text-on-brand-muted);
+  font-size: var(--text-xs);
+}
+
+.accountEmail {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-semibold);
+}
+
+.accountList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountCurrent {
+  font-weight: var(--weight-semibold);
+}
+
+.accountButton {
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.accountButton:hover {
+  background-color: color-mix(in srgb, var(--text-on-brand) 10%, transparent);
+}
+
+.accountButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

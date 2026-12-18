@@ -62,6 +62,7 @@ export {
   getMasterData,
   InvalidMasterDataError,
   isLastOwnerError,
+  leaveCompany,
   myTenants,
   paymentAudit,
   pendingInvites,

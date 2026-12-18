@@ -381,6 +381,16 @@ CREATE FUNCTION auth.team() RETURNS TABLE (user_id uuid, email text, role text, 
    ORDER BY m.created_at, u.email
   $$;
 
+-- Any member leaves the current company (a member cannot delete memberships directly: only owners may). The last
+-- owner cannot leave; the trigger of migration 0009 refuses, whoever deletes. Their sessions in it end there.
+CREATE FUNCTION auth.leave_company() RETURNS boolean
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+  AS $$
+BEGIN
+  DELETE FROM public.memberships m WHERE m.tenant_id = app.current_tenant_id() AND m.user_id = app.current_user_id();
+  RETURN FOUND;
+END $$;
+
 -- Owner only. Invites an address into the current tenant and queues the mail; inviting the same address again
 -- replaces the open invitation (new role, new 7 days, new mail). An advisor gets an end date within a year.
 CREATE FUNCTION auth.create_invite(p_email text, p_role text, p_advisor_expires_at timestamptz) RETURNS uuid
@@ -501,6 +511,7 @@ GRANT EXECUTE ON FUNCTION
   auth.create_tenant(text, bytea, bytea, integer),
   auth.my_tenants(),
   auth.team(),
+  auth.leave_company(),
   auth.create_invite(text, text, timestamptz),
   auth.resend_invite(uuid),
   auth.accept_invite(bytea, text, bytea, integer)

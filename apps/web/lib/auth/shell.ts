@@ -1,0 +1,36 @@
+import { can } from '@durchschlag/core';
+import { myTenants, sharedDb, type MyTenant, type Role } from '@durchschlag/db';
+
+import { currentCaller } from './context';
+
+// What the app shell shows about the signed-in user. A database problem must not take every page down, so a failure
+// reads as "not signed in": the shell then offers the sign-in link, and the pages that need a session check it
+// themselves.
+
+export interface AccountView {
+  readonly email: string;
+  readonly tenantId: string | null;
+  readonly role: Role | null;
+  readonly companies: readonly MyTenant[];
+  /** What the role may open in the settings area. */
+  readonly canReadTeam: boolean;
+  readonly canReadCompany: boolean;
+}
+
+export async function accountView(): Promise<AccountView | null> {
+  try {
+    const caller = await currentCaller();
+    if (caller === null) return null;
+    const companies = await sharedDb().withUser(caller.userId, (tx) => myTenants(tx));
+    return {
+      email: caller.email,
+      tenantId: caller.tenantId,
+      role: caller.role,
+      companies,
+      canReadTeam: can(caller.role, 'team.read'),
+      canReadCompany: can(caller.role, 'masterData.read'),
+    };
+  } catch {
+    return null;
+  }
+}

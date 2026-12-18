@@ -10,6 +10,7 @@ import {
   getMasterData,
   InvalidMasterDataError,
   isLastOwnerError,
+  leaveCompany,
   myTenants,
   paymentAudit,
   pendingInvites,
@@ -449,6 +450,47 @@ describe('the last owner', () => {
         ])
       ).rowCount,
     ).toBe(0);
+  });
+});
+
+describe('leaving a company', () => {
+  it('lets any member and advisor leave, ends their sessions there, and keeps the owner', async () => {
+    const owner = await founder();
+    const member = await join(owner, 'member');
+    const advisor = await join(owner, 'advisor');
+    for (const p of [member, advisor]) {
+      expect(await asMember(p, owner.tenantId, (tx) => leaveCompany(tx))).toBe(true);
+      expect(await resolve(p.session)).toBeNull();
+    }
+    expect((await asMember(owner, owner.tenantId, (tx) => team(tx))).map((m) => m.email)).toEqual([
+      owner.email,
+    ]);
+  });
+
+  it('refuses the last owner, and lets an owner leave once another exists', async () => {
+    const owner = await founder();
+    await expect(asMember(owner, owner.tenantId, (tx) => leaveCompany(tx))).rejects.toSatisfy(
+      isLastOwnerError,
+    );
+    const second = await join(owner, 'owner');
+    expect(await asMember(owner, owner.tenantId, (tx) => leaveCompany(tx))).toBe(true);
+    await expect(asMember(second, owner.tenantId, (tx) => leaveCompany(tx))).rejects.toSatisfy(
+      isLastOwnerError,
+    );
+  });
+
+  it('only ever removes the caller’s own membership, in the current company', async () => {
+    const a = await founder();
+    const b = await founder();
+    const member = await join(a, 'member');
+    expect(
+      await sqlState(
+        h.db.withTenant({ tenantId: b.tenantId, userId: member.userId }, (tx) => leaveCompany(tx)),
+      ),
+    ).toBe('no error');
+    expect((await asMember(a, a.tenantId, (tx) => team(tx))).map((m) => m.email).sort()).toEqual(
+      [a.email, member.email].sort(),
+    );
   });
 });
 

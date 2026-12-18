@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { LEGAL_NOTES, legalNote, shownNotes } from './legal-notes';
 
 const OFFICIAL_HOSTS = new Set(['www.gesetze-im-internet.de']);
+// Rules of the XRechnung standard (kind: 'format') are published by KoSIT in this repository.
+const FORMAT_SOURCE = 'https://github.com/itplr-kosit/xrechnung-schematron/';
 
 describe('legal notes', () => {
   it('shows about ten notes', () => {
@@ -14,10 +16,15 @@ describe('legal notes', () => {
     (_id, note) => {
       const url = new URL(note.url);
       expect(url.protocol).toBe('https:');
-      expect(OFFICIAL_HOSTS).toContain(url.host);
+      if (note.kind === 'format') {
+        expect(note.url.startsWith(FORMAT_SOURCE)).toBe(true);
+        expect(note.norm).toMatch(/^BR-DE-\d+/);
+      } else {
+        expect(OFFICIAL_HOSTS).toContain(url.host);
+        expect(note.norm).toMatch(/^§ \d+[a-z]? /);
+      }
       expect(note.stand).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Number.isNaN(Date.parse(note.stand))).toBe(false);
-      expect(note.norm).toMatch(/^§ \d+[a-z]? /);
       expect(note.text.de.trim().length).toBeGreaterThan(20);
       expect(note.text.en.trim().length).toBeGreaterThan(20);
       // One or two sentences each, no exclamation marks (tech-decisions.md, voice).

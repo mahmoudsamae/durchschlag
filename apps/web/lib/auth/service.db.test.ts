@@ -39,7 +39,12 @@ let mail: MailDb;
 const SECRET = 's'.repeat(40);
 const deps: AuthDeps = { db, secret: SECRET };
 const address = () => `svc-${randomUUID().slice(0, 8)}@example.test`;
-const ip = () => `198.51.100.${String(1 + Math.floor(Math.random() * 250))}`;
+let nextIp = Math.floor(Math.random() * 60_000);
+/** A new client address on every call, so no test inherits another test's rate-limit hits. */
+const ip = () => {
+  nextIp += 1;
+  return `10.${String((nextIp >> 16) & 255)}.${String((nextIp >> 8) & 255)}.${String(nextIp & 255)}`;
+};
 
 async function asMigrator<T extends pg.QueryResultRow>(text: string, values: unknown[] = []) {
   const client = new pg.Client({ connectionString: env.migratorUrl });

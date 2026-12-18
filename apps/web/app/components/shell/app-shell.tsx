@@ -5,8 +5,10 @@ import type { ReactNode } from 'react';
 
 import { parseLocale, parseTheme, THEME_COOKIE } from '../../../i18n/preferences';
 import { uploadsEnabled } from '../../../lib/intake/config';
+import { accountView } from '../../../lib/auth/shell';
 import { DEMO_CASES } from '../../../lib/review/demo';
 import { SITE_NAME } from '../../site';
+import { AccountMenu } from './account-menu';
 import { LogoMark } from './logo-mark';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
@@ -21,6 +23,9 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const t = await getTranslations('shell');
   const locale = parseLocale(await getLocale());
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+
+  const account = await accountView();
+  const tAccount = await getTranslations('account');
 
   const home: NavItem = { href: '/', label: t('home'), icon: 'home' };
   const groups: NavGroup[] = [
@@ -40,6 +45,28 @@ export async function AppShell({ children }: { children: ReactNode }) {
       ],
     },
     {
+      label: tAccount('menu'),
+      items: account
+        ? [
+            ...(account.canReadCompany
+              ? [
+                  {
+                    href: '/settings/company',
+                    label: tAccount('companyData'),
+                    icon: 'document' as const,
+                  },
+                ]
+              : []),
+            ...(account.canReadTeam
+              ? [{ href: '/settings/team', label: tAccount('team'), icon: 'approved' as const }]
+              : []),
+            ...(account.tenantId === null
+              ? [{ href: '/onboarding', label: tAccount('newCompany'), icon: 'pen' as const }]
+              : []),
+          ]
+        : [{ href: '/login', label: tAccount('signIn'), icon: 'approved' as const }],
+    },
+    {
       label: t('system'),
       items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
     },
@@ -54,6 +81,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
             <span>{SITE_NAME}</span>
           </Link>
           <NavLinks groups={groups} label={t('navLabel')} />
+          {account ? <AccountMenu account={account} /> : null}
           <div className={styles['demoCard']}>
             <p className={styles['demoBadge']}>
               <span className={styles['demoDot']} aria-hidden="true" />
@@ -63,7 +91,13 @@ export async function AppShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
         <div className={styles['column']}>
-          <TopBar groups={groups} home={home} theme={theme} locale={locale} />
+          <TopBar
+            groups={groups}
+            home={home}
+            theme={theme}
+            locale={locale}
+            account={account ? <AccountMenu account={account} /> : null}
+          />
           <main id="main" className={styles['main']}>
             {children}
           </main>

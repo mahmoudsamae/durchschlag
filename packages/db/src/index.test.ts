@@ -22,6 +22,7 @@ describe('@durchschlag/db public API', () => {
         'hashToken',
         'isLastOwnerError',
         'isTokenShaped',
+        'leaveCompany',
         'myTenants',
         'newToken',
         'paymentAudit',

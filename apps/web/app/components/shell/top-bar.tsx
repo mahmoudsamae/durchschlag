@@ -4,7 +4,14 @@ import { CommandPalette, Drawer, Icon, type Command } from '@durchschlag/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { startTransition, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  startTransition,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 import type { Locale, Theme } from '../../../i18n/preferences';
 import { setLocale, setTheme } from '../../preferences-actions';
@@ -31,9 +38,11 @@ export interface TopBarProps {
   readonly home: NavItem;
   readonly theme: Theme;
   readonly locale: Locale;
+  /** The signed-in user's account panel (server-rendered), shown in the mobile menu. */
+  readonly account?: ReactNode;
 }
 
-export function TopBar({ groups, home, theme, locale }: TopBarProps) {
+export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
   const t = useTranslations('shell');
   const tCommon = useTranslations('common');
   const tPreferences = useTranslations('preferences');
@@ -176,6 +185,7 @@ export function TopBar({ groups, home, theme, locale }: TopBarProps) {
             setMenuOpen(false);
           }}
         />
+        {account ? <div className={styles['drawerSection']}>{account}</div> : null}
         <div className={styles['drawerSection']}>
           <p className={styles['navGroupLabel']} aria-hidden="true">
             {tPreferences('theme')}

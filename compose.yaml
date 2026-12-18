@@ -150,6 +150,33 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Development only (profile `dev`): catches the sign-in and invitation mail the worker sends (ADR-0016). The web
+  # interface and the HTTP send API are on 127.0.0.1:8025; the SMTP port is not published. Nothing is ever delivered
+  # to a real address, and the messages live in tmpfs and are gone when the container stops. A real provider comes
+  # with the deployment (session 9).
+  mailpit:
+    # v1.34.1 (2026-11-30): the newest release at least 14 days old; v1.35.0 and v1.35.1 are newer. Tag and index digest.
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    profiles: [dev]
+    user: '65534:65534'
+    environment:
+      MP_DATABASE: /tmp/mailpit.db
+      MP_MAX_MESSAGES: '500'
+    read_only: true
+    tmpfs: ['/tmp:size=64m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 128m
+    networks: [published]
+    ports:
+      - '127.0.0.1:8025:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
 networks:
   internal:
     internal: true
