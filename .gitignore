@@ -16,3 +16,5 @@ next-env.d.ts
 
 # Eval output of the last local run (timings change every run; the numbers that count are in docs/evidence.md).
 eval/report.json
+eval/report-ai.json
+eval/report-ai-live.json
