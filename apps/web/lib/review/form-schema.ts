@@ -48,6 +48,8 @@ export const ReviewFormSchema = z.strictObject({
   allowances: z.array(AdjustmentSchema).max(MAX_ADJUSTMENTS),
   charges: z.array(AdjustmentSchema).max(MAX_ADJUSTMENTS),
   exemptionText: text(500),
+  serviceSameAsIssue: z.boolean(),
+  xrechnung: z.boolean(),
   printed: z.strictObject(
     Object.fromEntries(PRINTED_KEYS.map((k) => [k, cents])) as Record<
       (typeof PRINTED_KEYS)[number],

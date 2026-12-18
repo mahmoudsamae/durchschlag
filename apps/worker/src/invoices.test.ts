@@ -188,7 +188,7 @@ const settled = (id: string) =>
 // --- fixtures -------------------------------------------------------------------------------------------------
 
 /** A reviewed invoice: draft stored and review confirmed through the same function the web app uses. */
-async function reviewed(draft = DRAFT): Promise<string> {
+async function reviewed(draft = DRAFT, withXrechnung = true): Promise<string> {
   const id = randomUUID();
   await sql(
     env.migratorUrl,
@@ -196,7 +196,7 @@ async function reviewed(draft = DRAFT): Promise<string> {
     [tenant.tenantId, id, JSON.stringify(draft)],
   );
   const totals = computeTotals(buildInvoice(draft, MASTER));
-  expect(await asTenant((tx) => confirmReview(tx, id, draft, totals))).toBe(true);
+  expect(await asTenant((tx) => confirmReview(tx, id, draft, totals, withXrechnung))).toBe(true);
   return id;
 }
 const enqueue = (type: 'validate' | 'render_artifacts', id: string, key = id) =>
@@ -296,8 +296,8 @@ describe('validate', () => {
 });
 
 /** A validated invoice, finalized by the web app's function. Returns its id and number. */
-async function finalized(): Promise<{ id: string; number: string }> {
-  const id = await reviewed();
+async function finalized(withXrechnung = true): Promise<{ id: string; number: string }> {
+  const id = await reviewed(DRAFT, withXrechnung);
   await sql(env.migratorUrl, `UPDATE invoices SET status = 'validated' WHERE id = $1`, [id]);
   await sql(
     env.migratorUrl,
@@ -445,5 +445,47 @@ describe('render_artifacts', () => {
     await finalized();
     const probe = await sql<{ n: string }>(env.workerUrl, 'SELECT count(*) AS n FROM invoices');
     expect(probe.rows[0]?.n).toBe('0');
+  });
+});
+
+describe('only the chosen formats', () => {
+  it('ZUGFeRD only: validate builds one format, render stores one file and the invoice is ready', async () => {
+    const id = await reviewed(DRAFT, false);
+    const validation = fakeBuilder();
+    start({
+      validate: createValidateHandler({ build: validation.build, services: localServices() }),
+      render_artifacts: createRenderHandler({
+        build: validation.build,
+        services: localServices(),
+        storage,
+      }),
+    });
+    await settled((await enqueue('validate', id)).id);
+    expect(await statusOf(id)).toBe('validated');
+    expect(validation.seen).toHaveLength(1); // zugferd only
+    const number = await asTenant((tx) => finalizeInvoice(tx, id));
+    expect(number).toMatch(/^RE-2026-\d{4}$/);
+    validation.seen.length = 0;
+    await settled((await enqueue('render_artifacts', id)).id);
+    expect(validation.seen).toHaveLength(1);
+    const artifacts = await asTenant((tx) => listArtifacts(tx, id));
+    expect(artifacts.map((a) => [a.kind, a.format])).toEqual([['pdf', 'zugferd']]);
+    expect((await asTenant((tx) => getInvoice(tx, id)))?.artifactsStatus).toBe('ready');
+  });
+
+  it('a draft that XRechnung would reject passes when XRechnung was not chosen', async () => {
+    const id = await reviewed(DRAFT, false);
+    const { build } = fakeBuilder({ xrechnung: ['PEPPOL-EN16931-R010'] });
+    start({ validate: createValidateHandler({ build, services: localServices() }) });
+    await settled((await enqueue('validate', id)).id);
+    expect(await statusOf(id)).toBe('validated');
+  });
+
+  it('and is rejected when it was chosen', async () => {
+    const id = await reviewed(DRAFT, true);
+    const { build } = fakeBuilder({ xrechnung: ['PEPPOL-EN16931-R010'] });
+    start({ validate: createValidateHandler({ build, services: localServices() }) });
+    await settled((await enqueue('validate', id)).id);
+    expect(await statusOf(id)).toBe('validation_failed');
   });
 });

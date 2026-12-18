@@ -498,17 +498,18 @@ describe('artifacts: append-only archive', () => {
       ],
     );
 
-  it('ready needs both files and is final; stored rows never change or disappear', async () => {
+  it('ready needs the ZUGFeRD PDF, and the XRechnung XML exactly when it was chosen; it is final; rows never change', async () => {
     const { tenant, owner } = await freshTenant();
     const id = await insertAs(env.migratorUrl, tenant, {
       status: 'validated',
       draft: validatedDraft(2024),
+      with_xrechnung: true,
     });
     await as(tenant, owner, (tx) => finalizeInvoice(tx, id));
     await insertRow(tenant, id, 'xml', 'a.xml');
     expect(await sqlState(as(tenant, owner, (tx) => setArtifactsStatus(tx, id, 'ready')))).toBe(
       '55000',
-    );
+    ); // no PDF yet
     await insertRow(tenant, id, 'pdf', 'b.pdf');
     expect(await as(tenant, owner, (tx) => setArtifactsStatus(tx, id, 'ready'))).toBe(true);
     expect(
@@ -531,6 +532,27 @@ describe('artifacts: append-only archive', () => {
         asRole(env.migratorUrl, 'DELETE FROM invoice_artifacts WHERE invoice_id = $1', [id]),
       ),
     ).toBe('55000');
+  });
+
+  it('without XRechnung the PDF alone is enough, and an XML nobody asked for is not', async () => {
+    const { tenant, owner } = await freshTenant();
+    const id = await insertAs(env.migratorUrl, tenant, {
+      status: 'validated',
+      draft: validatedDraft(2024),
+    });
+    await as(tenant, owner, (tx) => finalizeInvoice(tx, id));
+    await insertRow(tenant, id, 'pdf', 'b.pdf');
+    expect(await as(tenant, owner, (tx) => setArtifactsStatus(tx, id, 'ready'))).toBe(true);
+    const other = await insertAs(env.migratorUrl, tenant, {
+      status: 'validated',
+      draft: validatedDraft(2024),
+    });
+    await as(tenant, owner, (tx) => finalizeInvoice(tx, other));
+    await insertRow(tenant, other, 'xml', 'a.xml');
+    await insertRow(tenant, other, 'pdf', 'b2.pdf');
+    expect(await sqlState(as(tenant, owner, (tx) => setArtifactsStatus(tx, other, 'ready')))).toBe(
+      '55000',
+    );
   });
 
   it('a failed render can be retried (failed -> pending) and nothing else leaves failed', async () => {
@@ -589,5 +611,38 @@ describe('retrying a validation that could not run', () => {
     );
     expect(row.rows[0]).toEqual({ status: 'reviewed', failed_origin: null });
     expect(await as(tenant, owner, (tx) => retryValidation(tx, id))).toBe(false);
+  });
+});
+
+describe('the target format is part of what was reviewed', () => {
+  it('is stored at confirmation and cannot change afterwards (55000), for the owner of the table too', async () => {
+    const draft = InvoiceDraftSchema.parse(validatedDraft(2020));
+    const totals = computeTotals(buildInvoice(draft, DEMO_MASTER_DATA));
+    const id = await insertAs(env.migratorUrl, w.tenantA, { status: 'in_review' });
+    expect(await asOwnerA((tx) => confirmReview(tx, id, draft, totals, true))).toBe(true);
+    expect((await asOwnerA((tx) => getInvoice(tx, id)))?.withXrechnung).toBe(true);
+    for (const run of [
+      () =>
+        sqlState(
+          asOwnerA((tx) =>
+            tx.query('UPDATE invoices SET with_xrechnung = false WHERE id = $1', [id]),
+          ),
+        ),
+      () =>
+        sqlState(
+          asRole(env.migratorUrl, 'UPDATE invoices SET with_xrechnung = false WHERE id = $1', [id]),
+        ),
+    ]) {
+      expect(await run()).toBe('55000');
+    }
+  });
+
+  it('can still be changed while the invoice is in review', async () => {
+    const id = await insertAs(env.migratorUrl, w.tenantA, { status: 'in_review' });
+    expect(
+      await sqlState(
+        asOwnerA((tx) => tx.query('UPDATE invoices SET with_xrechnung = true WHERE id = $1', [id])),
+      ),
+    ).toBe('no error');
   });
 });

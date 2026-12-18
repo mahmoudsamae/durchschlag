@@ -64,6 +64,8 @@ export interface InvoiceRecord {
   readonly reviewedBy: string | null;
   readonly reviewedAt: Date | null;
   readonly reviewRound: number;
+  /** XRechnung is produced in addition to the ZUGFeRD PDF (chosen at confirmation, locked with the content). */
+  readonly withXrechnung: boolean;
   /** The seller as it was at finalization; set by the database, frozen with the invoice. */
   readonly sellerSnapshot: TenantMasterData | null;
   /** NULL until the invoice is reviewed: an uploaded invoice has no draft yet (migration 0005, CHECK). */
@@ -133,6 +135,7 @@ interface InvoiceRow {
   reviewed_by: string | null;
   reviewed_at: Date | null;
   review_round: number;
+  with_xrechnung: boolean;
   seller_snapshot: unknown;
   draft: unknown;
   extraction: unknown;
@@ -210,6 +213,7 @@ export async function getInvoice(tx: Tx, id: string): Promise<InvoiceRecord | nu
     reviewedBy: row.reviewed_by,
     reviewedAt: row.reviewed_at,
     reviewRound: row.review_round,
+    withXrechnung: row.with_xrechnung,
     sellerSnapshot:
       row.seller_snapshot === null ? null : TenantMasterDataSchema.parse(row.seller_snapshot),
     draft: row.draft === null ? null : parseDraft(row.draft),

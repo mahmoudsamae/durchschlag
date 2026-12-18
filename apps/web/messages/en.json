@@ -250,7 +250,7 @@
       "iban": "IBAN",
       "einvoice": "E-invoice",
       "archive": "Retention",
-      "einvoiceValue": "XRechnung and ZUGFeRD following EN 16931",
+      "einvoiceValue": "Structured per EN 16931: ZUGFeRD, optionally XRechnung",
       "archiveValue": "XML and PDF/A-3, immutable after finalization",
       "transition": "Transition rules",
       "transitionValue": "Paper and other formats only during the transition",
@@ -380,6 +380,17 @@
       "lookFirst": "Look at the marked fields first.",
       "button": "Confirm",
       "failed": "Confirming did not work. Please check the form and try again."
+    },
+    "serviceSame": {
+      "label": "Date of supply equals invoice date",
+      "help": "Sets the date of supply to the invoice date and prints \"Leistungsdatum entspricht Rechnungsdatum\" on the invoice. Unchecked, you enter the date yourself.",
+      "note": "The date of supply is the invoice date. The invoice says: \"Leistungsdatum entspricht Rechnungsdatum.\""
+    },
+    "format": {
+      "label": "Also produce XRechnung (XML)",
+      "required": "Required: your buyer reference is a Leitweg-ID, as public buyers use. XRechnung also needs an email address of the recipient.",
+      "offered": "Optional. You always get the ZUGFeRD PDF (EN 16931). For business customers a structured invoice following EN 16931 is enough; it does not have to be XRechnung.",
+      "unavailable": "Not possible without a buyer reference and an email address of the recipient. You get the ZUGFeRD PDF (EN 16931)."
     }
   },
   "track": {
@@ -735,18 +746,19 @@
       "confirm": "Finalize now",
       "consequenceNumber": "The invoice gets its number. Numbers are never issued twice.",
       "consequenceFrozen": "Content, number and your seller details of today are frozen.",
-      "consequenceFiles": "XRechnung (XML) and ZUGFeRD (PDF) are generated, checked again and archived.",
       "consequenceCancels": "The original invoice then counts as cancelled.",
       "nextNumber": "Next number (expected):",
       "notValidated": "The invoice is not (or no longer) ready to be finalized. The page reloads.",
       "refused": {
-        "future_date": "The issue date lies in the future. Correct it in the review.",
-        "date_before_last": "The issue date is earlier than that of the last finalized invoice of this number range. Numbers and dates must not run backwards.",
+        "future_date": "Durchschlag rule, not a law: the issue date lies in the future. Correct it in the review.",
+        "date_before_last": "Durchschlag rule, not a law: the issue date is earlier than that of the last finalized invoice of this number range. Numbers and dates must not run backwards.",
         "no_master_data": "Your company data is missing. Enter it under \"Company data\".",
         "master_data_changed": "Your company data changed since the check. Please confirm the invoice again so it is checked with the current data.",
         "original_not_cancellable": "The original invoice can no longer be cancelled.",
         "preceding_mismatch": "The reference to the original invoice no longer matches. Create the correction again."
-      }
+      },
+      "consequenceFilesBoth": "XRechnung (XML) and ZUGFeRD (PDF) are generated, checked again and archived.",
+      "consequenceFilesPdf": "The ZUGFeRD PDF is generated, checked again and archived."
     },
     "storno": {
       "title": "Cancel invoice",

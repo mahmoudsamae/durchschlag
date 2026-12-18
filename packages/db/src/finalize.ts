@@ -62,16 +62,18 @@ export async function confirmReview(
   id: string,
   draft: InvoiceDraft,
   totals: Totals,
+  /** XRechnung in addition to the ZUGFeRD PDF (decided by core's `wantsXrechnung`); locked from here on. */
+  withXrechnung = false,
 ): Promise<boolean> {
   checkId(id, 'invoice id');
   const parsed = InvoiceDraftSchema.parse(draft);
   const r = await tx.query(
     `UPDATE invoices
-        SET draft = $2, document_type = $3, status = 'reviewed',
+        SET draft = $2, document_type = $3, status = 'reviewed', with_xrechnung = $13,
             line_total = $4, allowance_total = $5, charge_total = $6, tax_exclusive = $7, tax_total = $8,
             tax_inclusive = $9, prepaid = $10, rounding_amount = $11, payable = $12
       WHERE id = $1 AND status = 'in_review'`,
-    [id, parsed, parsed.documentType, ...toColumnTotals(totals)],
+    [id, parsed, parsed.documentType, ...toColumnTotals(totals), withXrechnung],
   );
   return r.rowCount === 1;
 }

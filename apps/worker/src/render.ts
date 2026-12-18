@@ -12,8 +12,8 @@ import { JobError, type JobHandler } from './handlers.js';
 import { type InvoiceJobDeps, isUnavailable } from './invoice-build.js';
 import { DRAFT_NUMBER } from './validate.js';
 
-// Job `render_artifacts` (ADR-0017): after the finalizing transaction committed, the final XRechnung XML (CII) and the
-// ZUGFeRD PDF/A-3 are built with the REAL number, validated again (KoSIT; Gotenberg and Mustang for the PDF), stored
+// Job `render_artifacts` (ADR-0017): after the finalizing transaction committed, the final ZUGFeRD PDF/A-3 and, when it was
+// chosen, the XRechnung XML (CII) are built with the REAL number, validated again (KoSIT; Gotenberg and Mustang for the PDF), stored
 // write-once under the hash of their bytes, and recorded. `artifacts_status` goes pending -> ready, or -> failed when
 // the job gives up. The invoice keeps its number whatever happens here: no gap, no second number.
 //
@@ -101,9 +101,12 @@ async function renderBoth(
     stored.push({ kind, format, sha256, sizeBytes: bytes.length, storageKey });
   };
 
-  const xr = await deps.build(full, 'xrechnung', options);
-  if (!xr.ok) return isUnavailable(xr.error) ? 'unavailable' : 'rejected';
-  await store('xml', 'xrechnung', xr.value.xml.bytes, xr.value.xml.sha256);
+  // XRechnung only when it was chosen (or required) at review; the ZUGFeRD PDF always.
+  if (invoice.withXrechnung) {
+    const xr = await deps.build(full, 'xrechnung', options);
+    if (!xr.ok) return isUnavailable(xr.error) ? 'unavailable' : 'rejected';
+    await store('xml', 'xrechnung', xr.value.xml.bytes, xr.value.xml.sha256);
+  }
 
   const zf = await deps.build(full, 'zugferd', options);
   if (!zf.ok) return isUnavailable(zf.error) ? 'unavailable' : 'rejected';

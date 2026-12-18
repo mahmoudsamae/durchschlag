@@ -1,6 +1,8 @@
 import {
   checkFinalizeDates,
   germanToday,
+  wantsXrechnung,
+  xrechnungOffer,
   type InvoiceDraft,
   InvoiceDraftSchema,
   type ValidationFinding,
@@ -107,7 +109,14 @@ export async function confirmReviewCommand(
 
   const totals = built.evaluation.totals;
   if (!totals) return { status: 'invalid' };
-  if (!(await confirmReview(tx, subject.id, draft, totals))) return { status: 'not_in_review' };
+  // The target format: ZUGFeRD always; XRechnung when it is required (Leitweg-ID) or offered and chosen.
+  const requested = (form as { xrechnung?: unknown } | null)?.xrechnung === true;
+  const withXrechnung = wantsXrechnung(
+    xrechnungOffer({ buyerReference: draft.buyerReference, buyerEmail: draft.buyer.email }),
+    requested,
+  );
+  if (!(await confirmReview(tx, subject.id, draft, totals, withXrechnung)))
+    return { status: 'not_in_review' };
   const invoice = await getInvoice(tx, subject.id);
   const round = invoice?.reviewRound ?? 1;
   await enqueueValidation(tx, subject.id, `validate:${subject.id}:${String(round)}`);

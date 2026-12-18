@@ -41,12 +41,17 @@ describe('receiveUpload', () => {
 
   it('oversized upload: stops one chunk after the cap and leaves no file behind', async () => {
     const { body, pulled } = stream(100, 1000);
+    // The previous test's temp file is removed asynchronously: let the directory settle before counting (this test
+    // failed under load without it, never in the code under test).
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+    await settle();
     const before = readdirSync(dir).length;
     expect(await receiveUpload(body, { dir, maxBytes: 2500 })).toEqual({
       ok: false,
       code: 'file_too_large',
     });
     expect(pulled()).toBeLessThanOrEqual(4);
+    await settle();
     expect(readdirSync(dir).length).toBe(before);
   });
 

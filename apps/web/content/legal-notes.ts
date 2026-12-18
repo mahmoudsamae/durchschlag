@@ -15,6 +15,7 @@ export type LegalNoteId =
   | 'kleinunternehmer'
   | 'correction'
   | 'einvoice-obligation'
+  | 'einvoice-format'
   | 'einvoice-transition'
   | 'retention'
   | 'kleinunternehmer-einvoice'
@@ -160,13 +161,28 @@ export const LEGAL_NOTES: readonly LegalNote[] = [
     id: 'einvoice-obligation',
     field: 'format',
     text: {
-      de: 'Für Leistungen an andere Unternehmer ist die Rechnung als elektronische Rechnung nach der europäischen Norm auszustellen, wenn beide Unternehmer im Inland ansässig sind.',
-      en: 'For supplies to other businesses, the invoice must be issued as an e-invoice following the European standard if both businesses are established in Germany.',
+      de: 'Für Leistungen an andere Unternehmer ist die Rechnung als elektronische Rechnung nach der europäischen Norm auszustellen, wenn beide Unternehmer im Inland ansässig sind. Verlangt ist die europäische Norm (EN 16931), nicht ausdrücklich die XRechnung.',
+      en: 'For supplies to other businesses, the invoice must be issued as an e-invoice following the European standard if both businesses are established in Germany. The European standard (EN 16931) is required, not XRechnung specifically.',
     },
     norm: '§ 14 Abs. 2 Satz 2 Nr. 1 UStG',
     url: `${USTG}/__14.html`,
     stand: STAND,
     verified: true,
+  },
+  {
+    // [VERIFY] The statute names the European standard. That ZUGFeRD in the EN 16931 profile qualifies rests on the BMF
+    // letter of 15 Oct 2024 as summarised by chambers of commerce (docs/compliance-de.md, section 1); not read in the
+    // primary text. Never shown until it is.
+    id: 'einvoice-format',
+    field: 'format',
+    text: {
+      de: '[VERIFY] Eine ZUGFeRD-Rechnung im Profil EN 16931 erfüllt die Pflicht zur E-Rechnung; die XRechnung ist nicht vorgeschrieben.',
+      en: '[VERIFY] A ZUGFeRD invoice in the EN 16931 profile meets the e-invoice obligation; XRechnung is not mandatory.',
+    },
+    norm: 'BMF-Schreiben vom 15.10.2024',
+    url: 'https://www.bundesfinanzministerium.de',
+    stand: STAND,
+    verified: false,
   },
   {
     id: 'einvoice-transition',

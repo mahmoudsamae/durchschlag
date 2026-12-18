@@ -128,7 +128,11 @@ export async function tenantSubject(
             : undefined,
         )
       : undefined;
-  const tenant = { lastIssueDate: last, ...(correctionOf ? { correctionOf } : {}) };
+  const tenant = {
+    lastIssueDate: last,
+    withXrechnung: invoice.withXrechnung,
+    ...(correctionOf ? { correctionOf } : {}),
+  };
 
   // A saved draft (a correction, a copy, a draft that was opened again) wins over what extraction found.
   if (invoice.draft) {

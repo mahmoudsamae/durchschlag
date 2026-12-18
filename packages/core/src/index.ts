@@ -207,3 +207,6 @@ export {
   ValidationFindingsSchema,
 } from './validation.js';
 export type { ValidationFinding, ValidationStage } from './validation.js';
+
+export { isLeitwegId, wantsXrechnung, xrechnungOffer } from './target-format.js';
+export type { XRechnungOffer } from './target-format.js';

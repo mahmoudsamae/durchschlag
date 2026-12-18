@@ -37,6 +37,8 @@ export interface InvoiceActionsProps {
   readonly documentType: '380' | '381';
   readonly failedOrigin: 'extracting' | 'reviewed' | null;
   readonly artifactsStatus: 'pending' | 'ready' | 'failed' | null;
+  /** XRechnung is produced next to the ZUGFeRD PDF. */
+  readonly withXrechnung: boolean;
   readonly canWrite: boolean;
   readonly canExport: boolean;
   /** The number the next finalization would take (a preview, not a reservation). */
@@ -227,6 +229,7 @@ function FinalizeDialog({
   id,
   nextNumber,
   documentType,
+  withXrechnung,
   onDone,
 }: InvoiceActionsProps & { readonly onDone: () => void }) {
   const t = useTranslations('invoice');
@@ -282,7 +285,9 @@ function FinalizeDialog({
         <ul className={styles['consequences']}>
           <li>{t('finalize.consequenceNumber')}</li>
           <li>{t('finalize.consequenceFrozen')}</li>
-          <li>{t('finalize.consequenceFiles')}</li>
+          <li>
+            {t(withXrechnung ? 'finalize.consequenceFilesBoth' : 'finalize.consequenceFilesPdf')}
+          </li>
           {documentType === '381' ? <li>{t('finalize.consequenceCancels')}</li> : null}
         </ul>
         {nextNumber ? (

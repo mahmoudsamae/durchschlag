@@ -11,13 +11,13 @@ import {
   recordValidation,
   settleValidation,
 } from '@durchschlag/db';
-import { EINVOICE_FORMATS } from '@durchschlag/einvoice';
+import { EINVOICE_FORMATS, type EInvoiceFormat } from '@durchschlag/einvoice';
 
 import { JobError, type JobHandler } from './handlers.js';
 import { findingsOf, type InvoiceJobDeps, isUnavailable, uniqueFindings } from './invoice-build.js';
 
 // Job `validate` (ADR-0017): the confirmed draft is built exactly like the final invoice, except for the number, and
-// every release check runs on it, for BOTH formats that finalization will produce (XRechnung XML, ZUGFeRD PDF/A-3):
+// every release check runs on it, for the formats that finalization will produce (ZUGFeRD PDF/A-3 always, XRechnung XML when chosen):
 // core checks, XML, KoSIT, Gotenberg, Mustang. The verdict is stored and the invoice moves on: `validated` or
 // `validation_failed` (the findings are shown in plain German; the reviewer fixes the draft and confirms again).
 //
@@ -73,7 +73,11 @@ export function createValidateHandler(deps: ValidateDeps): JobHandler {
     if (findings.length === 0) {
       const full = { ...buildInvoice(invoice.draft, parsed.data), number: DRAFT_NUMBER };
       let unavailable = false;
-      for (const format of EINVOICE_FORMATS) {
+      // Only the formats chosen for this invoice: ZUGFeRD always, XRechnung when it was chosen or required.
+      const formats: readonly EInvoiceFormat[] = EINVOICE_FORMATS.filter(
+        (f) => f === 'zugferd' || invoice.withXrechnung,
+      );
+      for (const format of formats) {
         const built = await deps.build(full, format, {
           services: deps.services,
           ...(parsed.data.contact ? { sellerContact: parsed.data.contact } : {}),

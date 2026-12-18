@@ -74,6 +74,8 @@ export interface ReviewSubject {
   readonly tenant?: {
     /** The latest issue date finalized in this range and year, to check that dates do not run backwards. */
     readonly lastIssueDate: string | null;
+    /** The target format chosen so far (the invoice's own, when it returned to review). */
+    readonly withXrechnung?: boolean;
     /** For a correction (381): the invoice it cancels and the reason that was given. */
     readonly correctionOf?: { readonly number: string; readonly reason: string };
   };

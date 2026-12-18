@@ -95,6 +95,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         documentType={invoice.documentType}
         failedOrigin={invoice.failedOrigin}
         artifactsStatus={invoice.artifactsStatus}
+        withXrechnung={invoice.withXrechnung}
         canWrite={can(member.role, 'invoice.write')}
         canExport={can(member.role, 'invoice.export')}
         nextNumber={nextNumber}

@@ -228,3 +228,53 @@ describe('finalizing', () => {
     expect((await inTenant((tx) => getInvoice(tx, id)))?.invoiceNumber).toBe(number);
   });
 });
+
+describe('the target format', () => {
+  const withBuyer = (email: string | undefined, reference: string) =>
+    draftOf({
+      buyerReference: reference,
+      buyer: {
+        name: 'Café Beispiel GmbH',
+        vatId: 'DE987654328',
+        ...(email === undefined ? {} : { email }),
+        address: {
+          street: 'Beispielweg 2',
+          postalCode: '93049',
+          city: 'Regensburg',
+          country: 'DE',
+        },
+      },
+    });
+
+  async function confirm(draft: object, requested: boolean): Promise<boolean> {
+    const id = await inReview(draft);
+    await inTenant(async (tx) => {
+      const found = await tenantSubject(member, tx, id);
+      if (!found) throw new Error('no subject');
+      const result = await confirmReviewCommand(tx, found.subject, {
+        ...formFromDemo(found.subject),
+        xrechnung: requested,
+      });
+      expect(result.status).toBe('confirmed');
+    });
+    return (await inTenant((tx) => getInvoice(tx, id)))?.withXrechnung ?? false;
+  }
+
+  it('ZUGFeRD only unless XRechnung was chosen', async () => {
+    expect(await confirm(withBuyer('einkauf@cafe.example', 'K-1042'), false)).toBe(false);
+  });
+
+  it('XRechnung too when it was chosen and the buyer has an email and a reference', async () => {
+    expect(await confirm(withBuyer('einkauf@cafe.example', 'K-1042'), true)).toBe(true);
+  });
+
+  it('a choice without the email is ignored: the offer does not exist', async () => {
+    expect(await confirm(withBuyer(undefined, 'K-1042'), true)).toBe(false);
+  });
+
+  it('a Leitweg-ID makes it required, whatever was chosen', async () => {
+    expect(await confirm(withBuyer('einkauf@amt.example', '04011000-1234512345-06'), false)).toBe(
+      true,
+    );
+  });
+});

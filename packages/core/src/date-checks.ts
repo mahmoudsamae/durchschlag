@@ -8,9 +8,9 @@ import type { InvoiceDraft } from './draft.js';
 //   - § 14 Abs. 4 Satz 1 Nr. 6 UStG: the time of the supply or service is required, and the invoice must say so
 //     when it equals the date of issue. Whether the exact sentence below is the wording the law expects is **[VERIFY]**
 //     against the BMF letter on invoice contents (UStAE 14.5); the law asks for the statement, not for these words.
-//   - Numbers and dates not running backwards within a number range: a plausibility rule of this product, not a
-//     statement of the law. A date before the latest one of the range makes a tax audit ask questions **[VERIFY]**.
-//   - An issue date in the future is refused by this product; § 14 UStG says nothing about it **[VERIFY]**.
+//   - "Not in the future" and "not before the last issued date of the range" are RULES OF THIS PRODUCT, not law. The
+//     law (§ 14 UStG) asks for an issue date and a unique number, and does not say either. The messages say so.
+//     (A gap or a backwards date makes a tax audit ask questions; that is why the product refuses them.)
 
 export const SERVICE_DATE_NOTE = 'Leistungsdatum entspricht Rechnungsdatum';
 
@@ -51,8 +51,8 @@ export function checkFinalizeDates(
       ruleId: 'DS-DATE-FUTURE',
       path: 'issueDate',
       message: {
-        de: `Das Rechnungsdatum ${germanDate(draft.issueDate)} liegt in der Zukunft. Eine Rechnung wird erst mit heutigem oder früherem Datum festgeschrieben.`,
-        en: `The issue date ${draft.issueDate} lies in the future. An invoice is finalized with today's date or an earlier one.`,
+        de: `Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum ${germanDate(draft.issueDate)} liegt in der Zukunft. Eine Rechnung wird erst mit heutigem oder früherem Datum festgeschrieben.`,
+        en: `Durchschlag rule, not a law: the issue date ${draft.issueDate} lies in the future. An invoice is finalized with today's date or an earlier one.`,
       },
     });
   }
@@ -61,8 +61,8 @@ export function checkFinalizeDates(
       ruleId: 'DS-DATE-ORDER',
       path: 'issueDate',
       message: {
-        de: `Das Rechnungsdatum ${germanDate(draft.issueDate)} liegt vor dem der letzten festgeschriebenen Rechnung dieses Nummernkreises (${germanDate(lastIssueDate)}). Nummern und Daten dürfen nicht rückwärts laufen: wählen Sie ein Datum ab dem ${germanDate(lastIssueDate)}.`,
-        en: `The issue date ${draft.issueDate} is earlier than that of the last finalized invoice of this number range (${lastIssueDate}). Numbers and dates must not run backwards.`,
+        de: `Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum ${germanDate(draft.issueDate)} liegt vor dem der letzten festgeschriebenen Rechnung dieses Nummernkreises (${germanDate(lastIssueDate)}). Nummern und Daten dürfen nicht rückwärts laufen: wählen Sie ein Datum ab dem ${germanDate(lastIssueDate)}.`,
+        en: `Durchschlag rule, not a law: the issue date ${draft.issueDate} is earlier than that of the last finalized invoice of this number range (${lastIssueDate}). Numbers and dates must not run backwards.`,
       },
     });
   }

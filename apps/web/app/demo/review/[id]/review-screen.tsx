@@ -7,6 +7,8 @@ import {
   type InvoiceState,
   type SimpleEventType,
   transition,
+  wantsXrechnung,
+  xrechnungOffer,
   VAT_CATEGORIES,
   VAT_CATEGORY_CODES,
   type VatCategoryCode,
@@ -16,6 +18,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   type Command,
   DateInput,
   Field,
@@ -198,6 +201,11 @@ export function ReviewScreen({
   const [typeChosen, setTypeChosen] = useState(demo.provenance?.selfBillingTitle !== true);
   const [confirming, setConfirming] = useState<'idle' | 'saving'>('idle');
   const [confirmError, setConfirmError] = useState<string>();
+  // XRechnung next to the ZUGFeRD PDF: required for a Leitweg-ID, offered with a buyer reference and an email.
+  const xrechnungState = xrechnungOffer({
+    buyerReference: form.buyerReference,
+    buyerEmail: form.buyer.email,
+  });
   const [result, setResult] = useState<Evaluation>(() => evaluate(formFromDemo(demo), demo));
   const [active, setActive] = useState<string>();
   const [fieldHover, setFieldHover] = useState<string>();
@@ -1062,7 +1070,24 @@ export function ReviewScreen({
                         </Select>
                       </ReviewField>
                       {dateField('issueDate', t('fields.issueDate'), 'issue-date')}
-                      {dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')}
+                      {form.serviceSameAsIssue ? (
+                        <p className={styles['hint']} data-testid="service-same-note">
+                          {t('serviceSame.note')}
+                        </p>
+                      ) : (
+                        dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')
+                      )}
+                      <div className={styles['wide']}>
+                        <Checkbox
+                          label={t('serviceSame.label')}
+                          help={t('serviceSame.help')}
+                          checked={form.serviceSameAsIssue}
+                          data-testid="service-same-checkbox"
+                          onChange={(e) => {
+                            set('serviceSameAsIssue', e.target.checked);
+                          }}
+                        />
+                      </div>
                       {dateField('dueDate', t('fields.dueDate'))}
                       <div className={styles['wide']}>
                         {text(
@@ -1074,6 +1099,20 @@ export function ReviewScreen({
                           },
                         )}
                       </div>
+                      {demo.tenant ? (
+                        <div className={styles['wide']}>
+                          <Checkbox
+                            label={t('format.label')}
+                            help={t(`format.${xrechnungState}`)}
+                            checked={wantsXrechnung(xrechnungState, form.xrechnung)}
+                            disabled={xrechnungState !== 'offered'}
+                            data-testid="xrechnung-checkbox"
+                            onChange={(e) => {
+                              set('xrechnung', e.target.checked);
+                            }}
+                          />
+                        </div>
+                      ) : null}
                     </div>
                   </fieldset>
 

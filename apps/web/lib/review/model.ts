@@ -10,6 +10,7 @@ import {
   parseVatRate,
   type RuleId,
   runChecks,
+  SERVICE_DATE_NOTE,
   type Severity,
   type Totals,
   type VatCategoryCode,
@@ -69,6 +70,13 @@ export interface ReviewForm {
   readonly charges: readonly AdjustmentForm[];
   /** Text of the VAT exemption (§ 19 or § 13b wording); only used when the regime has one. */
   readonly exemptionText: string;
+  /**
+   * "Leistungsdatum entspricht Rechnungsdatum": the service date IS the issue date and the invoice says so in its note.
+   * While it is on, the date field is not used (and keeps its value, so unchecking restores it).
+   */
+  readonly serviceSameAsIssue: boolean;
+  /** XRechnung in addition to the ZUGFeRD PDF; core's `xrechnungOffer` decides whether it is offered or required. */
+  readonly xrechnung: boolean;
   /** Totals as printed on the original. The reviewer confirms them; we never overwrite them. */
   readonly printed: Readonly<Record<PrintedKey, Cents | null>>;
 }
@@ -107,9 +115,23 @@ const centsOf = (decimal: string | null | undefined): Cents | null => {
   return r.ok ? r.value : null;
 };
 
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SERVICE_NOTE = new RegExp(`\\s*${escapeRegExp(SERVICE_DATE_NOTE)}\\.?`, 'i');
+
+/** The note without the service date sentence (the form adds it back from its checkbox). */
+export const stripServiceNote = (note: string | undefined): string | undefined => {
+  const rest = note?.replace(SERVICE_NOTE, '').trim();
+  return rest === undefined || rest === '' ? undefined : rest;
+};
+
 /** Fills the form from the extraction. Confidence stays outside the form (see `confidences`). */
 export function formFromDemo(demo: ReviewSubject): ReviewForm {
   const x = demo.extraction;
+  // A saved draft that says "Leistungsdatum entspricht Rechnungsdatum" and has the same day for both: the checkbox.
+  const sameDay =
+    SERVICE_NOTE.test(demo.carry?.note ?? x.note?.value ?? '') &&
+    x.deliveryDate?.value !== undefined &&
+    x.deliveryDate.value === x.issueDate?.value;
   const b = x.buyer;
   const adjustment = (a: (typeof x.allowances)[number]): AdjustmentForm => ({
     reason: a.reason?.value ?? '',
@@ -121,7 +143,7 @@ export function formFromDemo(demo: ReviewSubject): ReviewForm {
     documentType: x.documentType?.value ?? '380',
     issueDate: x.issueDate?.value ?? '',
     dueDate: x.dueDate?.value ?? '',
-    deliveryDate: x.deliveryDate?.value ?? '',
+    deliveryDate: sameDay ? '' : (x.deliveryDate?.value ?? ''),
     buyerReference: x.buyerReference?.value ?? '',
     buyer: {
       name: b?.name?.value ?? '',
@@ -143,6 +165,8 @@ export function formFromDemo(demo: ReviewSubject): ReviewForm {
     allowances: x.allowances.map(adjustment),
     charges: x.charges.map(adjustment),
     exemptionText: demo.exemptions[0]?.text ?? '',
+    serviceSameAsIssue: sameDay,
+    xrechnung: demo.tenant?.withXrechnung ?? false,
     printed: {
       lineTotal: centsOf(demo.printed.lineTotal),
       taxExclusive: centsOf(demo.printed.taxExclusive),
@@ -317,9 +341,14 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
     });
 
   const exemption = demo.exemptions[0];
+  const issueDate = date('issueDate', form.issueDate, true);
+  const note = ((base) =>
+    form.serviceSameAsIssue ? [base, `${SERVICE_DATE_NOTE}.`].filter(Boolean).join(' ') : base)(
+    stripServiceNote(demo.carry?.note ?? demo.extraction.note?.value),
+  );
   const candidate = {
     documentType: form.documentType,
-    issueDate: date('issueDate', form.issueDate, true),
+    issueDate,
     dueDate: date('dueDate', form.dueDate, false),
     buyerReference: optional(form.buyerReference),
     buyer: {
@@ -359,9 +388,9 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
             },
           ],
     delivery: ((d) => (d === undefined ? undefined : { date: d }))(
-      date('deliveryDate', form.deliveryDate, false),
+      form.serviceSameAsIssue ? issueDate : date('deliveryDate', form.deliveryDate, false),
     ),
-    note: demo.carry?.note ?? demo.extraction.note?.value,
+    note,
     ...(demo.carry?.precedingInvoice === undefined
       ? {}
       : { precedingInvoice: demo.carry.precedingInvoice }),

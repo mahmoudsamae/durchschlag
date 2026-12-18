@@ -250,7 +250,7 @@
       "iban": "IBAN",
       "einvoice": "E-Rechnung",
       "archive": "Aufbewahrung",
-      "einvoiceValue": "XRechnung und ZUGFeRD nach EN 16931",
+      "einvoiceValue": "Strukturiert nach EN 16931: ZUGFeRD, optional XRechnung",
       "archiveValue": "XML und PDF/A-3, unveränderbar nach der Festschreibung",
       "transition": "Übergangsregeln",
       "transitionValue": "Papier und andere Formate nur noch übergangsweise",
@@ -380,6 +380,17 @@
       "lookFirst": "Schauen Sie sich zuerst die markierten Felder an.",
       "button": "Bestätigen",
       "failed": "Das Bestätigen hat nicht geklappt. Bitte prüfen Sie das Formular und versuchen Sie es erneut."
+    },
+    "serviceSame": {
+      "label": "Leistungsdatum entspricht Rechnungsdatum",
+      "help": "Setzt das Leistungsdatum auf das Rechnungsdatum und druckt diesen Satz auf die Rechnung. Ohne Haken tragen Sie das Datum selbst ein.",
+      "note": "Das Leistungsdatum ist das Rechnungsdatum. Auf der Rechnung steht: „Leistungsdatum entspricht Rechnungsdatum.“"
+    },
+    "format": {
+      "label": "Zusätzlich als XRechnung (XML) erzeugen",
+      "required": "Pflicht: Ihre Käuferreferenz ist eine Leitweg-ID, wie sie öffentliche Auftraggeber verwenden. Die XRechnung braucht außerdem eine E-Mail-Adresse des Empfängers.",
+      "offered": "Optional. Das ZUGFeRD-PDF (EN 16931) bekommen Sie immer. Für Geschäftskunden genügt eine strukturierte Rechnung nach EN 16931, es muss nicht die XRechnung sein.",
+      "unavailable": "Nicht möglich ohne Käuferreferenz und E-Mail-Adresse des Empfängers. Sie bekommen das ZUGFeRD-PDF (EN 16931)."
     }
   },
   "track": {
@@ -735,18 +746,19 @@
       "confirm": "Jetzt festschreiben",
       "consequenceNumber": "Die Rechnung bekommt ihre Nummer. Nummern werden nie wieder vergeben.",
       "consequenceFrozen": "Inhalt, Nummer und Ihre Verkäuferdaten von heute werden eingefroren.",
-      "consequenceFiles": "XRechnung (XML) und ZUGFeRD (PDF) werden erzeugt, nochmals geprüft und archiviert.",
       "consequenceCancels": "Die ursprüngliche Rechnung gilt danach als storniert.",
       "nextNumber": "Nächste Nummer (voraussichtlich):",
       "notValidated": "Die Rechnung ist nicht (mehr) bereit zum Festschreiben. Die Seite wird neu geladen.",
       "refused": {
-        "future_date": "Das Rechnungsdatum liegt in der Zukunft. Korrigieren Sie es in der Prüfung.",
-        "date_before_last": "Das Rechnungsdatum liegt vor dem der zuletzt festgeschriebenen Rechnung dieses Nummernkreises. Nummern und Daten dürfen nicht rückwärts laufen.",
+        "future_date": "Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum liegt in der Zukunft. Korrigieren Sie es in der Prüfung.",
+        "date_before_last": "Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum liegt vor dem der zuletzt festgeschriebenen Rechnung dieses Nummernkreises. Nummern und Daten dürfen nicht rückwärts laufen.",
         "no_master_data": "Es fehlen Ihre Stammdaten. Tragen Sie sie unter „Stammdaten“ ein.",
         "master_data_changed": "Ihre Stammdaten haben sich seit der Prüfung geändert. Bitte bestätigen Sie die Rechnung erneut, damit sie mit den aktuellen Daten geprüft wird.",
         "original_not_cancellable": "Die ursprüngliche Rechnung kann nicht mehr storniert werden.",
         "preceding_mismatch": "Der Verweis auf die ursprüngliche Rechnung stimmt nicht mehr. Erstellen Sie die Korrektur neu."
-      }
+      },
+      "consequenceFilesBoth": "XRechnung (XML) und ZUGFeRD (PDF) werden erzeugt, nochmals geprüft und archiviert.",
+      "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert."
     },
     "storno": {
       "title": "Rechnung stornieren",
