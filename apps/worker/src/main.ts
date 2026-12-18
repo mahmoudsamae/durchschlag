@@ -1,3 +1,4 @@
+import { loadPrompt, selectProviders } from '@durchschlag/ai/node';
 import { createWorkerDb } from '@durchschlag/db';
 
 import { readConfig } from './config.js';
@@ -15,12 +16,34 @@ function main(): void {
   const config = readConfig();
   const db = createWorkerDb(config.databaseUrl, { max: config.concurrency + 2 });
   const storage = createWorkerStorage(config.storageDir);
+  // AI is off unless a key is set AND AI_ENABLED=1 (ADR-0015). The start-up line says why, with a fixed word.
+  const providers = selectProviders({
+    apiKey: config.ai.apiKey,
+    enabled: config.ai.enabled,
+    smallModel: config.ai.smallModel,
+    largeModel: config.ai.largeModel,
+    timeoutMs: config.ai.timeoutMs,
+  });
+  stdoutLogger('info', 'ai tiers', {
+    worker_id: config.workerId,
+    status: providers.enabled ? 'enabled' : 'disabled',
+    code: providers.reason,
+  });
   const runner = createRunner({
     db,
     handlers: defaultHandlers({
       noopDelayMs: config.noopDelayMs,
       convert: createConvertHandler({ storage, gotenberg: { baseUrl: config.gotenbergUrl } }),
-      extract: createExtractHandler({ storage }),
+      extract: createExtractHandler({
+        storage,
+        log: stdoutLogger,
+        ai: {
+          small: providers.small,
+          large: providers.large,
+          prompt: loadPrompt(),
+          limits: config.ai,
+        },
+      }),
     }),
     log: stdoutLogger,
     workerId: config.workerId,

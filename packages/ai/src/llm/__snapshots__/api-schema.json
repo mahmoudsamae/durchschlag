@@ -1,0 +1,436 @@
+{
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "enum": [
+            "380",
+            "381"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "description": "(minimum: 0, maximum: 1)"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "buyer": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "street": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "postalCode": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "city": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "country": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "vatId": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        },
+        "email": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "description": "(minLength: 1, maxLength: 1000)"
+            },
+            "confidence": {
+              "type": "number",
+              "description": "(minimum: 0, maximum: 1)"
+            }
+          },
+          "required": [
+            "value",
+            "confidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "issueDate": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "description": "(minimum: 0, maximum: 1)"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "dueDate": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "description": "(minimum: 0, maximum: 1)"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "buyerReference": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "description": "(minLength: 1, maxLength: 1000)"
+        },
+        "confidence": {
+          "type": "number",
+          "description": "(minimum: 0, maximum: 1)"
+        }
+      },
+      "required": [
+        "value",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "(minLength: 1, maxLength: 1000)"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "quantity": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "unitCode": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "(minLength: 1, maxLength: 1000)"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "unitPrice": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "vatRate": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "(maxItems: 1000)"
+    },
+    "allowances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "(minLength: 1, maxLength: 1000)"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "vatRate": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "(maxItems: 1000)"
+    },
+    "charges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "description": "(minLength: 1, maxLength: 1000)"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          },
+          "vatRate": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "number",
+                "description": "(minimum: 0, maximum: 1)"
+              }
+            },
+            "required": [
+              "value",
+              "confidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "(maxItems: 1000)"
+    }
+  },
+  "required": [
+    "lines",
+    "allowances",
+    "charges"
+  ],
+  "additionalProperties": false
+}

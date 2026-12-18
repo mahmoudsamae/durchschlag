@@ -346,12 +346,15 @@
     },
     "source": {
       "rule": "Per Regel erkannt",
-      "template": "Aus Vorlage"
+      "template": "Aus Vorlage",
+      "ai": "KI-gestützt erkannt"
     },
     "sourceFlag": {
       "rule": "Per Regel erkannt · bitte prüfen",
-      "template": "Aus Vorlage · bitte prüfen"
+      "template": "Aus Vorlage · bitte prüfen",
+      "ai": "KI-gestützt erkannt · bitte prüfen"
     },
+    "aiLookFirst": "Bitte sehen Sie zuerst {count, plural, one {das KI-gestützt erkannte Feld} other {die # KI-gestützt erkannten Felder}} an: Erst danach zählt die Prüfung.",
     "lookRemaining": "{count, plural, one {# markiertes Feld} other {# markierte Felder}} noch ansehen.",
     "template": {
       "explain": "Beim nächsten Dokument mit demselben Aufbau füllen wir diese Felder an denselben Stellen vor. Gespeichert wird nur die Anordnung, keine Werte.",

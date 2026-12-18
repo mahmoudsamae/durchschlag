@@ -92,3 +92,15 @@ export function layoutPage(items: readonly PdfTextItem[], page: number): TextMod
   }
   return out;
 }
+
+/** The same items, every block and cell marked hidden (ADR-0015): hidden text is laid out apart from visible text. */
+export function markHidden(items: TextModel['items']): TextModel['items'] {
+  return items.map((item) =>
+    item.kind === 'block'
+      ? { ...item, hidden: true as const }
+      : {
+          ...item,
+          rows: item.rows.map((row) => row.map((cell) => ({ ...cell, hidden: true as const }))),
+        },
+  );
+}

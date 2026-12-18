@@ -84,8 +84,10 @@ const LinkContext = createContext<{
  */
 const MarksContext = createContext<{
   readonly sourceOf: (path: string) => string | undefined;
+  /** `ai` for a value a model read (the sparkle mark), `look` for any other flagged value (the plain mark). */
+  readonly kindOf: (path: string) => 'ai' | 'look';
   readonly look: (path: string) => void;
-}>({ sourceOf: () => undefined, look: () => undefined });
+}>({ sourceOf: () => undefined, kindOf: () => 'look', look: () => undefined });
 
 const UNIT_CODES = ['H87', 'C62', 'HUR', 'DAY', 'MTK', 'MTR', 'KGM', 'LTR'] as const;
 /** Checks run this long after the last keystroke. */
@@ -137,6 +139,7 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
         id={fieldId(path)}
         label={label}
         flag={flag}
+        flagKind={marks.kindOf(path)}
         source={marks.sourceOf(path)}
         error={error}
         action={why ? w.button : undefined}
@@ -225,14 +228,26 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
     };
   }, [form, demo]);
 
-  const flaggedPaths = useMemo(
+  // Every value a model read must be looked at, whatever its confidence (EU AI Act Art. 50, ADR-0015); every other
+  // value only when its confidence is low.
+  const aiPaths = useMemo(
     () =>
       new Set(
-        Object.entries(confidences(demo))
-          .filter(([, c]) => c < LOW_CONFIDENCE)
+        Object.entries(demo.provenance?.fields ?? {})
+          .filter(([, source]) => source === 'ai')
           .map(([p]) => p),
       ),
     [demo],
+  );
+  const flaggedPaths = useMemo(
+    () =>
+      new Set([
+        ...Object.entries(confidences(demo))
+          .filter(([, c]) => c < LOW_CONFIDENCE)
+          .map(([p]) => p),
+        ...aiPaths,
+      ]),
+    [demo, aiPaths],
   );
   // Uploads: a low-confidence field stays highlighted until a person has looked at it (focused it); every
   // pre-filled field names its source ("Per Regel erkannt", "Aus Vorlage"). Nothing is accepted automatically.
@@ -244,14 +259,17 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
         const source = sources?.[path];
         return source ? t(`source.${source}`) : undefined;
       },
+      kindOf: (path: string) => (aiPaths.has(path) ? ('ai' as const) : ('look' as const)),
       look: (path: string) => {
         if (!sources || !flaggedPaths.has(path)) return;
         setLooked((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
       },
     }),
-    [sources, flaggedPaths, t],
+    [sources, flaggedPaths, aiPaths, t],
   );
   const toLook = sources ? [...flaggedPaths].filter((p) => !looked.has(p)).length : 0;
+  /** Model values nobody has looked at yet: the check does not count as done before they are. */
+  const aiToLook = [...aiPaths].filter((p) => !looked.has(p));
   const flag = (path: string): string | undefined => {
     if (!flaggedPaths.has(path)) return undefined;
     if (!sources) return t('flag');
@@ -313,6 +331,13 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
   /** "Prüfen": the real pipeline on the server. The verdict belongs to the form it was given for. */
   const runCheck = (): void => {
     if (locked) return;
+    // Values read by a model are checked by a person first: jump to the first one, say why, and do not check yet.
+    const firstAi = aiToLook[0];
+    if (firstAi !== undefined) {
+      setAnnouncement(t('aiLookFirst', { count: aiToLook.length }));
+      goTo(firstAi);
+      return;
+    }
     const now = evaluate(form, demo);
     setResult(now);
     summaryHeading.current?.focus();

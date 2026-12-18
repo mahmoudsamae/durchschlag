@@ -31,6 +31,11 @@ export const EXTRACTION_ERROR_CODES = [
   'text_model_malformed',
   'pdf_text_timeout',
   'pdf_text_failed',
+  // Model tiers (ADR-0015). Stored next to the extraction when the AI could not or did not help.
+  'ai_unavailable',
+  'ai_budget_exhausted',
+  'ai_rejected',
+  'ai_input_too_large',
 ] as const;
 export type ExtractionErrorCode = (typeof EXTRACTION_ERROR_CODES)[number];
 
@@ -61,12 +66,16 @@ export const TextCellSchema = z.strictObject({
    * apply to it. A date cell is given as `YYYY-MM-DD` text instead.
    */
   numeric: z.literal(true).optional(),
+  /** Hidden from a human reader (ADR-0015): never read by a tier. */
+  hidden: z.literal(true).optional(),
 });
 
 export const TextBlockSchema = z.strictObject({
   kind: z.literal('block'),
   text: Text,
   ...PositionShape,
+  /** Hidden from a human reader: DOCX vanish, white or near-white text, under 4 pt, PDF invisible or off the page. */
+  hidden: z.literal(true).optional(),
 });
 
 export const TextTableSchema = z.strictObject({
@@ -129,11 +138,18 @@ export function textModelLimitCode(model: {
 // --- Provenance -------------------------------------------------------------------------------------------------
 
 /** Which tier produced an extraction (ADR-0004, ADR-0014). `manual`: nothing could be extracted (Tier 4). */
-export const EXTRACTION_TIERS = ['cache', 'template', 'rules', 'manual'] as const;
+export const EXTRACTION_TIERS = [
+  'cache',
+  'template',
+  'rules',
+  'manual',
+  'ai_small',
+  'ai_large',
+] as const;
 export type ExtractionTier = (typeof EXTRACTION_TIERS)[number];
 
 /** Where one field's value came from. */
-export const FIELD_SOURCES = ['template', 'rule'] as const;
+export const FIELD_SOURCES = ['template', 'rule', 'ai'] as const;
 export type FieldSource = (typeof FIELD_SOURCES)[number];
 
 /** Why a confidence is what it is. Shown to nobody verbatim; the review screen maps them to text. */
@@ -145,6 +161,8 @@ export const CONFIDENCE_REASONS = [
   'date_ambiguous',
   'totals_mismatch',
   'template_locator',
+  'ai_extracted',
+  'ai_disagrees',
 ] as const;
 export type ConfidenceReason = (typeof CONFIDENCE_REASONS)[number];
 
@@ -166,6 +184,9 @@ export type PrintedTotals = z.infer<typeof PrintedTotalsSchema>;
 export const FieldProvenanceSchema = z.strictObject({
   source: z.enum(FIELD_SOURCES),
   reasons: z.array(z.enum(CONFIDENCE_REASONS)).max(8),
+  /** Set when `source` is `ai`: which model and which prompt version produced the value (ADR-0015). */
+  model: z.string().min(1).max(100).optional(),
+  promptVersion: z.string().min(1).max(50).optional(),
 });
 export type FieldProvenance = z.infer<typeof FieldProvenanceSchema>;
 
@@ -180,6 +201,8 @@ export const ExtractionProvenanceSchema = z.strictObject({
     .regex(/^[0-9a-f]{64}$/)
     .nullable(),
   code: z.enum(EXTRACTION_ERROR_CODES).nullable(),
+  /** Blocks and cells that a human reader cannot see; removed before any tier read the text (ADR-0015). */
+  hiddenBlocks: z.number().int().min(0).max(100_000).optional(),
 });
 export type ExtractionProvenance = z.infer<typeof ExtractionProvenanceSchema>;
 

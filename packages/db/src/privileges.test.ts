@@ -118,6 +118,9 @@ describe('every table is protected', () => {
         WHERE table_schema = 'public' AND column_name = 'tenant_id' ORDER BY table_name`,
     );
     expect(r.rows).toEqual([
+      { table_name: 'ai_budget_month', is_nullable: 'NO' },
+      { table_name: 'ai_calls', is_nullable: 'NO' },
+      { table_name: 'ai_reservations', is_nullable: 'NO' },
       { table_name: 'customers', is_nullable: 'NO' },
       { table_name: 'documents', is_nullable: 'NO' },
       { table_name: 'extractions', is_nullable: 'NO' },

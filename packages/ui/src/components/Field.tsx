@@ -49,6 +49,12 @@ export interface FieldProps {
    */
   readonly flag?: ReactNode;
   /**
+   * What kind of look the flag asks for. `ai` (the default) is the model's mark: the sparkle and the moving accent
+   * border. `look` is the quiet mark of a rule or template value with low confidence: a plain note, no sparkle, no
+   * animation. The two must not be mistaken for each other: only a model's value is "KI-gestützt" (EU AI Act Art. 50).
+   */
+  readonly flagKind?: 'ai' | 'look';
+  /**
    * Where a pre-filled value came from, e.g. "Per Regel erkannt". A quiet tag below the control; when the field is
    * also flagged, the flag says it instead.
    */
@@ -66,6 +72,7 @@ export function Field({
   requiredLabel,
   id,
   flag,
+  flagKind = 'ai',
   source,
   action,
   children,
@@ -94,6 +101,7 @@ export function Field({
         className={styles['field']}
         data-invalid={error ? '' : undefined}
         data-flagged={flag ? '' : undefined}
+        data-flag-kind={flag ? flagKind : undefined}
       >
         {action ? (
           <div className={styles['labelRow']}>
@@ -103,7 +111,7 @@ export function Field({
         ) : (
           labelElement
         )}
-        {flag ? (
+        {flag && flagKind === 'ai' ? (
           // The frame carries the moving accent border of a flagged value (Field.module.css).
           <div className={styles['aiFrame']} {...inView}>
             {children}
@@ -112,8 +120,8 @@ export function Field({
           children
         )}
         {flag ? (
-          <p id={flagId} className={styles['flag']}>
-            <Icon name="sparkle" size="sm" />
+          <p id={flagId} className={flagKind === 'ai' ? styles['flag'] : styles['flagLook']}>
+            {flagKind === 'ai' ? <Icon name="sparkle" size="sm" /> : null}
             {flag}
           </p>
         ) : null}

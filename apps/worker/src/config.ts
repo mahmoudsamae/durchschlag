@@ -5,6 +5,29 @@ import { defaultStorageRoot } from './storage.js';
 
 // Worker settings come from the environment. Errors name the key, never the value (the database URL holds a password).
 
+/** Settings of the AI tiers (ADR-0015). Off unless a key is present AND AI_ENABLED=1. */
+export interface AiConfig {
+  /** `AI_ENABLED`; only the value `1` switches the live provider on. */
+  readonly enabled: string | undefined;
+  /** From configuration, never from code. Both must exist in packages/ai prices.json, else AI stays off. */
+  readonly smallModel: string;
+  readonly largeModel: string;
+  /** Characters of redacted document text per call; more goes to a person. */
+  readonly maxInputChars: number;
+  /** Hard cap on generated tokens per call. */
+  readonly maxOutputTokens: number;
+  readonly timeoutMs: number;
+  /** Global cap per UTC day (`AI_DAILY_BUDGET_EUR`), in micro-euros. */
+  readonly dailyBudgetMicros: number;
+  /** Cap per tenant and UTC month (`AI_TENANT_MONTHLY_BUDGET_EUR`), in micro-euros. */
+  readonly tenantMonthlyBudgetMicros: number;
+  /**
+   * `ANTHROPIC_API_KEY`. Defined NON-ENUMERABLE below: it is not copied by a spread, not printed by JSON.stringify and
+   * not shown by console.log, so a config that is logged by mistake cannot leak it.
+   */
+  readonly apiKey: string | undefined;
+}
+
 export interface WorkerConfig {
   /** Connection of the role durchschlag_worker. */
   readonly databaseUrl: string;
@@ -24,6 +47,7 @@ export interface WorkerConfig {
   readonly gotenbergUrl: string;
   /** Root of the file storage, shared with the web app (ADR-0013). */
   readonly storageDir: string;
+  readonly ai: AiConfig;
 }
 
 function integer(
@@ -72,6 +96,35 @@ function httpUrl(env: NodeJS.ProcessEnv, key: string, fallback: string): string 
   return raw;
 }
 
+/** "1.50" euros → 1 500 000 micro-euros. Integer arithmetic on the digits: no floating point for money. */
+function euroMicros(env: NodeJS.ProcessEnv, key: string, fallback: string): number {
+  const raw = env[key];
+  const text = raw === undefined || raw === '' ? fallback : raw;
+  const m = /^(\d{1,6})(?:\.(\d{1,6}))?$/.exec(text);
+  if (!m) throw new Error(`${key} must be an amount in euros, e.g. 2.50`);
+  return Number(m[1]) * 1_000_000 + Number((m[2] ?? '').padEnd(6, '0'));
+}
+
+function aiConfig(env: NodeJS.ProcessEnv): AiConfig {
+  const ai = {
+    enabled: env['AI_ENABLED'],
+    // Confirmed in the installed SDK's `Model` type (resources/messages/messages.d.ts line 3946) and priced in
+    // packages/ai prices.json (a test compares both). Set AI_MODEL_SMALL / AI_MODEL_LARGE to change them.
+    smallModel: env['AI_MODEL_SMALL'] ?? 'claude-haiku-5-5',
+    largeModel: env['AI_MODEL_LARGE'] ?? 'claude-sonnet-5-5',
+    maxInputChars: integer(env, 'AI_MAX_INPUT_CHARS', 40_000, 1_000, 200_000),
+    maxOutputTokens: integer(env, 'AI_MAX_OUTPUT_TOKENS', 4_096, 256, 32_000),
+    timeoutMs: integer(env, 'AI_TIMEOUT_MS', 30_000, 1_000, 300_000),
+    dailyBudgetMicros: euroMicros(env, 'AI_DAILY_BUDGET_EUR', '2.00'),
+    tenantMonthlyBudgetMicros: euroMicros(env, 'AI_TENANT_MONTHLY_BUDGET_EUR', '1.00'),
+  };
+  Object.defineProperty(ai, 'apiKey', {
+    value: env['ANTHROPIC_API_KEY'] || undefined,
+    enumerable: false,
+  });
+  return ai as AiConfig;
+}
+
 export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
   const databaseUrl = env['WORKER_DATABASE_URL'];
   if (!databaseUrl)
@@ -93,5 +146,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     noopDelayMs: integer(env, 'WORKER_NOOP_DELAY_MS', 0, 0, 3_600_000),
     gotenbergUrl: httpUrl(env, 'GOTENBERG_URL', 'http://127.0.0.1:3000'),
     storageDir: defaultStorageRoot(env),
+    ai: aiConfig(env),
   };
 }

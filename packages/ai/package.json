@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -17,7 +21,12 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.16.0",
     "@durchschlag/core": "workspace:*",
     "zod": "4.6.7"
-  }
+  },
+  "files": [
+    "dist",
+    "prompts"
+  ]
 }

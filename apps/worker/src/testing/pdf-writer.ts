@@ -11,6 +11,8 @@ export interface PdfText {
   readonly y: number;
   readonly size?: number;
   readonly bold?: boolean;
+  /** Test of hidden text (ADR-0015): `invisible` sets render mode 3 (neither fill nor stroke), `white` a white fill. */
+  readonly hide?: 'invisible' | 'white';
 }
 
 export type PdfPage = { readonly texts: readonly PdfText[] } | { readonly image: true };
@@ -55,13 +57,15 @@ function textStream(texts: readonly PdfText[]): Buffer {
   const parts: Buffer[] = [];
   for (const t of texts) {
     const size = t.size ?? 10;
+    // q ... Q keeps the render mode and the fill colour of a hidden text from leaking into the next one.
+    const state = t.hide === 'invisible' ? '3 Tr ' : t.hide === 'white' ? '1 1 1 rg ' : '';
     parts.push(
       Buffer.from(
-        `BT /${t.bold ? 'F2' : 'F1'} ${fmt(size)} Tf 1 0 0 1 ${fmt(t.x)} ${fmt(A4.height - t.y)} Tm `,
+        `${state ? 'q ' : ''}BT ${state}/${t.bold ? 'F2' : 'F1'} ${fmt(size)} Tf 1 0 0 1 ${fmt(t.x)} ${fmt(A4.height - t.y)} Tm `,
         'latin1',
       ),
       pdfString(t.text),
-      Buffer.from(' Tj ET\n', 'latin1'),
+      Buffer.from(` Tj ET${state ? ' Q' : ''}\n`, 'latin1'),
     );
   }
   return Buffer.concat(parts);

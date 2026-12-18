@@ -43,6 +43,9 @@ export {
 } from './extraction.js';
 export type { ExtractionRecord, NewExtraction, TemplateRecord } from './extraction.js';
 
+export { findAiCall, insertAiCall, listAiCalls, monthUsage, reserveAi, settleAi } from './ai.js';
+export type { AiCallInput, AiCallRecord, MonthUsage } from './ai.js';
+
 export { DEMO_TENANT_ID, DEMO_TENANT_NAME, DEMO_USER_ID } from './seed-demo.js';
 
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

@@ -1,0 +1,24 @@
+{
+  "asOf": "2026-12-17",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "eurPerUsd": "1.000",
+  "eurPerUsdNote": "Deliberately conservative: 1 USD is counted as 1 EUR. The euro has been worth more than the dollar, so budgets in EUR are spent a little early, never late. Replace with a dated reference rate when a real key is used.",
+  "models": {
+    "claude-haiku-5-5": {
+      "input": "0.10",
+      "output": "0.50",
+      "cacheWrite5m": "0.125",
+      "cacheRead": "0.01",
+      "longPromptTokens": 100000,
+      "long": { "input": "0.50", "output": "2.50", "cacheWrite5m": "0.625", "cacheRead": "0.05" }
+    },
+    "claude-sonnet-5-5": {
+      "input": "2.00",
+      "output": "10.00",
+      "cacheWrite5m": "2.50",
+      "cacheRead": "0.10"
+    }
+  }
+}

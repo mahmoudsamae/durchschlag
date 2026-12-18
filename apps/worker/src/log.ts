@@ -11,6 +11,21 @@ export interface LogFields {
   /** A short code, never a message: a JobError code, an error class name, or a fixed word. */
   readonly code?: string;
   readonly status?: string;
+  // The AI tiers (ADR-0015): ids, tier, tokens, cost, latency and an outcome code, never text.
+  readonly tier?: string;
+  /** Model name from configuration. */
+  readonly model?: string;
+  readonly input_tokens?: number;
+  readonly output_tokens?: number;
+  /** Micro-euros. */
+  readonly cost_micros?: number;
+  readonly latency_ms?: number;
+  /** Values replaced by redaction: a count. */
+  readonly redactions?: number;
+  /** accepted, rejected or failed. */
+  readonly outcome?: string;
+  /** The answer came from an earlier attempt: nothing was paid again. */
+  readonly reused?: boolean;
 }
 
 export type LogLevel = 'info' | 'warn' | 'error';
