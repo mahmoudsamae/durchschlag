@@ -44,6 +44,7 @@ export default async function TeamPage({
   const t = await getTranslations('settings.team');
   const roles = await getTranslations('settings.roles');
   const notices = await getTranslations('settings.notices');
+  const required = (await getTranslations('common'))('required');
   const locale = await getLocale();
   const member = await requireMember('team.read');
   const manage = can(member.role, 'team.manage');
@@ -153,7 +154,7 @@ export default async function TeamPage({
             <form action={inviteAction} className={styles['form']}>
               <p className={styles['muted']}>{t('inviteHelp')}</p>
               <div className={styles['grid']}>
-                <Field label={t('emailLabel')} required requiredLabel={t('emailLabel')}>
+                <Field label={t('emailLabel')} required requiredLabel={required}>
                   <TextInput name="email" type="email" autoComplete="off" />
                 </Field>
                 <Field label={t('roleLabel')}>

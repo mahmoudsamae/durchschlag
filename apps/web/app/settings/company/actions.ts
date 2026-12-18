@@ -1,6 +1,7 @@
 'use server';
 
 import { getMasterData, saveMasterData } from '@durchschlag/db';
+import { revalidatePath } from 'next/cache';
 
 import { inTenant, requireFresh } from '../../../lib/auth/context';
 import { memberOrRedirect } from '../../../lib/auth/guard';
@@ -17,7 +18,7 @@ import {
 
 export type CompanyState =
   | { readonly status: 'idle' }
-  | { readonly status: 'saved' }
+  | { readonly status: 'saved'; readonly values: CompanyValues }
   | { readonly status: 'step-up'; readonly values: CompanyValues }
   | { readonly status: 'error'; readonly errors: CompanyErrors; readonly values: CompanyValues };
 
@@ -35,5 +36,7 @@ export async function saveCompanyAction(
     if (!step.ok) return { status: 'step-up', values: parsed.values };
   }
   await inTenant(member, (tx) => saveMasterData(tx, parsed.master));
-  return { status: 'saved' };
+  // The page was rendered before the save: render it again, and show what was saved.
+  revalidatePath('/settings/company');
+  return { status: 'saved', values: parsed.values };
 }

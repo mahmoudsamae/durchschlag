@@ -49,6 +49,7 @@ vi.mock('next/headers', () => ({
   headers: () =>
     Promise.resolve({ get: (name: string) => hoisted.headers.get(name.toLowerCase()) ?? null }),
 }));
+vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => {
     throw new hoisted.Redirected(url);

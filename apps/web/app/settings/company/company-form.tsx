@@ -42,11 +42,14 @@ export function CompanyForm({
   readonly editable: boolean;
 }) {
   const t = useTranslations('settings.company');
+  const required = useTranslations('common')('required');
   const [state, action, pending] = useActionState<CompanyState, FormData>(saveCompanyAction, {
     status: 'idle',
   });
   const values: CompanyValues =
-    state.status === 'error' || state.status === 'step-up' ? state.values : initial;
+    state.status === 'error' || state.status === 'step-up' || state.status === 'saved'
+      ? state.values
+      : initial;
   const errors: CompanyErrors = state.status === 'error' ? state.errors : {};
 
   const text = (
@@ -67,9 +70,7 @@ export function CompanyForm({
         why={options.why}
         {...(options.help ? { help: t(`help.${field as 'vatId'}`) } : {})}
         {...(code ? { error: t(`errors.${code}`) } : {})}
-        {...(options.required === false
-          ? {}
-          : { required: true, requiredLabel: t(`fields.${field}`) })}
+        {...(options.required === false ? {} : { required: true, requiredLabel: required })}
       >
         <TextInput
           name={field}

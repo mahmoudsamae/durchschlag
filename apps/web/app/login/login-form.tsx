@@ -12,6 +12,7 @@ import { requestLinkAction, type LoginState } from './actions';
 
 export function LoginForm({ linkError, devHint }: { linkError: boolean; devHint: boolean }) {
   const t = useTranslations('login');
+  const required = useTranslations('common')('required');
   const [state, action, pending] = useActionState<LoginState, FormData>(requestLinkAction, {
     status: 'idle',
   });
@@ -37,7 +38,7 @@ export function LoginForm({ linkError, devHint }: { linkError: boolean; devHint:
           label={t('emailLabel')}
           help={t('emailHelp')}
           required
-          requiredLabel={t('emailLabel')}
+          requiredLabel={required}
           error={
             state.status === 'invalid'
               ? t('errors.invalid')

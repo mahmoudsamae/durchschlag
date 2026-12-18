@@ -9,6 +9,7 @@ import { createCompanyAction, type OnboardingState } from './actions';
 
 export function OnboardingForm() {
   const t = useTranslations('onboarding');
+  const required = useTranslations('common')('required');
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createCompanyAction, {
     status: 'idle',
   });
@@ -19,7 +20,7 @@ export function OnboardingForm() {
           label={t('nameLabel')}
           help={t('nameHelp')}
           required
-          requiredLabel={t('nameLabel')}
+          requiredLabel={required}
           error={
             state.status === 'invalid'
               ? t('errors.invalid')
