@@ -36,7 +36,7 @@ Rule: `packages/core` has no dependencies on the database, the network or the fr
 
 ## Database
 
-Plain PostgreSQL 17 on our own server, provider-agnostic; no hosted database. Only server code reaches it, through `packages/db`. Tenant isolation is Row Level Security, enabled and forced, with a runtime role that cannot bypass it; the tenant and user context is set per transaction. Migrations are plain numbered SQL files with a checksum ledger. Details and reasons: [ADR-0008](adr/0008-database-access-model.md). The auth provider is decided in session 7.
+Plain PostgreSQL 17 on our own server, provider-agnostic; no hosted database. Only server code reaches it, through `packages/db`. Tenant isolation is Row Level Security, enabled and forced, with a runtime role that cannot bypass it; the tenant and user context is set per transaction. Migrations are plain numbered SQL files with a checksum ledger. Details and reasons: [ADR-0008](adr/0008-database-access-model.md). Sign-in is our own magic-link implementation on the same database, no auth library ([ADR-0016](adr/0016-sign-in-and-sessions.md)).
 
 ## E-invoice generation
 

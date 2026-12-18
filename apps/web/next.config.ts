@@ -24,6 +24,19 @@ const config: NextConfig = {
   // The e-invoice library reads files and spawns processes in some code paths: Node's require, not the bundler.
   // pg loads optional native bindings at runtime; it stays a plain Node require as well.
   serverExternalPackages: ['@e-invoice-eu/core', 'pg'],
+  // Pages whose URL carries a secret (a sign-in or invitation link): the secret must not travel in a Referer header,
+  // and the page must not be cached. Mail scanners open links without a click on the button (ADR-0016).
+  headers() {
+    const sensitive = [
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'Cache-Control', value: 'no-store' },
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ];
+    return Promise.resolve([
+      { source: '/login/confirm', headers: sensitive },
+      { source: '/invite', headers: sensitive },
+    ]);
+  },
 };
 
 // Links i18n/request.ts (locale from a cookie, ADR-0010).

@@ -72,6 +72,10 @@ export async function seedWorld(migratorUrl: string): Promise<World> {
       'Konditorei Beispiel GmbH',
     ]);
     await client.query(
+      `INSERT INTO users (id, email) SELECT u, u || '@example.test' FROM unnest($1::uuid[]) AS u`,
+      [[w.ownerA, w.memberA, w.advisorA, w.expiredAdvisorA, w.ownerB]],
+    );
+    await client.query(
       `INSERT INTO memberships (tenant_id, user_id, role, advisor_expires_at) VALUES
          ($1, $2, 'owner', NULL), ($1, $3, 'member', NULL),
          ($1, $4, 'advisor', now() + interval '30 days'), ($1, $5, 'advisor', now() - interval '1 day'),

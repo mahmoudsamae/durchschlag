@@ -20,6 +20,23 @@ Browser ──► Next.js app (UI + API routes, stateless)
         Claude API: extraction only (see ai-strategy.md)
 ```
 
+## Accounts, sessions and tenants
+
+Magic-link sign-in with our own small implementation, no auth library ([ADR-0016](adr/0016-sign-in-and-sessions.md)).
+
+```
+browser --POST /login--> web --auth.request_login--> email_outbox (one row, same work for every address)
+                                                          |
+                              worker claims the row, makes the token, stores sha256, mails the link (Mailpit in development)
+                                                          |
+browser <--link-- mailbox      GET /login/confirm shows a button; POST signs in: auth.sign_in -> session (cookie __Host-...)
+```
+
+- The web app's database role has no privilege on `users`, `login_tokens`, `sessions`, `rate_limits` or `email_outbox`; it calls narrow `SECURITY DEFINER` functions of schema `auth`. The worker role can only claim and send mail.
+- Every page, server action and route handler of a real company resolves the user and the membership on the server from the session cookie (`apps/web/lib/auth/context.ts`); the tenant is the session's, a tenant id from a request is only a choice checked against the memberships.
+- The client address for the rate limits comes only from the one header of our proxy named in `TRUSTED_PROXY`; in production the server refuses to start without it (`instrumentation.ts`). Next.js runs as `next dev` / `next start`, so the Docker image can use standalone output.
+- Seller identity and payment details come from `tenant_master_data` (owner writes, every role reads). `/demo` and the upload routes still run as the demo tenant without a session until the sandbox of session 8.
+
 ## Invoice state machine
 
 ```

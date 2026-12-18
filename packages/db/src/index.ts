@@ -3,7 +3,7 @@
 
 export const PACKAGE_NAME = '@durchschlag/db';
 
-export { closeDb, createDb, withTenant } from './db.js';
+export { closeDb, createDb, sharedDb, withTenant } from './db.js';
 export type { Db, TenantContext, Tx } from './db.js';
 
 export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from './invoices.js';
@@ -46,6 +46,50 @@ export type { ExtractionRecord, NewExtraction, TemplateRecord } from './extracti
 export { findAiCall, insertAiCall, listAiCalls, monthUsage, reserveAi, settleAi } from './ai.js';
 export type { AiCallInput, AiCallRecord, MonthUsage } from './ai.js';
 
-export { DEMO_TENANT_ID, DEMO_TENANT_NAME, DEMO_USER_ID } from './seed-demo.js';
+export {
+  DEMO_MASTER_DATA,
+  DEMO_TENANT_ID,
+  DEMO_TENANT_NAME,
+  DEMO_USER_EMAIL,
+  DEMO_USER_ID,
+} from './seed-demo.js';
+
+export {
+  acceptInvite,
+  changeRole,
+  createInvite,
+  createTenant,
+  getMasterData,
+  InvalidMasterDataError,
+  isLastOwnerError,
+  leaveCompany,
+  myTenants,
+  paymentAudit,
+  pendingInvites,
+  removeMember,
+  requestLogin,
+  resendInvite,
+  resolveSession,
+  revokeAllSessions,
+  revokeSession,
+  saveMasterData,
+  signIn,
+  switchSession,
+  team,
+  withdrawInvite,
+} from './auth.js';
+export type {
+  LoginRequest,
+  MyTenant,
+  PaymentAuditEntry,
+  PendingInvite,
+  RateLimits,
+  Role,
+  SessionInfo,
+  TeamMember,
+} from './auth.js';
+export { hashToken, isTokenShaped, newToken } from './tokens.js';
+export { createMailDb } from './outbox.js';
+export type { MailDb, OutboxMail } from './outbox.js';
 
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

@@ -400,7 +400,8 @@
     "commandThemeSystem": "Darstellung: wie System",
     "commandLocaleDe": "Sprache: Deutsch",
     "commandLocaleEn": "Sprache: Englisch",
-    "upload": "Rechnung hochladen"
+    "upload": "Rechnung hochladen",
+    "accountLabel": "Konto"
   },
   "home": {
     "metaTitle": "Start",
@@ -459,6 +460,191 @@
       "pdf_encrypted": "Die PDF-Datei ist verschlüsselt oder mit einem Passwort geschützt. Bitte laden Sie eine ungeschützte Fassung hoch.",
       "pdf_too_many_pages": "Das Dokument hat mehr als 50 Seiten. Bitte laden Sie nur die Rechnung hoch.",
       "convert_failed": "Die Datei konnte nicht in ein PDF umgewandelt werden. Bitte versuchen Sie es mit einem PDF."
+    }
+  },
+  "login": {
+    "metaTitle": "Anmelden",
+    "kicker": "Anmelden",
+    "title": "Anmelden bei Durchschlag",
+    "intro": "Kein Passwort: Wir schicken Ihnen einen Link per E-Mail. Ein Klick darauf, ein Klick zur Bestätigung, fertig.",
+    "emailLabel": "E-Mail-Adresse",
+    "emailHelp": "Neu hier? Dieselbe Adresse legt Ihr Konto an.",
+    "submit": "Link senden",
+    "sentTitle": "Prüfen Sie Ihr Postfach",
+    "sentBody": "Wenn die Adresse stimmt, ist der Link in wenigen Minuten da. Er gilt 15 Minuten und funktioniert nur einmal.",
+    "again": "Andere Adresse eingeben",
+    "devHint": "Entwicklung: Die Mail liegt in Mailpit unter http://127.0.0.1:8025.",
+    "errors": {
+      "invalid": "Das ist keine gültige E-Mail-Adresse. Bitte prüfen Sie die Schreibweise.",
+      "tooMany": "Von hier kamen zu viele Anfragen. Bitte warten Sie ein paar Minuten und versuchen Sie es dann erneut.",
+      "link": "Der Link ist ungültig, abgelaufen oder wurde schon benutzt. Fordern Sie unten einen neuen an."
+    },
+    "confirm": {
+      "metaTitle": "Anmeldung bestätigen",
+      "title": "Anmeldung bestätigen",
+      "intro": "Sie melden sich als {email} an.",
+      "button": "Jetzt anmelden",
+      "why": "Warum noch ein Klick? Mail-Programme öffnen Links oft von selbst, um sie zu prüfen. Damit das keine Anmeldung auslöst, melden Sie sich erst mit diesem Klick an.",
+      "incomplete": "Dieser Link ist unvollständig. Fordern Sie einen neuen an.",
+      "newLink": "Neuen Link anfordern"
+    }
+  },
+  "invite": {
+    "metaTitle": "Einladung annehmen",
+    "title": "Einladung annehmen",
+    "intro": "Die Adresse {email} wurde zu einem Unternehmen bei Durchschlag eingeladen.",
+    "button": "Einladung annehmen",
+    "why": "Mit dem Klick nehmen Sie die Einladung an und sind angemeldet. Sie gilt nur für diese Adresse und nur einmal.",
+    "incomplete": "Dieser Link ist unvollständig.",
+    "otherUser": "Sie sind als {current} angemeldet, die Einladung gilt aber für {email}. Melden Sie sich zuerst ab und öffnen Sie den Link dann noch einmal.",
+    "errors": {
+      "invalid": "Die Einladung ist ungültig, abgelaufen oder wurde schon angenommen. Bitten Sie um eine neue.",
+      "alreadyMember": "Diese Adresse gehört schon zu dem Unternehmen."
+    }
+  },
+  "onboarding": {
+    "metaTitle": "Unternehmen anlegen",
+    "kicker": "Willkommen",
+    "title": "Legen Sie Ihr Unternehmen an",
+    "intro": "Sie werden Inhaber:in. Danach laden Sie Ihr Team ein und tragen Ihre Stammdaten ein.",
+    "nameLabel": "Name des Unternehmens",
+    "nameHelp": "So steht es später als Verkäufer auf Ihren Rechnungen. Sie können es danach noch ändern.",
+    "submit": "Unternehmen anlegen",
+    "errors": {
+      "invalid": "Bitte geben Sie einen Namen mit 1 bis 200 Zeichen ein.",
+      "tooManyCompanies": "Sie sind schon Inhaber:in von 5 Unternehmen. Mehr sind nicht möglich."
+    },
+    "switchTitle": "Oder zu einem Unternehmen wechseln, zu dem Sie gehören",
+    "switchButton": "Öffnen"
+  },
+  "account": {
+    "signIn": "Anmelden",
+    "signedInAs": "Angemeldet als",
+    "company": "Unternehmen",
+    "switch": "Wechseln",
+    "signOut": "Abmelden",
+    "signOutEverywhere": "Überall abmelden",
+    "settings": "Einstellungen",
+    "companyData": "Stammdaten",
+    "team": "Team",
+    "newCompany": "Neues Unternehmen",
+    "menu": "Konto"
+  },
+  "settings": {
+    "roles": {
+      "owner": "Inhaber:in",
+      "member": "Mitarbeiter:in",
+      "advisor": "Berater:in (nur lesen)"
+    },
+    "notices": {
+      "invited": "Die Einladung ist unterwegs.",
+      "invite-resent": "Die Einladung wurde erneut gesendet.",
+      "invite-withdrawn": "Die Einladung wurde zurückgezogen.",
+      "role-changed": "Die Rolle wurde geändert. Die Person muss sich neu anmelden.",
+      "removed": "Die Person wurde entfernt. Ihre Anmeldungen für dieses Unternehmen sind beendet.",
+      "left": "Sie haben das Unternehmen verlassen.",
+      "saved": "Die Stammdaten sind gespeichert.",
+      "step-up": "Bitte bestätigen Sie sich erneut. Wir haben Ihnen einen neuen Link geschickt; danach geht es hier weiter.",
+      "forbidden": "Das dürfen Sie mit Ihrer Rolle nicht.",
+      "not-found": "Das gibt es nicht (mehr).",
+      "invalid": "Die Eingabe ist nicht gültig.",
+      "already-member": "Diese Adresse gehört schon zum Team.",
+      "too-many-invites": "Es sind schon 20 Einladungen offen. Ziehen Sie eine zurück.",
+      "last-owner": "Ein Unternehmen braucht mindestens eine Inhaberin oder einen Inhaber. Machen Sie zuerst jemand anderen zum Inhaber."
+    },
+    "team": {
+      "metaTitle": "Team",
+      "kicker": "Einstellungen",
+      "title": "Team und Rollen",
+      "intro": "Wer in {company} mitarbeitet und was jede Person darf. Berater:innen lesen und exportieren nur, und nur bis zu einem Enddatum.",
+      "members": "Mitglieder",
+      "colEmail": "E-Mail",
+      "colRole": "Rolle",
+      "colSince": "Seit",
+      "colUntil": "Zugang bis",
+      "you": "Sie",
+      "changeRole": "Rolle ändern",
+      "apply": "Übernehmen",
+      "remove": "Entfernen",
+      "leave": "Unternehmen verlassen",
+      "leaveHelp": "Beendet Ihre Anmeldungen in diesem Unternehmen. Die letzte Inhaberin oder der letzte Inhaber kann nicht gehen.",
+      "inviteTitle": "Jemanden einladen",
+      "inviteHelp": "Der Link in der Einladung gilt 7 Tage, funktioniert einmal und nur für diese Adresse.",
+      "emailLabel": "E-Mail-Adresse",
+      "roleLabel": "Rolle",
+      "daysLabel": "Zugang für (Tage)",
+      "daysHelp": "Nur für Berater:innen. Höchstens 365.",
+      "send": "Einladung senden",
+      "pending": "Offene Einladungen",
+      "pendingNone": "Keine offenen Einladungen.",
+      "expires": "gültig bis",
+      "resend": "Erneut senden",
+      "withdraw": "Zurückziehen",
+      "readOnly": "Nur Inhaber:innen laden ein und ändern Rollen.",
+      "stepUpNote": "Einladen, Rollen ändern und Entfernen verlangen eine Anmeldung in den letzten 15 Minuten."
+    },
+    "company": {
+      "metaTitle": "Stammdaten",
+      "kicker": "Einstellungen",
+      "title": "Stammdaten Ihres Unternehmens",
+      "intro": "Diese Angaben setzt Durchschlag als Verkäufer und Zahlungsempfänger in jede Rechnung ein. Sie kommen nie aus einem Dokument und nie von einem Sprachmodell.",
+      "readOnly": "Nur Inhaber:innen ändern die Stammdaten. Sie sehen sie hier zum Lesen.",
+      "empty": "Noch keine Stammdaten. Ohne sie kann keine Rechnung erstellt werden.",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "stepUp": "Bitte bestätigen Sie sich erneut. Für eine geänderte IBAN oder BIC verlangen wir eine Anmeldung in den letzten 15 Minuten. Wir haben Ihnen einen neuen Link geschickt; Ihre Eingaben bleiben hier stehen.",
+      "sections": {
+        "company": "Unternehmen",
+        "address": "Anschrift",
+        "tax": "Steuer und Register",
+        "contact": "Ansprechpartner",
+        "payment": "Zahlung"
+      },
+      "fields": {
+        "name": "Name",
+        "street": "Straße und Hausnummer",
+        "postalCode": "PLZ",
+        "city": "Ort",
+        "country": "Land (2 Buchstaben)",
+        "vatId": "Umsatzsteuer-ID",
+        "taxRegistrationId": "Steuernummer",
+        "legalRegistrationId": "Handelsregister (optional)",
+        "contactName": "Name",
+        "contactPhone": "Telefon",
+        "contactEmail": "E-Mail",
+        "iban": "IBAN",
+        "bic": "BIC (optional)",
+        "paymentTerms": "Zahlungsbedingungen (optional)"
+      },
+      "help": {
+        "vatId": "Zum Beispiel DE123456788. Eine der beiden Angaben genügt.",
+        "taxRegistrationId": "Vom Finanzamt, zum Beispiel 123/456/78901.",
+        "legalRegistrationId": "Zum Beispiel HRB 12345, Amtsgericht Regensburg. Ohne Eintragung leer lassen.",
+        "contactEmail": "Hier schicken Empfänger Rückfragen hin.",
+        "iban": "Nur hierhin wird gezahlt. Eine Änderung verlangt eine frische Anmeldung und wird protokolliert.",
+        "paymentTerms": "Zum Beispiel: Zahlbar innerhalb von 14 Tagen ohne Abzug."
+      },
+      "errors": {
+        "required": "Das Feld ist ein Pflichtfeld.",
+        "tooLong": "Bitte höchstens 200 Zeichen.",
+        "invalidVatId": "Das ist keine gültige Umsatzsteuer-ID. Prüfen Sie Ländercode und Ziffern (Deutschland: DE und 9 Ziffern).",
+        "invalidTaxNumber": "Das ist keine gültige Steuernummer. Sie hat 10, 11 oder 13 Ziffern, oft mit Schrägstrichen.",
+        "vatOrTax": "Tragen Sie die Umsatzsteuer-ID oder die Steuernummer ein.",
+        "invalidIban": "Diese IBAN ist nicht gültig. Prüfen Sie die Ziffern, die Prüfsumme stimmt nicht.",
+        "invalidBic": "Das ist keine gültige BIC (8 oder 11 Zeichen).",
+        "invalidEmail": "Das ist keine gültige E-Mail-Adresse.",
+        "invalidPhone": "Das ist keine gültige Telefonnummer (mindestens 5 Ziffern).",
+        "invalidCountry": "Bitte den Ländercode aus 2 Buchstaben, zum Beispiel DE.",
+        "invalid": "Diese Angabe ist nicht gültig."
+      },
+      "audit": {
+        "title": "Änderungen an IBAN und BIC",
+        "none": "Noch keine Änderungen.",
+        "field": "Feld",
+        "from": "Vorher",
+        "to": "Nachher",
+        "at": "Wann"
+      }
     }
   }
 }

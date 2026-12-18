@@ -20,7 +20,9 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 
 ## Phase 2: Multi-tenant product
 
-- Auth, tenants, roles, master data, archive, immutability, audit hash chain
+- Done in session 7.1 ([ADR-0016](adr/0016-sign-in-and-sessions.md)): magic-link sign-in, sessions, tenants, team roles, invitations, master data with an IBAN change log
+- Archive, immutability, audit hash chain
+- Roadmap, not built: optional two-factor sign-in (TOTP) for owners; a real mail provider with SPF, DKIM and DMARC (session 9)
 - Settings (session 7): list and delete the tenant's learned templates (ADR-0014). Until then a template can only be replaced, by confirming the same layout again
 - Cross-tenant negative tests
 

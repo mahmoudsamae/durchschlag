@@ -1,11 +1,13 @@
 import { loadPrompt, selectProviders } from '@durchschlag/ai/node';
-import { createWorkerDb } from '@durchschlag/db';
+import { SESSION_IDLE_SECONDS } from '@durchschlag/core';
+import { createMailDb, createWorkerDb } from '@durchschlag/db';
 
 import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
+import { mailpitSender, runMailCycle } from './mail.js';
 import { createRunner } from './runner.js';
 import { createWorkerStorage } from './storage.js';
 
@@ -54,14 +56,55 @@ function main(): void {
     retryBaseSeconds: config.retryBaseSeconds,
   });
 
+  // Mail of the outbox (sign-in links, invitations) and housekeeping of the account tables (ADR-0016).
+  const mailDb = createMailDb(config.databaseUrl, { max: 2 });
+  const sender =
+    config.mail.sender === 'mailpit'
+      ? mailpitSender({ baseUrl: config.mail.mailpitUrl })
+      : undefined;
+  stdoutLogger('info', 'mail', {
+    worker_id: config.workerId,
+    status: sender ? 'enabled' : 'disabled',
+    code: config.mail.sender,
+  });
+  let mailBusy = false;
+  const mailTimer = setInterval(() => {
+    if (mailBusy || !sender) return;
+    mailBusy = true;
+    void runMailCycle({
+      db: mailDb,
+      sender,
+      workerId: config.workerId,
+      baseUrl: config.mail.baseUrl,
+      log: stdoutLogger,
+    })
+      .catch((error: unknown) => {
+        stdoutLogger('error', 'mail cycle failed', {
+          worker_id: config.workerId,
+          code: error instanceof Error ? error.name : 'Error',
+        });
+      })
+      .finally(() => {
+        mailBusy = false;
+      });
+  }, config.mail.pollMs);
+  const purgeTimer = setInterval(
+    () => {
+      void mailDb.purgeExpired(SESSION_IDLE_SECONDS).catch(() => undefined);
+    },
+    10 * 60 * 1000,
+  );
+
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
     if (shuttingDown) return;
     shuttingDown = true;
     stdoutLogger('info', 'signal received', { worker_id: config.workerId, code: signal });
+    clearInterval(mailTimer);
+    clearInterval(purgeTimer);
     void runner
       .stop()
-      .then(() => db.close())
+      .then(() => Promise.all([db.close(), mailDb.close()]))
       .then(() => {
         process.exitCode = 0;
       })

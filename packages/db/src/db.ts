@@ -19,6 +19,13 @@ export interface Tx {
 
 export interface Db {
   withTenant<T>(context: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T>;
+  /**
+   * A transaction for a signed-in user who works outside any tenant (onboarding, the list of their companies, sign
+   * out). The user id must come from a validated session, never from a request. Tenant tables look empty.
+   */
+  withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T>;
+  /** A transaction with no user and no tenant: sign-in, invitation and session lookup (`auth.*` functions only). */
+  withAnonymous<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -87,6 +94,28 @@ export function createDb(connectionString: string, options: { max?: number } = {
         fn,
       );
     },
+    withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+      if (!UUID.test(userId))
+        return Promise.reject(new TypeError('withUser needs a userId that is a UUID'));
+      return inTransaction(
+        pool,
+        [
+          ['app.tenant_id', ''],
+          ['app.user_id', userId],
+        ],
+        fn,
+      );
+    },
+    withAnonymous<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+      return inTransaction(
+        pool,
+        [
+          ['app.tenant_id', ''],
+          ['app.user_id', ''],
+        ],
+        fn,
+      );
+    },
     close: () => pool.end(),
   };
 }
@@ -101,6 +130,16 @@ export function withTenant<T>(context: TenantContext, fn: (tx: Tx) => Promise<T>
     shared = createDb(url);
   }
   return shared.withTenant(context, fn);
+}
+
+/** The shared handle for DATABASE_URL, for the account functions (`withUser`, `withAnonymous`). */
+export function sharedDb(): Db {
+  if (shared === undefined) {
+    const url = process.env['DATABASE_URL'];
+    if (!url) throw new Error('DATABASE_URL is not set (connection of the role durchschlag_app)');
+    shared = createDb(url);
+  }
+  return shared;
 }
 
 /** Closes the shared handle (graceful shutdown). */

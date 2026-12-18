@@ -16,7 +16,7 @@ import { buildZip, docxEntries, pdfBytes } from './test-support/files';
 
 declare module 'vitest' {
   export interface ProvidedContext {
-    db: { migratorUrl: string; appUrl: string };
+    db: { migratorUrl: string; appUrl: string; workerUrl: string };
   }
 }
 
@@ -63,6 +63,10 @@ beforeAll(async () => {
   await asMigrator('INSERT INTO tenants (id, name) VALUES ($1, $2)', [
     tenantId,
     'Upload Test GmbH',
+  ]);
+  await asMigrator('INSERT INTO users (id, email) VALUES ($1, $2)', [
+    userId,
+    `${userId}@example.test`,
   ]);
   await asMigrator(`INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1, $2, 'member')`, [
     tenantId,

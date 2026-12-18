@@ -400,7 +400,8 @@
     "commandThemeSystem": "Appearance: like the system",
     "commandLocaleDe": "Language: German",
     "commandLocaleEn": "Language: English",
-    "upload": "Upload an invoice"
+    "upload": "Upload an invoice",
+    "accountLabel": "Account"
   },
   "home": {
     "metaTitle": "Home",
@@ -459,6 +460,191 @@
       "pdf_encrypted": "The PDF file is encrypted or password protected. Please upload an unprotected version.",
       "pdf_too_many_pages": "The document has more than 50 pages. Please upload the invoice only.",
       "convert_failed": "The file could not be converted to PDF. Please try a PDF instead."
+    }
+  },
+  "login": {
+    "metaTitle": "Sign in",
+    "kicker": "Sign in",
+    "title": "Sign in to Durchschlag",
+    "intro": "No password: we send you a link by email. One click on it, one click to confirm, done.",
+    "emailLabel": "Email address",
+    "emailHelp": "New here? The same address creates your account.",
+    "submit": "Send link",
+    "sentTitle": "Check your inbox",
+    "sentBody": "If the address is right, the link arrives within a few minutes. It is valid for 15 minutes and works once.",
+    "again": "Use another address",
+    "devHint": "Development: the mail is in Mailpit at http://127.0.0.1:8025.",
+    "errors": {
+      "invalid": "That is not a valid email address. Please check the spelling.",
+      "tooMany": "Too many requests came from here. Please wait a few minutes and try again.",
+      "link": "The link is invalid, expired or was already used. Request a new one below."
+    },
+    "confirm": {
+      "metaTitle": "Confirm sign-in",
+      "title": "Confirm sign-in",
+      "intro": "You are signing in as {email}.",
+      "button": "Sign in now",
+      "why": "Why one more click? Mail programs often open links on their own to check them. So that this does not sign anyone in, you sign in with this click.",
+      "incomplete": "This link is incomplete. Request a new one.",
+      "newLink": "Request a new link"
+    }
+  },
+  "invite": {
+    "metaTitle": "Accept invitation",
+    "title": "Accept the invitation",
+    "intro": "The address {email} was invited to a company on Durchschlag.",
+    "button": "Accept invitation",
+    "why": "With the click you accept the invitation and are signed in. It is valid for this address only and once.",
+    "incomplete": "This link is incomplete.",
+    "otherUser": "You are signed in as {current}, but the invitation is for {email}. Sign out first and open the link again.",
+    "errors": {
+      "invalid": "The invitation is invalid, expired or was already accepted. Ask for a new one.",
+      "alreadyMember": "This address already belongs to the company."
+    }
+  },
+  "onboarding": {
+    "metaTitle": "Create a company",
+    "kicker": "Welcome",
+    "title": "Create your company",
+    "intro": "You become its owner. Then you invite your team and enter your master data.",
+    "nameLabel": "Company name",
+    "nameHelp": "This is how it appears as the seller on your invoices. You can change it later.",
+    "submit": "Create company",
+    "errors": {
+      "invalid": "Please enter a name of 1 to 200 characters.",
+      "tooManyCompanies": "You already own 5 companies. More are not possible."
+    },
+    "switchTitle": "Or switch to a company you belong to",
+    "switchButton": "Open"
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as",
+    "company": "Company",
+    "switch": "Switch",
+    "signOut": "Sign out",
+    "signOutEverywhere": "Sign out everywhere",
+    "settings": "Settings",
+    "companyData": "Master data",
+    "team": "Team",
+    "newCompany": "New company",
+    "menu": "Account"
+  },
+  "settings": {
+    "roles": {
+      "owner": "Owner",
+      "member": "Member",
+      "advisor": "Advisor (read only)"
+    },
+    "notices": {
+      "invited": "The invitation is on its way.",
+      "invite-resent": "The invitation was sent again.",
+      "invite-withdrawn": "The invitation was withdrawn.",
+      "role-changed": "The role was changed. The person has to sign in again.",
+      "removed": "The person was removed. Their sign-ins for this company have ended.",
+      "left": "You left the company.",
+      "saved": "The master data is saved.",
+      "step-up": "Please confirm again. We sent you a new link; after it you continue here.",
+      "forbidden": "Your role does not allow that.",
+      "not-found": "That does not exist (any more).",
+      "invalid": "The input is not valid.",
+      "already-member": "This address is already on the team.",
+      "too-many-invites": "20 invitations are already open. Withdraw one.",
+      "last-owner": "A company needs at least one owner. Make someone else an owner first."
+    },
+    "team": {
+      "metaTitle": "Team",
+      "kicker": "Settings",
+      "title": "Team and roles",
+      "intro": "Who works in {company} and what each person may do. Advisors read and export only, and only until an end date.",
+      "members": "Members",
+      "colEmail": "Email",
+      "colRole": "Role",
+      "colSince": "Since",
+      "colUntil": "Access until",
+      "you": "you",
+      "changeRole": "Change role",
+      "apply": "Apply",
+      "remove": "Remove",
+      "leave": "Leave company",
+      "leaveHelp": "Ends your sign-ins in this company. The last owner cannot leave.",
+      "inviteTitle": "Invite someone",
+      "inviteHelp": "The link in the invitation is valid for 7 days, works once and only for this address.",
+      "emailLabel": "Email address",
+      "roleLabel": "Role",
+      "daysLabel": "Access for (days)",
+      "daysHelp": "Advisors only. At most 365.",
+      "send": "Send invitation",
+      "pending": "Open invitations",
+      "pendingNone": "No open invitations.",
+      "expires": "valid until",
+      "resend": "Send again",
+      "withdraw": "Withdraw",
+      "readOnly": "Only owners invite people and change roles.",
+      "stepUpNote": "Inviting, changing roles and removing people need a sign-in within the last 15 minutes."
+    },
+    "company": {
+      "metaTitle": "Master data",
+      "kicker": "Settings",
+      "title": "Your company’s master data",
+      "intro": "Durchschlag puts this in every invoice as the seller and the payee. It never comes from a document and never from a language model.",
+      "readOnly": "Only owners change the master data. You see it here read-only.",
+      "empty": "No master data yet. Without it no invoice can be created.",
+      "save": "Save",
+      "saved": "Saved.",
+      "stepUp": "Please confirm again. A changed IBAN or BIC needs a sign-in within the last 15 minutes. We sent you a new link; what you typed stays here.",
+      "sections": {
+        "company": "Company",
+        "address": "Address",
+        "tax": "Tax and register",
+        "contact": "Contact",
+        "payment": "Payment"
+      },
+      "fields": {
+        "name": "Name",
+        "street": "Street and number",
+        "postalCode": "Postcode",
+        "city": "City",
+        "country": "Country (2 letters)",
+        "vatId": "VAT ID",
+        "taxRegistrationId": "Tax number",
+        "legalRegistrationId": "Commercial register (optional)",
+        "contactName": "Name",
+        "contactPhone": "Telephone",
+        "contactEmail": "Email",
+        "iban": "IBAN",
+        "bic": "BIC (optional)",
+        "paymentTerms": "Payment terms (optional)"
+      },
+      "help": {
+        "vatId": "For example DE123456788. One of the two is enough.",
+        "taxRegistrationId": "From the tax office, for example 123/456/78901.",
+        "legalRegistrationId": "For example HRB 12345, Amtsgericht Regensburg. Leave empty without an entry.",
+        "contactEmail": "Recipients send questions here.",
+        "iban": "Payments go here only. A change needs a fresh sign-in and is logged.",
+        "paymentTerms": "For example: payable within 14 days without deduction."
+      },
+      "errors": {
+        "required": "This field is required.",
+        "tooLong": "At most 200 characters, please.",
+        "invalidVatId": "That is not a valid VAT ID. Check the country code and digits (Germany: DE and 9 digits).",
+        "invalidTaxNumber": "That is not a valid tax number. It has 10, 11 or 13 digits, often with slashes.",
+        "vatOrTax": "Enter the VAT ID or the tax number.",
+        "invalidIban": "This IBAN is not valid. Check the digits, the checksum does not match.",
+        "invalidBic": "That is not a valid BIC (8 or 11 characters).",
+        "invalidEmail": "That is not a valid email address.",
+        "invalidPhone": "That is not a valid telephone number (at least 5 digits).",
+        "invalidCountry": "Please use the 2-letter country code, for example DE.",
+        "invalid": "This value is not valid."
+      },
+      "audit": {
+        "title": "Changes to IBAN and BIC",
+        "none": "No changes yet.",
+        "field": "Field",
+        "from": "Before",
+        "to": "After",
+        "at": "When"
+      }
     }
   }
 }

@@ -18,7 +18,11 @@ export type LegalNoteId =
   | 'einvoice-transition'
   | 'retention'
   | 'kleinunternehmer-einvoice'
-  | 'einvoice-receipt';
+  | 'einvoice-receipt'
+  | 'seller-address'
+  | 'seller-register'
+  | 'seller-contact'
+  | 'seller-payment';
 
 export interface LegalNote {
   readonly id: LegalNoteId;
@@ -32,6 +36,11 @@ export interface LegalNote {
   /** ISO date on which the wording was checked against `url`. */
   readonly stand: string;
   readonly verified: boolean;
+  /**
+   * `law` (the default): a statute on gesetze-im-internet.de. `format`: a rule of the XRechnung standard, which the
+   * receiver's validator enforces; it is not a law, and the UI words it as "the e-invoice format requires".
+   */
+  readonly kind?: 'law' | 'format';
 }
 
 const USTG = 'https://www.gesetze-im-internet.de/ustg_1980';
@@ -209,6 +218,56 @@ export const LEGAL_NOTES: readonly LegalNote[] = [
     url: `${USTG}/__14.html`,
     stand: STAND,
     verified: false,
+  },
+  {
+    id: 'seller-address',
+    field: 'seller.address',
+    text: {
+      de: 'Eine Rechnung muss den vollständigen Namen und die vollständige Anschrift des leistenden Unternehmers enthalten. Durchschlag übernimmt beides aus Ihren Stammdaten.',
+      en: 'An invoice must state the full name and the full address of the supplier. Durchschlag takes both from your master data.',
+    },
+    norm: '§ 14 Abs. 4 Satz 1 Nr. 1 UStG',
+    url: `${USTG}/__14.html`,
+    stand: '2026-12-18',
+    verified: true,
+  },
+  {
+    id: 'seller-register',
+    field: 'seller.legalRegistrationId',
+    text: {
+      de: 'Auf Geschäftsbriefen eines Kaufmanns müssen Firma, Ort der Handelsniederlassung, Registergericht und Handelsregisternummer stehen. Ohne Eintragung lassen Sie das Feld leer.',
+      en: 'Business letters of a merchant must state the company name, the place of business, the register court and the commercial register number. Without an entry, leave the field empty.',
+    },
+    norm: '§ 37a HGB',
+    url: 'https://www.gesetze-im-internet.de/hgb/__37a.html',
+    stand: '2026-12-18',
+    verified: true,
+  },
+  {
+    id: 'seller-contact',
+    field: 'contact',
+    text: {
+      de: 'Das Format XRechnung verlangt einen Ansprechpartner des Verkäufers mit Name, Telefonnummer und E-Mail-Adresse. Fehlt er, lehnt der Prüfer des Empfängers die Rechnung ab.',
+      en: 'The XRechnung format requires a seller contact with name, telephone number and email address. Without it the receiver’s validator rejects the invoice.',
+    },
+    norm: 'BR-DE-2, BR-DE-5, BR-DE-6, BR-DE-7 (XRechnung)',
+    url: 'https://github.com/itplr-kosit/xrechnung-schematron/blob/master/src/validation/schematron/ubl/XRechnung-UBL-validation.sch',
+    stand: '2026-12-18',
+    verified: true,
+    kind: 'format',
+  },
+  {
+    id: 'seller-payment',
+    field: 'payment',
+    text: {
+      de: 'Das Format XRechnung verlangt Zahlungsangaben. Durchschlag setzt die IBAN nur aus Ihren Stammdaten ein, nie aus einem Dokument oder von einem Sprachmodell.',
+      en: 'The XRechnung format requires payment instructions. Durchschlag fills in the IBAN from your master data only, never from a document or a language model.',
+    },
+    norm: 'BR-DE-1 (XRechnung)',
+    url: 'https://github.com/itplr-kosit/xrechnung-schematron/blob/master/src/validation/schematron/ubl/XRechnung-UBL-validation.sch',
+    stand: '2026-12-18',
+    verified: true,
+    kind: 'format',
   },
 ];
 

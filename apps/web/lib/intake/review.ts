@@ -1,5 +1,11 @@
-import { ExtractionResultSchema, TenantMasterDataSchema } from '@durchschlag/core';
-import { getInvoice, latestExtraction, readDocument } from '@durchschlag/db';
+import { ExtractionResultSchema } from '@durchschlag/core';
+import {
+  DEMO_MASTER_DATA,
+  getInvoice,
+  getMasterData,
+  latestExtraction,
+  readDocument,
+} from '@durchschlag/db';
 
 import { demoCase, type ReviewSubject } from '../review/demo';
 import { uploadsEnabled } from './config';
@@ -11,27 +17,10 @@ import { intakeDeps, requestTenant } from './server';
 // totals come from the latest extraction row, and seller and payment come from the tenant's master data.
 
 /**
- * Master data of the demo tenant (fictitious). Tenant master data has no table yet; until it has (session 7),
- * this constant is the demo tenant's seller identity and the only source of its IBAN.
+ * Master data of the demo tenant (fictitious). It lives in the database like every tenant's (`tenant_master_data`,
+ * written by `db:seed:demo`); this export is the same object for tests that need the values without a database.
  */
-export const DEMO_TENANT_MASTER = TenantMasterDataSchema.parse({
-  seller: {
-    name: 'Demo-Mandant Muster GmbH',
-    address: {
-      street: 'Beispielallee 7',
-      postalCode: '93047',
-      city: 'Regensburg',
-      country: 'DE',
-    },
-    vatId: 'DE123456788',
-    email: 'rechnung@demo-mandant.example',
-  },
-  payment: {
-    meansCode: '58',
-    iban: 'DE89370400440532013000',
-    bic: 'COBADEFFXXX',
-  },
-});
+export const DEMO_TENANT_MASTER = DEMO_MASTER_DATA;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -51,16 +40,19 @@ export async function resolveReviewSubject(id: unknown): Promise<ReviewSubject |
     const document = await readDocument(tx, invoice.sourceDocumentId);
     if (!document) return null;
     const extraction = await latestExtraction(tx, document.id, { withTextModel: false });
-    return { invoice, document, extraction };
+    // Seller and payment come from the tenant's own master data, never from the document or the request. Without
+    // them there is nothing to review against.
+    const master = await getMasterData(tx);
+    return master ? { invoice, document, extraction, master } : null;
   });
   if (!found) return undefined;
-  const { invoice, document, extraction } = found;
+  const { invoice, document, extraction, master } = found;
   const provenance = extraction?.provenance;
   return {
     id: invoice.id,
     regime: 'standard',
     pdf: deps.storage.signedUrl({ tenantId: requestTenant().tenantId, documentId: document.id }),
-    master: DEMO_TENANT_MASTER,
+    master,
     exemptions: [],
     printed: provenance?.printed ?? {
       lineTotal: null,
