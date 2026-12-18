@@ -24,7 +24,7 @@ const finalizeAs = (tenantId: string, userId: string, id: string) =>
 async function counter(tenantId: string, year: number): Promise<number | null> {
   const r = await asRole<{ last_number: number }>(
     env.migratorUrl,
-    'SELECT last_number FROM invoice_counters WHERE tenant_id = $1 AND year = $2',
+    "SELECT last_number FROM invoice_counters WHERE tenant_id = $1 AND kind = '380' AND year = $2",
     [tenantId, year],
   );
   return r.rows[0]?.last_number ?? null;
@@ -46,7 +46,7 @@ const expectedNumbers = (year: number, n: number) =>
 
 describe('concurrency', () => {
   it('2 tenants x 50 parallel finalizations: each tenant gets exactly 0001..0050, no duplicates, no gaps', async () => {
-    const year = 2030;
+    const year = 2000;
     const idsA = await insertValidated(env.migratorUrl, w.tenantA, 50, year);
     const idsB = await insertValidated(env.migratorUrl, w.tenantB, 50, year);
     expect(idsA).toHaveLength(50);
@@ -72,7 +72,7 @@ describe('concurrency', () => {
   });
 
   it('10 parallel finalize calls on the SAME invoice: exactly one number, the counter moves by one', async () => {
-    const year = 2031;
+    const year = 2001;
     const id = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
       draft: validatedDraft(year),
@@ -93,7 +93,7 @@ describe('concurrency', () => {
 
 describe('no gaps, no numbers for drafts', () => {
   it('a rollback after the number was taken gives that same number to the next finalization', async () => {
-    const year = 2032;
+    const year = 2002;
     const first = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
       draft: validatedDraft(year),
@@ -116,23 +116,23 @@ describe('no gaps, no numbers for drafts', () => {
   it('a new year starts a new counter at 0001; the old year continues', async () => {
     const before = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
-      draft: validatedDraft(2033),
+      draft: validatedDraft(2003),
     });
     const next = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
-      draft: validatedDraft(2034),
+      draft: validatedDraft(2004),
     });
     const again = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
-      draft: validatedDraft(2033),
+      draft: validatedDraft(2003),
     });
-    expect(await finalizeAs(w.tenantA, w.ownerA, before)).toBe('RE-2033-0001');
-    expect(await finalizeAs(w.tenantA, w.ownerA, next)).toBe('RE-2034-0001');
-    expect(await finalizeAs(w.tenantA, w.ownerA, again)).toBe('RE-2033-0002');
+    expect(await finalizeAs(w.tenantA, w.ownerA, before)).toBe('RE-2003-0001');
+    expect(await finalizeAs(w.tenantA, w.ownerA, next)).toBe('RE-2004-0001');
+    expect(await finalizeAs(w.tenantA, w.ownerA, again)).toBe('RE-2003-0002');
   });
 
   it('an invoice that is not validated gets no number and takes none from the counter', async () => {
-    const year = 2035;
+    const year = 2005;
     for (const status of ['uploaded', 'in_review', 'reviewed']) {
       const id = await insertAs(env.migratorUrl, w.tenantA, {
         status,
@@ -144,24 +144,24 @@ describe('no gaps, no numbers for drafts', () => {
     expect(await counter(w.tenantA, year)).toBeNull();
   });
 
-  it('keeps counting past 9999 instead of truncating: RE-2036-10000', async () => {
-    const year = 2036;
+  it('keeps counting past 9999 instead of truncating: RE-2006-10000', async () => {
+    const year = 2006;
     const id = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
       draft: validatedDraft(year),
     });
     await asRole(
       env.migratorUrl,
-      'INSERT INTO invoice_counters (tenant_id, year, last_number) VALUES ($1, $2, 9999)',
+      "INSERT INTO invoice_counters (tenant_id, kind, year, last_number) VALUES ($1, '380', $2, 9999)",
       [w.tenantA, year],
     );
-    expect(await finalizeAs(w.tenantA, w.ownerA, id)).toBe('RE-2036-10000');
+    expect(await finalizeAs(w.tenantA, w.ownerA, id)).toBe('RE-2006-10000');
   });
 });
 
 describe('who may finalize and touch the counter', () => {
   it("cannot finalize another tenant's invoice: nothing happens, B's counter is untouched", async () => {
-    const year = 2037;
+    const year = 2007;
     const idB = await insertAs(env.migratorUrl, w.tenantB, {
       status: 'validated',
       draft: validatedDraft(year),
@@ -174,7 +174,7 @@ describe('who may finalize and touch the counter', () => {
   it('an advisor or a stranger may not finalize (42501)', async () => {
     const id = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
-      draft: validatedDraft(2038),
+      draft: validatedDraft(2008),
     });
     expect(await sqlState(finalizeAs(w.tenantA, w.advisorA, id))).toBe('42501');
     expect(await sqlState(finalizeAs(w.tenantA, w.stranger, id))).toBe('42501');
@@ -187,7 +187,7 @@ describe('who may finalize and touch the counter', () => {
     expect(await run('UPDATE invoice_counters SET last_number = 0')).toBe('42501');
     expect(
       await run(
-        `INSERT INTO invoice_counters (tenant_id, year, last_number) VALUES ('${w.tenantA}', 2099, 1)`,
+        `INSERT INTO invoice_counters (tenant_id, kind, year, last_number) VALUES ('${w.tenantA}', '380', 2099, 1)`,
       ),
     ).toBe('42501');
     expect(await run('DELETE FROM invoice_counters')).toBe('42501');
@@ -201,13 +201,13 @@ describe('who may finalize and touch the counter', () => {
   it('the app role cannot write a number itself or finalize by setting the status', async () => {
     const id = await insertAs(env.migratorUrl, w.tenantA, {
       status: 'validated',
-      draft: validatedDraft(2039),
+      draft: validatedDraft(2009),
     });
     const ctx = { tenantId: w.tenantA, userId: w.ownerA };
     expect(
       await sqlState(
         db.withTenant(ctx, (tx) =>
-          tx.query(`UPDATE invoices SET invoice_number = 'RE-2039-0001' WHERE id = $1`, [id]),
+          tx.query(`UPDATE invoices SET invoice_number = 'RE-2009-0001' WHERE id = $1`, [id]),
         ),
       ),
     ).toBe('42501');

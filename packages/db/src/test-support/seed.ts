@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { InvoiceDraftSchema } from '@durchschlag/core';
 import pg from 'pg';
 
+import { DEMO_MASTER_DATA } from '../seed-demo.js';
+
 /** A valid review draft (fictitious data), checked against the core contract before it is stored. */
 export function sampleDraft(buyerName = 'Café Beispiel GmbH'): Record<string, unknown> {
   const draft = {
@@ -82,6 +84,11 @@ export async function seedWorld(migratorUrl: string): Promise<World> {
          ($6, $7, 'owner', NULL)`,
       [w.tenantA, w.ownerA, w.memberA, w.advisorA, w.expiredAdvisorA, w.tenantB, w.ownerB],
     );
+    // Master data of both tenants: finalizing copies it into the invoice (the seller snapshot).
+    await client.query(
+      'INSERT INTO tenant_master_data (tenant_id, master) VALUES ($1, $3), ($2, $3)',
+      [w.tenantA, w.tenantB, JSON.stringify(DEMO_MASTER_DATA)],
+    );
     await client.query(
       'INSERT INTO customers (tenant_id, id, name) VALUES ($1, $2, $3), ($4, $5, $6)',
       [w.tenantA, w.customerA, 'Kunde von A', w.tenantB, w.customerB, 'Kunde von B'],
@@ -138,6 +145,10 @@ export const TABLES = [
   'customers',
   'invoices',
   'invoice_counters',
+  'invoice_validations',
+  'invoice_artifacts',
+  'number_range_prefixes',
+  'number_range_starts',
   'documents',
   'jobs',
   'templates',

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { DEMO_MASTER_DATA } from '../seed-demo.js';
 import { asRole, sampleDraft } from './seed.js';
 
 /** Inserts an invoice directly as the migrator (inserts are not guarded), in any state. Returns its id. */
@@ -16,13 +17,36 @@ export async function insertAs(
     draft: sampleDraft(),
     ...columns,
   };
+  // A validated invoice has been confirmed in review at least once.
+  if (all['status'] === 'validated') all['review_round'] ??= 1;
   const names = Object.keys(all);
   await asRole(
     migratorUrl,
     `INSERT INTO invoices (${names.join(', ')}) VALUES (${names.map((_, i) => `$${String(i + 1)}`).join(', ')})`,
     Object.values(all),
   );
+  if (all['status'] === 'validated') await recordPassedValidation(migratorUrl, tenantId, id);
   return id;
+}
+
+/**
+ * The validation job's verdict for a validated invoice: passed, with the master data of the tenant as it is now.
+ * finalize_invoice refuses an invoice without it (the seller snapshot must be the validated seller).
+ */
+export async function recordPassedValidation(
+  migratorUrl: string,
+  tenantId: string,
+  invoiceId: string,
+): Promise<void> {
+  await asRole(
+    migratorUrl,
+    `INSERT INTO invoice_validations (tenant_id, invoice_id, round, outcome, master_updated_at)
+     SELECT $1, $2, i.review_round, 'passed', m.updated_at
+       FROM invoices i JOIN tenant_master_data m ON m.tenant_id = i.tenant_id
+      WHERE i.tenant_id = $1 AND i.id = $2 AND i.review_round >= 1
+     ON CONFLICT DO NOTHING`,
+    [tenantId, invoiceId],
+  );
 }
 
 /**
@@ -37,9 +61,14 @@ export async function insertValidated(
 ): Promise<string[]> {
   const r = await asRole<{ id: string }>(
     migratorUrl,
-    `INSERT INTO invoices (tenant_id, status, document_type, draft)
-     SELECT $1, 'validated', '380', $2 FROM generate_series(1, $3)
-     RETURNING id`,
+    `WITH ins AS (
+       INSERT INTO invoices (tenant_id, status, document_type, draft, review_round)
+       SELECT $1, 'validated', '380', $2, 1 FROM generate_series(1, $3)
+       RETURNING id),
+     val AS (
+       INSERT INTO invoice_validations (tenant_id, invoice_id, round, outcome, master_updated_at)
+       SELECT $1, ins.id, 1, 'passed', m.updated_at FROM ins, tenant_master_data m WHERE m.tenant_id = $1)
+     SELECT id FROM ins`,
     [tenantId, validatedDraft(year), count],
   );
   return r.rows.map((row) => row.id);
@@ -60,4 +89,5 @@ export const frozenColumns = (
   invoice_number: number,
   number_year: Number(number.slice(3, 7)),
   artifacts_status: 'pending',
+  seller_snapshot: JSON.stringify(DEMO_MASTER_DATA),
 });

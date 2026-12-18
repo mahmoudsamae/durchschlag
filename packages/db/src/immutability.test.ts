@@ -89,8 +89,9 @@ describe('a finalized invoice is frozen (55000), for the app role AND for the ow
 describe('allowed changes after finalization', () => {
   it('finalized -> sent, and the artifacts status may change', async () => {
     const id = await finalized();
+    // `ready` needs both files (migration 0011); `failed` is allowed and can be retried.
     expect(
-      await asOwnerA(`UPDATE invoices SET artifacts_status = 'ready' WHERE id = $1`, [id]),
+      await asOwnerA(`UPDATE invoices SET artifacts_status = 'failed' WHERE id = $1`, [id]),
     ).toBe('no error');
     expect(await asOwnerA(`UPDATE invoices SET status = 'sent' WHERE id = $1`, [id])).toBe(
       'no error',
@@ -226,7 +227,7 @@ describe('updated_at is maintained on every table', () => {
     if (table === 'invoice_counters') {
       await asRole(
         env.migratorUrl,
-        'INSERT INTO invoice_counters (tenant_id, year, last_number) VALUES ($1, 2050, 1)',
+        "INSERT INTO invoice_counters (tenant_id, kind, year, last_number) VALUES ($1, '380', 2050, 1)",
         [w.tenantA],
       );
     }

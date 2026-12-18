@@ -7,7 +7,7 @@ const ID = '3f2b8c1e-9d4a-4e6f-8a7b-1c2d3e4f5a6b';
 describe('job queue contract', () => {
   it('lists the statuses of the queue', () => {
     expect([...JOB_STATUSES]).toEqual(['queued', 'running', 'done', 'failed', 'dead']);
-    expect([...JOB_TYPES]).toEqual(['noop', 'convert', 'extract']);
+    expect([...JOB_TYPES]).toEqual(['noop', 'convert', 'extract', 'validate', 'render_artifacts']);
   });
 
   it('accepts named ids only', () => {

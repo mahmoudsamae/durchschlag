@@ -6,9 +6,12 @@ import { z } from 'zod';
 /**
  * Job types. `noop` only exists for tests. `convert` turns an uploaded DOCX/XLSX into a PDF (a PDF passes through),
  * checks its page count and creates the invoice (ADR-0013). `extract` follows `convert`: deterministic extraction
- * (cache, template, rules) and the move to review (ADR-0014). Payload of both: `{ documentId }`.
+ * (cache, template, rules) and the move to review (ADR-0014). Payload of both: `{ documentId }`. `validate` builds and
+ * validates the confirmed draft (KoSIT, Mustang) and moves `reviewed` to `validated` or `validation_failed`;
+ * `render_artifacts` renders and archives the final XML and PDF of a finalized invoice (ADR-0017). Payload of both:
+ * `{ invoiceId }`.
  */
-export const JOB_TYPES = ['noop', 'convert', 'extract'] as const;
+export const JOB_TYPES = ['noop', 'convert', 'extract', 'validate', 'render_artifacts'] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
 /**

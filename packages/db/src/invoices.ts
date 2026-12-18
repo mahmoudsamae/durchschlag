@@ -9,9 +9,12 @@ import {
   type InvoiceDraft,
   InvoiceDraftSchema,
   type InvoiceState,
+  type TenantMasterData,
+  TenantMasterDataSchema,
 } from '@durchschlag/core';
 
 import type { Tx } from './db.js';
+import { FinalizeRefusedError, finalizeRefusal } from './finalize.js';
 
 // Invoice rows. The `draft` column is validated with the core contract on every write AND every read: the
 // database only checks that it is a JSON object (ADR-0008). The tenant comes from the transaction context, never
@@ -52,6 +55,17 @@ export interface InvoiceRecord {
   readonly artifactsStatus: 'pending' | 'ready' | 'failed' | null;
   /** The cancellation document (381) that cancels this invoice. */
   readonly cancelledByInvoiceId: string | null;
+  /** For a correction (381): the invoice it cancels, and the reason the reviewer gave. */
+  readonly correctsInvoiceId: string | null;
+  readonly correctionReason: string | null;
+  /** For a draft made with "Korrigierte Rechnung erstellen": the cancelled invoice it was copied from. */
+  readonly reissueOfInvoiceId: string | null;
+  /** Who confirmed the review, when, and in which round (0 = not confirmed yet). */
+  readonly reviewedBy: string | null;
+  readonly reviewedAt: Date | null;
+  readonly reviewRound: number;
+  /** The seller as it was at finalization; set by the database, frozen with the invoice. */
+  readonly sellerSnapshot: TenantMasterData | null;
   /** NULL until the invoice is reviewed: an uploaded invoice has no draft yet (migration 0005, CHECK). */
   readonly draft: InvoiceDraft | null;
   /** What extraction found (empty for manual entry), validated with the core contract. NULL for typed-in invoices. */
@@ -113,6 +127,13 @@ interface InvoiceRow {
   customer_id: string | null;
   artifacts_status: string | null;
   cancelled_by_invoice_id: string | null;
+  corrects_invoice_id: string | null;
+  correction_reason: string | null;
+  reissue_of_invoice_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: Date | null;
+  review_round: number;
+  seller_snapshot: unknown;
   draft: unknown;
   extraction: unknown;
   source_document_id: string | null;
@@ -136,10 +157,18 @@ interface InvoiceRow {
  */
 export async function finalizeInvoice(tx: Tx, id: string): Promise<string | null> {
   if (!UUID.test(id)) throw new TypeError('invoice id must be a UUID');
-  const r = await tx.query<{ number: string | null }>('SELECT app.finalize_invoice($1) AS number', [
-    id,
-  ]);
-  return r.rows[0]?.number ?? null;
+  try {
+    const r = await tx.query<{ number: string | null }>(
+      'SELECT app.finalize_invoice($1) AS number',
+      [id],
+    );
+    return r.rows[0]?.number ?? null;
+  } catch (error) {
+    // The refusals of the database ("the date lies in the future", ...) become a typed error with a code.
+    const code = finalizeRefusal(error);
+    if (code !== undefined) throw new FinalizeRefusedError(code);
+    throw error;
+  }
 }
 
 /** The invoice, or null when it does not exist for the tenant of the transaction. */
@@ -175,6 +204,14 @@ export async function getInvoice(tx: Tx, id: string): Promise<InvoiceRecord | nu
         ? row.artifacts_status
         : null,
     cancelledByInvoiceId: row.cancelled_by_invoice_id,
+    correctsInvoiceId: row.corrects_invoice_id,
+    correctionReason: row.correction_reason,
+    reissueOfInvoiceId: row.reissue_of_invoice_id,
+    reviewedBy: row.reviewed_by,
+    reviewedAt: row.reviewed_at,
+    reviewRound: row.review_round,
+    sellerSnapshot:
+      row.seller_snapshot === null ? null : TenantMasterDataSchema.parse(row.seller_snapshot),
     draft: row.draft === null ? null : parseDraft(row.draft),
     extraction: row.extraction === null ? null : parseExtraction(row.extraction),
     sourceDocumentId: row.source_document_id,
