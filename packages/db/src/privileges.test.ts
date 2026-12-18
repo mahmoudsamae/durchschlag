@@ -121,6 +121,8 @@ describe('every table is protected', () => {
       { table_name: 'ai_budget_month', is_nullable: 'NO' },
       { table_name: 'ai_calls', is_nullable: 'NO' },
       { table_name: 'ai_reservations', is_nullable: 'NO' },
+      { table_name: 'audit_heads', is_nullable: 'NO' },
+      { table_name: 'audit_log', is_nullable: 'NO' },
       { table_name: 'customers', is_nullable: 'NO' },
       { table_name: 'documents', is_nullable: 'NO' },
       { table_name: 'extractions', is_nullable: 'NO' },

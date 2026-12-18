@@ -10,6 +10,20 @@ export { finalizeInvoice, getInvoice, InvalidDraftError, insertInvoice } from '.
 export type { InvoiceRecord, InvoiceTotals } from './invoices.js';
 
 export {
+  AUDIT_GENESIS_HASH,
+  auditHead,
+  canonicalEvent,
+  canonicalPayload,
+  hashEvent,
+  listInvoiceAudit,
+  readAuditChain,
+  recordDownload,
+  verifyAuditChain,
+  verifyTenantAudit,
+} from './audit.js';
+export type { AuditActorKind, AuditEvent, AuditHead, ChainVerdict } from './audit.js';
+
+export {
   confirmReview,
   createCorrection,
   createReissue,
