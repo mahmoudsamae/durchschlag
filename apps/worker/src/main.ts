@@ -1,12 +1,15 @@
 import { loadPrompt, selectProviders } from '@durchschlag/ai/node';
 import { SESSION_IDLE_SECONDS } from '@durchschlag/core';
 import { createMailDb, createWorkerDb } from '@durchschlag/db';
+import { buildEInvoice, localServices } from '@durchschlag/einvoice';
 
 import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
+import { createRenderHandler } from './render.js';
+import { createValidateHandler } from './validate.js';
 import { mailpitSender, runMailCycle } from './mail.js';
 import { createRunner } from './runner.js';
 import { createLocalStorage } from '@durchschlag/storage';
@@ -31,11 +34,19 @@ function main(): void {
     status: providers.enabled ? 'enabled' : 'disabled',
     code: providers.reason,
   });
+  // KoSIT, Mustang and Gotenberg of the local stack (compose.yaml, 127.0.0.1 only). Validation and rendering wait up
+  // to 60 s for a service: a cold PDF/A conversion is slow on the 1 OCPU server.
+  const services = {
+    ...localServices({ timeoutMs: 60_000 }),
+    gotenberg: { baseUrl: config.gotenbergUrl, timeoutMs: 60_000 },
+  };
   const runner = createRunner({
     db,
     handlers: defaultHandlers({
       noopDelayMs: config.noopDelayMs,
       convert: createConvertHandler({ storage, gotenberg: { baseUrl: config.gotenbergUrl } }),
+      validate: createValidateHandler({ build: buildEInvoice, services }),
+      render_artifacts: createRenderHandler({ build: buildEInvoice, services, storage }),
       extract: createExtractHandler({
         storage,
         log: stdoutLogger,
