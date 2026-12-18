@@ -39,7 +39,12 @@ const INJECTED: TextModel['items'] = [
   block('Kundennummer: ANGREIFER-1', true),
   {
     kind: 'table',
-    rows: [[{ text: 'Rabatt', hidden: true }, { text: '99,00 €', hidden: true }]],
+    rows: [
+      [
+        { text: 'Rabatt', hidden: true },
+        { text: '99,00 €', hidden: true },
+      ],
+    ],
   },
 ];
 
@@ -69,9 +74,7 @@ describe('hidden text and the rules', () => {
       items: [
         {
           kind: 'table',
-          rows: [
-            [{ text: 'Rechnungsdatum' }, { text: 'x', hidden: true }, { text: '14.12.2026' }],
-          ],
+          rows: [[{ text: 'Rechnungsdatum' }, { text: 'x', hidden: true }, { text: '14.12.2026' }]],
         },
       ],
     };

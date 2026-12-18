@@ -46,7 +46,8 @@ function checkId(id: string, what: string): void {
 }
 
 function nonNegative(n: number, what: string): number {
-  if (!Number.isSafeInteger(n) || n < 0) throw new TypeError(`${what} must be a non-negative integer`);
+  if (!Number.isSafeInteger(n) || n < 0)
+    throw new TypeError(`${what} must be a non-negative integer`);
   return n;
 }
 
@@ -55,7 +56,8 @@ export async function insertAiCall(tx: Tx, input: AiCallInput): Promise<string> 
   checkId(input.documentId, 'document id');
   if (!SHA.test(input.promptHash) || !SHA.test(input.inputHash))
     throw new TypeError('prompt and input hashes must be sha256 hex');
-  if (input.code !== null && !CODE.test(input.code)) throw new TypeError('code must be a short code');
+  if (input.code !== null && !CODE.test(input.code))
+    throw new TypeError('code must be a short code');
   if ((input.outcome === 'accepted') !== (input.result !== null))
     throw new TypeError('exactly an accepted call has a result');
   const result = input.result === null ? null : ExtractionResultSchema.parse(input.result);
@@ -197,7 +199,11 @@ export async function reserveAi(
 }
 
 /** Turns a reservation into the real cost. Exactly once: false when it was settled already. */
-export async function settleAi(tx: Tx, reservationId: string, actualMicros: number): Promise<boolean> {
+export async function settleAi(
+  tx: Tx,
+  reservationId: string,
+  actualMicros: number,
+): Promise<boolean> {
   checkId(reservationId, 'reservation id');
   const r = await tx.query<{ settled: boolean }>('SELECT app.settle_ai($1, $2) AS settled', [
     reservationId,
@@ -218,5 +224,8 @@ export async function monthUsage(tx: Tx): Promise<MonthUsage> {
       WHERE month = pg_catalog.date_trunc('month', pg_catalog.now() AT TIME ZONE 'UTC')::date`,
   );
   const row = r.rows[0];
-  return { reservedMicros: Number(row?.reserved_micros ?? 0), spentMicros: Number(row?.spent_micros ?? 0) };
+  return {
+    reservedMicros: Number(row?.reserved_micros ?? 0),
+    spentMicros: Number(row?.spent_micros ?? 0),
+  };
 }

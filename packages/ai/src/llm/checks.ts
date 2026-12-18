@@ -96,8 +96,7 @@ export function checkAnswer(
     ...[...result.allowances, ...result.charges].map((a) => a.vatRate?.value),
   ].filter((v): v is string => v !== undefined);
   const canonical = rates.map(parsedRate);
-  if (canonical.some((r) => r === null || !ALLOWED.has(r)))
-    failures.add('vat_rate_not_allowed');
+  if (canonical.some((r) => r === null || !ALLOWED.has(r))) failures.add('vat_rate_not_allowed');
   const tax = printed.taxTotal === null ? null : parseCents(printed.taxTotal);
   if (tax?.ok && tax.value > 0 && canonical.length > 0 && canonical.every((r) => r === 0n))
     failures.add('vat_zero_but_tax_printed');

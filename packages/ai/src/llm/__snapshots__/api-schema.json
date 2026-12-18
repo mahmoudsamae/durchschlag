@@ -6,20 +6,14 @@
       "properties": {
         "value": {
           "type": "string",
-          "enum": [
-            "380",
-            "381"
-          ]
+          "enum": ["380", "381"]
         },
         "confidence": {
           "type": "number",
           "description": "(minimum: 0, maximum: 1)"
         }
       },
-      "required": [
-        "value",
-        "confidence"
-      ],
+      "required": ["value", "confidence"],
       "additionalProperties": false
     },
     "buyer": {
@@ -37,10 +31,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "street": {
@@ -55,10 +46,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "postalCode": {
@@ -73,10 +61,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "city": {
@@ -91,10 +76,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "country": {
@@ -108,10 +90,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "vatId": {
@@ -126,10 +105,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         },
         "email": {
@@ -144,10 +120,7 @@
               "description": "(minimum: 0, maximum: 1)"
             }
           },
-          "required": [
-            "value",
-            "confidence"
-          ],
+          "required": ["value", "confidence"],
           "additionalProperties": false
         }
       },
@@ -164,10 +137,7 @@
           "description": "(minimum: 0, maximum: 1)"
         }
       },
-      "required": [
-        "value",
-        "confidence"
-      ],
+      "required": ["value", "confidence"],
       "additionalProperties": false
     },
     "dueDate": {
@@ -181,10 +151,7 @@
           "description": "(minimum: 0, maximum: 1)"
         }
       },
-      "required": [
-        "value",
-        "confidence"
-      ],
+      "required": ["value", "confidence"],
       "additionalProperties": false
     },
     "buyerReference": {
@@ -199,10 +166,7 @@
           "description": "(minimum: 0, maximum: 1)"
         }
       },
-      "required": [
-        "value",
-        "confidence"
-      ],
+      "required": ["value", "confidence"],
       "additionalProperties": false
     },
     "lines": {
@@ -222,10 +186,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "quantity": {
@@ -239,10 +200,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "unitCode": {
@@ -257,10 +215,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "unitPrice": {
@@ -274,10 +229,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "vatRate": {
@@ -291,10 +243,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           }
         },
@@ -319,10 +268,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "amount": {
@@ -336,10 +282,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "vatRate": {
@@ -353,10 +296,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           }
         },
@@ -381,10 +321,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "amount": {
@@ -398,10 +335,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           },
           "vatRate": {
@@ -415,10 +349,7 @@
                 "description": "(minimum: 0, maximum: 1)"
               }
             },
-            "required": [
-              "value",
-              "confidence"
-            ],
+            "required": ["value", "confidence"],
             "additionalProperties": false
           }
         },
@@ -427,10 +358,6 @@
       "description": "(maxItems: 1000)"
     }
   },
-  "required": [
-    "lines",
-    "allowances",
-    "charges"
-  ],
+  "required": ["lines", "allowances", "charges"],
   "additionalProperties": false
 }

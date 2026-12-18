@@ -6,13 +6,7 @@ export type { CheckFailure } from './checks.js';
 export { costMicros, estimateMicros, isPriced, PRICES, UnpricedModelError } from './cost.js';
 export { mergeAnswer } from './merge.js';
 export type { AiMeta, Merged } from './merge.js';
-export {
-  buildModelInput,
-  promptSpec,
-  serializeForModel,
-  sha256,
-  wrapDocument,
-} from './prompt.js';
+export { buildModelInput, promptSpec, serializeForModel, sha256, wrapDocument } from './prompt.js';
 export type { ModelInput, PromptSpec } from './prompt.js';
 export {
   DISABLED_ID,

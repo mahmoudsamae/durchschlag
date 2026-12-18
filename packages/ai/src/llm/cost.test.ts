@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 
 import { costMicros, estimateMicros, isPriced, PRICES, UnpricedModelError } from './cost.js';
 
-const usage = (inputTokens: number, outputTokens: number, cacheWriteTokens = 0, cacheReadTokens = 0) => ({
+const usage = (
+  inputTokens: number,
+  outputTokens: number,
+  cacheWriteTokens = 0,
+  cacheReadTokens = 0,
+) => ({
   inputTokens,
   outputTokens,
   cacheWriteTokens,

@@ -53,7 +53,10 @@ export interface Merged {
 
 const unique = <T>(list: readonly T[]): T[] => [...new Set(list)];
 
-function ruleOrKeep(path: string, detFields: Readonly<Record<string, FieldProvenance>>): FieldProvenance {
+function ruleOrKeep(
+  path: string,
+  detFields: Readonly<Record<string, FieldProvenance>>,
+): FieldProvenance {
   return detFields[path] ?? { source: 'rule', reasons: [] };
 }
 
@@ -62,7 +65,9 @@ function withReason(prov: FieldProvenance, reason: ConfidenceReason): FieldProve
 }
 
 function aiProvenance(meta: AiMeta, disagrees: boolean): FieldProvenance {
-  const reasons: ConfidenceReason[] = disagrees ? ['ai_extracted', 'ai_disagrees'] : ['ai_extracted'];
+  const reasons: ConfidenceReason[] = disagrees
+    ? ['ai_extracted', 'ai_disagrees']
+    : ['ai_extracted'];
   return { source: 'ai', reasons, model: meta.model, promptVersion: meta.promptVersion };
 }
 
@@ -96,7 +101,12 @@ class Merge {
   }
 
   /** Keeps a list of the rules as it is; flags every value when the model read something else. */
-  keepList(prefix: string, list: readonly Item[], keys: readonly string[], differs: boolean): Item[] {
+  keepList(
+    prefix: string,
+    list: readonly Item[],
+    keys: readonly string[],
+    differs: boolean,
+  ): Item[] {
     return list.map((item, i) => {
       const out: Record<string, Field> = {};
       for (const key of keys) {
@@ -106,7 +116,10 @@ class Merge {
         const prov = ruleOrKeep(path, this.detFields);
         if (differs) {
           this.fields[path] = withReason(prov, 'ai_disagrees');
-          out[key] = { value: f.value, confidence: Math.min(f.confidence, CONFIDENCE.ai_disagrees) };
+          out[key] = {
+            value: f.value,
+            confidence: Math.min(f.confidence, CONFIDENCE.ai_disagrees),
+          };
         } else {
           this.fields[path] = prov;
           out[key] = f;
@@ -117,7 +130,12 @@ class Merge {
   }
 
   /** Replaces a list by the model's: every value is the model's, flagged when the rules had read something else. */
-  takeList(prefix: string, list: readonly Item[], keys: readonly string[], disagrees: boolean): Item[] {
+  takeList(
+    prefix: string,
+    list: readonly Item[],
+    keys: readonly string[],
+    disagrees: boolean,
+  ): Item[] {
     return list.map((item, i) => {
       const out: Record<string, Field> = {};
       for (const key of keys) {
@@ -138,7 +156,8 @@ const complete = (list: readonly Item[], required: readonly string[]): boolean =
   list.every((item) => required.every((k) => (item[k]?.confidence ?? 0) >= REVIEW_THRESHOLD));
 
 const sameList = (a: readonly Item[], b: readonly Item[], keys: readonly string[]): boolean =>
-  a.length === b.length && a.every((item, i) => keys.every((k) => item[k]?.value === b[i]?.[k]?.value));
+  a.length === b.length &&
+  a.every((item, i) => keys.every((k) => item[k]?.value === b[i]?.[k]?.value));
 
 function mergeList(
   m: Merge,
@@ -180,8 +199,22 @@ export function mergeAnswer(
   if (Object.keys(buyer).length > 0) out['buyer'] = buyer;
 
   out['lines'] = mergeList(m, 'lines', det.lines, ai.lines, LINE, LINE_REQUIRED);
-  out['allowances'] = mergeList(m, 'allowances', det.allowances, ai.allowances, ADJUSTMENT, ADJUSTMENT_REQUIRED);
-  out['charges'] = mergeList(m, 'charges', det.charges, ai.charges, ADJUSTMENT, ADJUSTMENT_REQUIRED);
+  out['allowances'] = mergeList(
+    m,
+    'allowances',
+    det.allowances,
+    ai.allowances,
+    ADJUSTMENT,
+    ADJUSTMENT_REQUIRED,
+  );
+  out['charges'] = mergeList(
+    m,
+    'charges',
+    det.charges,
+    ai.charges,
+    ADJUSTMENT,
+    ADJUSTMENT_REQUIRED,
+  );
 
   const parsed = ExtractionResultSchema.safeParse(out);
   // The merge builds only schema-valid parts, so this cannot fail; if it ever does, the rules' result stands.

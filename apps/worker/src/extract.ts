@@ -136,7 +136,9 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
       // Tiers 2 and 3. No transaction is open here: the store opens short ones around the model call (ai-store.ts).
       let aiRun: AiRun | null = null;
       const aiStarted = performance.now();
-      if (model && deps.ai && !signal.aborted) {
+      // `signal.aborted` was narrowed to false by the check above; the job may have been aborted since.
+      const aborted = () => signal.aborted;
+      if (model && deps.ai && !aborted()) {
         const ai = deps.ai;
         aiRun = await runAiTiers(extraction, model, {
           small: ai.small,

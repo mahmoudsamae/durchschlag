@@ -27,8 +27,9 @@ export function visibleOnly(model: TextModel): VisibleModel {
         row.map((cell) => {
           if (!cell.hidden) return cell;
           hidden++;
-          const { hidden: _hidden, ...rest } = cell;
-          return { ...rest, text: '' };
+          const blanked = { ...cell, text: '' };
+          delete blanked.hidden;
+          return blanked;
         }),
       )
       .filter((row) => row.some((cell) => cell.text.trim() !== ''));

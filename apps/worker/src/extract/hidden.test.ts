@@ -1,7 +1,11 @@
+import { join } from 'node:path';
+
 import { visibleOnly } from '@durchschlag/ai';
 import { describe, expect, it } from 'vitest';
 
+import { pdfFile } from '../testing/pdf-writer.js';
 import { docxToModel } from './docx.js';
+import { readPdf } from './pdf.js';
 
 // Hidden text (ADR-0015): the DOCX reader marks it, the tiers never read it. Inputs are hand-built XML.
 
@@ -80,9 +84,6 @@ describe('visibleOnly', () => {
 
 describe('PDF hidden text (real child process)', () => {
   it('marks invisible, white, tiny and off-page text as hidden and keeps normal text visible', async () => {
-    const { join } = await import('node:path');
-    const { pdfFile } = await import('../testing/pdf-writer.js');
-    const { readPdf } = await import('./pdf.js');
     const bytes = pdfFile([
       {
         texts: [

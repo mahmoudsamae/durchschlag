@@ -12,6 +12,7 @@ export const CURRENT_PROMPT = 'extract-v1';
 const FOLDER = join(import.meta.dirname, '..', '..', 'prompts');
 
 export function loadPrompt(version: string = CURRENT_PROMPT): PromptSpec {
-  if (!/^[a-z][a-z0-9-]{0,40}$/.test(version)) throw new Error('prompt version has an invalid name');
+  if (!/^[a-z][a-z0-9-]{0,40}$/.test(version))
+    throw new Error('prompt version has an invalid name');
   return promptSpec(version, readFileSync(join(FOLDER, `${version}.md`), 'utf8'));
 }

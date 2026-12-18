@@ -51,7 +51,10 @@ describe('toApiJsonSchema', () => {
   it('contains no keyword the API refuses', () => {
     for (const node of nodes(schema))
       for (const key of FORBIDDEN)
-        if (Object.hasOwn(node, key) && !('properties' in node && key in (node['properties'] as object)))
+        if (
+          Object.hasOwn(node, key) &&
+          !('properties' in node && key in (node['properties'] as object))
+        )
           throw new Error(`forbidden keyword ${key} in ${JSON.stringify(node).slice(0, 80)}`);
   });
 
@@ -59,9 +62,18 @@ describe('toApiJsonSchema', () => {
     for (const node of nodes(schema)) {
       if ('minItems' in node) expect([0, 1]).toContain(node['minItems']);
       if ('format' in node && typeof node['format'] === 'string')
-        expect(['date-time', 'time', 'date', 'duration', 'email', 'hostname', 'uri', 'ipv4', 'ipv6', 'uuid']).toContain(
-          node['format'],
-        );
+        expect([
+          'date-time',
+          'time',
+          'date',
+          'duration',
+          'email',
+          'hostname',
+          'uri',
+          'ipv4',
+          'ipv6',
+          'uuid',
+        ]).toContain(node['format']);
     }
   });
 
@@ -86,10 +98,13 @@ describe('toApiJsonSchema', () => {
 
   it('asks for the same shape zod accepts: seller identity, IBAN and payee are not in it', () => {
     const text = JSON.stringify(schema).toLowerCase();
-    for (const word of ['iban', 'bic', 'seller', 'payee', 'account']) expect(text).not.toContain(word);
+    for (const word of ['iban', 'bic', 'seller', 'payee', 'account'])
+      expect(text).not.toContain(word);
   });
 
   it('is a subset of what zod accepts: a minimal answer built from it validates', () => {
-    expect(ExtractionResultSchema.safeParse({ lines: [], allowances: [], charges: [] }).success).toBe(true);
+    expect(
+      ExtractionResultSchema.safeParse({ lines: [], allowances: [], charges: [] }).success,
+    ).toBe(true);
   });
 });

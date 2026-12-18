@@ -15,7 +15,7 @@ import { costMicros, estimateMicros } from './cost.js';
 import { mergeAnswer } from './merge.js';
 import { buildModelInput, type ModelInput, type PromptSpec, serializeForModel } from './prompt.js';
 import { DISABLED_ID } from './providers.js';
-import type { AiStore, CallRecord, StoredCall } from './store.js';
+import type { AiStore, CallRecord } from './store.js';
 import {
   type CallOutcome,
   type ExtractionProvider,
@@ -64,7 +64,10 @@ export interface Gaps {
  * unit price and VAT rate. A value below the review threshold counts as low, unless a model already supplied it or
  * flagged it: asking a model again about its own answer would loop.
  */
-export function gapsOf(result: ExtractionResult, fields: Readonly<Record<string, FieldProvenance>>): Gaps {
+export function gapsOf(
+  result: ExtractionResult,
+  fields: Readonly<Record<string, FieldProvenance>>,
+): Gaps {
   const missing: string[] = [];
   const low: string[] = [];
   const check = (path: string, f: { confidence: number } | undefined) => {
@@ -73,7 +76,11 @@ export function gapsOf(result: ExtractionResult, fields: Readonly<Record<string,
       return;
     }
     const prov = fields[path];
-    if (f.confidence < REVIEW_THRESHOLD && prov?.source !== 'ai' && !prov?.reasons.includes('ai_disagrees'))
+    if (
+      f.confidence < REVIEW_THRESHOLD &&
+      prov?.source !== 'ai' &&
+      !prov?.reasons.includes('ai_disagrees')
+    )
       low.push(path);
   };
   check('issueDate', result.issueDate);
@@ -112,7 +119,7 @@ type TierResult =
   | { readonly kind: 'failed'; readonly call: CallSummary }
   | { readonly kind: 'budget' };
 
-const summaryOf = (call: CallRecord | StoredCall, reused: boolean): CallSummary => ({
+const summaryOf = (call: CallRecord, reused: boolean): CallSummary => ({
   tier: call.tier,
   provider: call.provider,
   model: call.model,
@@ -302,7 +309,7 @@ export async function runAiTiers(
       ...det.provenance,
       tier,
       fields,
-      code: aiFields > 0 ? det.provenance.code : (det.provenance.code ?? code),
+      code: aiFields > 0 ? null : code,
     },
     calls,
     escalated,

@@ -49,7 +49,9 @@ export const isPriced = (model: string): boolean => Object.hasOwn(PRICES.models,
 function rowFor(model: string, promptTokens: number): PriceRow {
   const p = PRICES.models[model];
   if (!p) throw new UnpricedModelError(model);
-  return p.long && p.longPromptTokens !== undefined && promptTokens > p.longPromptTokens ? p.long : p;
+  return p.long && p.longPromptTokens !== undefined && promptTokens > p.longPromptTokens
+    ? p.long
+    : p;
 }
 
 /** Micro-euros for a reported usage, rounded up. */
@@ -68,7 +70,11 @@ export function costMicros(model: string, usage: Usage): number {
  * A conservative upper bound reserved BEFORE a call: every character of the prompt counts as half a token (real text
  * is 3 to 4 characters per token), every output token the call may generate is billed at the output price.
  */
-export function estimateMicros(model: string, promptChars: number, maxOutputTokens: number): number {
+export function estimateMicros(
+  model: string,
+  promptChars: number,
+  maxOutputTokens: number,
+): number {
   const inputTokens = Math.ceil(promptChars / 2);
   return costMicros(model, {
     inputTokens,

@@ -47,7 +47,8 @@ const DROPPED = new Set<string>([
 
 type Json = Record<string, unknown>;
 
-const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObject = (v: unknown): v is Json =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function reduce(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(reduce);
@@ -56,7 +57,8 @@ function reduce(node: unknown): unknown {
   const notes: string[] = [];
   for (const [key, value] of Object.entries(node)) {
     if (DROPPED.has(key)) {
-      if ((NOTED as readonly string[]).includes(key)) notes.push(`${key}: ${JSON.stringify(value)}`);
+      if ((NOTED as readonly string[]).includes(key))
+        notes.push(`${key}: ${JSON.stringify(value)}`);
       continue;
     }
     if (key === 'minItems') {
@@ -77,7 +79,8 @@ function reduce(node: unknown): unknown {
   if (out['type'] === 'object' || 'properties' in out) out['additionalProperties'] = false;
   if (notes.length > 0) {
     const text = `(${notes.join(', ')})`;
-    out['description'] = typeof out['description'] === 'string' ? `${out['description']} ${text}` : text;
+    out['description'] =
+      typeof out['description'] === 'string' ? `${out['description']} ${text}` : text;
   }
   return out;
 }

@@ -54,7 +54,10 @@ export interface AnthropicProviderOptions {
 
 const realSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
-    if (signal?.aborted) return resolve();
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
     const timer = setTimeout(done, ms);
     function done(): void {
       clearTimeout(timer);
@@ -85,7 +88,8 @@ export function classify(error: unknown): Classified {
   }
   if (status === 429) return { retry: true, code: 'rate_limited', retryAfterSeconds };
   if (status !== null && status >= 500) return { retry: true, code: 'http_5xx', retryAfterSeconds };
-  if (status !== null && status >= 400) return { retry: false, code: 'http_4xx', retryAfterSeconds };
+  if (status !== null && status >= 400)
+    return { retry: false, code: 'http_4xx', retryAfterSeconds };
   if (name === 'APIConnectionTimeoutError' || name === 'TimeoutError')
     return { retry: true, code: 'timeout', retryAfterSeconds };
   if (name === 'AbortError' || name === 'APIUserAbortError')
@@ -155,8 +159,10 @@ export class AnthropicProvider implements ExtractionProvider {
         const latencyMs = Math.round(this.now() - started);
         const usage = usageOf(message.usage);
         // A refused or truncated answer is billed, so its usage is reported with the failure.
-        if (message.stop_reason === 'refusal') return { ok: false, code: 'refusal', usage, latencyMs };
-        if (message.stop_reason === 'max_tokens') return { ok: false, code: 'max_tokens', usage, latencyMs };
+        if (message.stop_reason === 'refusal')
+          return { ok: false, code: 'refusal', usage, latencyMs };
+        if (message.stop_reason === 'max_tokens')
+          return { ok: false, code: 'max_tokens', usage, latencyMs };
         const raw = message.content
           .flatMap((block) => (block.type === 'text' ? [block.text] : []))
           .join('');

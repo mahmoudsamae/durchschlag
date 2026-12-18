@@ -19,7 +19,12 @@ const message = (over: Record<string, unknown> = {}): Message =>
     model: 'claude-haiku-5-5',
     stop_reason: 'end_turn',
     content: [{ type: 'text', text: '{"lines":[]}' }],
-    usage: { input_tokens: 100, output_tokens: 20, cache_creation_input_tokens: 7, cache_read_input_tokens: 3 },
+    usage: {
+      input_tokens: 100,
+      output_tokens: 20,
+      cache_creation_input_tokens: 7,
+      cache_read_input_tokens: 3,
+    },
     ...over,
   }) as unknown as Message;
 
@@ -58,7 +63,11 @@ function fake(script: Array<Message | Error>) {
   return { provider, calls, sleeps };
 }
 
-const input = { promptVersion: 'extract-v1', system: 'SYSTEM', document: '<<<DOCUMENT\nx\nDOCUMENT>>>' };
+const input = {
+  promptVersion: 'extract-v1',
+  system: 'SYSTEM',
+  document: '<<<DOCUMENT\nx\nDOCUMENT>>>',
+};
 const options = { maxTokens: 4096 };
 
 describe('request', () => {
@@ -133,7 +142,10 @@ describe('retries', () => {
 
   it('gives up after the last attempt with the code of the last error', async () => {
     const { provider, calls } = fake([new HttpError(500), new HttpError(502), new HttpError(429)]);
-    expect(await provider.extract(input, options)).toMatchObject({ ok: false, code: 'rate_limited' });
+    expect(await provider.extract(input, options)).toMatchObject({
+      ok: false,
+      code: 'rate_limited',
+    });
     expect(calls).toHaveLength(3);
   });
 
@@ -148,7 +160,9 @@ describe('retries', () => {
     const { provider, calls } = fake([message()]);
     const controller = new AbortController();
     controller.abort();
-    expect(await provider.extract(input, { ...options, signal: controller.signal })).toMatchObject({ ok: false });
+    expect(await provider.extract(input, { ...options, signal: controller.signal })).toMatchObject({
+      ok: false,
+    });
     expect(calls).toHaveLength(0);
   });
 
@@ -161,39 +175,80 @@ describe('retries', () => {
 
 describe('classify', () => {
   it('maps SDK errors by status, and real SDK classes work too', () => {
-    const real = new Anthropic.RateLimitError(429, { type: 'error' }, 'slow down', new Headers({ 'retry-after': '2' }));
+    const real = new Anthropic.RateLimitError(
+      429,
+      { type: 'error' },
+      'slow down',
+      new Headers({ 'retry-after': '2' }),
+    );
     expect(classify(real)).toEqual({ retry: true, code: 'rate_limited', retryAfterSeconds: 2 });
-    expect(classify(new Anthropic.BadRequestError(400, { type: 'error' }, 'no', new Headers()))).toMatchObject({
+    expect(
+      classify(new Anthropic.BadRequestError(400, { type: 'error' }, 'no', new Headers())),
+    ).toMatchObject({
       retry: false,
       code: 'http_4xx',
     });
-    expect(classify(new Anthropic.InternalServerError(500, { type: 'error' }, 'x', new Headers()))).toMatchObject({
+    expect(
+      classify(new Anthropic.InternalServerError(500, { type: 'error' }, 'x', new Headers())),
+    ).toMatchObject({
       retry: true,
       code: 'http_5xx',
     });
-    expect(classify(new Anthropic.APIConnectionError({ message: 'x' }))).toMatchObject({ retry: true, code: 'network' });
-    expect(classify(new Anthropic.APIConnectionTimeoutError())).toMatchObject({ retry: true, code: 'timeout' });
+    expect(classify(new Anthropic.APIConnectionError({ message: 'x' }))).toMatchObject({
+      retry: true,
+      code: 'network',
+    });
+    expect(classify(new Anthropic.APIConnectionTimeoutError())).toMatchObject({
+      retry: true,
+      code: 'timeout',
+    });
   });
 });
 
 describe('selectProviders: off by default', () => {
-  const base = { apiKey: 'sk-test-not-a-key', enabled: '1', smallModel: 'claude-haiku-5-5', largeModel: 'claude-sonnet-5-5' };
+  const base = {
+    apiKey: 'sk-test-not-a-key',
+    enabled: '1',
+    smallModel: 'claude-haiku-5-5',
+    largeModel: 'claude-sonnet-5-5',
+  };
   const stub: MessagesClient = { create: () => Promise.reject(new Error('never called')) };
 
   it('is off without AI_ENABLED=1, even with a key', () => {
-    expect(selectProviders({ ...base, enabled: undefined })).toMatchObject({ enabled: false, reason: 'not_enabled' });
-    expect(selectProviders({ ...base, enabled: '0' })).toMatchObject({ enabled: false, reason: 'not_enabled' });
-    expect(selectProviders({ ...base, enabled: 'true' })).toMatchObject({ enabled: false, reason: 'not_enabled' });
+    expect(selectProviders({ ...base, enabled: undefined })).toMatchObject({
+      enabled: false,
+      reason: 'not_enabled',
+    });
+    expect(selectProviders({ ...base, enabled: '0' })).toMatchObject({
+      enabled: false,
+      reason: 'not_enabled',
+    });
+    expect(selectProviders({ ...base, enabled: 'true' })).toMatchObject({
+      enabled: false,
+      reason: 'not_enabled',
+    });
   });
 
   it('is off without a key, or with an empty one', () => {
-    expect(selectProviders({ ...base, apiKey: undefined })).toMatchObject({ enabled: false, reason: 'no_key' });
-    expect(selectProviders({ ...base, apiKey: '  ' })).toMatchObject({ enabled: false, reason: 'no_key' });
+    expect(selectProviders({ ...base, apiKey: undefined })).toMatchObject({
+      enabled: false,
+      reason: 'no_key',
+    });
+    expect(selectProviders({ ...base, apiKey: '  ' })).toMatchObject({
+      enabled: false,
+      reason: 'no_key',
+    });
   });
 
   it('is off without models, and with a model that has no price', () => {
-    expect(selectProviders({ ...base, smallModel: '' })).toMatchObject({ enabled: false, reason: 'no_model' });
-    expect(selectProviders({ ...base, largeModel: undefined })).toMatchObject({ enabled: false, reason: 'no_model' });
+    expect(selectProviders({ ...base, smallModel: '' })).toMatchObject({
+      enabled: false,
+      reason: 'no_model',
+    });
+    expect(selectProviders({ ...base, largeModel: undefined })).toMatchObject({
+      enabled: false,
+      reason: 'no_model',
+    });
     expect(selectProviders({ ...base, largeModel: 'claude-made-up' })).toMatchObject({
       enabled: false,
       reason: 'unpriced_model',

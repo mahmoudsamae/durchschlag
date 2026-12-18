@@ -56,7 +56,13 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   await clearQueue();
-  for (const t of ['ai_calls', 'ai_reservations', 'ai_budget_month', 'ai_budget_day', 'extractions'])
+  for (const t of [
+    'ai_calls',
+    'ai_reservations',
+    'ai_budget_month',
+    'ai_budget_day',
+    'extractions',
+  ])
     await sql(env.migratorUrl, `DELETE FROM ${t}`);
 });
 const runners: Runner[] = [];
@@ -221,7 +227,11 @@ async function keyFor(bytes: Uint8Array, model: string): Promise<string> {
 
 const SMALL = 'claude-haiku-5-5';
 const LARGE = 'claude-sonnet-5-5';
-const deps = (small: ExtractionProvider, large: ExtractionProvider, over: Partial<ExtractAiDeps> = {}): ExtractAiDeps => ({
+const deps = (
+  small: ExtractionProvider,
+  large: ExtractionProvider,
+  over: Partial<ExtractAiDeps> = {},
+): ExtractAiDeps => ({
   small,
   large,
   prompt,
@@ -266,7 +276,11 @@ describe('without a model', () => {
   it('an exhausted budget is a code, not an error: the document still reaches review', async () => {
     const id = await upload(messyDocx());
     const small = new RecordedProvider(SMALL, new Map());
-    start(deps(small, new RecordedProvider(LARGE, new Map()), { limits: { ...LIMITS, dailyBudgetMicros: 10 } }));
+    start(
+      deps(small, new RecordedProvider(LARGE, new Map()), {
+        limits: { ...LIMITS, dailyBudgetMicros: 10 },
+      }),
+    );
     const { extraction, calls } = await inReview(id);
     expect(extraction?.provenance.code).toBe('ai_budget_exhausted');
     expect(small.totalCalls).toBe(0);
@@ -278,13 +292,21 @@ describe('Tier 2 with a recorded provider', () => {
   it('fills the invoice, stores the call (synthetic, hashed, costed) and settles the budget', async () => {
     const bytes = messyDocx();
     const id = await upload(bytes);
-    const small = new RecordedProvider(SMALL, new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]));
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]),
+    );
     start(deps(small, new RecordedProvider(LARGE, new Map())));
     const { extraction, calls, invoice } = await inReview(id);
 
     expect(extraction?.tier).toBe('ai_small');
-    expect(invoice?.extraction?.lines.map((l) => l.name?.value)).toEqual(['Roggenbrot', 'Lieferpauschale']);
-    const ai = Object.entries(extraction?.provenance.fields ?? {}).filter(([, f]) => f.source === 'ai');
+    expect(invoice?.extraction?.lines.map((l) => l.name?.value)).toEqual([
+      'Roggenbrot',
+      'Lieferpauschale',
+    ]);
+    const ai = Object.entries(extraction?.provenance.fields ?? {}).filter(
+      ([, f]) => f.source === 'ai',
+    );
     expect(ai.length).toBeGreaterThan(8);
     expect(ai[0]?.[1]).toMatchObject({ model: SMALL, promptVersion: prompt.version });
 
@@ -313,8 +335,14 @@ describe('Tier 2 with a recorded provider', () => {
     const bytes = messyDocx();
     const id = await upload(bytes);
     const bad = JSON.stringify({ ...JSON.parse(GOOD), iban: 'DE00 0000 0000 0000 0000 00' });
-    const small = new RecordedProvider(SMALL, new Map([[await keyFor(bytes, SMALL), recording(bad)]]));
-    const large = new RecordedProvider(LARGE, new Map([[await keyFor(bytes, LARGE), recording(GOOD)]]));
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording(bad)]]),
+    );
+    const large = new RecordedProvider(
+      LARGE,
+      new Map([[await keyFor(bytes, LARGE), recording(GOOD)]]),
+    );
     start(deps(small, large));
     const { extraction, calls } = await inReview(id);
     expect(calls.map((c) => [c.tier, c.outcome, c.code])).toEqual([
@@ -329,8 +357,14 @@ describe('Tier 2 with a recorded provider', () => {
   it('two bad answers: the rules result stands as it was, with the code ai_rejected', async () => {
     const bytes = messyDocx();
     const id = await upload(bytes);
-    const small = new RecordedProvider(SMALL, new Map([[await keyFor(bytes, SMALL), recording('not json at all')]]));
-    const large = new RecordedProvider(LARGE, new Map([[await keyFor(bytes, LARGE), recording('{"lines":[{"name":')]]));
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording('not json at all')]]),
+    );
+    const large = new RecordedProvider(
+      LARGE,
+      new Map([[await keyFor(bytes, LARGE), recording('{"lines":[{"name":')]]),
+    );
     start(deps(small, large));
     const { extraction, invoice, calls } = await inReview(id);
     expect(calls.map((c) => c.code)).toEqual(['invalid_json', 'invalid_json']);
@@ -344,7 +378,10 @@ describe('store before use: a crash between the call and its use costs nothing t
   it('the retry finds the stored answer: one provider call, one call row, one payment', async () => {
     const bytes = messyDocx();
     const id = await upload(bytes);
-    const small = new RecordedProvider(SMALL, new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]));
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]),
+    );
     let crashed = 0;
     start(
       deps(small, new RecordedProvider(LARGE, new Map()), {
@@ -361,7 +398,10 @@ describe('store before use: a crash between the call and its use costs nothing t
     expect(calls).toHaveLength(1);
     expect(extraction?.tier).toBe('ai_small');
     expect(await budget()).toEqual({ reserved: 0, spent: 240 });
-    const attempts = await sql<{ attempts: number }>(env.migratorUrl, "SELECT attempts FROM jobs WHERE type = 'extract'");
+    const attempts = await sql<{ attempts: number }>(
+      env.migratorUrl,
+      "SELECT attempts FROM jobs WHERE type = 'extract'",
+    );
     expect(attempts.rows[0]?.attempts).toBe(2);
   });
 });
@@ -370,7 +410,10 @@ describe('logs', () => {
   it('carry ids, tier, tokens, cost, latency and an outcome code, and never document text, a key or an answer', async () => {
     const bytes = messyDocx();
     const id = await upload(bytes);
-    const small = new RecordedProvider(SMALL, new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]));
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]),
+    );
     start(deps(small, new RecordedProvider(LARGE, new Map())));
     await inReview(id);
     const aiLines = lines.filter((l) => l.msg === 'ai call');
@@ -388,7 +431,14 @@ describe('logs', () => {
     });
     expect(aiLines[0]?.fields.job_id).toMatch(/^[0-9a-f-]{36}$/);
     const text = JSON.stringify(lines);
-    for (const secret of ['Roggenbrot', 'Café', 'Beispielweg', 'DE89', 'Lieferpauschale', prompt.text.slice(0, 40)])
+    for (const secret of [
+      'Roggenbrot',
+      'Café',
+      'Beispielweg',
+      'DE89',
+      'Lieferpauschale',
+      prompt.text.slice(0, 40),
+    ])
       expect(text).not.toContain(secret);
   });
 });
@@ -400,25 +450,31 @@ describe('a real kill between the call and its use', () => {
     const recordings = { [await keyFor(bytes, SMALL)]: recording(GOOD) };
 
     // 1. A separate process runs the job, makes the (recorded) call, stores it, and kills itself with SIGKILL.
-    const child = spawn(process.execPath, [join(import.meta.dirname, '..', 'dist', 'testing', 'ai-kill-child.js')], {
-      env: {
-        PATH: process.env['PATH'] ?? '',
-        WORKER_DATABASE_URL: env.workerUrl,
-        KILL_STORAGE_ROOT: root,
-        KILL_RECORDINGS: JSON.stringify(recordings),
+    const child = spawn(
+      process.execPath,
+      [join(import.meta.dirname, '..', 'dist', 'testing', 'ai-kill-child.js')],
+      {
+        env: {
+          PATH: process.env['PATH'] ?? '',
+          WORKER_DATABASE_URL: env.workerUrl,
+          KILL_STORAGE_ROOT: root,
+          KILL_RECORDINGS: JSON.stringify(recordings),
+        },
+        stdio: 'ignore',
       },
-      stdio: 'ignore',
-    });
-    const exit = await new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        child.kill('SIGKILL');
-        reject(new Error('the child never reached the kill point'));
-      }, 20_000);
-      child.on('exit', (code, signal) => {
-        clearTimeout(timer);
-        resolve({ code, signal });
-      });
-    });
+    );
+    const exit = await new Promise<{ code: number | null; signal: NodeJS.Signals | null }>(
+      (resolve, reject) => {
+        const timer = setTimeout(() => {
+          child.kill('SIGKILL');
+          reject(new Error('the child never reached the kill point'));
+        }, 20_000);
+        child.on('exit', (code, signal) => {
+          clearTimeout(timer);
+          resolve({ code, signal });
+        });
+      },
+    );
     // POSIX reports SIGKILL; Windows has no signals and reports an abrupt exit with a non-zero code. Either way the
     // process did not shut down: the rows below prove it died after storing the call and before using it.
     expect(exit.signal === 'SIGKILL' || (exit.code !== null && exit.code !== 0)).toBe(true);

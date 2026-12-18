@@ -3,7 +3,6 @@ import {
   type ExtractionProvider,
   NO_USAGE,
   type ProviderInput,
-  type ProviderOptions,
   type ProviderOutcome,
   type Usage,
 } from './types.js';
@@ -65,7 +64,7 @@ export class RecordedProvider implements ExtractionProvider {
     private readonly recordings: ReadonlyMap<string, Recording>,
   ) {}
 
-  extract(input: ProviderInput, _options: ProviderOptions): Promise<ProviderOutcome> {
+  extract(input: ProviderInput): Promise<ProviderOutcome> {
     const key = recordingKey(input.promptVersion, this.model, input.document);
     this.calls.set(key, (this.calls.get(key) ?? 0) + 1);
     const recording = this.recordings.get(key);
