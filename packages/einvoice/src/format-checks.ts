@@ -11,7 +11,16 @@ import type { MappingOptions } from './mapping.js';
 // would be legally or semantically wrong (ADR-0007, "Credit notes and Storno").
 
 export type FormatRuleId =
-  'BR-02' | 'BR-DE-2' | 'BR-DE-10' | 'BR-DE-11' | 'BR-DE-15' | 'DS-381-REF' | 'DS-381-SIGN';
+  | 'BR-02'
+  | 'BR-DE-2'
+  | 'BR-DE-10'
+  | 'BR-DE-11'
+  | 'BR-DE-15'
+  | 'PEPPOL-EN16931-R010'
+  | 'PEPPOL-EN16931-R020'
+  | 'DS-381-REF'
+  | 'DS-381-SIGN'
+  | 'DS-PDFA-TERMS';
 
 export interface FormatFinding {
   readonly ruleId: FormatRuleId;
@@ -59,7 +68,41 @@ export function checkFormat(
       );
     }
   }
+  // DS-PDFA-TERMS (ZUGFeRD only): Gotenberg 9.11.0 leaves one PDF/A issue unfixed ("residual 1", ADR-0009 demands 0) when
+  // the XML carries neither a due date nor payment terms (measured 2026-12-18, docs/evidence.md). Not a rule of the law
+  // or of EN 16931: a product rule that turns a cryptic failure after finalization into a plain finding before it.
+  if (
+    format === 'zugferd' &&
+    invoice.dueDate === undefined &&
+    invoice.payment?.paymentTerms === undefined
+  ) {
+    add(
+      'DS-PDFA-TERMS',
+      'dueDate',
+      'Bitte tragen Sie ein Fälligkeitsdatum ein. Ohne Fälligkeit oder Zahlungsbedingungen kann das ZUGFeRD-PDF nicht normgerecht erzeugt werden.',
+      'Please enter a due date. Without a due date or payment terms the ZUGFeRD PDF cannot be produced to the standard.',
+    );
+  }
   if (format !== 'xrechnung') return out;
+
+  // The electronic addresses of both parties (BT-34, BT-49) are mandatory in the XRechnung CIUS (PEPPOL rules R020 and
+  // R010 of the KoSIT validator). They are the parties' email addresses in our contract.
+  if (invoice.seller.email === undefined) {
+    add(
+      'PEPPOL-EN16931-R020',
+      'seller.email',
+      'XRechnung verlangt eine E-Mail-Adresse des Verkäufers (BT-34). Bitte in den Stammdaten ergänzen.',
+      'XRechnung requires the seller email address (BT-34). Add it to the master data.',
+    );
+  }
+  if (invoice.buyer.email === undefined) {
+    add(
+      'PEPPOL-EN16931-R010',
+      'buyer.email',
+      'XRechnung verlangt eine E-Mail-Adresse des Empfängers (BT-49). Bitte bei den Empfängerdaten ergänzen.',
+      'XRechnung requires the buyer email address (BT-49). Add it to the buyer details.',
+    );
+  }
 
   if (invoice.buyerReference === undefined) {
     add(
