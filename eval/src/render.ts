@@ -132,7 +132,7 @@ function labelsOf(spec: Spec, p: Printer): Labels {
   }
   return {
     buyer: 'Rechnung an:',
-    title: `${spec.documentType === '381' ? 'Gutschrift' : 'Rechnung'} ${spec.number}`,
+    title: `${spec.documentType === '381' ? 'Rechnungskorrektur' : 'Rechnung'} ${spec.number}`,
     issue: 'Rechnungsdatum:',
     delivery: 'Leistungsdatum:',
     due: 'Zahlbar bis:',

@@ -5,6 +5,7 @@ import {
   BUYER_VAT_LABEL,
   COUNTRIES,
   CREDIT_NOTE,
+  SELF_BILLING_TITLE,
   ENGLISH_HINTS,
   GERMAN_HINTS,
   INVOICE_TITLE,
@@ -129,7 +130,8 @@ export function readScalars(rows: readonly Row[], draft: Draft): void {
         draft.scalars.documentType = ruleValue('381');
         return;
       }
-      if (INVOICE_TITLE.test(text)) set('documentType', ruleValue('380'));
+      if (SELF_BILLING_TITLE.test(text)) draft.selfBillingTitle = true;
+      else if (INVOICE_TITLE.test(text)) set('documentType', ruleValue('380'));
     }
   }
 }

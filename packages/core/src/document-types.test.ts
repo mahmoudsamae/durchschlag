@@ -9,7 +9,10 @@ describe('document types (UNTDID 1001 subset)', () => {
 
   it('names both types in German and English', () => {
     expect(DOCUMENT_TYPES['380'].name).toEqual({ de: 'Rechnung', en: 'Invoice' });
-    expect(DOCUMENT_TYPES['381'].name).toEqual({ de: 'Gutschrift', en: 'Credit note' });
+    expect(DOCUMENT_TYPES['381'].name).toEqual({
+      de: 'Rechnungskorrektur',
+      en: 'Corrective invoice',
+    });
   });
 
   it('knows which type is a credit note', () => {

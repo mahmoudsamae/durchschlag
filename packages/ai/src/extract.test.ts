@@ -291,3 +291,43 @@ describe('Tier 1b: templates', () => {
     ).toBe(false);
   });
 });
+
+describe('document titles (ADR-0017)', () => {
+  const titled = (title: string): TextModel => {
+    const model = invoice();
+    return {
+      ...model,
+      items: [
+        block(title),
+        ...model.items.filter((i) => !('text' in i && i.text.startsWith('Rechnung RE-'))),
+      ],
+    };
+  };
+
+  it.each([
+    'Rechnungskorrektur Nr. RK-2026-0001',
+    'Stornorechnung RE-2026-0001',
+    'Credit note CN-1',
+  ])('reads "%s" as a correction (381)', (title) => {
+    expect(extractDeterministic(titled(title)).result.documentType?.value).toBe('381');
+  });
+
+  it.each(['Gutschrift Nr. 4711', 'GUTSCHRIFT', 'Gutschriftsanzeige 2026-07'])(
+    'flags "%s" for the human: no type is proposed, the reason is recorded',
+    (title) => {
+      const { result, provenance } = extractDeterministic(titled(title));
+      expect(result.documentType).toBeUndefined();
+      expect(provenance.fields['documentType']).toEqual({
+        source: 'rule',
+        reasons: ['self_billing_title'],
+      });
+      expect(ExtractionProvenanceSchema.safeParse(provenance).success).toBe(true);
+    },
+  );
+
+  it('an ordinary invoice keeps its type and has no flag', () => {
+    const { result, provenance } = extractDeterministic(invoice());
+    expect(result.documentType?.value).toBe('380');
+    expect(provenance.fields['documentType']?.reasons).not.toContain('self_billing_title');
+  });
+});

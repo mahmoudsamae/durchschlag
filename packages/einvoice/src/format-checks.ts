@@ -54,7 +54,7 @@ export function checkFormat(
       add(
         'DS-381-SIGN',
         'documentType',
-        'Eine Rechnungskorrektur (381) wird mit positiven Beträgen ausgestellt; der Typ macht sie zur Gutschrift.',
+        'Eine Rechnungskorrektur (381) wird mit positiven Beträgen ausgestellt; der Typ 381 sagt bereits „Korrektur“.',
         'A credit note (381) carries positive amounts; the type code makes it a credit.',
       );
     }

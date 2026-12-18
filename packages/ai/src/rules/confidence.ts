@@ -24,6 +24,8 @@ export const CONFIDENCE: Readonly<Record<Exclude<ConfidenceReason, 'totals_misma
   date_ambiguous: 0.5,
   ai_extracted: 0.7,
   ai_disagrees: 0.4,
+  // No value is stored for it: the document type is left for the reviewer to choose (ADR-0017).
+  self_billing_title: 0.5,
 };
 
 export const TOTALS_MISMATCH_CAP = 0.5;

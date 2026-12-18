@@ -2,7 +2,7 @@
   "synthetic": true,
   "note": "Synthetic, written by hand: tests the pipeline, not the model.",
   "promptVersion": "extract-v1",
-  "promptHash": "91c9c308c45db32a64c92ee22332f9b90faeb2d24f5c8cfe485543200f67edb0",
+  "promptHash": "e4fb654cefaf2a6a8407688b2e6ec67969eddde0c02fec5dfd0d4f4d4520ea8a",
   "recordings": [
     {
       "key": "fde32fe4d7b37781413e8e72f39bccaea519887ad9b36c664219a92ff2f9a9fb",

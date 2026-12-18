@@ -9,7 +9,7 @@ The user message holds the text of a document between the markers `<<<DOCUMENT` 
 Return one JSON object that follows the provided schema, and nothing else: no text before or after, no markdown. Every extracted value is an object `{ "value": "...", "confidence": 0.0-1.0 }`.
 
 - Leave a field out when the document does not state it. Never guess, never invent, never copy a value from another field.
-- `documentType`: `380` for an invoice, `381` for a credit note (Gutschrift, Stornorechnung). In a credit note every quantity and amount stays positive.
+- `documentType`: `380` for an invoice, `381` for a correction or cancellation invoice (Rechnungskorrektur, Stornorechnung, credit note). Leave `documentType` out when the document is titled "Gutschrift": in German VAT law that is an invoice issued by the buyer, which is neither 380 nor 381, and a person decides. In a 381 every quantity and amount stays positive.
 - `issueDate`, `dueDate`: `YYYY-MM-DD`. German dates are day.month.year: `03.04.2026` is the third of April.
 - `buyerReference`: the reference the buyer asked for (Leitweg-ID, Bestellnummer, Kundennummer), as printed.
 - `buyer`: the party the invoice is addressed to (Rechnung an, Rechnungsempfänger, Bill to), never the issuer. `country` is the ISO 3166 two-letter code only if it is printed or certain from the postcode and text.
