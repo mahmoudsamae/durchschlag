@@ -16,7 +16,7 @@ import { buildZip, docxEntries, pdfBytes } from './test-support/files';
 
 declare module 'vitest' {
   export interface ProvidedContext {
-    db: { migratorUrl: string; appUrl: string };
+    db: { migratorUrl: string; appUrl: string; workerUrl: string };
   }
 }
 

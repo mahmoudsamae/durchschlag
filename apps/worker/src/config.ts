@@ -48,6 +48,18 @@ export interface WorkerConfig {
   /** Root of the file storage, shared with the web app (ADR-0013). */
   readonly storageDir: string;
   readonly ai: AiConfig;
+  readonly mail: MailConfig;
+}
+
+/** Mail of the outbox (ADR-0016). `sender: 'none'` = nothing is sent: nobody can sign in. */
+export interface MailConfig {
+  /** `EMAIL_SENDER`: `mailpit` (development) or unset. A real provider arrives with the deployment. */
+  readonly sender: 'mailpit' | 'none';
+  /** Mailpit's address (development only). */
+  readonly mailpitUrl: string;
+  /** Public address of the web app, no trailing slash: the links in the mails point there. */
+  readonly baseUrl: string;
+  readonly pollMs: number;
 }
 
 function integer(
@@ -147,5 +159,23 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     gotenbergUrl: httpUrl(env, 'GOTENBERG_URL', 'http://127.0.0.1:3000'),
     storageDir: defaultStorageRoot(env),
     ai: aiConfig(env),
+    mail: mailConfig(env),
+  };
+}
+
+function mailConfig(env: NodeJS.ProcessEnv): MailConfig {
+  const sender = env['EMAIL_SENDER'];
+  if (sender !== undefined && sender !== '' && sender !== 'mailpit') {
+    throw new Error('EMAIL_SENDER must be mailpit or unset');
+  }
+  const baseUrl = httpUrl(env, 'APP_BASE_URL', 'http://localhost:3001').replace(/\/+$/, '');
+  if (env['NODE_ENV'] === 'production' && !baseUrl.startsWith('https://')) {
+    throw new Error('APP_BASE_URL must be an https URL in production');
+  }
+  return {
+    sender: sender === 'mailpit' ? 'mailpit' : 'none',
+    mailpitUrl: httpUrl(env, 'MAILPIT_URL', 'http://127.0.0.1:8025'),
+    baseUrl,
+    pollMs: integer(env, 'MAIL_POLL_MS', 1000, 100, 60_000),
   };
 }
