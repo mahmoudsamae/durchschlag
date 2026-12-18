@@ -88,14 +88,16 @@ export interface UploadEndpoints {
   readonly upload: string;
   /** Status of a document is `${status}/${documentId}`. */
   readonly status: string;
-  /** The page of the invoice once it is ready for review. */
-  readonly review: (invoiceId: string) => string;
+  /** The page of the invoice once it is ready for review: `${reviewBefore}<invoice id>${reviewAfter}`. Strings, because a server page passes them. */
+  readonly reviewBefore: string;
+  readonly reviewAfter: string;
 }
 
 const DEMO_ENDPOINTS: UploadEndpoints = {
   upload: '/api/uploads',
   status: '/api/uploads',
-  review: (invoiceId) => `/demo/review/${invoiceId}`,
+  reviewBefore: '/demo/review/',
+  reviewAfter: '',
 };
 
 export function UploadScreen({
@@ -330,7 +332,10 @@ function Progress({
       </div>
 
       {phase.kind === 'tracking' && phase.reached === 'ready' && phase.invoiceId && (
-        <Link className={styles['review']} href={endpoints.review(phase.invoiceId)}>
+        <Link
+          className={styles['review']}
+          href={`${endpoints.reviewBefore}${phase.invoiceId}${endpoints.reviewAfter}`}
+        >
           {t('openReview')}
           <Icon name="arrowRight" size="sm" />
         </Link>

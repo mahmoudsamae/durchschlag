@@ -39,9 +39,24 @@ Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und
 - An append-only audit log with a hash chain records who did what and when (traceability, "Nachvollziehbarkeit").
 - A procedure documentation (Verfahrensdokumentation) template is part of the docs.
 
+**What session 7.2 implements ([ADR-0017](adr/0017-finalize-artifacts-storno-audit.md)), by GoBD point:**
+
+| GoBD point (secondary summaries, **[VERIFY]** against the BMF letter) | What the product does |
+|---|---|
+| Unveränderbarkeit (data unchanged) | Finalized invoice: content, number, seller snapshot, review stamp and files cannot change (triggers, tested for the table owner too); files are write-once under their sha256 |
+| Nachvollziehbarkeit, Protokollierung (traceable, logged) | Hash-chained, append-only audit log per company: who confirmed, validated, finalized, cancelled, downloaded, changed number ranges, master data (IBAN masked) and roles; timeline on the invoice page |
+| Vollständigkeit (complete) | No gaps in numbers (counter and number in one transaction), a refused finalization takes no number; both formats are validated before and after finalization |
+| Maschinelle Auswertbarkeit (machine readable) | The XRechnung XML is stored as its own file; the ZUGFeRD PDF/A-3 carries the same data as XML |
+| Aufbewahrung (retention) | Finalized invoices and their files cannot be deleted (8 years from the end of the calendar year); a tenant's deletion request is handled by an operator and never removes retained records |
+| Verweis auf die ursprüngliche Rechnung bei Korrektur | A Rechnungskorrektur names the original in BT-25/BT-26 from the original's frozen number and date (§ 31 Abs. 5 UStDV) |
+
+**Still the business's own duty, not something software can do for it:** the **Verfahrensdokumentation** (the written description of how the business creates, sends, receives and archives invoices; ours is a template), **tax-law correctness of what is invoiced** (VAT category and rate, reverse charge, exemption wording), keeping the originals of **received** invoices, **backups and the 8-year retention in practice** (a company that stops using the product must export its data first; exports are session 7.3), and sending the invoice to the buyer in a format the buyer can process. The audit log's integrity against someone with full database rights depends on keeping an outside copy of its head hash (ADR-0017).
+
 ## 4. Invoice numbers
 
 § 14 Abs. 4 Nr. 4 UStG requires a unique invoice number (one or more series of numbers). A strictly gapless sequence is, according to secondary sources, not required by law (UStAE 14.5 Abs. 10) **[VERIFY]**, but gaps raise questions in a tax audit, so the product prevents them. **Product consequence:** the number (`RE-<year>-<counter>`, year of the issue date) is assigned only at finalization, from a per-tenant, per-year counter locked inside the same transaction, so concurrent finalizations cannot produce duplicates or gaps, and a rollback gives the number back. Drafts carry no number. Implementation and measured concurrency: [ADR-0005](adr/0005-invoice-number-at-finalize.md).
+
+**Ranges and dates (session 7.2).** Invoices and Rechnungskorrekturen are two number ranges (default prefixes `RE`, `RK`), each with a counter per year; a business that continues its Word numbering can set the first number of a year until the first invoice of that range and year is finalized; a prefix cannot change for a year that has numbers. The issue date must not lie in the future and must not be earlier than the last invoice of the same range and year: **our product rule, not a statement of the law** **[VERIFY]**. The statement of the supply date (§ 14 Abs. 4 Satz 1 Nr. 6 UStG) is required before finalization: a date, a period, or the sentence "Leistungsdatum entspricht Rechnungsdatum" (the exact wording the tax office expects is **[VERIFY]**: the law asks for the statement, not for these words).
 
 ## 5. Other rules that affect the product
 

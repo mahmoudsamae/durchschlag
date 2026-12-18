@@ -24,7 +24,8 @@ export default async function NewInvoicePage() {
       endpoints={{
         upload: '/api/invoices/uploads',
         status: '/api/invoices/uploads',
-        review: (invoiceId) => `/invoices/${invoiceId}/review`,
+        reviewBefore: '/invoices/',
+        reviewAfter: '/review',
       }}
     />
   );

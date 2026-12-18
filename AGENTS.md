@@ -20,7 +20,8 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
 | `packages/ai` | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O |
 | `packages/ooxml` | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers |
-| `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`. No pool is exported (ADR-0008). Tests need a running database (see its README) |
+| `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`, numbering and finalize, number ranges, the append-only archive and audit chain (ADR-0017). No pool is exported (ADR-0008). Tests need a running database (see its README) |
+| `packages/storage` | The one place that knows where files live: storage keys (upload, PDF rendition, final artifacts) and the write-once local store, shared by `apps/web` and `apps/worker` (ADR-0013, ADR-0017) |
 | `packages/ui` | Design tokens and components |
 | `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here |
 | `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang, and Mailpit (profile `dev`, catches sign-in mail). Ports on `127.0.0.1` only, memory limits for the 4 GB server |

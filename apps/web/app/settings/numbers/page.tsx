@@ -48,25 +48,27 @@ export default async function NumbersPage() {
         const fromYear = issuedThisYear ? year + 1 : year;
         return (
           <Card key={kind} title={t(`kind.${kind}`)}>
-            <p className={styles['muted']}>
-              {issuedThisYear
-                ? t('last', {
-                    year,
-                    number: `${prefix}-${String(year)}-${String(issuedThisYear.lastNumber).padStart(4, '0')}`,
-                  })
-                : t('noneYet', { year })}
-            </p>
-            {issuedThisYear ? (
-              <p className={styles['muted']}>{t('prefixLocked', { year })}</p>
-            ) : null}
-            <PrefixForm kind={kind} prefix={prefix} fromYear={fromYear} editable={editable} />
-            <StartForm
-              kind={kind}
-              year={year}
-              first={start?.firstNumber ?? 1}
-              locked={issuedThisYear !== undefined}
-              editable={editable}
-            />
+            <div className={styles['stack']}>
+              <p className={styles['muted']}>
+                {issuedThisYear
+                  ? t('last', {
+                      year,
+                      number: `${prefix}-${String(year)}-${String(issuedThisYear.lastNumber).padStart(4, '0')}`,
+                    })
+                  : t('noneYet', { year })}
+              </p>
+              {issuedThisYear ? (
+                <p className={styles['muted']}>{t('prefixLocked', { year })}</p>
+              ) : null}
+              <PrefixForm kind={kind} prefix={prefix} fromYear={fromYear} editable={editable} />
+              <StartForm
+                kind={kind}
+                year={year}
+                first={start?.firstNumber ?? 1}
+                locked={issuedThisYear !== undefined}
+                editable={editable}
+              />
+            </div>
           </Card>
         );
       })}

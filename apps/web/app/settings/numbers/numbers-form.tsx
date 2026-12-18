@@ -86,7 +86,10 @@ export function StartForm({
     <form action={action} className={styles['rowForm']}>
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="year" value={String(year)} />
-      <Field label={t('startFor', { year })} help={locked ? t('startLocked') : t('startHelp', { year })}>
+      <Field
+        label={t('startFor', { year })}
+        help={locked ? t('startLocked') : t('startHelp', { year })}
+      >
         <TextInput
           name="first"
           defaultValue={String(first)}
