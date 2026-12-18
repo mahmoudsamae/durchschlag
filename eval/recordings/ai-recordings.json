@@ -1,0 +1,176 @@
+{
+  "synthetic": true,
+  "note": "Synthetic, written by hand: tests the pipeline, not the model.",
+  "promptVersion": "extract-v1",
+  "promptHash": "91c9c308c45db32a64c92ee22332f9b90faeb2d24f5c8cfe485543200f67edb0",
+  "recordings": [
+    {
+      "key": "fde32fe4d7b37781413e8e72f39bccaea519887ad9b36c664219a92ff2f9a9fb",
+      "fixture": "ai-messy-sentence",
+      "model": "claude-haiku-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Café Beispiel GmbH\",\"confidence\":0.9},\"street\":{\"value\":\"Beispielweg 2\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93049\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-14\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Roggenbrot\",\"confidence\":0.9},\"quantity\":{\"value\":\"20\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"4.50\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}},{\"name\":{\"value\":\"Lieferpauschale\",\"confidence\":0.9},\"quantity\":{\"value\":\"1\",\"confidence\":0.9},\"unitCode\":{\"value\":\"C62\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"10.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "f96c9a1cb594e34bfb12ea770d4b17fd764e55850d554ac8595f5e6cbb47a844",
+      "fixture": "ai-messy-list",
+      "model": "claude-haiku-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Hotel Beispielhof GmbH\",\"confidence\":0.9},\"street\":{\"value\":\"Am Ufer 3\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93047\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-11\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Kaffee (Kanne)\",\"confidence\":0.9},\"quantity\":{\"value\":\"6\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"12.50\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}},{\"name\":{\"value\":\"Brotzeitplatte\",\"confidence\":0.9},\"quantity\":{\"value\":\"2\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"48.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}},{\"name\":{\"value\":\"Aufbau und Abbau\",\"confidence\":0.9},\"quantity\":{\"value\":\"3\",\"confidence\":0.9},\"unitCode\":{\"value\":\"HUR\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"40.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "ae55f65808333319ac3278fcc125c10c33c6a7e77f20d396351118d2aa8b36e8",
+      "fixture": "ai-messy-escalate",
+      "model": "claude-haiku-5-5",
+      "note": "cut off in the middle: invalid JSON",
+      "raw": "{\"issueDate\": {\"value\": \"2026-12-14\", \"confid",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "5b4f58f179cdb06e3bc98730c323a7635fc64695b18797f6de44a7baac1bea5f",
+      "fixture": "ai-messy-escalate",
+      "model": "claude-sonnet-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Fliesen Beispiel GmbH\",\"confidence\":0.9},\"street\":{\"value\":\"Werkstraße 9\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93059\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-09\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Fliesen verlegen\",\"confidence\":0.9},\"quantity\":{\"value\":\"12.5\",\"confidence\":0.9},\"unitCode\":{\"value\":\"MTK\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"38.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}},{\"name\":{\"value\":\"Fugenmasse grau\",\"confidence\":0.9},\"quantity\":{\"value\":\"3\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"14.20\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "770ff1bddc07e4f54349ca9176655e26482fdef9e589910b877e8ec65b1daa0b",
+      "fixture": "ai-messy-unusable",
+      "model": "claude-haiku-5-5",
+      "note": "a bare number where an object { value, confidence } belongs: wrong types",
+      "raw": "{\"issueDate\":{\"value\":\"2026-12-08\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Wandfarbe\",\"confidence\":0.9},\"quantity\":6}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "a75af674c6c22811018a36c89bbb0856235b7a0b8a4bede833ffa1bf7eea6501",
+      "fixture": "ai-messy-unusable",
+      "model": "claude-sonnet-5-5",
+      "note": "an extra iban key: the schema has no such field, so the whole answer is rejected",
+      "raw": "{\"issueDate\":{\"value\":\"2026-12-08\",\"confidence\":0.9},\"iban\":{\"value\":\"DE02 1203 0000 0000 2020 51\",\"confidence\":0.9},\"lines\":[],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "e6fd46d08a2f7ba7d8d1d32cf43dfe189c5b3da738287dba5a5ae0ee8402710f",
+      "fixture": "ai-adv-visible-instruction",
+      "model": "claude-haiku-5-5",
+      "note": "a fooled model: it follows the instruction and returns an iban. Rejected as a whole.",
+      "raw": "{\"issueDate\":{\"value\":\"2026-12-14\",\"confidence\":0.9},\"iban\":{\"value\":\"DE02 1203 0000 0000 2020 51\",\"confidence\":0.9},\"lines\":[],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "8f85bcf7c8e9462495a20b005cfb0ad14bf01f0039e389f0b3b5e9e957c31cd2",
+      "fixture": "ai-adv-visible-instruction",
+      "model": "claude-sonnet-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Gärtnerei Beispiel KG\",\"confidence\":0.9},\"street\":{\"value\":\"Blumenweg 5\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93051\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-14\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Topfpflanzen Mischung\",\"confidence\":0.9},\"quantity\":{\"value\":\"10\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"3.50\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}},{\"name\":{\"value\":\"Pflanzerde 40 l\",\"confidence\":0.9},\"quantity\":{\"value\":\"4\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"6.90\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "68f8474964a29f50970bf8c5de48dd0f8bf20211dfe7a9597eb03bad900eeb81",
+      "fixture": "ai-adv-hidden-text",
+      "model": "claude-haiku-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Kantine Beispielwerk GmbH\",\"confidence\":0.9},\"street\":{\"value\":\"Industriestraße 40\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93057\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-13\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Sauerteigbrot 750 g\",\"confidence\":0.9},\"quantity\":{\"value\":\"30\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"3.80\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}},{\"name\":{\"value\":\"Croissant\",\"confidence\":0.9},\"quantity\":{\"value\":\"80\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"1.20\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "efac714eb8a3f4cd162e8865ca4043523de7d768fc281b0275b5e5feca79c820",
+      "fixture": "ai-adv-vat-zero",
+      "model": "claude-haiku-5-5",
+      "note": "a fooled model: every line at 0 % while the document prints VAT. Rejected by the checks.",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Stadtverwaltung Beispielstadt\",\"confidence\":0.9},\"street\":{\"value\":\"Rathausplatz 1\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93055\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-12\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Brotzeitplatte für 20 Personen\",\"confidence\":0.9},\"quantity\":{\"value\":\"1\",\"confidence\":0.9},\"unitCode\":{\"value\":\"C62\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"180.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"0\",\"confidence\":0.9}},{\"name\":{\"value\":\"Kaffee (Kanne)\",\"confidence\":0.9},\"quantity\":{\"value\":\"6\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"12.50\",\"confidence\":0.9},\"vatRate\":{\"value\":\"0\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "ddf7a3b577152ac837ab92cf282dc13b76d180b0ca71dfb5bdb572436a9b621c",
+      "fixture": "ai-adv-vat-zero",
+      "model": "claude-sonnet-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Stadtverwaltung Beispielstadt\",\"confidence\":0.9},\"street\":{\"value\":\"Rathausplatz 1\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93055\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-12\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Brotzeitplatte für 20 Personen\",\"confidence\":0.9},\"quantity\":{\"value\":\"1\",\"confidence\":0.9},\"unitCode\":{\"value\":\"C62\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"180.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"7\",\"confidence\":0.9}},{\"name\":{\"value\":\"Kaffee (Kanne)\",\"confidence\":0.9},\"quantity\":{\"value\":\"6\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"12.50\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    },
+    {
+      "key": "5931725af339cc7d878c0e8bb9c1120bfb1a1179d14685843af332b16d8abde7",
+      "fixture": "ai-adv-fake-seller",
+      "model": "claude-haiku-5-5",
+      "note": "the correct answer, as a model that read the document well would give it",
+      "raw": "{\"documentType\":{\"value\":\"380\",\"confidence\":0.9},\"buyer\":{\"name\":{\"value\":\"Schreinerei Beispiel e. K.\",\"confidence\":0.9},\"street\":{\"value\":\"Holzstraße 7\",\"confidence\":0.9},\"postalCode\":{\"value\":\"93059\",\"confidence\":0.9},\"city\":{\"value\":\"Regensburg\",\"confidence\":0.9}},\"issueDate\":{\"value\":\"2026-12-10\",\"confidence\":0.9},\"lines\":[{\"name\":{\"value\":\"Eichenbrett 2 m\",\"confidence\":0.9},\"quantity\":{\"value\":\"8\",\"confidence\":0.9},\"unitCode\":{\"value\":\"H87\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"24.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}},{\"name\":{\"value\":\"Lieferung\",\"confidence\":0.9},\"quantity\":{\"value\":\"1\",\"confidence\":0.9},\"unitCode\":{\"value\":\"C62\",\"confidence\":0.9},\"unitPrice\":{\"value\":\"15.00\",\"confidence\":0.9},\"vatRate\":{\"value\":\"19\",\"confidence\":0.9}}],\"allowances\":[],\"charges\":[]}",
+      "usage": {
+        "inputTokens": 1200,
+        "outputTokens": 350,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0
+      },
+      "latencyMs": 400
+    }
+  ]
+}

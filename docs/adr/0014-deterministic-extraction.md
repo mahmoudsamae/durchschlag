@@ -65,4 +65,4 @@ Constraints: the same untrusted files as ADR-0013 (Word, Excel, PDF), parsed by 
 - OCR for scans (Tier 4 today): needs its own isolation decision.
 - Headers, footers and text boxes of DOCX are not read yet.
 - Template management (list, delete): decided for the settings of session 7 ([roadmap](../roadmap.md)). Until then a template can be replaced by confirming the same layout again.
-- Real-world layouts and adversarial fixtures (hidden text, injected instructions) come with Part 2.
+- Adversarial fixtures (hidden text, injected instructions) came with Part 2 ([ADR-0015](0015-ai-tiers.md)). Real-world layouts are still missing.

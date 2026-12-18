@@ -8,9 +8,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
-    "generate": "node dist/generate.js",
+    "generate": "node dist/generate.js && node dist/generate-ai.js",
     "eval": "node dist/run.js",
-    "eval:check": "node dist/run.js --check"
+    "eval:check": "node dist/run.js --check && node dist/run-ai.js --check",
+    "eval:ai": "node dist/run-ai.js",
+    "eval:live": "node dist/run-ai.js --live"
   },
   "dependencies": {
     "@durchschlag/ai": "workspace:*",

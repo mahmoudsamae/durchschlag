@@ -1,8 +1,12 @@
 import {
+  type AiRun,
   emptyExtraction,
   ENGINE_VERSION,
+  type ExtractionProvider,
   extractDeterministic,
   fingerprintOf,
+  type PromptSpec,
+  runAiTiers,
   TemplateMappingSchema,
 } from '@durchschlag/ai';
 import {
@@ -23,7 +27,10 @@ import {
   setInvoiceStatus,
 } from '@durchschlag/db';
 
+import { createDbAiStore } from './ai-store.js';
+import type { AiConfig } from './config.js';
 import { readTextModel } from './extract/text-model.js';
+import type { Logger } from './log.js';
 import type { PdfReadOptions } from './extract/pdf.js';
 import { JobError, type JobHandler } from './handlers.js';
 import type { WorkerStorage } from './storage.js';
@@ -32,7 +39,10 @@ import type { WorkerStorage } from './storage.js';
 //   Tier 0  an extraction of this document exists (same bytes, same tenant = same document): reuse it;
 //   Tier 1b a template of this tenant matches the layout fingerprint: apply it (rules fill the rest);
 //   Tier 1a rules;
-//   Tier 4  nothing readable (no text layer, a limit, a broken file): an empty extraction with its code.
+//   Tier 2/3 (ADR-0015) only when the rules leave a required field missing or low-confidence or the totals do not
+//           reconcile, and only when an AI provider is configured: the small model, then once the larger one;
+//   Tier 4  nothing readable (no text layer, a limit, a broken file), or no model available: an empty or partial
+//           extraction with its code.
 // Every outcome reaches `in_review`: a person always confirms, and a document the rules cannot read is typed in.
 //
 // Idempotent: the extraction row is appended once per run that computed one, a rerun reuses it (Tier 0), the
@@ -40,9 +50,28 @@ import type { WorkerStorage } from './storage.js';
 
 export { ENGINE_VERSION };
 
+export interface ExtractAiDeps {
+  /** A provider that says `disabled` (the default) makes the tiers a no-op: the document goes to a person. */
+  readonly small: ExtractionProvider;
+  readonly large: ExtractionProvider;
+  readonly prompt: PromptSpec;
+  readonly limits: Pick<
+    AiConfig,
+    'maxInputChars' | 'maxOutputTokens' | 'dailyBudgetMicros' | 'tenantMonthlyBudgetMicros'
+  >;
+  /** Clock for the date checks. */
+  readonly today?: () => Date;
+  /** Test hook: runs right after a call was stored, standing in for a crash between the call and its use. */
+  readonly afterRecord?: Parameters<typeof createDbAiStore>[0]['afterRecord'];
+}
+
 export interface ExtractDeps {
   readonly storage: WorkerStorage;
   readonly pdf?: Omit<PdfReadOptions, 'signal'>;
+  /** The model tiers. Absent: deterministic extraction only (ADR-0014). */
+  readonly ai?: ExtractAiDeps;
+  /** Logs AI calls: ids, tier, tokens, cost, latency, outcome codes. Never document text, prompts or answers. */
+  readonly log?: Logger;
 }
 
 function nextEvent(state: InvoiceState) {
@@ -104,9 +133,50 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
           : 'text_model_malformed';
         extraction = emptyExtraction(code);
       }
+      // Tiers 2 and 3. No transaction is open here: the store opens short ones around the model call (ai-store.ts).
+      let aiRun: AiRun | null = null;
+      const aiStarted = performance.now();
+      // `signal.aborted` was narrowed to false by the check above; the job may have been aborted since.
+      const aborted = () => signal.aborted;
+      if (model && deps.ai && !aborted()) {
+        const ai = deps.ai;
+        aiRun = await runAiTiers(extraction, model, {
+          small: ai.small,
+          large: ai.large,
+          prompt: ai.prompt,
+          maxInputChars: ai.limits.maxInputChars,
+          maxOutputTokens: ai.limits.maxOutputTokens,
+          today: (ai.today ?? (() => new Date()))(),
+          signal,
+          store: createDbAiStore({
+            withJob,
+            documentId,
+            tenantMonthCapMicros: ai.limits.tenantMonthlyBudgetMicros,
+            globalDayCapMicros: ai.limits.dailyBudgetMicros,
+            ...(ai.afterRecord ? { afterRecord: ai.afterRecord } : {}),
+          }),
+        });
+        for (const c of aiRun.calls) {
+          deps.log?.('info', 'ai call', {
+            job_id: job.jobId,
+            trace_id: job.traceId,
+            tier: c.tier,
+            model: c.model,
+            input_tokens: c.usage.inputTokens,
+            output_tokens: c.usage.outputTokens,
+            cost_micros: c.costMicros,
+            latency_ms: c.latencyMs,
+            redactions: c.redactions,
+            outcome: c.outcome,
+            ...(c.code ? { code: c.code } : {}),
+            reused: c.reused,
+          });
+        }
+      }
+      const aiMs = performance.now() - aiStarted;
       const durationMs = performance.now() - started;
-      result = extraction.result;
-      const record = extraction;
+      const record = aiRun ?? extraction;
+      result = record.result;
       await withJob((tx) =>
         insertExtraction(tx, {
           documentId,
@@ -120,7 +190,8 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
           timings: {
             read: readMs,
             template: templateMs,
-            extract: durationMs - readMs - templateMs,
+            extract: durationMs - readMs - templateMs - aiMs,
+            ...(aiRun ? { ai: aiMs } : {}),
           },
         }),
       );

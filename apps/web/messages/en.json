@@ -130,6 +130,8 @@
       "iban": "IBAN",
       "ibanValue": "DE00 1234 5678 9012 3456 78",
       "ibanError": "The IBAN has a wrong check digit. Please compare it with the letterhead.",
+      "aiFlag": "AI-assisted · please check",
+      "lookFlag": "Detected by rule · please check",
       "smallBusiness": "Small business",
       "smallBusinessHelp": "Under § 19 UStG no VAT is shown."
     },
@@ -346,12 +348,15 @@
     },
     "source": {
       "rule": "Detected by rule",
-      "template": "From template"
+      "template": "From template",
+      "ai": "AI-assisted"
     },
     "sourceFlag": {
       "rule": "Detected by rule · please check",
-      "template": "From template · please check"
+      "template": "From template · please check",
+      "ai": "AI-assisted · please check"
     },
+    "aiLookFirst": "Please look at {count, plural, one {the AI-assisted field} other {the # AI-assisted fields}} first: the check counts only after that.",
     "lookRemaining": "{count, plural, one {# marked field} other {# marked fields}} still to look at.",
     "template": {
       "explain": "For the next document with the same layout, we pre-fill these fields from the same places. Only the layout is stored, never the values.",

@@ -138,6 +138,33 @@ describe('Field + TextInput', () => {
   });
 });
 
+describe('Field flag kinds', () => {
+  it('the AI flag has the sparkle frame; a plain look flag has neither the frame nor the sparkle', () => {
+    const { container, rerender } = render(
+      <Field label="Menge" flag="KI-gestützt erkannt · bitte prüfen">
+        <TextInput />
+      </Field>,
+    );
+    expect(container.querySelector('[data-flag-kind="ai"]')).not.toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('[class*="aiFrame"]')).not.toBeNull();
+    rerender(
+      <Field label="Menge" flag="Per Regel erkannt · bitte prüfen" flagKind="look">
+        <TextInput />
+      </Field>,
+    );
+    expect(container.querySelector('[data-flag-kind="look"]')).not.toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('[class*="aiFrame"]')).toBeNull();
+    // Still announced with the control.
+    const input = screen.getByLabelText('Menge');
+    const ids = (input.getAttribute('aria-describedby') ?? '').split(' ');
+    expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
+      'Per Regel erkannt · bitte prüfen',
+    ]);
+  });
+});
+
 describe('money text (de-DE)', () => {
   it.each([
     ['1.234,56', 123456],

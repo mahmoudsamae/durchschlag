@@ -1,0 +1,76 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Fliesen Beispiel GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Werkstraße 9",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93059",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-09",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Fliesen verlegen",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "12.5",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "MTK",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "38.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Fugenmasse grau",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "3",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "14.20",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

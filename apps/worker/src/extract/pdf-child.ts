@@ -15,7 +15,11 @@
 
 import { INTAKE_LIMITS, TEXT_MODEL_LIMITS, type TextModel } from '@durchschlag/core';
 
-import { layoutPage, type PdfTextItem } from './pdf-layout.js';
+import { hiddenRunsOf, isHiddenText } from './pdf-hidden.js';
+import { layoutPage, markHidden, type PdfTextItem } from './pdf-layout.js';
+
+// Text under this size (points) cannot be read on paper or screen: hidden (ADR-0015).
+const TINY_POINTS = 4;
 
 // pdfjs writes warnings with console.log/warn; stdout carries the result only.
 const silent = () => undefined;
@@ -68,24 +72,32 @@ async function main(): Promise<Output> {
   let found = false;
   for (let number = 1; number <= pages; number++) {
     const page = await document.getPage(number);
-    const [, , , top = 0] = page.view;
+    const [left = 0, bottom = 0, right = 0, top = 0] = page.view;
     const content = await page.getTextContent();
+    // Invisible render mode and white fill come from the operator list (the text content has neither).
+    const runs = hiddenRunsOf(await page.getOperatorList(), pdfjs.OPS);
+    const hiddenRuns = runs.colouredFill ? runs.invisible : [...runs.invisible, ...runs.white];
     const pageItems: PdfTextItem[] = [];
+    const hiddenItems: PdfTextItem[] = [];
     for (const item of content.items) {
       if (!('str' in item) || item.str.trim() === '') continue;
       found = true;
       chars += item.str.length;
       if (chars > TEXT_MODEL_LIMITS.maxChars) return { ok: false, code: 'text_too_long' };
       const [, , c = 0, d = 0, e = 0, f = 0] = item.transform as number[];
-      pageItems.push({
-        text: item.str,
-        x: e,
-        y: Math.max(0, top - f),
-        width: item.width,
-        height: Math.hypot(c, d) || item.height || 10,
-      });
+      const height = Math.hypot(c, d) || item.height || 10;
+      const fromTop = top - f;
+      const offPage =
+        right > left && top > bottom
+          ? e + item.width <= left || e >= right || fromTop < 0 || fromTop > top - bottom
+          : false;
+      (height < TINY_POINTS || offPage || isHiddenText(item.str, hiddenRuns)
+        ? hiddenItems
+        : pageItems
+      ).push({ text: item.str, x: e, y: Math.max(0, fromTop), width: item.width, height });
     }
     items.push(...layoutPage(pageItems, number));
+    if (hiddenItems.length > 0) items.push(...markHidden(layoutPage(hiddenItems, number)));
     page.cleanup();
   }
   await task.destroy();

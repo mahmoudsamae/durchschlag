@@ -1,0 +1,76 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Kantine Beispielwerk GmbH",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Industriestraße 40",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93057",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-13",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Sauerteigbrot 750 g",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "30",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "3.80",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Croissant",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "80",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "1.20",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "7",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

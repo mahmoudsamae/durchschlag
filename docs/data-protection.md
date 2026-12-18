@@ -11,11 +11,12 @@
 | Buyer data on invoices | Partly | Invoice content | Postgres + storage (EU) | 8 years (tax law) |
 | Original upload | Partly | Extraction, evidence | Storage (EU) | Deleted after finalization, or kept if tax-relevant **[decision: ADR]** |
 | Logs | Pseudonymous (ids only) | Operations, security | Server | 14 days |
-| Content sent to the AI model | Partly | Extraction | Not stored by us beyond the request | Per provider terms (no training on API data) **[VERIFY]** |
+| Content sent to the AI model | Partly | Extraction | Not stored by us beyond the request: the text of the visible document with IBANs, BICs and card-like numbers replaced by a marker (hidden text and seller master data are never sent) | Per provider terms (no training on API data) **[VERIFY]** |
+| AI call record (`ai_calls`) | No (ids, hashes, counts) | Cost control, reuse after a crash, audit | Postgres (EU), append-only: model, prompt version, hash of the redacted input, token counts, cost, outcome code; the validated result only for an accepted call; **no document text, prompt or raw answer** | Like the extraction it belongs to **[decision: ADR]** |
 
 ## Principles applied (Art. 5, 25, 32 GDPR)
 
-- **Data minimisation:** only the variable part of an invoice goes to the model. Master data stays in the database.
+- **Data minimisation:** only the visible text of an invoice goes to the model, and only when the rules could not finish. Payment details are redacted first and a count is kept, never the value; master data stays in the database ([ADR-0015](adr/0015-ai-tiers.md)). With no key or without `AI_ENABLED=1` nothing leaves the server.
 - **Purpose limitation:** invoice data is used only to create and archive that invoice. No analytics on content.
 - **Storage limitation:** automatic deletion jobs; the legal retention period is the only reason for long storage.
 - **Integrity and confidentiality (Art. 32):** encryption in transit (TLS) and at rest, RLS isolation, encrypted backups, least-privilege roles, audit log.

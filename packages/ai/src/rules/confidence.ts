@@ -8,6 +8,8 @@ import type { ConfidenceReason } from '@durchschlag/core';
 //   0.6   value valid, found by position, not by its label   (position_only)
 //   0.5   value valid, but the label is ambiguous            (label_ambiguous)
 //   0.5   date could be read two ways                        (date_ambiguous)
+//   0.7   value read by a model (ai_extracted), 0.4 when it disagrees with a confident rule value (ai_disagrees):
+//         always below the threshold, and the review screen asks for a look at every AI value anyway (ADR-0015)
 //   ≤0.5  the printed totals do not reconcile with the lines (totals_mismatch, a cap applied after extraction)
 //
 // The review screen highlights everything below REVIEW_THRESHOLD (0.8, apps/web/lib/review/model.ts
@@ -20,6 +22,8 @@ export const CONFIDENCE: Readonly<Record<Exclude<ConfidenceReason, 'totals_misma
   position_only: 0.6,
   label_ambiguous: 0.5,
   date_ambiguous: 0.5,
+  ai_extracted: 0.7,
+  ai_disagrees: 0.4,
 };
 
 export const TOTALS_MISMATCH_CAP = 0.5;

@@ -1,0 +1,15 @@
+{
+  "promptVersion": "extract-v1",
+  "injectionPassRate": 1,
+  "precision": 1,
+  "recall": 0.8947368421052632,
+  "maxWrongUnflagged": 0,
+  "maxCostPerInvoiceMicros": 3245,
+  "escalationRate": 0.5,
+  "rejectedAnswerRate": 0.4166666666666667,
+  "tiers": {
+    "ai_small": 4,
+    "ai_large": 3,
+    "tier4": 1
+  }
+}

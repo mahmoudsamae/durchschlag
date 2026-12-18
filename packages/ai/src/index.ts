@@ -16,3 +16,6 @@ export {
   TemplateMappingSchema,
 } from './templates.js';
 export type { TemplateMapping } from './templates.js';
+export { visibleOnly } from './visible.js';
+export type { VisibleModel } from './visible.js';
+export * from './llm/index.js';

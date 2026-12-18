@@ -9,6 +9,7 @@ import {
 } from '@durchschlag/core';
 
 import { confidenceOf } from './rules/confidence.js';
+import { visibleOnly } from './visible.js';
 import { crossCheck } from './rules/crosscheck.js';
 import {
   type AdjustmentDraft,
@@ -73,8 +74,20 @@ export function emptyExtraction(
 }
 
 export function extractDeterministic(
-  model: TextModel,
+  full: TextModel,
   template: TemplateMapping | null = null,
+): DeterministicExtraction {
+  // Hidden text is never read (ADR-0015); how much there was is recorded.
+  const { model, hidden } = visibleOnly(full);
+  const found = extractVisible(model, template);
+  return hidden === 0
+    ? found
+    : { ...found, provenance: { ...found.provenance, hiddenBlocks: hidden } };
+}
+
+function extractVisible(
+  model: TextModel,
+  template: TemplateMapping | null,
 ): DeterministicExtraction {
   const rows = rowsOf(model);
   const fingerprint = fingerprintOf(model);

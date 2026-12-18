@@ -1,0 +1,76 @@
+{
+  "documentType": {
+    "value": "380",
+    "confidence": 1
+  },
+  "buyer": {
+    "name": {
+      "value": "Schreinerei Beispiel e. K.",
+      "confidence": 1
+    },
+    "street": {
+      "value": "Holzstraße 7",
+      "confidence": 1
+    },
+    "postalCode": {
+      "value": "93059",
+      "confidence": 1
+    },
+    "city": {
+      "value": "Regensburg",
+      "confidence": 1
+    }
+  },
+  "issueDate": {
+    "value": "2026-12-10",
+    "confidence": 1
+  },
+  "lines": [
+    {
+      "name": {
+        "value": "Eichenbrett 2 m",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "8",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "H87",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "24.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    },
+    {
+      "name": {
+        "value": "Lieferung",
+        "confidence": 1
+      },
+      "quantity": {
+        "value": "1",
+        "confidence": 1
+      },
+      "unitCode": {
+        "value": "C62",
+        "confidence": 1
+      },
+      "unitPrice": {
+        "value": "15.00",
+        "confidence": 1
+      },
+      "vatRate": {
+        "value": "19",
+        "confidence": 1
+      }
+    }
+  ],
+  "allowances": [],
+  "charges": []
+}

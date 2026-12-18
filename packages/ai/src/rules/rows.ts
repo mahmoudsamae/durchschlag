@@ -31,6 +31,8 @@ export function rowsOf(model: TextModel): Row[] {
   const rows: Row[] = [];
   model.items.forEach((item, itemIndex) => {
     if (item.kind === 'block') {
+      // Hidden text is never read (ADR-0015): not by the rules, not for a fingerprint, not to learn a template.
+      if (item.hidden) return;
       rows.push({
         index: rows.length,
         table: null,
@@ -41,7 +43,8 @@ export function rowsOf(model: TextModel): Row[] {
     for (const row of item.rows) {
       const cells = row
         .map((cell, i) => ({
-          text: cell.text,
+          // A hidden cell is blanked, not removed, so the columns after it keep their index.
+          text: cell.hidden ? '' : cell.text,
           col: columnOf(cell.address, i),
           numeric: cell.numeric === true,
           x: cell.x,
