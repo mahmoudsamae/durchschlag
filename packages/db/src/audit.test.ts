@@ -289,3 +289,26 @@ describe('tampering is detected', () => {
     expect(rows.some((r) => r.tenantId === tenant)).toBe(false);
   });
 });
+
+describe('the timeline of one invoice', () => {
+  it('lists its events and the downloads of its files, newest first, and nothing of other invoices', async () => {
+    const { listInvoiceAudit } = await import('./audit.js');
+    const { tenant, owner, id } = await tenantWithHistory();
+    const other = await insertAs(env.migratorUrl, tenant, {
+      status: 'validated',
+      draft: validatedDraft(2024),
+    });
+    await as(tenant, owner, (tx) => finalizeInvoice(tx, other));
+    const artifact = randomUUID();
+    await asRole(
+      env.migratorUrl,
+      `INSERT INTO invoice_artifacts (tenant_id, id, invoice_id, kind, format, sha256, size_bytes, storage_key)
+       VALUES ($1, $2, $3, 'xml', 'xrechnung', repeat('a', 64), 10, $4)`,
+      [tenant, artifact, id, `${tenant}/x.xml`],
+    );
+    await as(tenant, owner, (tx) => recordDownload(tx, artifact));
+    const events = await as(tenant, owner, (tx) => listInvoiceAudit(tx, id));
+    expect(events.map((e) => e.action)).toEqual(['artifact.downloaded', 'invoice.finalized']);
+    expect(events.every((e) => e.targetId === id || e.payload['invoice'] === id)).toBe(true);
+  });
+});

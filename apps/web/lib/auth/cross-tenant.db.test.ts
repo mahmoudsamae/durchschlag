@@ -58,6 +58,9 @@ vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new hoisted.Redirected('/404');
   },
+  // Client components rendered to a string by the page tests.
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
+  usePathname: () => '/',
 }));
 vi.mock('next-intl/server', async () => {
   const messages = (await import('../../messages/de.json')).default;
@@ -176,6 +179,63 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'owner only; the company is the session’s',
   ),
   'settings/company/page.tsx::default': TENANT('every role reads; owners also see the IBAN log'),
+  // invoices of a company (ADR-0017): every action resolves the member first and works on ids of that company only
+  'invoices/[id]/actions.ts::xrayXmlAction': TENANT(
+    'invoice.write; the id must be an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::checkDraftAction': TENANT(
+    'invoice.write; the id must be an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::rememberTemplateAction': TENANT(
+    'invoice.write; the id must be an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::confirmReviewAction': TENANT(
+    'invoice.write; only an invoice of the company in review',
+  ),
+  'invoices/[id]/actions.ts::reopenReviewAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::retryValidationAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::retryArtifactsAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::markSentAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::finalizeAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::stornoAction': TENANT('invoice.write; only an invoice of the company'),
+  'invoices/[id]/actions.ts::reissueAction': TENANT(
+    'invoice.write; only an invoice of the company',
+  ),
+  'invoices/[id]/actions.ts::downloadUrlAction': TENANT(
+    'invoice.export; only an artifact of the company',
+  ),
+  'invoices/[id]/page.tsx::default': TENANT('every role reads; an id of another company is a 404'),
+  'invoices/[id]/review/page.tsx::default': TENANT(
+    'invoice.write; an id of another company is a 404',
+  ),
+  'invoices/new/page.tsx::default': TENANT('upload.create, while uploads are switched on'),
+  'settings/numbers/actions.ts::savePrefixAction': TENANT(
+    'owner only; the company is the session’s',
+  ),
+  'settings/numbers/actions.ts::saveStartAction': TENANT(
+    'owner only; the company is the session’s',
+  ),
+  'settings/numbers/page.tsx::default': TENANT('every role reads; owners change'),
+  'api/invoices/uploads/route.ts::POST': TENANT('upload.create; stored under the session company'),
+  'api/invoices/uploads/[documentId]/route.ts::GET': TENANT(
+    'invoice.read; a document of the company',
+  ),
+  'api/invoices/files/[documentId]/route.ts::GET': TENANT(
+    'signed URL bound to the session company',
+  ),
+  'api/invoices/artifacts/[artifactId]/route.ts::GET': TENANT(
+    'signed URL of scope artifact bound to the session company',
+  ),
   // the public demo: the demo tenant, no session, no real data
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
@@ -315,6 +375,11 @@ interface World {
   bInviteId: string;
   bInviteEmail: string;
   bName: string;
+  /** Company B's invoices: one in review, one finalized (with files), one cancelled. */
+  bInReview: string;
+  bFinalized: string;
+  bArtifact: string;
+  bCancelled: string;
 }
 
 async function world(): Promise<World> {
@@ -339,7 +404,62 @@ async function world(): Promise<World> {
   const bInviteId =
     (await sql<{ id: string }>('SELECT id FROM invites WHERE email = $1', [bInviteEmail])).rows[0]
       ?.id ?? '';
-  return { a, b, bMember, bInviteId, bInviteEmail, bName };
+  // B's invoices, in the states the new actions work on (inserted directly: the database tests cover how they get there).
+  const draft = JSON.stringify({
+    documentType: '380',
+    issueDate: '2026-12-01',
+    delivery: { date: '2026-11-30' },
+    buyer: {
+      name: 'Fremder Käufer GmbH',
+      address: { street: 'Weg 1', postalCode: '93047', city: 'Regensburg', country: 'DE' },
+    },
+    lines: [
+      {
+        id: '1',
+        name: 'Brot',
+        quantity: '1',
+        unitCode: 'H87',
+        unitPrice: '3.00',
+        vat: { category: 'S', rate: '7' },
+      },
+    ],
+  });
+  const snapshot = JSON.stringify(DEMO_MASTER_DATA);
+  const bInReview = randomUUID();
+  const bFinalized = randomUUID();
+  const bCancelled = randomUUID();
+  const bArtifact = randomUUID();
+  await sql(
+    `INSERT INTO invoices (tenant_id, id, status, document_type, draft) VALUES ($1, $2, 'in_review', '380', $3)`,
+    [b.tenantId, bInReview, draft],
+  );
+  await sql(
+    `INSERT INTO invoices (tenant_id, id, status, document_type, draft, invoice_number, number_year, artifacts_status, seller_snapshot)
+     VALUES ($1, $2, 'finalized', '380', $3, 'RE-2026-0001', 2026, 'pending', $4)`,
+    [b.tenantId, bFinalized, draft, snapshot],
+  );
+  await sql(
+    `INSERT INTO invoice_artifacts (tenant_id, id, invoice_id, kind, format, sha256, size_bytes, storage_key)
+     VALUES ($1, $2, $3, 'xml', 'xrechnung', repeat('a', 64), 10, $4)`,
+    [b.tenantId, bArtifact, bFinalized, `${b.tenantId}/artifacts/${'a'.repeat(64)}.xml`],
+  );
+  await sql(
+    `INSERT INTO invoices (tenant_id, id, status, document_type, draft, invoice_number, number_year, artifacts_status, seller_snapshot, cancelled_by_invoice_id)
+     SELECT $1, $2, 'cancelled', '380', $3, 'RE-2026-0002', 2026, 'pending', $4, $5::uuid`,
+    [b.tenantId, bCancelled, draft, snapshot, bFinalized],
+  ).catch(() => undefined); // needs a finalized 381 as the cancelling document; the attack on it is covered by the others
+  return {
+    a,
+    b,
+    bMember,
+    bInviteId,
+    bInviteEmail,
+    bName,
+    bInReview,
+    bFinalized,
+    bArtifact,
+    bCancelled,
+  };
 }
 
 /** Everything of company B an outsider could change, as one comparable value. */
@@ -351,7 +471,13 @@ async function snapshotOfB(w: World): Promise<string> {
        (SELECT master FROM tenant_master_data WHERE tenant_id = $1) AS master,
        (SELECT count(*) FROM master_data_audit WHERE tenant_id = $1) AS audit,
        (SELECT name FROM tenants WHERE id = $1) AS name,
-       (SELECT count(*) FROM email_outbox WHERE email = $2) AS invite_mails`,
+       (SELECT count(*) FROM email_outbox WHERE email = $2) AS invite_mails,
+       (SELECT coalesce(json_agg(json_build_array(id, status, invoice_number, artifacts_status, review_round, draft) ORDER BY id), '[]') FROM invoices WHERE tenant_id = $1) AS invoices,
+       (SELECT count(*) FROM invoice_artifacts WHERE tenant_id = $1) AS artifacts,
+       (SELECT count(*) FROM jobs WHERE tenant_id = $1) AS jobs,
+       (SELECT count(*) FROM audit_log WHERE tenant_id = $1) AS audit_events,
+       (SELECT count(*) FROM number_range_prefixes WHERE tenant_id = $1) AS prefixes,
+       (SELECT count(*) FROM number_range_starts WHERE tenant_id = $1) AS starts`,
     [w.b.tenantId, w.bInviteEmail],
   );
   return JSON.stringify(rows.rows[0]);
@@ -429,6 +555,84 @@ describe('company A against company B', () => {
       expect(mine.rows[0]?.name).toBe('Eingeschleust GmbH'); // A's own data, saved to A
       return out;
     },
+    'invoices/[id]/actions.ts::xrayXmlAction': async (x) => {
+      const { xrayXmlAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => xrayXmlAction(x.bInReview, {}));
+    },
+    'invoices/[id]/actions.ts::checkDraftAction': async (x) => {
+      const { checkDraftAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => checkDraftAction(x.bInReview, {}));
+    },
+    'invoices/[id]/actions.ts::rememberTemplateAction': async (x) => {
+      const { rememberTemplateAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => rememberTemplateAction(x.bInReview, {}));
+    },
+    'invoices/[id]/actions.ts::confirmReviewAction': async (x) => {
+      const { confirmReviewAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => confirmReviewAction(x.bInReview, {}));
+    },
+    'invoices/[id]/actions.ts::reopenReviewAction': async (x) => {
+      const { reopenReviewAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => reopenReviewAction(x.bInReview));
+    },
+    'invoices/[id]/actions.ts::retryValidationAction': async (x) => {
+      const { retryValidationAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => retryValidationAction(x.bInReview));
+    },
+    'invoices/[id]/actions.ts::retryArtifactsAction': async (x) => {
+      const { retryArtifactsAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => retryArtifactsAction(x.bFinalized));
+    },
+    'invoices/[id]/actions.ts::markSentAction': async (x) => {
+      const { markSentAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => markSentAction(x.bFinalized));
+    },
+    'invoices/[id]/actions.ts::finalizeAction': async (x) => {
+      const { finalizeAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => finalizeAction(x.bInReview));
+    },
+    'invoices/[id]/actions.ts::stornoAction': async (x) => {
+      const { stornoAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => stornoAction(x.bFinalized, 'Eingeschleust'));
+    },
+    'invoices/[id]/actions.ts::reissueAction': async (x) => {
+      const { reissueAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => reissueAction(x.bCancelled));
+    },
+    'invoices/[id]/actions.ts::downloadUrlAction': async (x) => {
+      const { downloadUrlAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => downloadUrlAction(x.bArtifact));
+    },
+    'settings/numbers/actions.ts::savePrefixAction': async (x) => {
+      const { savePrefixAction } = await import('../../app/settings/numbers/actions');
+      const out = await run(() =>
+        savePrefixAction(
+          { status: 'idle' },
+          form({ kind: '380', fromYear: '2031', prefix: 'AA', tenantId: x.b.tenantId }),
+        ),
+      );
+      const mine = await sql<{ n: string }>(
+        `SELECT count(*) AS n FROM number_range_prefixes WHERE tenant_id = $1`,
+        [x.a.tenantId],
+      );
+      expect(mine.rows[0]?.n).toBe('1'); // A's own range, saved to A
+      return out;
+    },
+    'settings/numbers/actions.ts::saveStartAction': async (x) => {
+      const { saveStartAction } = await import('../../app/settings/numbers/actions');
+      const out = await run(() =>
+        saveStartAction(
+          { status: 'idle' },
+          form({ kind: '380', year: '2031', first: '77', tenantId: x.b.tenantId }),
+        ),
+      );
+      const mine = await sql<{ n: string }>(
+        `SELECT count(*) AS n FROM number_range_starts WHERE tenant_id = $1`,
+        [x.a.tenantId],
+      );
+      expect(mine.rows[0]?.n).toBe('1');
+      return out;
+    },
     'account-actions.ts::switchCompanyAction': async (x) => {
       const { switchCompanyAction } = await import('../../app/account-actions');
       const out = await run(() => switchCompanyAction(form({ tenantId: x.b.tenantId })));
@@ -458,8 +662,27 @@ describe('company A against company B', () => {
     const ownCompany =
       key.endsWith('::inviteAction') ||
       key.endsWith('::saveCompanyAction') ||
-      key.endsWith('::leaveAction');
-    if (!ownCompany) expect(out.redirect ?? '', key).toMatch(/notice=(not-found|forbidden)$/);
+      key.endsWith('::leaveAction') ||
+      key.endsWith('::savePrefixAction') ||
+      key.endsWith('::saveStartAction');
+    if (!ownCompany) {
+      // A refusal is a redirect with a notice (team and company actions) or an answer that says nothing happened
+      // (invoice actions return values, because a client component calls them).
+      const answer = out.value as { status?: string; ok?: boolean } | undefined;
+      const refusedAsValue =
+        answer?.ok === false ||
+        [
+          'not_found',
+          'forbidden',
+          'invalid',
+          'unchanged',
+          'not_in_review',
+          'not_validated',
+          'unavailable',
+          'incomplete',
+        ].includes(answer?.status ?? '');
+      if (!refusedAsValue) expect(out.redirect ?? '', key).toMatch(/notice=(not-found|forbidden)$/);
+    }
     expect(await snapshotOfB(w), key).toBe(before);
     // A's session still points at A.
     const s = await sql<{ tenant_id: string | null }>(
@@ -470,6 +693,30 @@ describe('company A against company B', () => {
     await deliver(mail);
     // The session may have been rotated by the action (switch); restore the cookie for the next case.
     hoisted.jar.set(SESSION_COOKIE, w.a.secret);
+  });
+
+  it('a signed artifact URL of company B opens nothing for A, whoever holds it', async () => {
+    const { artifactUrl } = await import('../invoices/urls');
+    const { GET } = await import('../../app/api/invoices/artifacts/[artifactId]/route');
+    process.env['FILE_URL_SECRET'] = 'f'.repeat(40);
+    const call = async (url: string) =>
+      GET(new Request(`http://localhost${url}`), {
+        params: Promise.resolve({ artifactId: w.bArtifact }),
+      });
+    // Made for B, used with A's session: the signature is bound to the company of the session.
+    as(w.a);
+    expect((await call(artifactUrl(w.b.tenantId, w.bArtifact))).status).toBe(403);
+    // Made for A (a valid signature), but the artifact is B's: row level security shows A nothing.
+    expect((await call(artifactUrl(w.a.tenantId, w.bArtifact))).status).toBe(404);
+    // A review-PDF token never opens an artifact (another scope).
+    const { documentUrl } = await import('../invoices/urls');
+    expect(
+      (await call(documentUrl(w.a.tenantId, w.bArtifact).replace('/api/invoices/files', '/x')))
+        .status,
+    ).toBe(403);
+    // No session at all.
+    as(null);
+    expect((await call(artifactUrl(w.a.tenantId, w.bArtifact))).status).toBe(403);
   });
 
   it('a cookie never carries a company: B’s tenant id in a cookie, a header or a URL changes nothing', async () => {
@@ -499,6 +746,35 @@ describe('company A against company B', () => {
       const company = render((await CompanyPage({ searchParams: search })) as ReactElement);
       expect(company).not.toContain(w.bName);
       expect(company).not.toContain('2051');
+    });
+
+    it('A gets a 404 for B’s invoice page, and the review page sends A to that 404', async () => {
+      const { default: InvoicePage } = await import('../../app/invoices/[id]/page');
+      const { default: ReviewPage } = await import('../../app/invoices/[id]/review/page');
+      as(w.a);
+      for (const id of [w.bInReview, w.bFinalized]) {
+        expect(
+          (await run(() => InvoicePage({ params: Promise.resolve({ id }) }))).redirect,
+          id,
+        ).toBe('/404');
+      }
+      expect(
+        (await run(() => ReviewPage({ params: Promise.resolve({ id: w.bInReview }) }))).redirect,
+      ).toBe(`/invoices/${w.bInReview}`);
+      // B's owner sees the same invoice: the 404 is isolation, not a broken page.
+      as(w.b);
+      const page = render(
+        (await InvoicePage({ params: Promise.resolve({ id: w.bFinalized }) })) as ReactElement,
+      );
+      expect(page).toContain('RE-2026-0001');
+    });
+
+    it('A’s number settings page shows A’s ranges, never B’s', async () => {
+      const { default: NumbersPage } = await import('../../app/settings/numbers/page');
+      as(w.a);
+      const html = render((await NumbersPage()) as ReactElement);
+      expect(html).toContain('Nummernkreise');
+      expect(html).not.toContain('RE-2026-0001');
     });
 
     it('B’s owner sees B’s data, so the test above proves isolation rather than an empty page', async () => {

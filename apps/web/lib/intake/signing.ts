@@ -31,9 +31,21 @@ export function fileUrlSecret(
   return secret;
 }
 
-const mac = (secret: string, tenantId: string, documentId: string, expires: number): string =>
+/**
+ * What a token is for. A token made for a review PDF never opens a final artifact and the other way round: the scope
+ * is part of what is signed (ADR-0017). `file` keeps the text of version 1, so earlier tokens stay valid.
+ */
+export type TokenScope = 'file' | 'artifact';
+
+const mac = (
+  secret: string,
+  tenantId: string,
+  documentId: string,
+  expires: number,
+  scope: TokenScope,
+): string =>
   createHmac('sha256', secret)
-    .update(`durchschlag-file-v1\n${tenantId}\n${documentId}\n${String(expires)}`)
+    .update(`durchschlag-${scope}-v1\n${tenantId}\n${documentId}\n${String(expires)}`)
     .digest('base64url');
 
 export function signFileToken(
@@ -41,17 +53,18 @@ export function signFileToken(
   input: { tenantId: string; documentId: string },
   nowSeconds: number,
   ttlSeconds = FILE_URL_TTL_SECONDS,
+  scope: TokenScope = 'file',
 ): FileToken {
   const expires = nowSeconds + ttlSeconds;
   return {
     documentId: input.documentId,
     expires,
-    signature: mac(secret, input.tenantId, input.documentId, expires),
+    signature: mac(secret, input.tenantId, input.documentId, expires, scope),
   };
 }
 
-export const fileUrl = (token: FileToken): string =>
-  `/api/files/${token.documentId}?e=${String(token.expires)}&s=${token.signature}`;
+export const fileUrl = (token: FileToken, base = '/api/files'): string =>
+  `${base}/${token.documentId}?e=${String(token.expires)}&s=${token.signature}`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -60,6 +73,7 @@ export function verifyFileToken(
   tenantId: string,
   token: { documentId: string; expires: string | null; signature: string | null },
   nowSeconds: number,
+  scope: TokenScope = 'file',
 ): FileTokenCheck {
   const expires = Number(token.expires);
   if (
@@ -69,7 +83,7 @@ export function verifyFileToken(
   ) {
     return { ok: false, reason: 'malformed' };
   }
-  const expected = Buffer.from(mac(secret, tenantId, token.documentId, expires));
+  const expected = Buffer.from(mac(secret, tenantId, token.documentId, expires, scope));
   const given = Buffer.from(token.signature ?? '');
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
     return { ok: false, reason: 'signature' };

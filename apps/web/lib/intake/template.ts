@@ -5,6 +5,7 @@ import { getInvoice, latestExtraction, saveTemplate } from '@durchschlag/db';
 import type { ReviewSubject } from '../review/demo';
 import { draftInvoiceFor } from '../review/server';
 import { intakeDeps } from './server';
+import type { IntakeDeps } from './service';
 
 // "Als Vorlage merken" (ADR-0014): after a person confirmed a review, the layout of the uploaded document is
 // remembered for this tenant. Never automatic. What is stored is where the confirmed values are printed (labels,
@@ -51,13 +52,15 @@ export function confirmedExtraction(invoice: Invoice): ExtractionResult {
 export async function rememberTemplateFor(
   subject: ReviewSubject | undefined,
   form: unknown,
+  /** The transaction of the caller's tenant; the demo tenant when omitted. */
+  withTenant: IntakeDeps['withTenant'] = (fn) => intakeDeps().withTenant(fn),
 ): Promise<RememberResult> {
   if (!subject?.upload || !subject.provenance?.canRemember) return { status: 'unavailable' };
   const draft = draftInvoiceFor(subject, form);
   if (!draft.ok) return { status: 'incomplete' };
   const confirmed = confirmedExtraction(draft.invoice);
 
-  return intakeDeps().withTenant(async (tx) => {
+  return withTenant(async (tx) => {
     const invoice = await getInvoice(tx, subject.id);
     if (!invoice?.sourceDocumentId) return { status: 'unavailable' } as const;
     const extraction = await latestExtraction(tx, invoice.sourceDocumentId);

@@ -154,8 +154,8 @@ export async function listInvoiceAudit(
   if (!UUID.test(invoiceId)) throw new TypeError('invoice id must be a UUID');
   const r = await tx.query<AuditRow>(
     `SELECT ${COLUMNS} FROM audit_log
-      WHERE (target_type = 'invoice' AND target_id = $1)
-         OR (target_type = 'artifact' AND payload ->> 'invoice' = $1)
+      WHERE (target_type = 'invoice' AND target_id = $1::uuid)
+         OR (target_type = 'artifact' AND payload ->> 'invoice' = $1::uuid::text)
       ORDER BY seq DESC LIMIT $2`,
     [invoiceId, limit],
   );

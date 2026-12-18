@@ -1,5 +1,6 @@
 import {
   ExtractionResultSchema,
+  type PrecedingInvoice,
   type ExtractionTier,
   type FieldSource,
   TenantMasterDataSchema,
@@ -63,6 +64,26 @@ export interface ReviewSubject {
     readonly tier: ExtractionTier;
     readonly fields: Readonly<Record<string, FieldSource>>;
     readonly canRemember: boolean;
+    /** The document is titled "Gutschrift": the type is left to the human, who must choose it (ADR-0017). */
+    readonly selfBillingTitle?: boolean;
+  };
+  /**
+   * Present for an invoice of a real company (ADR-0017): "Prüfen" also checks the dates of finalization, and the
+   * screen offers to confirm the review. Demos and the demo tenant's uploads never have it.
+   */
+  readonly tenant?: {
+    /** The latest issue date finalized in this range and year, to check that dates do not run backwards. */
+    readonly lastIssueDate: string | null;
+    /** For a correction (381): the invoice it cancels and the reason that was given. */
+    readonly correctionOf?: { readonly number: string; readonly reason: string };
+  };
+  /** What the form does not edit but the invoice keeps (a correction's reference, a note, a period). */
+  readonly carry?: {
+    readonly precedingInvoice?: PrecedingInvoice | undefined;
+    readonly note?: string | undefined;
+    readonly period?:
+      | { readonly start?: string | undefined; readonly end?: string | undefined }
+      | undefined;
   };
 }
 

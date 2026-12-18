@@ -361,7 +361,11 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
     delivery: ((d) => (d === undefined ? undefined : { date: d }))(
       date('deliveryDate', form.deliveryDate, false),
     ),
-    note: demo.extraction.note?.value,
+    note: demo.carry?.note ?? demo.extraction.note?.value,
+    ...(demo.carry?.precedingInvoice === undefined
+      ? {}
+      : { precedingInvoice: demo.carry.precedingInvoice }),
+    ...(demo.carry?.period === undefined ? {} : { period: demo.carry.period }),
   };
 
   const parsed = InvoiceDraftSchema.safeParse(JSON.parse(JSON.stringify(candidate)));

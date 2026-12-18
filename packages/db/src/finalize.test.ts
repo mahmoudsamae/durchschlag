@@ -570,3 +570,24 @@ describe('artifacts: append-only archive', () => {
     expect(await sqlState(insertRow(tenant, draft, 'xml', 'a.xml'))).toBe('no error');
   });
 });
+
+describe('retrying a validation that could not run', () => {
+  it('failed (origin reviewed) -> reviewed clears the origin; any other failure is not retried this way', async () => {
+    const { retryValidation } = await import('./finalize.js');
+    const { tenant, owner } = await freshTenant();
+    const id = await insertAs(env.migratorUrl, tenant, { status: 'reviewed', review_round: 1 });
+    await asRole(
+      env.migratorUrl,
+      `UPDATE invoices SET status = 'failed', failed_origin = 'reviewed' WHERE id = $1`,
+      [id],
+    );
+    expect(await as(tenant, owner, (tx) => retryValidation(tx, id))).toBe(true);
+    const row = await asRole<{ status: string; failed_origin: string | null }>(
+      env.migratorUrl,
+      'SELECT status, failed_origin FROM invoices WHERE id = $1',
+      [id],
+    );
+    expect(row.rows[0]).toEqual({ status: 'reviewed', failed_origin: null });
+    expect(await as(tenant, owner, (tx) => retryValidation(tx, id))).toBe(false);
+  });
+});

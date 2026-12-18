@@ -1,3 +1,4 @@
+import { checkFinalizeDates, germanToday } from '@durchschlag/core';
 import { type BuildError, buildEInvoice, localServices } from '@durchschlag/einvoice';
 
 import type { FakeOutcome } from '../pipeline/mode';
@@ -141,6 +142,19 @@ export async function validateDraftFor(
         ...(f.target === undefined ? {} : { target: f.target }),
       })),
     };
+  }
+
+  // An invoice of a real company is about to be finalized: its dates must be fit for that (ADR-0017). The database
+  // checks the order within the number range again at finalization; this is the early, readable answer.
+  if (subject?.tenant) {
+    const dates = checkFinalizeDates(draft.invoice, germanToday(), subject.tenant.lastIssueDate);
+    if (dates.length > 0) {
+      return {
+        status: 'rejected',
+        ruleId: dates[0]?.ruleId ?? STAGE_LABEL.checks,
+        findings: dates.map((f) => ({ ruleId: f.ruleId, message: f.message, target: f.path })),
+      };
+    }
   }
 
   if (fake) return FAKE[fake]();

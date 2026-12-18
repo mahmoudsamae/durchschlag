@@ -57,3 +57,28 @@ describe('file URL tokens', () => {
     expect(() => fileUrlSecret({ FILE_URL_SECRET: 'short' })).toThrow(/at least 32/);
   });
 });
+
+describe('token scope (ADR-0017)', () => {
+  const artifact = signFileToken(SECRET, { tenantId: A, documentId: DOC }, NOW, 300, 'artifact');
+  const asCheck = (scope: 'file' | 'artifact', t = artifact) =>
+    verifyFileToken(
+      SECRET,
+      A,
+      { documentId: t.documentId, expires: String(t.expires), signature: t.signature },
+      NOW + 1,
+      scope,
+    );
+
+  it('a token opens only what it was made for', () => {
+    expect(asCheck('artifact')).toEqual({ ok: true });
+    expect(asCheck('file')).toEqual({ ok: false, reason: 'signature' });
+    expect(asCheck('artifact', token)).toEqual({ ok: false, reason: 'signature' }); // a review-PDF token
+  });
+
+  it('the review-PDF token of version 1 still verifies, and URLs take the route they are made for', () => {
+    expect(asCheck('file', token)).toEqual({ ok: true });
+    expect(fileUrl(artifact, '/api/invoices/artifacts')).toBe(
+      `/api/invoices/artifacts/${DOC}?e=${String(NOW + 300)}&s=${artifact.signature}`,
+    );
+  });
+});

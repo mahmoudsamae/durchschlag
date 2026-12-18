@@ -104,7 +104,8 @@ export async function returnToReview(tx: Tx, id: string): Promise<boolean> {
 export async function retryValidation(tx: Tx, id: string): Promise<boolean> {
   checkId(id, 'invoice id');
   const r = await tx.query(
-    `UPDATE invoices SET status = 'reviewed' WHERE id = $1 AND status = 'failed' AND failed_origin = 'reviewed'`,
+    `UPDATE invoices SET status = 'reviewed', failed_origin = NULL
+      WHERE id = $1 AND status = 'failed' AND failed_origin = 'reviewed'`,
     [id],
   );
   return r.rowCount === 1;
