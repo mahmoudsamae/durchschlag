@@ -33,7 +33,7 @@ import { readTextModel } from './extract/text-model.js';
 import type { Logger } from './log.js';
 import type { PdfReadOptions } from './extract/pdf.js';
 import { JobError, type JobHandler } from './handlers.js';
-import type { WorkerStorage } from './storage.js';
+import type { FileStore } from '@durchschlag/storage';
 
 // Job `extract` (ADR-0014): follows `convert`. Deterministic only, no model call:
 //   Tier 0  an extraction of this document exists (same bytes, same tenant = same document): reuse it;
@@ -66,7 +66,7 @@ export interface ExtractAiDeps {
 }
 
 export interface ExtractDeps {
-  readonly storage: WorkerStorage;
+  readonly storage: FileStore;
   readonly pdf?: Omit<PdfReadOptions, 'signal'>;
   /** The model tiers. Absent: deterministic extraction only (ADR-0014). */
   readonly ai?: ExtractAiDeps;

@@ -9,7 +9,7 @@ import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
 import { mailpitSender, runMailCycle } from './mail.js';
 import { createRunner } from './runner.js';
-import { createWorkerStorage } from './storage.js';
+import { createLocalStorage } from '@durchschlag/storage';
 
 // Entry point: `node dist/main.js`. Settings from the environment (see config.ts).
 // SIGTERM and SIGINT stop claiming, let running jobs finish for WORKER_SHUTDOWN_MS, release the rest, then exit.
@@ -17,7 +17,7 @@ import { createWorkerStorage } from './storage.js';
 function main(): void {
   const config = readConfig();
   const db = createWorkerDb(config.databaseUrl, { max: config.concurrency + 2 });
-  const storage = createWorkerStorage(config.storageDir);
+  const storage = createLocalStorage(config.storageDir);
   // AI is off unless a key is set AND AI_ENABLED=1 (ADR-0015). The start-up line says why, with a fixed word.
   const providers = selectProviders({
     apiKey: config.ai.apiKey,

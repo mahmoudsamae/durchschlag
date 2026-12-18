@@ -19,7 +19,7 @@ import {
 } from '@durchschlag/einvoice';
 
 import { JobError, type JobHandler } from './handlers.js';
-import type { WorkerStorage } from './storage.js';
+import type { FileStore } from '@durchschlag/storage';
 
 // Job `convert` (ADR-0013): the uploaded document becomes the PDF a person reviews, and its invoice is created with
 // an EMPTY extraction and moved to `extracting`. In the same transaction it enqueues job `extract` (ADR-0014), which
@@ -30,7 +30,7 @@ import type { WorkerStorage } from './storage.js';
 // compare-and-set along the core state machine. A rerun after a crash continues where the last attempt stopped.
 
 export interface ConvertDeps {
-  readonly storage: WorkerStorage;
+  readonly storage: FileStore;
   readonly gotenberg: GotenbergClientOptions;
 }
 

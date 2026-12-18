@@ -41,7 +41,7 @@ Uploads are checked by content in the request, converted and page-checked in the
 - The 5-minute signed URL can expire while a review screen stays open; reopening the screen makes a new one.
 - Next 16's `next dev` writes `apps/web/AGENTS.md` (its own agent notes) on every start. It is git-ignored: the root `AGENTS.md` is the only rules file, and **files written by tools never become agent instructions**.
 - The OOXML reader moved to `packages/ooxml` in session 6 so that text extraction uses the same checks (ADR-0014).
-- Storage key rules exist twice (`apps/web/lib/intake/storage.ts`, `apps/worker/src/storage.ts`), tested against the same cases. A shared `packages/storage` would remove the copy.
+- ~~Storage key rules exist twice~~ Resolved in session 7.2 ([ADR-0017](0017-finalize-artifacts-storno-audit.md)): the key rules and the write-once store live in `packages/storage`, used by the web app and the worker, tested once.
 
 ## Open questions
 
