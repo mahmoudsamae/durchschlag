@@ -60,7 +60,7 @@ Tenant isolation must not depend on every query in application code being right 
 
 ## Open questions
 
-- Tenant creation and membership onboarding (session 7, with the auth provider).
+- ~~Tenant creation and membership onboarding~~ Closed by [ADR-0016](0016-sign-in-and-sessions.md): `auth.create_tenant`, invitations and a `users` table; the app role still cannot `INSERT` into `tenants` and calls only that function.
 - Whether the migrator keeps `BYPASSRLS` or a separate definer role is introduced (see Alternatives).
 - Production: who runs `bootstrap` with superuser rights, and how the migrator credentials are stored (deployment, prompt 20).
 - The VAT breakdown is not stored yet; totals are stored once computed from draft and master data.

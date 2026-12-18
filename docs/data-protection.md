@@ -6,7 +6,12 @@
 
 | Data | Personal data? | Purpose | Storage | Retention |
 |------|----------------|---------|---------|-----------|
-| User account (email, role) | Yes | Login, access control | Supabase (Frankfurt) | Until account deletion |
+| User account (email address) and memberships (company, role, advisor end date) | Yes | Sign-in, access control | Postgres (`users`, `memberships`), own server, EU | Until account deletion |
+| Login links and invitations | Yes (address) | Sign-in, invitations | Postgres (`login_tokens`, `invites`): only the sha256 of the token, the address it was sent to; the raw token exists only in the mail | A login link 24 h after it expires; an accepted or expired invitation 30 days |
+| Sessions | Pseudonymous | Keep a person signed in | Postgres (`sessions`): sha256 of the session id, user, company, times; **no IP address, no browser string** | Until the absolute lifetime (12 h) or idle time (2 h) ends; removed by the worker's housekeeping |
+| Rate-limit counters | Pseudonymous | Stop floods of link requests | Postgres (`rate_limits`): a **keyed hash (HMAC)** of the address or of the client address and a count, per 15-minute window; the plain IP is never stored or logged | 24 h |
+| Mail outbox | Yes (address) | Send sign-in links and invitations | Postgres (`email_outbox`): the address and a state, no token | 24 h after it was created, sent or not |
+| Log of IBAN and BIC changes | Partly (sole traders) | Detect payment-detail fraud | Postgres (`master_data_audit`): who, when, old and new value **masked except the last 4 characters** | With the company |
 | Seller master data | Partly (sole traders) | Generating invoices | Postgres (EU) | Account lifetime |
 | Buyer data on invoices | Partly | Invoice content | Postgres + storage (EU) | 8 years (tax law) |
 | Original upload | Partly | Extraction, evidence | Storage (EU) | Deleted after finalization, or kept if tax-relevant **[decision: ADR]** |
@@ -31,7 +36,7 @@
 
 | Processor | Role | Location | Contract |
 |-----------|------|----------|----------|
-| Supabase | Auth, storage (provider decided in session 7) | EU (Frankfurt) | DPA (Art. 28) |
+| Mail provider | Delivers sign-in links and invitations | Decided with the deployment (session 9); development uses Mailpit on `127.0.0.1` and delivers nothing | DPA (Art. 28) |
 | Oracle Cloud | Database (PostgreSQL 17, own server, [ADR-0008](adr/0008-database-access-model.md)), workers, converter, validator | EU (Frankfurt) | DPA |
 | Anthropic | AI extraction | **[VERIFY]** region and transfer basis | DPA |
 | Cloudflare | Tunnel, WAF | Global edge | DPA |

@@ -23,7 +23,7 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`. No pool is exported (ADR-0008). Tests need a running database (see its README) |
 | `packages/ui` | Design tokens and components |
 | `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here |
-| `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang. Ports on `127.0.0.1` only, memory limits for the 4 GB server |
+| `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang, and Mailpit (profile `dev`, catches sign-in mail). Ports on `127.0.0.1` only, memory limits for the 4 GB server |
 | `eval/` | Workspace package `@durchschlag/eval`: generated extraction fixtures, expected results, runner and CI baseline (`eval:check`). Never lower `baseline.json` to pass |
 | `docs/` | Architecture, security, compliance, ADRs, spike reports, evidence |
 | `spikes/` | Historical evidence. **Read-only**, outside the workspace, lint and CI |
@@ -54,6 +54,8 @@ wsl docker compose --profile dev up -d --build --wait   # whole local stack from
 wsl docker compose up -d --build --wait kosit mustang   # validation services only
 pnpm --filter @durchschlag/db db:seed:demo               # demo tenant for uploads (idempotent; never automatic in production)
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
+pnpm --filter @durchschlag/web dev                     # `node server.ts` (stamps the client address, ADR-0016); web on 127.0.0.1:3001; sign-in mail in Mailpit on 127.0.0.1:8025
+pnpm --filter @durchschlag/worker start                  # sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL in the root .env)
 ```
 
 KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`. Gotenberg sits on the internal network only (no egress, ADR-0013); the `dev` profile adds `gotenberg-port`, the relay that publishes it on `127.0.0.1:3000` for the host-side web app, worker and services tests. Without `--profile dev` nothing on the host reaches Gotenberg.
