@@ -48,6 +48,7 @@ Part 1 reads a document without a model and measures what that gets us. Part 2 a
 
 ## Open questions
 
+- **AnthropicProvider and the schema transformer are not yet verified against the live API. `eval:live` is the one command to run when a key exists.**
 - **Live behaviour**: how often a real small model needs the escalation, what a call costs on real invoices, whether `output_config` and the schema transformer are accepted by the API as read from the documentation. All unmeasured.
 - **Region and transfer basis** for Anthropic: [data protection](../data-protection.md) still lists it as to be verified.
 - **OCR** for scans stays Tier 4 (ADR-0014).
