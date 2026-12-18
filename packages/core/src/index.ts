@@ -106,8 +106,18 @@ export {
 } from './payment.js';
 export type { PaymentInfo, PaymentMeansCode } from './payment.js';
 
-export { buildInvoice, InvoiceDraftSchema, TenantMasterDataSchema } from './draft.js';
-export type { InvoiceDraft, TenantMasterData } from './draft.js';
+export {
+  buildInvoice,
+  InvoiceDraftSchema,
+  SellerContactSchema,
+  TenantMasterDataSchema,
+} from './draft.js';
+export type { InvoiceDraft, SellerContact, TenantMasterData } from './draft.js';
+
+export { ACTION_LEVEL, ACTIONS, can, ROLE_MATRIX, ROLES } from './roles.js';
+export type { Action, Role } from './roles.js';
+
+export { isValidTaxNumber, isValidVatId, normalizeVatId } from './tax-ids.js';
 
 export {
   ExtractedAdjustmentSchema,
