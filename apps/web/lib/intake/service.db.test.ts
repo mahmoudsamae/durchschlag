@@ -64,6 +64,10 @@ beforeAll(async () => {
     tenantId,
     'Upload Test GmbH',
   ]);
+  await asMigrator('INSERT INTO users (id, email) VALUES ($1, $2)', [
+    userId,
+    `${userId}@example.test`,
+  ]);
   await asMigrator(`INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1, $2, 'member')`, [
     tenantId,
     userId,

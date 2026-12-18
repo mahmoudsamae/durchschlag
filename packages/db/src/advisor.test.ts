@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
-import { seedWorld, sqlState, TABLES, type World } from './test-support/seed.js';
+import { asRole, seedWorld, sqlState, TABLES, type World } from './test-support/seed.js';
 
 // Roles inside a tenant: owners and members write, advisors read while their access has not expired (T6).
 const env = inject('db');
@@ -94,6 +94,10 @@ describe('member and owner', () => {
           .rowCount,
       ).toBe(0);
     });
+    await asRole(env.migratorUrl, 'INSERT INTO users (id, email) VALUES ($1, $2)', [
+      newcomer,
+      `${newcomer}@example.test`,
+    ]);
     await as(w.ownerA, async (tx) => {
       await tx.query(
         `INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1, $2, 'member')`,

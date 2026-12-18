@@ -45,6 +45,10 @@ export async function seedTenant(name = 'Bäckerei Muster GmbH'): Promise<Seeded
   const tenantId = randomUUID();
   const userId = randomUUID();
   await sql(env.migratorUrl, 'INSERT INTO tenants (id, name) VALUES ($1, $2)', [tenantId, name]);
+  await sql(env.migratorUrl, 'INSERT INTO users (id, email) VALUES ($1, $2)', [
+    userId,
+    `${userId}@example.test`,
+  ]);
   await sql(
     env.migratorUrl,
     `INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1, $2, 'owner')`,
