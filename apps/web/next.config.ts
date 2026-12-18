@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { NextConfig } from 'next';
@@ -11,6 +13,21 @@ import { assertPipelineConfig } from './lib/pipeline/mode';
 // Variables already set in the environment win; a deployment sets them there and has no such file.
 const ROOT_ENV = fileURLToPath(new URL('../../.env', import.meta.url));
 if (existsSync(ROOT_ENV)) process.loadEnvFile(ROOT_ENV);
+
+// The PDF.js worker is served from our own origin (/pdfjs/pdf.worker.min.mjs, ADR-0010). The copy in public/ is
+// gitignored, and scripts/copy-pdf-worker.mjs makes it for `pnpm dev` and `pnpm build` only: `next dev` started
+// directly had no worker, the viewer answered "Das Original konnte nicht angezeigt werden" and nothing was drawn
+// (found in session 7.2; docs/evidence.md). Every start of the app through this config now makes sure it exists.
+const WORKER_TARGET = fileURLToPath(new URL('./public/pdfjs/pdf.worker.min.mjs', import.meta.url));
+if (!existsSync(WORKER_TARGET)) {
+  const source = join(
+    dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json')),
+    'build',
+    'pdf.worker.min.mjs',
+  );
+  mkdirSync(dirname(WORKER_TARGET), { recursive: true });
+  copyFileSync(source, WORKER_TARGET);
+}
 
 // Refuses `next build` and `next start` when the browser-test pipeline seam is switched on in production, and when
 // uploads are switched on in production (session 8 adds the abuse limits) or without FILE_URL_SECRET.
