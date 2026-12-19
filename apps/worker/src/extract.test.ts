@@ -132,6 +132,7 @@ const invoiceDocx = (date: string, quantity: string) =>
     'Beispielweg 2',
     '93049 Regensburg',
     'Rechnung RE-2026-0001',
+    'Rechnungsnummer: PRINTED-77',
     `Rechnungsdatum: ${date}`,
     [
       ['Pos', 'Bezeichnung', 'Menge', 'Einheit', 'Einzelpreis', 'USt', 'Betrag'],
@@ -146,6 +147,8 @@ describe('extract job', () => {
     const { invoice, extraction } = await inReview(tenant, documentId);
     expect(invoice?.extraction?.issueDate).toEqual({ value: '2026-12-14', confidence: 0.9 });
     expect(invoice?.extraction?.buyer?.name?.value).toBe('Café Beispiel GmbH');
+    expect(invoice?.printedNumber).toBe('PRINTED-77');
+    expect(invoice?.invoiceNumber).toBeNull();
     expect(invoice?.extraction?.lines[0]?.quantity?.value).toBe('20');
     expect(extraction).toMatchObject({
       tier: 'rules',

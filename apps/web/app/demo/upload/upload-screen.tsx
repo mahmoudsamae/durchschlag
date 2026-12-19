@@ -26,6 +26,8 @@ type Phase =
       readonly duplicate: boolean;
       readonly reached: Step;
       readonly invoiceId?: string;
+      readonly uploadedAt?: string;
+      readonly duplicateInvoiceId?: string;
     }
   | { readonly kind: 'failed'; readonly name?: string; readonly at: Step; readonly code: Failure };
 
@@ -45,6 +47,8 @@ async function precheck(file: File): Promise<IntakeErrorCode | null> {
 interface Accepted {
   readonly documentId: string;
   readonly duplicate: boolean;
+  readonly uploadedAt?: string;
+  readonly invoiceId?: string;
 }
 
 /** XMLHttpRequest, because fetch cannot report upload progress. */
@@ -72,9 +76,20 @@ function send(
         resolve('internal');
         return;
       }
-      const data = body as { documentId?: unknown; duplicate?: unknown; error?: unknown };
+      const data = body as {
+        documentId?: unknown;
+        duplicate?: unknown;
+        error?: unknown;
+        uploadedAt?: unknown;
+        invoiceId?: unknown;
+      };
       if (xhr.status === 202 && typeof data.documentId === 'string') {
-        resolve({ documentId: data.documentId, duplicate: data.duplicate === true });
+        resolve({
+          documentId: data.documentId,
+          duplicate: data.duplicate === true,
+          ...(typeof data.uploadedAt === 'string' ? { uploadedAt: data.uploadedAt } : {}),
+          ...(typeof data.invoiceId === 'string' ? { invoiceId: data.invoiceId } : {}),
+        });
       } else {
         resolve(isIntakeErrorCode(data.error) ? data.error : 'internal');
       }
@@ -132,6 +147,8 @@ export function UploadScreen({
         documentId: result.documentId,
         duplicate: result.duplicate,
         reached: 'checked',
+        ...(result.uploadedAt ? { uploadedAt: result.uploadedAt } : {}),
+        ...(result.invoiceId ? { duplicateInvoiceId: result.invoiceId } : {}),
       });
     },
     [endpoints.upload],
@@ -321,7 +338,20 @@ function Progress({
             <span>{t('percent', { percent: Math.round(phase.progress * 100) })}</span>
           </>
         )}
-        {phase.kind === 'tracking' && phase.duplicate && <p>{t('duplicate')}</p>}
+        {phase.kind === 'tracking' && phase.duplicate && (
+          <p>
+            {phase.uploadedAt && phase.duplicateInvoiceId ? (
+              <>
+                {t('duplicateOn', {
+                  date: new Date(phase.uploadedAt).toLocaleString(),
+                })}{' '}
+                <Link href={`/invoices/${phase.duplicateInvoiceId}`}>{t('duplicateOpen')}</Link>
+              </>
+            ) : (
+              t('duplicate')
+            )}
+          </p>
+        )}
         {phase.kind === 'tracking' && phase.reached !== 'ready' && <p>{t('working')}</p>}
         {phase.kind === 'failed' && (
           <p className={styles['error']}>

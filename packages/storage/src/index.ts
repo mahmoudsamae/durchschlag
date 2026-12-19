@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createReadStream, type ReadStream } from 'node:fs';
-import { copyFile, link, mkdir, open, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, link, mkdir, open, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 
@@ -12,7 +12,9 @@ export const PACKAGE_NAME = '@durchschlag/storage';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const SHA = '[0-9a-f]{64}';
-const KEY = new RegExp(`^${UUID}/(?:${SHA}(?:\\.pdf)?|artifacts/${SHA}\\.(?:xml|pdf))$`);
+const KEY = new RegExp(
+  `^${UUID}/(?:${SHA}(?:\\.pdf)?|artifacts/${SHA}\\.(?:xml|pdf)|exports/${SHA}\\.(?:zip|csv))$`,
+);
 
 export const isStorageKey = (key: string): boolean => KEY.test(key);
 
@@ -26,6 +28,10 @@ export const reviewPdfKey = (storageKey: string, mime: string): string =>
 /** A final artifact of a finalized invoice: addressed by the hash of its bytes. */
 export const artifactKey = (tenantId: string, sha256: string, kind: 'xml' | 'pdf'): string =>
   `${tenantId}/artifacts/${sha256}.${kind}`;
+
+/** A finished export, addressed by the hash of its bytes. GoBD is a ZIP; the accounting CSV is a CSV. */
+export const exportKey = (tenantId: string, sha256: string, ext: 'zip' | 'csv' = 'zip'): string =>
+  `${tenantId}/exports/${sha256}.${ext}`;
 
 export function defaultStorageRoot(env: NodeJS.ProcessEnv = process.env): string {
   return resolve(env['DURCHSCHLAG_STORAGE_DIR'] || join(homedir(), '.durchschlag', 'storage'));
@@ -103,4 +109,50 @@ export function createLocalStorage(root: string): FileStore {
     },
     getStream: (key) => createReadStream(keyPath(root, key)),
   };
+}
+
+export interface StoredFile {
+  readonly key: string;
+  readonly mtimeMs: number;
+}
+
+const TENANT_DIR = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Every storage key under `root`, with its modification time. Unknown names are skipped. */
+export async function walkStorageKeys(root: string): Promise<StoredFile[]> {
+  const out: StoredFile[] = [];
+  let tenants: string[];
+  try {
+    tenants = await readdir(root);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw error;
+  }
+  for (const tenant of tenants) {
+    if (!TENANT_DIR.test(tenant)) continue;
+    const dir = join(root, tenant);
+    let names: string[];
+    try {
+      names = await readdir(dir);
+    } catch {
+      continue;
+    }
+    for (const name of names) {
+      if (name === 'artifacts' || name === 'exports') {
+        const nested = await readdir(join(dir, name)).catch(() => [] as string[]);
+        for (const file of nested) {
+          const key = `${tenant}/${name}/${file}`;
+          if (!isStorageKey(key)) continue;
+          const info = await stat(join(dir, name, file)).catch(() => null);
+          if (info?.isFile()) out.push({ key, mtimeMs: info.mtimeMs });
+        }
+        continue;
+      }
+      const key = `${tenant}/${name}`;
+      if (!isStorageKey(key)) continue;
+      const info = await stat(join(dir, name)).catch(() => null);
+      if (info?.isFile()) out.push({ key, mtimeMs: info.mtimeMs });
+    }
+  }
+  return out;
 }

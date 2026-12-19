@@ -116,7 +116,10 @@ describe('acceptUpload', () => {
     const jobs = await count('jobs');
     const second = await acceptUpload(deps, body(bytes), 'b.pdf');
     if (!first.ok || !second.ok) throw new Error('rejected');
-    expect(second).toEqual({ ...first, duplicate: true });
+    expect(second.documentId).toBe(first.documentId);
+    expect(second.jobId).toBe(first.jobId);
+    expect(second.duplicate).toBe(true);
+    expect(second.uploadedAt).toEqual(expect.any(String));
     expect(await count('documents')).toBe(docs);
     expect(await count('jobs')).toBe(jobs);
   });

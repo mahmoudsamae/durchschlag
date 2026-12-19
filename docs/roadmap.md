@@ -23,7 +23,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - Done in session 7.1 ([ADR-0016](adr/0016-sign-in-and-sessions.md)): magic-link sign-in, sessions, tenants, team roles, invitations, master data with an IBAN change log
 - Archive, immutability, audit hash chain
 - Roadmap, not built: optional two-factor sign-in (TOTP) for owners; a real mail provider with SPF, DKIM and DMARC (session 9)
-- Settings (session 7): list and delete the tenant's learned templates (ADR-0014). Until then a template can only be replaced, by confirming the same layout again
+- Done in session 7.3 ([ADR-0018](adr/0018-lists-exports-duplicates.md)): invoice list, signed-in dashboard, GoBD and accounting CSV exports, duplicate warnings, template list and delete, storage orphan cleanup
 - Cross-tenant negative tests
 
 **Done when:** security tests green; immutability proven by test.

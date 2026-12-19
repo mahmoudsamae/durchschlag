@@ -32,7 +32,13 @@ export async function POST(request: Request): Promise<Response> {
     if (!result.ok)
       return json({ error: result.code }, result.code === 'file_too_large' ? 413 : 422);
     return json(
-      { documentId: result.documentId, jobId: result.jobId, duplicate: result.duplicate },
+      {
+        documentId: result.documentId,
+        jobId: result.jobId,
+        duplicate: result.duplicate,
+        ...(result.uploadedAt ? { uploadedAt: result.uploadedAt } : {}),
+        ...(result.invoiceId ? { invoiceId: result.invoiceId } : {}),
+      },
       202,
     );
   } catch {

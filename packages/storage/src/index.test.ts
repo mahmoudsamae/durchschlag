@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   artifactKey,
   createLocalStorage,
+  exportKey,
   FileTooLargeError,
   isStorageKey,
   keyPath,
@@ -28,6 +29,8 @@ describe('storage keys', () => {
     expect(isStorageKey(`${T}/${SHA}.pdf`)).toBe(true);
     expect(isStorageKey(artifactKey(T, SHA, 'xml'))).toBe(true);
     expect(isStorageKey(artifactKey(T, SHA, 'pdf'))).toBe(true);
+    expect(isStorageKey(exportKey(T, SHA, 'zip'))).toBe(true);
+    expect(isStorageKey(exportKey(T, SHA, 'csv'))).toBe(true);
     expect(reviewPdfKey(`${T}/${SHA}`, 'application/pdf')).toBe(`${T}/${SHA}`);
     expect(reviewPdfKey(`${T}/${SHA}`, DOCX)).toBe(`${T}/${SHA}.pdf`);
   });

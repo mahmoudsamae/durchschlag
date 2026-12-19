@@ -13,10 +13,17 @@ describe('@durchschlag/db public API', () => {
         'DEMO_TENANT_NAME',
         'DEMO_USER_EMAIL',
         'DEMO_USER_ID',
+        'EXPORT_KINDS',
+        'EXPORT_MAX_BYTES',
+        'EXPORT_MAX_INVOICES',
+        'EXPORT_STATUSES',
+        'ExportRefusedError',
         'FINALIZE_REFUSALS',
         'FinalizeRefusedError',
         'InvalidDraftError',
         'InvalidMasterDataError',
+        'LIST_PAGE_SIZE',
+        'LIST_SORTS',
         'MIGRATOR_ROLE',
         'PACKAGE_NAME',
         'WORKER_ROLE',
@@ -36,13 +43,18 @@ describe('@durchschlag/db public API', () => {
         'createReissue',
         'createTenant',
         'createWorkerDb',
+        'dashboardStats',
+        'deleteTemplate',
+        'documentUploadInfo',
         'enqueueExtract',
         'enqueueJob',
         'finalizeInvoice',
         'finalizeRefusal',
         'findAiCall',
+        'findDuplicateInvoices',
         'findTemplate',
         'getArtifact',
+        'getExport',
         'getIntakeStatus',
         'getInvoice',
         'getInvoiceLinks',
@@ -62,7 +74,15 @@ describe('@durchschlag/db public API', () => {
         'leaveCompany',
         'listAiCalls',
         'listArtifacts',
+        'listExportInvoiceIds',
+        'listExports',
         'listInvoiceAudit',
+        'listInvoices',
+        'listRecentAudit',
+        'listTemplates',
+        'markExportFailed',
+        'markExportReady',
+        'markExportRunning',
         'markSent',
         'monthUsage',
         'myTenants',
@@ -76,9 +96,12 @@ describe('@durchschlag/db public API', () => {
         'readJob',
         'readMasterForValidation',
         'recordDownload',
+        'recordExportDownload',
+        'recordExportFailure',
         'recordValidation',
         'registerDocument',
         'removeMember',
+        'requestExport',
         'requestLogin',
         'resendInvite',
         'reserveAi',
@@ -93,6 +116,7 @@ describe('@durchschlag/db public API', () => {
         'saveTemplate',
         'setArtifactsStatus',
         'setInvoiceExtraction',
+        'setInvoicePrintedNumber',
         'setInvoiceStatus',
         'setRangePrefix',
         'setRangeStart',
@@ -100,6 +124,7 @@ describe('@durchschlag/db public API', () => {
         'settleValidation',
         'sharedDb',
         'signIn',
+        'storageKeyReferenced',
         'switchSession',
         'team',
         'verifyAuditChain',
@@ -120,17 +145,10 @@ describe('@durchschlag/db public API', () => {
     const saved = process.env['DATABASE_URL'];
     delete process.env['DATABASE_URL'];
     try {
-      expect(() =>
-        api.withTenant(
-          {
-            tenantId: '00000000-0000-4000-8000-000000000000',
-            userId: '00000000-0000-4000-8000-000000000001',
-          },
-          () => Promise.resolve(1),
-        ),
-      ).toThrow(/DATABASE_URL is not set/);
+      expect(() => api.sharedDb()).toThrow(/DATABASE_URL/);
     } finally {
-      if (saved !== undefined) process.env['DATABASE_URL'] = saved;
+      if (saved === undefined) delete process.env['DATABASE_URL'];
+      else process.env['DATABASE_URL'] = saved;
     }
   });
 });

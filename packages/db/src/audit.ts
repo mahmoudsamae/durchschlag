@@ -19,7 +19,7 @@ export interface AuditEvent {
   readonly actorId: string | null;
   /** e.g. `invoice.finalized`; the UI has a German label for each. */
   readonly action: string;
-  readonly targetType: 'invoice' | 'artifact' | 'user' | 'tenant' | 'range';
+  readonly targetType: 'invoice' | 'artifact' | 'user' | 'tenant' | 'range' | 'export';
   readonly targetId: string | null;
   /** Ids, codes and masked values; flat, strings only (the database refuses anything else). */
   readonly payload: Readonly<Record<string, string>>;
@@ -158,6 +158,16 @@ export async function listInvoiceAudit(
          OR (target_type = 'artifact' AND payload ->> 'invoice' = $1::uuid::text)
       ORDER BY seq DESC LIMIT $2`,
     [invoiceId, limit],
+  );
+  return r.rows.map(toEvent);
+}
+
+/** The newest events of the current tenant, newest first. */
+export async function listRecentAudit(tx: Tx, limit = 20): Promise<AuditEvent[]> {
+  const cap = Math.min(Math.max(limit, 1), 100);
+  const r = await tx.query<AuditRow>(
+    `SELECT ${COLUMNS} FROM audit_log ORDER BY seq DESC LIMIT $1`,
+    [cap],
   );
   return r.rows.map(toEvent);
 }

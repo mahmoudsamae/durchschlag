@@ -156,4 +156,6 @@ export const TABLES = [
   // The two other AI tables (ai_budget_day, ai_reservations) have no grant for the runtime roles: see ai.test.ts.
   'ai_calls',
   'ai_budget_month',
+  'exports',
+  'export_invoices',
 ] as const;

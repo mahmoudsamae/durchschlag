@@ -12,3 +12,7 @@ export {
   unsafeEntryName,
 } from './ooxml.js';
 export type { OoxmlCode, OoxmlParts, OoxmlVerdict, XmlHandlers } from './ooxml.js';
+export { buildZip, writeZipFile } from './zip-write.js';
+export type { ZipEntry } from './zip-write.js';
+export { EXPORT_ZIP_LIMITS, inspectZipFile } from './zip-read.js';
+export type { ZipInspectLimits, ZipMember } from './zip-read.js';

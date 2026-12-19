@@ -46,4 +46,6 @@ Plain SQL in `migrations/NNNN_name.sql`, applied in order, one transaction per f
 
 ## Tests
 
+`pnpm --filter @durchschlag/db db:explain:list` seeds 10 000 fictitious invoices on a throwaway database, runs `ANALYZE invoices`, prints `EXPLAIN ANALYZE` for the list, and drops the database. It never touches `durchschlag`. `db:seed:list` writes those rows into the configured database and is never called from migrate, tests or production start.
+
 `pnpm test` runs against a real PostgreSQL: a throwaway database per run, created, migrated with the real migrations and dropped. It needs `DB_ADMIN_URL`, `DB_MIGRATOR_PASSWORD`, `DB_APP_PASSWORD` and `DB_WORKER_PASSWORD` (root `.env` locally, generated in CI). Without them the tests fail with a message; they do not skip. Turborepo passes these four variables through (`turbo.json` in this package, `passThroughEnv`), because its strict environment mode would otherwise hide them.
