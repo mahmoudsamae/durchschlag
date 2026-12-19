@@ -6,6 +6,7 @@ import { loadRootEnv } from './env-file.js';
 import { migrate } from './migrate.js';
 import { MIGRATOR_ROLE } from './roles.js';
 import { seedDemo } from './seed-demo.js';
+import { seedList } from './seed-list.js';
 
 // Operator commands (never used by the application at runtime):
 //   node dist/cli.js bootstrap   roles and database (superuser connection DB_ADMIN_URL)
@@ -44,8 +45,15 @@ async function main(command: string | undefined): Promise<void> {
       console.log(created ? 'demo tenant created' : 'demo tenant already present');
       return;
     }
+    case 'seed-list': {
+      const result = await seedList(
+        roleUrl(config.adminUrl, MIGRATOR_ROLE, config.migratorPassword, database),
+      );
+      console.log(`list seed: ${String(result.inserted)} invoices`);
+      return;
+    }
     default:
-      console.error('usage: node dist/cli.js <bootstrap|migrate|seed-demo>');
+      console.error('usage: node dist/cli.js <bootstrap|migrate|seed-demo|seed-list>');
       process.exitCode = 2;
   }
 }

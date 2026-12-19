@@ -8,6 +8,7 @@ const now = (): number => Math.floor(Date.now() / 1000);
 
 export const DOCUMENT_ROUTE = '/api/invoices/files';
 export const ARTIFACT_ROUTE = '/api/invoices/artifacts';
+export const EXPORT_ROUTE = '/api/invoices/exports';
 
 /** The review PDF of an uploaded document. */
 export const documentUrl = (tenantId: string, documentId: string): string =>
@@ -24,4 +25,11 @@ export const artifactUrl = (tenantId: string, artifactId: string): string =>
       'artifact',
     ),
     ARTIFACT_ROUTE,
+  );
+
+/** A finished export file. A token of this scope opens nothing else. */
+export const exportUrl = (tenantId: string, exportId: string): string =>
+  fileUrl(
+    signFileToken(fileUrlSecret(), { tenantId, documentId: exportId }, now(), undefined, 'export'),
+    EXPORT_ROUTE,
   );

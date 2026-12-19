@@ -8,6 +8,8 @@ import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
 import { stdoutLogger } from './log.js';
+import { cleanupMode, runStorageCleanup } from './cleanup.js';
+import { createExportHandler } from './export.js';
 import { createRenderHandler } from './render.js';
 import { createValidateHandler } from './validate.js';
 import { mailpitSender, runMailCycle } from './mail.js';
@@ -47,6 +49,7 @@ function main(): void {
       convert: createConvertHandler({ storage, gotenberg: { baseUrl: config.gotenbergUrl } }),
       validate: createValidateHandler({ build: buildEInvoice, services }),
       render_artifacts: createRenderHandler({ build: buildEInvoice, services, storage }),
+      export: createExportHandler({ storage }),
       extract: createExtractHandler({
         storage,
         log: stdoutLogger,
@@ -105,6 +108,23 @@ function main(): void {
     },
     10 * 60 * 1000,
   );
+  const cleanup = cleanupMode();
+  stdoutLogger('info', 'storage cleanup', {
+    worker_id: config.workerId,
+    status: cleanup === 'off' ? 'disabled' : 'enabled',
+    code: cleanup,
+  });
+  const cleanupTimer = setInterval(
+    () => {
+      void runStorageCleanup({
+        db,
+        mode: cleanup,
+        log: stdoutLogger,
+        workerId: config.workerId,
+      }).catch(() => undefined);
+    },
+    10 * 60 * 1000,
+  );
 
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
@@ -113,6 +133,7 @@ function main(): void {
     stdoutLogger('info', 'signal received', { worker_id: config.workerId, code: signal });
     clearInterval(mailTimer);
     clearInterval(purgeTimer);
+    clearInterval(cleanupTimer);
     void runner
       .stop()
       .then(() => Promise.all([db.close(), mailDb.close()]))

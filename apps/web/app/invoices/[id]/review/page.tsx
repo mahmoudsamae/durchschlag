@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { findDuplicateInvoices } from '@durchschlag/db';
+import Link from 'next/link';
+
 import { inTenant, requireMember } from '../../../../lib/auth/context';
 import { tenantSubject } from '../../../../lib/invoices/subject';
 import { ReviewScreen } from '../../../demo/review/[id]/review-screen';
@@ -29,17 +32,35 @@ export default async function InvoiceReviewPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const member = await requireMember('invoice.write');
   if (!UUID.test(id)) notFound();
-  const found = await inTenant(member, (tx) => tenantSubject(member, tx, id));
-  if (!found) redirect(`/invoices/${id}`);
+  const found = await inTenant(member, async (tx) => ({
+    subject: await tenantSubject(member, tx, id),
+    duplicates: await findDuplicateInvoices(tx, id),
+  }));
+  if (!found.subject) redirect(`/invoices/${id}`);
+  const t = await getTranslations('invoices');
   return (
-    <ReviewScreen
-      demo={found.subject}
-      actions={{
-        checkDraft: checkDraftAction,
-        rememberTemplate: rememberTemplateAction,
-        xrayXml: xrayXmlAction,
-        confirm: confirmReviewAction,
-      }}
-    />
+    <>
+      {found.duplicates.length > 0 ? (
+        <aside role="status">
+          {found.duplicates.map((hit) => (
+            <p key={`${hit.reason}-${hit.id}`}>
+              {hit.reason === 'printed_number' ? t('dupNumber') : t('dupGross')}{' '}
+              <Link href={`/invoices/${hit.id}`}>
+                {hit.invoiceNumber ?? hit.printedNumber ?? hit.id}
+              </Link>
+            </p>
+          ))}
+        </aside>
+      ) : null}
+      <ReviewScreen
+        demo={found.subject.subject}
+        actions={{
+          checkDraft: checkDraftAction,
+          rememberTemplate: rememberTemplateAction,
+          xrayXml: xrayXmlAction,
+          confirm: confirmReviewAction,
+        }}
+      />
+    </>
   );
 }

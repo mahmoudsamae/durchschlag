@@ -1,0 +1,55 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 56rem;
+  margin: 0 auto;
+  padding-block-end: var(--space-12);
+}
+
+.masthead {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kicker {
+  color: var(--text-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(1.75rem, 4vw, var(--text-3xl));
+  font-weight: var(--weight-semibold);
+}
+
+.intro,
+.hint,
+.when {
+  color: var(--text-muted);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.stat {
+  font-size: var(--text-3xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.activity {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

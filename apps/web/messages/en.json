@@ -486,7 +486,9 @@
       "pdf_encrypted": "The PDF file is encrypted or password protected. Please upload an unprotected version.",
       "pdf_too_many_pages": "The document has more than 50 pages. Please upload the invoice only.",
       "convert_failed": "The file could not be converted to PDF. Please try a PDF instead."
-    }
+    },
+    "duplicateOn": "Already uploaded on {date}.",
+    "duplicateOpen": "Open the invoice"
   },
   "login": {
     "metaTitle": "Sign in",
@@ -556,7 +558,9 @@
     "newCompany": "New company",
     "menu": "Account",
     "uploadInvoice": "Upload invoice",
-    "numbers": "Number ranges"
+    "numbers": "Number ranges",
+    "invoices": "Invoices",
+    "templates": "Templates"
   },
   "settings": {
     "roles": {
@@ -700,6 +704,18 @@
         "numbers_exist": "A number has already been issued in this year. Choose the next year.",
         "same_prefix": "Invoices and corrective invoices need different prefixes."
       }
+    },
+    "templates": {
+      "metaTitle": "Templates",
+      "kicker": "Settings",
+      "title": "Learned templates",
+      "intro": "Templates remember the layout of confirmed invoices. Deleting removes only the template, never an invoice.",
+      "list": "Templates",
+      "none": "No template yet.",
+      "fingerprint": "Fingerprint",
+      "engine": "Rule version",
+      "updated": "Updated",
+      "delete": "Delete template"
     }
   },
   "invoice": {
@@ -823,12 +839,93 @@
       "masterdata_changed": "Company data changed",
       "member_added": "Person added",
       "member_role_changed": "Role changed",
-      "member_removed": "Person removed"
+      "member_removed": "Person removed",
+      "export_created": "Export created",
+      "export_downloaded": "Export downloaded",
+      "export_failed": "Export failed"
     },
     "actor": {
       "user": "by a person",
       "worker": "by the background service",
       "system": "by the system"
     }
+  },
+  "invoices": {
+    "metaTitle": "Invoices",
+    "kicker": "Company",
+    "title": "Invoices",
+    "intro": "Search, filter and export this company's invoices.",
+    "search": "Search",
+    "status": "Status",
+    "type": "Type",
+    "from": "From",
+    "to": "To",
+    "format": "Format",
+    "sort": "Sort",
+    "dir": "Direction",
+    "any": "All",
+    "zugferd": "ZUGFeRD",
+    "xrechnung": "XRechnung",
+    "sortDate": "Date",
+    "sortNumber": "Number",
+    "sortTotal": "Amount",
+    "desc": "Descending",
+    "asc": "Ascending",
+    "apply": "Apply",
+    "empty": "No invoices match this selection.",
+    "colSelect": "Select",
+    "colNumber": "Number",
+    "colBuyer": "Buyer",
+    "colDate": "Date",
+    "colStatus": "Status",
+    "colType": "Type",
+    "colTotal": "Gross",
+    "draft": "Draft",
+    "pager": "Pages",
+    "firstPage": "First page",
+    "nextPage": "Next page",
+    "selectRow": "Select invoice {number}",
+    "exportTitle": "Export",
+    "exportHint": "Only finalized, sent and cancelled invoices with finished files. At most 500 invoices or 200 MiB.",
+    "csvLabel": "CSV for accounting (DATEV-like, not a certified DATEV format)",
+    "exportGobdRange": "GoBD ZIP for the date range",
+    "exportCsvRange": "CSV for the date range",
+    "exportGobdSelection": "GoBD ZIP for the selection",
+    "exportCsvSelection": "CSV for the selection",
+    "exportQueued": "The export is being built. Reload the page when it is ready.",
+    "exportEmpty": "No exportable invoices in this selection.",
+    "exportTooLarge": "The selection is too large (at most 500 invoices or 200 MiB).",
+    "exportFailed": "The export did not work.",
+    "exportDownload": "Download",
+    "exportCount": "{count} invoices",
+    "exportKind": {
+      "gobd": "GoBD ZIP",
+      "csv": "Accounting CSV"
+    },
+    "exportStatus": {
+      "queued": "queued",
+      "running": "running",
+      "ready": "ready",
+      "failed": "failed"
+    },
+    "dupNumber": "Possible duplicate: same printed number and buyer as",
+    "dupGross": "Possible duplicate: same gross total and buyer within 30 days as"
+  },
+  "dashboard": {
+    "metaTitle": "Overview",
+    "kicker": "Company",
+    "title": "Overview",
+    "intro": "This month's figures and the latest events.",
+    "finalized": "Finalized this month",
+    "inReview": "To review",
+    "validationFailed": "Validation failed",
+    "avg": "Time from creation to finalizing",
+    "avgNone": "No invoice finalized this month yet.",
+    "avgValue": "{minutes} minutes on average",
+    "masterHint": "Company master data is still missing.",
+    "masterLink": "Open master data",
+    "openList": "All invoices",
+    "activity": "Latest events",
+    "activityNone": "No events yet."
   }
 }

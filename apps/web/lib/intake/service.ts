@@ -1,6 +1,7 @@
 import { isIntakeErrorCode, type IntakeErrorCode } from '@durchschlag/core';
 import {
   convertDedupeKey,
+  documentUploadInfo,
   enqueueJob,
   type IntakeStatus,
   registerDocument,
@@ -31,6 +32,8 @@ export type UploadResult =
       readonly jobId: string;
       /** True when this tenant had uploaded the same bytes before. */
       readonly duplicate: boolean;
+      readonly uploadedAt?: string;
+      readonly invoiceId?: string | null;
     }
   | { readonly ok: false; readonly code: IntakeErrorCode };
 
@@ -64,7 +67,15 @@ export async function acceptUpload(
         payload: { documentId: document.id },
         maxAttempts: CONVERT_MAX_ATTEMPTS,
       });
-      return { ok: true, documentId: document.id, jobId: job.id, duplicate: !document.created };
+      const duplicate = !document.created;
+      const info = duplicate ? await documentUploadInfo(tx, document.id) : null;
+      return {
+        ok: true,
+        documentId: document.id,
+        jobId: job.id,
+        duplicate,
+        ...(info ? { uploadedAt: info.uploadedAt.toISOString(), invoiceId: info.invoiceId } : {}),
+      };
     });
   } finally {
     await received.cleanup();

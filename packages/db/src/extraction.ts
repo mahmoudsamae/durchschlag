@@ -145,6 +145,7 @@ export interface TemplateRecord {
   /** Unvalidated here: packages/ai owns the mapping schema and validates it before use. */
   readonly mapping: unknown;
   readonly engineVersion: string;
+  readonly updatedAt?: Date;
 }
 
 export async function findTemplate(tx: Tx, fingerprint: string): Promise<TemplateRecord | null> {
@@ -172,6 +173,44 @@ export async function findTemplate(tx: Tx, fingerprint: string): Promise<Templat
  * Saves the template of a layout for the current tenant; a second confirmation of the same layout replaces the
  * mapping. Idempotent. The caller validates `mapping` (packages/ai TemplateMappingSchema) before calling.
  */
+export async function listTemplates(tx: Tx): Promise<TemplateRecord[]> {
+  const r = await tx.query<{
+    id: string;
+    fingerprint: string;
+    mapping: unknown;
+    engine_version: string;
+    updated_at: Date;
+  }>(
+    `SELECT id, fingerprint, mapping, engine_version, updated_at
+       FROM templates ORDER BY updated_at DESC, id`,
+  );
+  return r.rows.map((row) => ({
+    id: row.id,
+    fingerprint: row.fingerprint,
+    mapping: row.mapping,
+    engineVersion: row.engine_version,
+    updatedAt: row.updated_at,
+  }));
+}
+
+export async function deleteTemplate(tx: Tx, id: string): Promise<boolean> {
+  checkId(id, 'template id');
+  const r = await tx.query('DELETE FROM templates WHERE id = $1', [id]);
+  return r.rowCount === 1;
+}
+
+export async function setInvoicePrintedNumber(
+  tx: Tx,
+  invoiceId: string,
+  printedNumber: string | null,
+): Promise<void> {
+  checkId(invoiceId, 'invoice id');
+  await tx.query('UPDATE invoices SET printed_number = $2 WHERE id = $1', [
+    invoiceId,
+    printedNumber,
+  ]);
+}
+
 export async function saveTemplate(
   tx: Tx,
   input: { readonly fingerprint: string; readonly mapping: object; readonly engineVersion: string },

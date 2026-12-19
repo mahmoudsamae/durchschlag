@@ -16,6 +16,7 @@ export {
   canonicalPayload,
   hashEvent,
   listInvoiceAudit,
+  listRecentAudit,
   readAuditChain,
   recordDownload,
   verifyAuditChain,
@@ -85,11 +86,14 @@ export type { DocumentRecord, IntakeInvoice, IntakeStatus } from './intake.js';
 
 export {
   enqueueExtract,
+  deleteTemplate,
   findTemplate,
   insertExtraction,
   latestExtraction,
+  listTemplates,
   saveTemplate,
   setInvoiceExtraction,
+  setInvoicePrintedNumber,
 } from './extraction.js';
 export type { ExtractionRecord, NewExtraction, TemplateRecord } from './extraction.js';
 
@@ -141,5 +145,41 @@ export type {
 export { hashToken, isTokenShaped, newToken } from './tokens.js';
 export { createMailDb } from './outbox.js';
 export type { MailDb, OutboxMail } from './outbox.js';
+
+export {
+  dashboardStats,
+  documentUploadInfo,
+  findDuplicateInvoices,
+  LIST_PAGE_SIZE,
+  LIST_SORTS,
+  listInvoices,
+} from './lists.js';
+export type {
+  DashboardStats,
+  DuplicateHit,
+  InvoiceListPage,
+  InvoiceListQuery,
+  InvoiceListRow,
+  ListSort,
+} from './lists.js';
+
+export {
+  EXPORT_KINDS,
+  EXPORT_MAX_BYTES,
+  EXPORT_MAX_INVOICES,
+  EXPORT_STATUSES,
+  ExportRefusedError,
+  getExport,
+  listExportInvoiceIds,
+  listExports,
+  markExportFailed,
+  markExportReady,
+  markExportRunning,
+  recordExportDownload,
+  recordExportFailure,
+  requestExport,
+  storageKeyReferenced,
+} from './exports.js';
+export type { ExportKind, ExportRecord, ExportStatus } from './exports.js';
 
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

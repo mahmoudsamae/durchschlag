@@ -72,6 +72,7 @@ export function defaultHandlers(
     extract?: JobHandler;
     validate?: JobHandler;
     render_artifacts?: JobHandler;
+    export?: JobHandler;
   } = {},
 ): HandlerRegistry {
   return {
@@ -80,5 +81,6 @@ export function defaultHandlers(
     ...(options.extract ? { extract: options.extract } : {}),
     ...(options.validate ? { validate: options.validate } : {}),
     ...(options.render_artifacts ? { render_artifacts: options.render_artifacts } : {}),
+    ...(options.export ? { export: options.export } : {}),
   };
 }

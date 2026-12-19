@@ -75,6 +75,24 @@ describe('token scope (ADR-0017)', () => {
     expect(asCheck('artifact', token)).toEqual({ ok: false, reason: 'signature' }); // a review-PDF token
   });
 
+  it('an export token opens neither a review PDF nor an artifact', () => {
+    const exported = signFileToken(SECRET, { tenantId: A, documentId: DOC }, NOW, 300, 'export');
+    const tokenOf = (t: typeof exported) => ({
+      documentId: t.documentId,
+      expires: String(t.expires),
+      signature: t.signature,
+    });
+    expect(verifyFileToken(SECRET, A, tokenOf(exported), NOW + 1, 'export')).toEqual({ ok: true });
+    expect(verifyFileToken(SECRET, A, tokenOf(exported), NOW + 1, 'artifact')).toEqual({
+      ok: false,
+      reason: 'signature',
+    });
+    expect(verifyFileToken(SECRET, A, tokenOf(artifact), NOW + 1, 'export')).toEqual({
+      ok: false,
+      reason: 'signature',
+    });
+  });
+
   it('the review-PDF token of version 1 still verifies, and URLs take the route they are made for', () => {
     expect(asCheck('file', token)).toEqual({ ok: true });
     expect(fileUrl(artifact, '/api/invoices/artifacts')).toBe(

@@ -26,6 +26,8 @@ export interface LogFields {
   readonly outcome?: string;
   /** The answer came from an earlier attempt: nothing was paid again. */
   readonly reused?: boolean;
+  /** A storage key (tenant id and sha256), never a file name. */
+  readonly storage_key?: string;
 }
 
 export type LogLevel = 'info' | 'warn' | 'error';

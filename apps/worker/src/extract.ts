@@ -5,6 +5,7 @@ import {
   type ExtractionProvider,
   extractDeterministic,
   fingerprintOf,
+  printedNumberOf,
   type PromptSpec,
   runAiTiers,
   TemplateMappingSchema,
@@ -24,6 +25,7 @@ import {
   latestExtraction,
   readDocument,
   setInvoiceExtraction,
+  setInvoicePrintedNumber,
   setInvoiceStatus,
 } from '@durchschlag/db';
 
@@ -95,13 +97,14 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
     const found = await withJob(async (tx) => ({
       document: await readDocument(tx, documentId),
       invoice: await intakeInvoiceOf(tx, documentId),
-      cached: await latestExtraction(tx, documentId, { withTextModel: false }),
+      cached: await latestExtraction(tx, documentId, { withTextModel: true }),
     }));
     if (!found.document) throw new JobError('document_missing', false);
     if (!found.invoice) throw new JobError('invoice_missing', false);
     if (nextEvent(found.invoice.status) === null) return; // already in review (or past it): nothing to do
 
     let result = found.cached?.result;
+    let printed = found.cached?.textModel ? printedNumberOf(found.cached.textModel) : null;
     if (!found.cached) {
       const started = performance.now();
       const bytes = await deps.storage.read(
@@ -126,6 +129,7 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
         const mapping = template ? TemplateMappingSchema.safeParse(template.mapping) : null;
         templateMs = performance.now() - t;
         extraction = extractDeterministic(model, mapping?.success ? mapping.data : null);
+        printed = printedNumberOf(model);
         if (extraction.provenance.tier === 'template' && template) templateId = template.id;
       } else {
         const code: ExtractionErrorCode = isExtractionErrorCode(read.code)
@@ -205,6 +209,7 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
       if (!invoice) throw new JobError('invoice_missing', false);
       let state = invoice.status;
       if (state === 'extracting') await setInvoiceExtraction(tx, invoice.id, extraction);
+      await setInvoicePrintedNumber(tx, invoice.id, printed);
       for (let event = nextEvent(state); event; event = nextEvent(state)) {
         const next = transition(state, event);
         if (!next.ok) throw new JobError('illegal_transition', false);
