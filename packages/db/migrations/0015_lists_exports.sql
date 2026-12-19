@@ -43,6 +43,8 @@ CREATE TRIGGER invoices_d_sort_date BEFORE INSERT OR UPDATE OF draft, created_at
   FOR EACH ROW EXECUTE FUNCTION app.invoices_sort_date();
 
 UPDATE invoices SET sort_date = app.invoice_sort_date(draft, created_at);
+-- The deferred number check queues an event per updated row; ALTER TABLE refuses to run while those are pending.
+SET CONSTRAINTS ALL IMMEDIATE;
 ALTER TABLE invoices ALTER COLUMN sort_date SET NOT NULL;
 
 -- printed_number is set during extraction and never becomes BT-1. Locked with the rest of the content from reviewed.

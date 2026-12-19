@@ -1,4 +1,4 @@
-import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readdir, rm, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -139,5 +139,28 @@ describe('migration runner', () => {
     expect(await migrate({ connectionString: url, directory: MIGRATIONS_DIR })).toEqual({
       applied: [],
     });
+  });
+
+  it('0015 applies when invoices already exist (deferred number trigger, then ALTER TABLE)', async () => {
+    const names = (await readdir(MIGRATIONS_DIR)).filter((n) => n.endsWith('.sql')).sort();
+    for (const name of names.filter((n) => n < '0015')) {
+      await copyFile(join(MIGRATIONS_DIR, name), join(dir, name));
+    }
+    await migrate({ connectionString: url, directory: dir });
+    await query(`INSERT INTO tenants (name) VALUES ('Bestand GmbH')`);
+    await query(
+      `INSERT INTO invoices (tenant_id, document_type, draft)
+         SELECT id, '380', '{"documentType":"380"}'::jsonb FROM tenants`,
+    );
+    for (const name of names.filter((n) => n >= '0015')) {
+      await copyFile(join(MIGRATIONS_DIR, name), join(dir, name));
+    }
+    const rest = await migrate({ connectionString: url, directory: dir });
+    expect(rest.applied).toContain('0015_lists_exports.sql');
+    expect(
+      await query<{ n: string }>(
+        `SELECT count(*)::text AS n FROM invoices WHERE sort_date IS NULL`,
+      ),
+    ).toEqual([{ n: '0' }]);
   });
 });

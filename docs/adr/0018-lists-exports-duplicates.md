@@ -15,6 +15,15 @@ After session 7.2 a company could upload, review, finalize and download one invo
 
 Search uses `pg_trgm` GIN indexes on buyer name and invoice number. The extension is trusted; the migrator may create it.
 
+The first list measurement on 10 000 rows took 942 ms for page 1. The policies called `app.can_read(tenant_id)` with the row's tenant. PostgreSQL treated that STABLE function as a per-row filter (about 10 000 membership lookups), could not walk `invoices_tenant_sort_date_id_idx` with `LIMIT`, and sorted the whole tenant. Migration `0016_rls_initplan.sql` rewrites every tenant-scoped app policy to the row-independent InitPlan form:
+
+```sql
+tenant_id = (SELECT app.current_tenant_id())
+AND (SELECT app.can_read(app.current_tenant_id()))
+```
+
+The same pattern applies to `can_write` and `is_owner`. On `tenants` the key is `id`, and the helpers still receive `app.current_tenant_id()`, never the row. Security meaning is unchanged: a row is visible only when it belongs to the current tenant and the current user may read, write, or own that tenant. A test lists `pg_policies` and fails if any policy still passes a column into `can_read`, `can_write`, `is_owner` or `member_role`. After the rewrite, and after `ANALYZE` so the planner sees 10 000 rows, page 1 is an Index Scan on `invoices_tenant_sort_date_id_idx` with no Sort node (`docs/evidence.md`).
+
 ### 2. Printed number is not BT-1
 
 Drafts have no invoice number ([ADR-0005](0005-invoice-number-at-finalize.md)). Duplicate detection still needs the number printed on the uploaded Word, Excel or PDF. The extract job reads it from the text model and stores `invoices.printed_number`. That column never becomes BT-1 and never enters XML.
@@ -39,4 +48,4 @@ Owners and members may delete a learned template. Advisors read the list only. S
 
 ## Consequences
 
-The development database is not migrated by the 10 000-row measurement: `db:explain:list` uses a throwaway database. The CSV is honest about what it is not.
+The development database is not migrated by the 10 000-row measurement: `db:explain:list` uses a throwaway database. That command runs `ANALYZE invoices` after the seed so the planner sees the real row count. The CSV is honest about what it is not.

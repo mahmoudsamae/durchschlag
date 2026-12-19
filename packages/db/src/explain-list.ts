@@ -34,6 +34,15 @@ async function main(): Promise<void> {
     await migrate({ connectionString: migratorUrl, directory: MIGRATIONS });
     await seedDemo(migratorUrl);
     const seeded = await seedList(migratorUrl);
+    // Fresh inserts leave the planner with default estimates (a handful of rows). ANALYZE is what a
+    // live table of this size would already have, and it is what lets LIMIT walk the ordered index.
+    const migrator = new pg.Client({ connectionString: migratorUrl });
+    await migrator.connect();
+    try {
+      await migrator.query('ANALYZE invoices');
+    } finally {
+      await migrator.end();
+    }
     const app = new pg.Client({ connectionString: appUrl });
     await app.connect();
     try {
