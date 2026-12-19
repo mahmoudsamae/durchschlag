@@ -19,7 +19,9 @@
     "db:down": "wsl docker compose --env-file ../../.env down",
     "db:bootstrap": "node dist/cli.js bootstrap",
     "db:migrate": "node dist/cli.js migrate",
-    "db:seed:demo": "node dist/cli.js seed-demo"
+    "db:seed:demo": "node dist/cli.js seed-demo",
+    "db:seed:list": "node dist/cli.js seed-list",
+    "db:explain:list": "node dist/explain-list.js"
   },
   "dependencies": {
     "@durchschlag/core": "workspace:*",

@@ -62,6 +62,12 @@ describe('mapping details', () => {
     }
   });
 
+  it('writes the assigned invoice number as BT-1, never a printed duplicate-detection value', async () => {
+    const xml = await xmlOf(fixture('spike-mixed-vat'), 'zugferd');
+    expect(xml).toContain('<ram:ID>RE-2026-0001</ram:ID>');
+    expect(xml).not.toContain('PRINTED-DUP-ONLY');
+  });
+
   it('refuses a draft without a number before the library sees it', async () => {
     const r = await generateXml(
       variant('spike-mixed-vat', (d) => {

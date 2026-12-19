@@ -9,9 +9,16 @@ import { z } from 'zod';
  * (cache, template, rules) and the move to review (ADR-0014). Payload of both: `{ documentId }`. `validate` builds and
  * validates the confirmed draft (KoSIT, Mustang) and moves `reviewed` to `validated` or `validation_failed`;
  * `render_artifacts` renders and archives the final XML and PDF of a finalized invoice (ADR-0017). Payload of both:
- * `{ invoiceId }`.
+ * `{ invoiceId }`. `export` builds a GoBD ZIP or an accounting CSV for one tenant (ADR-0018). Payload: `{ exportId }`.
  */
-export const JOB_TYPES = ['noop', 'convert', 'extract', 'validate', 'render_artifacts'] as const;
+export const JOB_TYPES = [
+  'noop',
+  'convert',
+  'extract',
+  'validate',
+  'render_artifacts',
+  'export',
+] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
 /**

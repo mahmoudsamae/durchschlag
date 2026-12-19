@@ -486,7 +486,9 @@
       "pdf_encrypted": "Die PDF-Datei ist verschlüsselt oder mit einem Passwort geschützt. Bitte laden Sie eine ungeschützte Fassung hoch.",
       "pdf_too_many_pages": "Das Dokument hat mehr als 50 Seiten. Bitte laden Sie nur die Rechnung hoch.",
       "convert_failed": "Die Datei konnte nicht in ein PDF umgewandelt werden. Bitte versuchen Sie es mit einem PDF."
-    }
+    },
+    "duplicateOn": "Bereits am {date} hochgeladen.",
+    "duplicateOpen": "Zur Rechnung"
   },
   "login": {
     "metaTitle": "Anmelden",
@@ -556,7 +558,9 @@
     "newCompany": "Neues Unternehmen",
     "menu": "Konto",
     "uploadInvoice": "Rechnung hochladen",
-    "numbers": "Nummernkreise"
+    "numbers": "Nummernkreise",
+    "invoices": "Rechnungen",
+    "templates": "Vorlagen"
   },
   "settings": {
     "roles": {
@@ -700,6 +704,18 @@
         "numbers_exist": "In diesem Jahr ist schon eine Nummer vergeben. Wählen Sie das Folgejahr.",
         "same_prefix": "Rechnungen und Rechnungskorrekturen brauchen verschiedene Präfixe."
       }
+    },
+    "templates": {
+      "metaTitle": "Vorlagen",
+      "kicker": "Einstellungen",
+      "title": "Gelernte Vorlagen",
+      "intro": "Vorlagen merken sich das Layout bestätigter Rechnungen. Löschen entfernt nur die Vorlage, nie eine Rechnung.",
+      "list": "Vorlagen",
+      "none": "Noch keine Vorlage.",
+      "fingerprint": "Fingerabdruck",
+      "engine": "Regelversion",
+      "updated": "Aktualisiert",
+      "delete": "Vorlage löschen"
     }
   },
   "invoice": {
@@ -823,12 +839,93 @@
       "masterdata_changed": "Stammdaten geändert",
       "member_added": "Person hinzugefügt",
       "member_role_changed": "Rolle geändert",
-      "member_removed": "Person entfernt"
+      "member_removed": "Person entfernt",
+      "export_created": "Export erstellt",
+      "export_downloaded": "Export heruntergeladen",
+      "export_failed": "Export fehlgeschlagen"
     },
     "actor": {
       "user": "durch eine Person",
       "worker": "durch den Hintergrunddienst",
       "system": "durch das System"
     }
+  },
+  "invoices": {
+    "metaTitle": "Rechnungen",
+    "kicker": "Unternehmen",
+    "title": "Rechnungen",
+    "intro": "Suchen, filtern und exportieren Sie die Rechnungen dieses Unternehmens.",
+    "search": "Suche",
+    "status": "Status",
+    "type": "Art",
+    "from": "Von",
+    "to": "Bis",
+    "format": "Format",
+    "sort": "Sortierung",
+    "dir": "Richtung",
+    "any": "Alle",
+    "zugferd": "ZUGFeRD",
+    "xrechnung": "XRechnung",
+    "sortDate": "Datum",
+    "sortNumber": "Nummer",
+    "sortTotal": "Betrag",
+    "desc": "Absteigend",
+    "asc": "Aufsteigend",
+    "apply": "Anwenden",
+    "empty": "Keine Rechnungen für diese Auswahl.",
+    "colSelect": "Auswahl",
+    "colNumber": "Nummer",
+    "colBuyer": "Käufer",
+    "colDate": "Datum",
+    "colStatus": "Status",
+    "colType": "Art",
+    "colTotal": "Brutto",
+    "draft": "Entwurf",
+    "pager": "Seiten",
+    "firstPage": "Erste Seite",
+    "nextPage": "Nächste Seite",
+    "selectRow": "Rechnung {number} auswählen",
+    "exportTitle": "Export",
+    "exportHint": "Nur festgeschriebene, versendete und stornierte Rechnungen mit fertigen Dateien. Höchstens 500 Rechnungen oder 200 MiB.",
+    "csvLabel": "CSV für die Buchhaltung (DATEV-ähnlich, kein zertifiziertes DATEV-Format)",
+    "exportGobdRange": "GoBD-ZIP für den Zeitraum",
+    "exportCsvRange": "CSV für den Zeitraum",
+    "exportGobdSelection": "GoBD-ZIP für die Auswahl",
+    "exportCsvSelection": "CSV für die Auswahl",
+    "exportQueued": "Der Export wird erstellt. Laden Sie die Seite neu, sobald er bereit ist.",
+    "exportEmpty": "Keine exportierbaren Rechnungen in dieser Auswahl.",
+    "exportTooLarge": "Die Auswahl ist zu groß (höchstens 500 Rechnungen oder 200 MiB).",
+    "exportFailed": "Der Export hat nicht geklappt.",
+    "exportDownload": "Herunterladen",
+    "exportCount": "{count} Rechnungen",
+    "exportKind": {
+      "gobd": "GoBD-ZIP",
+      "csv": "Buchhaltungs-CSV"
+    },
+    "exportStatus": {
+      "queued": "wartet",
+      "running": "läuft",
+      "ready": "bereit",
+      "failed": "fehlgeschlagen"
+    },
+    "dupNumber": "Mögliche Dublette: gleiche gedruckte Nummer und gleicher Käufer wie",
+    "dupGross": "Mögliche Dublette: gleicher Bruttobetrag, gleicher Käufer, innerhalb von 30 Tagen wie"
+  },
+  "dashboard": {
+    "metaTitle": "Übersicht",
+    "kicker": "Unternehmen",
+    "title": "Übersicht",
+    "intro": "Zahlen dieses Monats und die letzten Ereignisse.",
+    "finalized": "Festgeschrieben in diesem Monat",
+    "inReview": "Zu prüfen",
+    "validationFailed": "Validierung fehlgeschlagen",
+    "avg": "Zeit vom Anlegen bis zum Festschreiben",
+    "avgNone": "Noch keine festgeschriebene Rechnung in diesem Monat.",
+    "avgValue": "{minutes} Minuten im Mittel",
+    "masterHint": "Die Stammdaten fehlen noch.",
+    "masterLink": "Stammdaten öffnen",
+    "openList": "Alle Rechnungen",
+    "activity": "Letzte Ereignisse",
+    "activityNone": "Noch keine Ereignisse."
   }
 }

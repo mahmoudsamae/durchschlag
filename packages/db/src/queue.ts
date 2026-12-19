@@ -148,6 +148,8 @@ export interface WorkerDb {
    * only while the lease is held (row level security asks the database). Anything else sees zero rows.
    */
   withJob<T>(context: JobContext, fn: (tx: Tx) => Promise<T>): Promise<T>;
+  /** Housekeeping without a tenant job: true when any tenant still points at this storage key. */
+  storageKeyReferenced(key: string): Promise<boolean>;
   close(): Promise<void>;
 }
 
@@ -243,6 +245,12 @@ export function createWorkerDb(connectionString: string, options: { max?: number
         ],
         fn,
       );
+    },
+    async storageKeyReferenced(key) {
+      const r = await pool.query<{ ok: boolean }>('SELECT app.storage_key_referenced($1) AS ok', [
+        key,
+      ]);
+      return r.rows[0]?.ok === true;
     },
     close: () => pool.end(),
   };

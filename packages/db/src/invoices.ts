@@ -13,6 +13,7 @@ import {
   TenantMasterDataSchema,
 } from '@durchschlag/core';
 
+import { calendarDate } from './dates.js';
 import type { Tx } from './db.js';
 import { FinalizeRefusedError, finalizeRefusal } from './finalize.js';
 
@@ -74,6 +75,10 @@ export interface InvoiceRecord {
   readonly extraction: ExtractionResult | null;
   /** The uploaded document this invoice came from, or NULL. */
   readonly sourceDocumentId: string | null;
+  /** Number printed on the uploaded document. Duplicate detection only; never BT-1. */
+  readonly printedNumber: string | null;
+  /** Issue date from the draft, else created_at in Europe/Berlin. Used by the list. */
+  readonly sortDate: string;
   readonly totals: InvoiceTotals | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
@@ -140,6 +145,8 @@ interface InvoiceRow {
   draft: unknown;
   extraction: unknown;
   source_document_id: string | null;
+  printed_number: string | null;
+  sort_date: Date | string;
   line_total: string | null;
   allowance_total: string | null;
   charge_total: string | null;
@@ -219,6 +226,8 @@ export async function getInvoice(tx: Tx, id: string): Promise<InvoiceRecord | nu
     draft: row.draft === null ? null : parseDraft(row.draft),
     extraction: row.extraction === null ? null : parseExtraction(row.extraction),
     sourceDocumentId: row.source_document_id,
+    printedNumber: row.printed_number,
+    sortDate: calendarDate(row.sort_date),
     totals:
       row.line_total === null
         ? null

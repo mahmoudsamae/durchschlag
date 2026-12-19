@@ -51,6 +51,15 @@ export async function AppShell({ children }: { children: ReactNode }) {
       items: account
         ? [
             // Only while uploads are switched on (ADR-0013), and only for roles that may upload.
+            ...(account.tenantId !== null && can(account.role, 'invoice.read')
+              ? [
+                  {
+                    href: '/invoices',
+                    label: tAccount('invoices'),
+                    icon: 'invoice' as const,
+                  },
+                ]
+              : []),
             ...(account.tenantId !== null &&
             uploadsEnabled(process.env) &&
             can(account.role, 'upload.create')
@@ -72,6 +81,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
                   {
                     href: '/settings/numbers',
                     label: tAccount('numbers'),
+                    icon: 'document' as const,
+                  },
+                  {
+                    href: '/settings/templates',
+                    label: tAccount('templates'),
                     icon: 'document' as const,
                   },
                 ]

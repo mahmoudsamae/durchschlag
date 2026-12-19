@@ -4,6 +4,7 @@
 export const PACKAGE_NAME = '@durchschlag/ai';
 
 export { emptyExtraction, ENGINE_VERSION, extractDeterministic } from './extract.js';
+export { printedNumberOf } from './printed-number.js';
 export type { DeterministicExtraction } from './extract.js';
 export { CONFIDENCE, REVIEW_THRESHOLD, TOTALS_MISMATCH_CAP } from './rules/confidence.js';
 export { RULES_VERSION } from './rules/lexicon.js';

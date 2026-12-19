@@ -218,7 +218,20 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'invoices/[id]/review/page.tsx::default': TENANT(
     'invoice.write; an id of another company is a 404',
   ),
+  'invoices/page.tsx::default': TENANT('invoice.read; the list of the session company'),
+  'invoices/actions.ts::requestExportAction': TENANT(
+    'invoice.export; selection and dates only, never another company',
+  ),
+  'invoices/actions.ts::downloadExportAction': TENANT(
+    'invoice.export; an export id of the session company',
+  ),
   'invoices/new/page.tsx::default': TENANT('upload.create, while uploads are switched on'),
+  'settings/templates/page.tsx::default': TENANT(
+    'masterData.read; templates of the session company',
+  ),
+  'settings/templates/actions.ts::deleteTemplateAction': TENANT(
+    'invoice.write; a template id of the session company',
+  ),
   'settings/numbers/actions.ts::savePrefixAction': TENANT(
     'owner only; the company is the session’s',
   ),
@@ -236,10 +249,15 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'api/invoices/artifacts/[artifactId]/route.ts::GET': TENANT(
     'signed URL of scope artifact bound to the session company',
   ),
+  'api/invoices/exports/[exportId]/route.ts::GET': TENANT(
+    'signed URL of scope export bound to the session company',
+  ),
   // the public demo: the demo tenant, no session, no real data
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
-  'page.tsx::default': PUBLIC('home page'),
+  'page.tsx::default': PUBLIC(
+    'demo home when signed out; dashboard of the session company when signed in',
+  ),
   'styleguide/page.tsx::default': PUBLIC('design system page'),
   'demo/review/[id]/page.tsx::default': DEMO('demo cases and uploads of the demo tenant'),
   'demo/review/[id]/actions.ts::xrayXml': DEMO('demo tenant only'),
@@ -603,6 +621,24 @@ describe('company A against company B', () => {
       const { downloadUrlAction } = await import('../../app/invoices/[id]/actions');
       return run(() => downloadUrlAction(x.bArtifact));
     },
+    'invoices/actions.ts::requestExportAction': async (x) => {
+      const { requestExportAction } = await import('../../app/invoices/actions');
+      return run(() => requestExportAction({ kind: 'gobd', ids: [x.bFinalized] }));
+    },
+    'invoices/actions.ts::downloadExportAction': async (x) => {
+      const { downloadExportAction } = await import('../../app/invoices/actions');
+      return run(() => downloadExportAction(x.bFinalized));
+    },
+    'settings/templates/actions.ts::deleteTemplateAction': async (x) => {
+      const { deleteTemplateAction } = await import('../../app/settings/templates/actions');
+      const id = randomUUID();
+      await sql(
+        `INSERT INTO templates (tenant_id, id, fingerprint, mapping, engine_version)
+         VALUES ($1, $2, repeat('b', 64), '{}'::jsonb, 'rules-1')`,
+        [x.b.tenantId, id],
+      );
+      return run(() => deleteTemplateAction(form({ id })));
+    },
     'settings/numbers/actions.ts::savePrefixAction': async (x) => {
       const { savePrefixAction } = await import('../../app/settings/numbers/actions');
       const out = await run(() =>
@@ -680,6 +716,9 @@ describe('company A against company B', () => {
           'not_validated',
           'unavailable',
           'incomplete',
+          'empty',
+          'too_large',
+          'failed',
         ].includes(answer?.status ?? '');
       if (!refusedAsValue) expect(out.redirect ?? '', key).toMatch(/notice=(not-found|forbidden)$/);
     }
@@ -769,6 +808,18 @@ describe('company A against company B', () => {
       expect(page).toContain('RE-2026-0001');
     });
 
+    it('A’s invoice list and dashboard never show B’s invoices', async () => {
+      const { default: ListPage } = await import('../../app/invoices/page');
+      const { default: HomePage } = await import('../../app/page');
+      as(w.a);
+      const list = render((await ListPage({ searchParams: Promise.resolve({}) })) as ReactElement);
+      expect(list).not.toContain('RE-2026-0001');
+      expect(list).not.toContain(w.bInReview);
+      const dash = render((await HomePage()) as ReactElement);
+      expect(dash).not.toContain('RE-2026-0001');
+      expect(dash).not.toContain('Fremder Käufer GmbH');
+    });
+
     it('A’s number settings page shows A’s ranges, never B’s', async () => {
       const { default: NumbersPage } = await import('../../app/settings/numbers/page');
       as(w.a);
@@ -817,6 +868,31 @@ describe('company A against company B', () => {
       as(advisor);
       expect((await run(() => TeamPage({ searchParams: search }))).redirect).toBe('/404');
       expect((await run(() => CompanyPage({ searchParams: search }))).redirect).toBeUndefined();
+    });
+
+    it('an advisor opens the invoice list and cannot delete a template or confirm a review', async () => {
+      const { default: ListPage } = await import('../../app/invoices/page');
+      const { default: ReviewPage } = await import('../../app/invoices/[id]/review/page');
+      const { deleteTemplateAction } = await import('../../app/settings/templates/actions');
+      const advisor = await member(w.a, 'advisor');
+      as(advisor);
+      expect(
+        (await run(() => ListPage({ searchParams: Promise.resolve({}) }))).redirect,
+      ).toBeUndefined();
+      expect(
+        (await run(() => ReviewPage({ params: Promise.resolve({ id: w.bInReview }) }))).redirect,
+      ).toBe('/404');
+      const id = randomUUID();
+      await sql(
+        `INSERT INTO templates (tenant_id, id, fingerprint, mapping, engine_version)
+         VALUES ($1, $2, repeat('c', 64), '{}'::jsonb, 'rules-1')`,
+        [w.a.tenantId, id],
+      );
+      await run(() => deleteTemplateAction(form({ id })));
+      const left = await sql<{ n: string }>('SELECT count(*) AS n FROM templates WHERE id = $1', [
+        id,
+      ]);
+      expect(left.rows[0]?.n).toBe('1');
     });
   });
 });
