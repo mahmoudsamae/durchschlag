@@ -11,7 +11,13 @@ export interface DocumentTypeInfo {
 
 export const DOCUMENT_TYPES: Readonly<Record<DocumentTypeCode, DocumentTypeInfo>> = {
   '380': { code: '380', name: { de: 'Rechnung', en: 'Invoice' }, isCreditNote: false },
-  '381': { code: '381', name: { de: 'Gutschrift', en: 'Credit note' }, isCreditNote: true },
+  // "Gutschrift" is NOT the German word for 381: in German VAT law it is an invoice issued by the buyer (self-billing,
+  // § 14 Abs. 2 Satz 5 UStG). A seller's 381 is a Rechnungskorrektur, or a Stornorechnung when it cancels an invoice.
+  '381': {
+    code: '381',
+    name: { de: 'Rechnungskorrektur', en: 'Corrective invoice' },
+    isCreditNote: true,
+  },
 };
 
 export const isCreditNote = (code: DocumentTypeCode): boolean => DOCUMENT_TYPES[code].isCreditNote;

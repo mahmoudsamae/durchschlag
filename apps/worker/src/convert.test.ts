@@ -18,14 +18,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { createConvertHandler } from './convert.js';
 import type { Logger } from './log.js';
 import { createRunner, type Runner } from './runner.js';
-import { createWorkerStorage, keyPath } from './storage.js';
+import { createLocalStorage, keyPath } from '@durchschlag/storage';
 import { clearQueue, env, jobRow, seedTenant, sql, waitFor, type Seeded } from './test-support.js';
 
 // Job `convert` against a real PostgreSQL and a fake Gotenberg (the real one: convert.services.test.ts).
 const app = createDb(env.appUrl);
 const workerDb = createWorkerDb(env.workerUrl, { max: 6 });
 const root = mkdtempSync(join(tmpdir(), 'durchschlag-convert-'));
-const storage = createWorkerStorage(root);
+const storage = createLocalStorage(root);
 let tenant: Seeded;
 const PDF = new TextEncoder().encode('%PDF-1.7\n1 0 obj<<>>endobj\n%%EOF\n');
 

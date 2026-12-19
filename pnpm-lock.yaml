@@ -56,6 +56,9 @@ importers:
       '@durchschlag/ooxml':
         specifier: workspace:*
         version: link:../../packages/ooxml
+      '@durchschlag/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@durchschlag/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -114,6 +117,9 @@ importers:
       '@durchschlag/ooxml':
         specifier: workspace:*
         version: link:../../packages/ooxml
+      '@durchschlag/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -214,6 +220,8 @@ importers:
       '@types/yauzl':
         specifier: 3.4.0
         version: 3.4.0
+
+  packages/storage: {}
 
   packages/ui:
     dependencies:

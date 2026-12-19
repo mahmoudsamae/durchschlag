@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
 
-import { defaultStorageRoot } from './storage.js';
+import { defaultStorageRoot } from '@durchschlag/storage';
 
 // Worker settings come from the environment. Errors name the key, never the value (the database URL holds a password).
 

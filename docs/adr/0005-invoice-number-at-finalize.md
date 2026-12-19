@@ -42,3 +42,9 @@
 
 - Whether cancellation documents (381) should get their own number range (for example `GS-`) instead of sharing `RE-`.
 - Whether the issue date may lie in a past year at all at finalization, and how far back.
+
+## Update, session 7.2 ([ADR-0017](0017-finalize-artifacts-storno-audit.md))
+
+- **Answered: the two open questions.** Corrections (381) now have **their own range** (default prefix `RK`, counter per year); invoices keep `RE`. And back-dating is limited by the database at finalization: an issue date must not lie in the future, and must not be earlier than the latest issue date of the same range **and year** (an invoice of December finalized in January still takes the next number of the old year, if it is not older than the last one of that year).
+- The counter is now per tenant, **range** and year (`invoice_counters` primary key `(tenant_id, kind, year)`); the number is `<prefix>-<year>-<counter>`. A prefix applies from a year on and cannot change for a year that already has a number; a starting number per range and year can be set only until the first number of that range and year is issued. All of this takes one lock per tenant and range, the same one finalizing takes.
+- The function, `app.finalize_invoice`, keeps its signature and its idempotence (a second call returns NULL and takes no number); it now also copies the seller snapshot into the invoice and, for a correction, cancels the original, all in the same transaction. Measured again after the change: `packages/db/src/numbering.test.ts` still gives each tenant exactly `0001` to `0050` for 2 x 50 parallel finalizations.

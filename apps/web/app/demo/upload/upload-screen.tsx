@@ -48,10 +48,14 @@ interface Accepted {
 }
 
 /** XMLHttpRequest, because fetch cannot report upload progress. */
-function send(file: File, onProgress: (share: number) => void): Promise<Accepted | Failure> {
+function send(
+  file: File,
+  url: string,
+  onProgress: (share: number) => void,
+): Promise<Accepted | Failure> {
   return new Promise((resolve) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/uploads');
+    xhr.open('POST', url);
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
     xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
     xhr.upload.onprogress = (event) => {
@@ -79,35 +83,59 @@ function send(file: File, onProgress: (share: number) => void): Promise<Accepted
   });
 }
 
-export function UploadScreen() {
+/** Where the screen talks to: the demo's routes by default, a real company's when the page says so (ADR-0017). */
+export interface UploadEndpoints {
+  readonly upload: string;
+  /** Status of a document is `${status}/${documentId}`. */
+  readonly status: string;
+  /** The page of the invoice once it is ready for review: `${reviewBefore}<invoice id>${reviewAfter}`. Strings, because a server page passes them. */
+  readonly reviewBefore: string;
+  readonly reviewAfter: string;
+}
+
+const DEMO_ENDPOINTS: UploadEndpoints = {
+  upload: '/api/uploads',
+  status: '/api/uploads',
+  reviewBefore: '/demo/review/',
+  reviewAfter: '',
+};
+
+export function UploadScreen({
+  endpoints = DEMO_ENDPOINTS,
+}: {
+  readonly endpoints?: UploadEndpoints;
+}) {
   const t = useTranslations('upload');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  const start = useCallback(async (file: File) => {
-    const early = await precheck(file);
-    if (early) {
-      setPhase({ kind: 'failed', name: file.name, at: 'checked', code: early });
-      return;
-    }
-    setPhase({ kind: 'uploading', name: file.name, progress: 0 });
-    const result = await send(file, (progress) => {
-      setPhase({ kind: 'uploading', name: file.name, progress });
-    });
-    if (typeof result === 'string') {
-      const at: Step = result === 'network' || result === 'internal' ? 'uploaded' : 'checked';
-      setPhase({ kind: 'failed', name: file.name, at, code: result });
-      return;
-    }
-    setPhase({
-      kind: 'tracking',
-      name: file.name,
-      documentId: result.documentId,
-      duplicate: result.duplicate,
-      reached: 'checked',
-    });
-  }, []);
+  const start = useCallback(
+    async (file: File) => {
+      const early = await precheck(file);
+      if (early) {
+        setPhase({ kind: 'failed', name: file.name, at: 'checked', code: early });
+        return;
+      }
+      setPhase({ kind: 'uploading', name: file.name, progress: 0 });
+      const result = await send(file, endpoints.upload, (progress) => {
+        setPhase({ kind: 'uploading', name: file.name, progress });
+      });
+      if (typeof result === 'string') {
+        const at: Step = result === 'network' || result === 'internal' ? 'uploaded' : 'checked';
+        setPhase({ kind: 'failed', name: file.name, at, code: result });
+        return;
+      }
+      setPhase({
+        kind: 'tracking',
+        name: file.name,
+        documentId: result.documentId,
+        duplicate: result.duplicate,
+        reached: 'checked',
+      });
+    },
+    [endpoints.upload],
+  );
 
   // Polls the intake status while a document is on its way.
   const tracking = phase.kind === 'tracking' && phase.reached !== 'ready' ? phase : null;
@@ -128,7 +156,7 @@ export function UploadScreen() {
         }));
         return;
       }
-      void fetch(`/api/uploads/${documentId}`, { cache: 'no-store' })
+      void fetch(`${endpoints.status}/${documentId}`, { cache: 'no-store' })
         .then((r) =>
           r.ok
             ? (r.json() as Promise<{ stage?: string; invoiceId?: string; error?: string }>)
@@ -165,7 +193,7 @@ export function UploadScreen() {
       stopped = true;
       clearInterval(timer);
     };
-  }, [documentId]);
+  }, [documentId, endpoints.status]);
 
   const pick = (files: FileList | null) => {
     const file = files?.[0];
@@ -227,7 +255,7 @@ export function UploadScreen() {
           <p className={styles['note']}>{t('fictitious')}</p>
         </div>
 
-        {phase.kind !== 'idle' && <Progress phase={phase} />}
+        {phase.kind !== 'idle' && <Progress phase={phase} endpoints={endpoints} />}
       </Card>
     </div>
   );
@@ -253,7 +281,13 @@ function stepState(phase: Phase, step: Step): 'done' | 'active' | 'pending' | 'f
   }
 }
 
-function Progress({ phase }: { readonly phase: Exclude<Phase, { kind: 'idle' }> }) {
+function Progress({
+  phase,
+  endpoints,
+}: {
+  readonly phase: Exclude<Phase, { kind: 'idle' }>;
+  readonly endpoints: UploadEndpoints;
+}) {
   const t = useTranslations('upload');
   const name = phase.name ?? '';
   return (
@@ -298,7 +332,10 @@ function Progress({ phase }: { readonly phase: Exclude<Phase, { kind: 'idle' }> 
       </div>
 
       {phase.kind === 'tracking' && phase.reached === 'ready' && phase.invoiceId && (
-        <Link className={styles['review']} href={`/demo/review/${phase.invoiceId}`}>
+        <Link
+          className={styles['review']}
+          href={`${endpoints.reviewBefore}${phase.invoiceId}${endpoints.reviewAfter}`}
+        >
           {t('openReview')}
           <Icon name="arrowRight" size="sm" />
         </Link>

@@ -1,3 +1,4 @@
+import { checkFinalizeDates, germanToday, wantsXrechnung, xrechnungOffer } from '@durchschlag/core';
 import { type BuildError, buildEInvoice, localServices } from '@durchschlag/einvoice';
 
 import type { FakeOutcome } from '../pipeline/mode';
@@ -143,14 +144,47 @@ export async function validateDraftFor(
     };
   }
 
+  // An invoice of a real company is about to be finalized: its dates must be fit for that (ADR-0017). The database
+  // checks the order within the number range again at finalization; this is the early, readable answer.
+  if (subject?.tenant) {
+    const dates = checkFinalizeDates(draft.invoice, germanToday(), subject.tenant.lastIssueDate);
+    if (dates.length > 0) {
+      return {
+        status: 'rejected',
+        ruleId: dates[0]?.ruleId ?? STAGE_LABEL.checks,
+        findings: dates.map((f) => ({ ruleId: f.ruleId, message: f.message, target: f.path })),
+      };
+    }
+  }
+
   if (fake) return FAKE[fake]();
   if (running >= MAX_CONCURRENT) return { status: 'busy' };
   running += 1;
   try {
-    const built = await buildEInvoice(draft.invoice, REVIEW_FORMAT, {
-      services: localServices({ timeoutMs: 20_000 }),
-    });
-    return built.ok ? { status: 'passed' } : resultOfBuildError(built.error);
+    // ZUGFeRD always; XRechnung too when this invoice of a real company is to be produced in it (chosen or required).
+    const formats: ('zugferd' | 'xrechnung')[] = [REVIEW_FORMAT];
+    if (
+      subject?.tenant &&
+      wantsXrechnung(
+        xrechnungOffer({
+          buyerReference: draft.invoice.buyerReference,
+          buyerEmail: draft.invoice.buyer.email,
+        }),
+        input !== null &&
+          typeof input === 'object' &&
+          (input as { xrechnung?: unknown }).xrechnung === true,
+      )
+    ) {
+      formats.push('xrechnung');
+    }
+    for (const format of formats) {
+      const built = await buildEInvoice(draft.invoice, format, {
+        services: localServices({ timeoutMs: 20_000 }),
+        ...(subject?.master.contact ? { sellerContact: subject.master.contact } : {}),
+      });
+      if (!built.ok) return resultOfBuildError(built.error);
+    }
+    return { status: 'passed' };
   } catch {
     // A thrown error is a broken service or connection, never a verdict.
     return { status: 'unavailable' };

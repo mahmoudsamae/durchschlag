@@ -116,7 +116,7 @@ export const SPECS: readonly Spec[] = [
     id: 'docx-credit-note',
     format: 'docx',
     layout: 'standard',
-    purpose: 'credit note (Gutschrift, document type 381)',
+    purpose: 'correction invoice (Rechnungskorrektur, document type 381)',
     documentType: '381',
     number: 'GS-2026-0003',
     issueDate: '2026-12-16',

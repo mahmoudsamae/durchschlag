@@ -104,3 +104,8 @@ All at least 14 days old on 2026-12-14; pinned by tag and digest (images) or by 
 - Memory budget (root `compose.yaml`): postgres 512m, gotenberg 1g, kosit 640m (`-Xmx320m`), mustang 768m (`-Xmx512m`), 2.88 GiB in total, measured peaks in [evidence.md](../evidence.md).
 - Gotenberg's Factur-X support is younger than Mustang's `combine`. If a future Gotenberg release regresses, route B remains documented here and the CLI is in the image; switching back would need the combine endpoint.
 - Not measured: arm64 (the production server) and multi-page or image-heavy invoices. Both belong to the deployment prompt.
+
+## Update, session 7.2
+
+Measured against Gotenberg 9.11.0 (2026-12-18): the remediation residual is **1** when the embedded XML has neither a due date nor payment terms, with otherwise identical input ([evidence](../evidence.md)). The rule "residual must be 0" stands and was not weakened; `packages/einvoice` now reports it before the build as `DS-PDFA-TERMS` in plain German ([ADR-0017](0017-finalize-artifacts-storno-audit.md)). The fixtures of this ADR all had a due date or terms, which is why the first spike did not see it.
+

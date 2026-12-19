@@ -19,7 +19,7 @@ Lanes: **CC** = Claude Code, **CU** = Cursor, **CX** = Codex. "After" lists the 
 | 11 | Review screen: PDF.js, side by side, red pen, marker, keyboard | CU | 05, 08 | planned |
 | 12 | Signature interactions: X-ray slider, validation stamp, track | CU | 11 | planned |
 | 13 | Auth, tenants, roles, master-data onboarding | CC | 04 | planned |
-| 14 | Finalize, Storno, archive, audit hash chain, export | CC | 07, 13 | planned |
+| 14 | Finalize, Storno, archive, audit hash chain, export | CC | 07, 13 | in progress (7.2: finalize, artifacts, Storno, archive, audit chain done; export is 7.3) |
 | 15 | Demo sandbox: anonymous tenant, seed, challenges, caps, cleanup | CC | 14 + **Mahmud: abuse answer** | planned |
 | 16 | Security tests: cross-tenant, upload attacks, immutability | CX | 14 | planned |
 | 17 | Observability, k6 load test, kill-the-worker drill | CC | 15 | planned |

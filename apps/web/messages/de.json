@@ -201,7 +201,8 @@
       "canvas": "Original-Rechnung, Seite {page} von {pages}",
       "loading": "Das Original wird geladen.",
       "failed": "Das Original konnte nicht angezeigt werden.",
-      "open": "PDF in neuem Tab öffnen"
+      "open": "PDF in neuem Tab öffnen",
+      "none": "Zu dieser Rechnung gibt es kein Originaldokument: Sie ist aus einer festgeschriebenen Rechnung entstanden."
     },
     "flag": "KI-gestützt erkannt · bitte prüfen",
     "sections": {
@@ -249,7 +250,7 @@
       "iban": "IBAN",
       "einvoice": "E-Rechnung",
       "archive": "Aufbewahrung",
-      "einvoiceValue": "XRechnung und ZUGFeRD nach EN 16931",
+      "einvoiceValue": "Strukturiert nach EN 16931: ZUGFeRD, optional XRechnung",
       "archiveValue": "XML und PDF/A-3, unveränderbar nach der Festschreibung",
       "transition": "Übergangsregeln",
       "transitionValue": "Papier und andere Formate nur noch übergangsweise",
@@ -365,6 +366,31 @@
       "nothing": "An diesem Dokument war nichts zu lernen: Die bestätigten Werte stehen an keiner erkennbaren Stelle.",
       "failed": "Die Vorlage konnte nicht gespeichert werden. Ihre Prüfung ist davon nicht betroffen.",
       "lookFirst": "Sehen Sie zuerst alle markierten Felder an."
+    },
+    "selfBilling": {
+      "notice": "Das Dokument heißt „Gutschrift“. Im Umsatzsteuerrecht ist eine Gutschrift eine Rechnung, die der Empfänger ausstellt. Durchschlag stellt sie nicht aus. Bitte wählen Sie selbst, ob es eine Rechnung oder eine Rechnungskorrektur ist.",
+      "choose": "Bitte zuerst die Art des Dokuments wählen.",
+      "placeholder": "Bitte wählen"
+    },
+    "correction": {
+      "banner": "Rechnungskorrektur zu {number}. Grund: {reason}"
+    },
+    "confirm": {
+      "explain": "Die Prüfung ist bestanden. Mit „Bestätigen“ speichern Sie den Entwurf; danach prüfen die amtlichen Regeln die Rechnung.",
+      "lookFirst": "Schauen Sie sich zuerst die markierten Felder an.",
+      "button": "Bestätigen",
+      "failed": "Das Bestätigen hat nicht geklappt. Bitte prüfen Sie das Formular und versuchen Sie es erneut."
+    },
+    "serviceSame": {
+      "label": "Leistungsdatum entspricht Rechnungsdatum",
+      "help": "Setzt das Leistungsdatum auf das Rechnungsdatum und druckt diesen Satz auf die Rechnung. Ohne Haken tragen Sie das Datum selbst ein.",
+      "note": "Das Leistungsdatum ist das Rechnungsdatum. Auf der Rechnung steht: „Leistungsdatum entspricht Rechnungsdatum.“"
+    },
+    "format": {
+      "label": "Zusätzlich als XRechnung (XML) erzeugen",
+      "required": "Pflicht: Ihre Käuferreferenz ist eine Leitweg-ID, wie sie öffentliche Auftraggeber verwenden. Die XRechnung braucht außerdem eine E-Mail-Adresse des Empfängers.",
+      "offered": "Optional. Das ZUGFeRD-PDF (EN 16931) bekommen Sie immer. Für Geschäftskunden genügt eine strukturierte Rechnung nach EN 16931, es muss nicht die XRechnung sein.",
+      "unavailable": "Nicht möglich ohne Käuferreferenz und E-Mail-Adresse des Empfängers. Sie bekommen das ZUGFeRD-PDF (EN 16931)."
     }
   },
   "track": {
@@ -528,7 +554,9 @@
     "companyData": "Stammdaten",
     "team": "Team",
     "newCompany": "Neues Unternehmen",
-    "menu": "Konto"
+    "menu": "Konto",
+    "uploadInvoice": "Rechnung hochladen",
+    "numbers": "Nummernkreise"
   },
   "settings": {
     "roles": {
@@ -645,6 +673,162 @@
         "to": "Nachher",
         "at": "Wann"
       }
+    },
+    "numbers": {
+      "metaTitle": "Nummernkreise",
+      "kicker": "Einstellungen",
+      "title": "Nummernkreise",
+      "intro": "Rechnungen und Rechnungskorrekturen haben je ein eigenes Präfix und einen eigenen Zähler pro Jahr. Nummern werden erst beim Festschreiben vergeben, lückenlos und nie zweimal.",
+      "kind": {
+        "380": "Rechnungen",
+        "381": "Rechnungskorrekturen"
+      },
+      "last": "Zuletzt vergeben {year}: {number}",
+      "noneYet": "In {year} ist noch keine Nummer vergeben.",
+      "prefixLocked": "In {year} ist schon eine Nummer vergeben: Ein neues Präfix gilt erst ab dem Folgejahr.",
+      "prefix": "Präfix",
+      "prefixHelp": "Großbuchstaben und Ziffern, höchstens 8 Zeichen.",
+      "fromYear": "Gilt ab Jahr",
+      "savePrefix": "Präfix speichern",
+      "startFor": "Erste Nummer {year}",
+      "startHelp": "Wenn Sie Ihre bisherige Nummerierung fortsetzen: die Nummer, mit der {year} beginnt. Änderbar, bis die erste Rechnung festgeschrieben ist.",
+      "startLocked": "Gesperrt: Die erste Nummer dieses Jahres ist schon vergeben.",
+      "saveStart": "Startnummer speichern",
+      "saved": "Gespeichert.",
+      "errors": {
+        "invalid": "Bitte prüfen Sie Ihre Eingabe: Präfix aus Großbuchstaben und Ziffern, Jahr vierstellig, Startnummer ab 1.",
+        "numbers_exist": "In diesem Jahr ist schon eine Nummer vergeben. Wählen Sie das Folgejahr.",
+        "same_prefix": "Rechnungen und Rechnungskorrekturen brauchen verschiedene Präfixe."
+      }
+    }
+  },
+  "invoice": {
+    "metaTitle": "Rechnung",
+    "kicker": "Rechnung",
+    "draft": "Entwurf",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "intro": {
+      "uploaded": "Das Dokument ist angekommen und wird gelesen.",
+      "extracting": "Das Dokument wird gelesen. Das dauert nur einen Moment.",
+      "extracted": "Das Dokument ist gelesen und wartet auf Ihre Prüfung.",
+      "in_review": "Die Rechnung wartet auf Ihre Prüfung. Prüfen und bestätigen Sie die erkannten Felder.",
+      "reviewed": "Bestätigt. Die Rechnung wird jetzt mit den amtlichen Regeln geprüft.",
+      "validated": "Geprüft und fehlerfrei. Mit „Festschreiben“ erhält sie ihre Nummer und kann nicht mehr geändert werden.",
+      "finalized": "Festgeschrieben. Nummer und Inhalt sind unveränderlich. Korrekturen gehen nur über eine Rechnungskorrektur.",
+      "sent": "Als versendet markiert. Nummer und Inhalt sind unveränderlich.",
+      "failed": "Etwas ist schiefgegangen. Die Rechnung ist unverändert.",
+      "validation_failed": "Die Prüfung hat Fehler gefunden. Beheben Sie sie und bestätigen Sie erneut.",
+      "cancelled": "Storniert durch eine Rechnungskorrektur. Die Rechnung selbst bleibt unverändert erhalten."
+    },
+    "actions": {
+      "continueReview": "Prüfung fortsetzen",
+      "fix": "Fehler beheben",
+      "retryValidation": "Erneut prüfen",
+      "retryArtifacts": "Erneut erzeugen",
+      "finalize": "Festschreiben",
+      "markSent": "Als versendet markieren",
+      "storno": "Stornieren",
+      "reissue": "Korrigierte Rechnung erstellen",
+      "download": {
+        "xml": "XRechnung (XML)",
+        "pdf": "ZUGFeRD (PDF)"
+      }
+    },
+    "errors": {
+      "generic": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
+      "forbidden": "Dafür fehlt Ihnen die Berechtigung."
+    },
+    "finalize": {
+      "title": "Rechnung festschreiben?",
+      "titleCorrection": "Rechnungskorrektur festschreiben?",
+      "irreversible": "Das lässt sich nicht rückgängig machen.",
+      "confirm": "Jetzt festschreiben",
+      "consequenceNumber": "Die Rechnung bekommt ihre Nummer. Nummern werden nie wieder vergeben.",
+      "consequenceFrozen": "Inhalt, Nummer und Ihre Verkäuferdaten von heute werden eingefroren.",
+      "consequenceCancels": "Die ursprüngliche Rechnung gilt danach als storniert.",
+      "nextNumber": "Nächste Nummer (voraussichtlich):",
+      "notValidated": "Die Rechnung ist nicht (mehr) bereit zum Festschreiben. Die Seite wird neu geladen.",
+      "refused": {
+        "future_date": "Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum liegt in der Zukunft. Korrigieren Sie es in der Prüfung.",
+        "date_before_last": "Regel von Durchschlag, kein Gesetz: Das Rechnungsdatum liegt vor dem der zuletzt festgeschriebenen Rechnung dieses Nummernkreises. Nummern und Daten dürfen nicht rückwärts laufen.",
+        "no_master_data": "Es fehlen Ihre Stammdaten. Tragen Sie sie unter „Stammdaten“ ein.",
+        "master_data_changed": "Ihre Stammdaten haben sich seit der Prüfung geändert. Bitte bestätigen Sie die Rechnung erneut, damit sie mit den aktuellen Daten geprüft wird.",
+        "original_not_cancellable": "Die ursprüngliche Rechnung kann nicht mehr storniert werden.",
+        "preceding_mismatch": "Der Verweis auf die ursprüngliche Rechnung stimmt nicht mehr. Erstellen Sie die Korrektur neu."
+      },
+      "consequenceFilesBoth": "XRechnung (XML) und ZUGFeRD (PDF) werden erzeugt, nochmals geprüft und archiviert.",
+      "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert."
+    },
+    "storno": {
+      "title": "Rechnung stornieren",
+      "explain": "Es entsteht eine Rechnungskorrektur zu dieser Rechnung. Sie durchläuft Prüfung und Festschreiben wie jede Rechnung; erst mit dem Festschreiben gilt die ursprüngliche Rechnung als storniert.",
+      "reason": "Grund der Stornierung",
+      "reasonHelp": "Wird mit der Rechnungskorrektur gespeichert. Höchstens 500 Zeichen.",
+      "create": "Rechnungskorrektur anlegen",
+      "invalid": "Die Rechnungskorrektur konnte nicht angelegt werden. Nur festgeschriebene oder versendete Rechnungen lassen sich stornieren, und ein Grund ist Pflicht."
+    },
+    "notice": {
+      "validationUnavailable": "Die Prüfung war gerade nicht möglich, weil ein Prüfdienst nicht antwortet. Die Rechnung ist unverändert. Versuchen Sie es später erneut.",
+      "artifactsPending": "Die Dateien werden gerade erzeugt und geprüft. Die Seite aktualisiert sich selbst.",
+      "artifactsFailed": "Die Dateien konnten nicht erzeugt werden. Die Rechnung {number} behält ihre Nummer; es entsteht keine zweite. Versuchen Sie es mit „Erneut erzeugen“.",
+      "artifactsReady": "Die Dateien sind erzeugt, geprüft und archiviert."
+    },
+    "findings": {
+      "title": "Was die Prüfung gefunden hat",
+      "unknown": "Diese Regel hat noch keinen Klartext. Die Kennung hilft dem Support weiter."
+    },
+    "facts": {
+      "title": "Angaben",
+      "type": "Art",
+      "issueDate": "Rechnungsdatum",
+      "buyer": "Empfänger",
+      "payable": "Zahlbetrag",
+      "seller": "Verkäufer (festgeschrieben)",
+      "reviewed": "Bestätigt am",
+      "reason": "Grund der Korrektur"
+    },
+    "links": {
+      "label": "Zusammenhang",
+      "corrects": "Korrigiert Rechnung {number}",
+      "correction": "Storniert durch {number}",
+      "correctionDraft": "Rechnungskorrektur in Arbeit",
+      "reissueOf": "Neu erstellt aus {number}",
+      "reissue": "Korrigierte Rechnung ansehen"
+    },
+    "timeline": {
+      "title": "Verlauf",
+      "none": "Noch keine Einträge.",
+      "head": "Stand des Protokolls: Eintrag {seq}, Prüfsumme "
+    },
+    "audit": {
+      "review_confirmed": "Prüfung bestätigt",
+      "validation_passed": "Amtliche Prüfung bestanden",
+      "validation_rejected": "Amtliche Prüfung hat Fehler gefunden",
+      "validation_errored": "Amtliche Prüfung nicht möglich",
+      "review_reopened": "Zur Korrektur wieder geöffnet",
+      "validation_retried": "Prüfung erneut angestoßen",
+      "invoice_finalized": "Festgeschrieben",
+      "invoice_sent": "Als versendet markiert",
+      "invoice_cancelled": "Storniert",
+      "invoice_correction_created": "Rechnungskorrektur angelegt",
+      "invoice_reissue_created": "Korrigierte Rechnung angelegt",
+      "artifacts_ready": "Dateien erzeugt und archiviert",
+      "artifacts_failed": "Dateien konnten nicht erzeugt werden",
+      "artifacts_retried": "Dateien erneut angefordert",
+      "artifact_downloaded": "Datei heruntergeladen",
+      "range_prefix_changed": "Präfix eines Nummernkreises geändert",
+      "range_start_changed": "Startnummer eines Nummernkreises geändert",
+      "masterdata_created": "Stammdaten angelegt",
+      "masterdata_changed": "Stammdaten geändert",
+      "member_added": "Person hinzugefügt",
+      "member_role_changed": "Rolle geändert",
+      "member_removed": "Person entfernt"
+    },
+    "actor": {
+      "user": "durch eine Person",
+      "worker": "durch den Hintergrunddienst",
+      "system": "durch das System"
     }
   }
 }

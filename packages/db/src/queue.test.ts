@@ -520,7 +520,7 @@ describe('schema mirrors packages/core', () => {
         WHERE conrelid = 'jobs'::regclass AND contype = 'c'`,
     );
     const quoted = (def: string): string[] =>
-      [...def.matchAll(/'([a-z]+)'::text/g)].map((m) => m[1] ?? '');
+      [...def.matchAll(/'([a-z_]+)'::text/g)].map((m) => m[1] ?? '');
     // PostgreSQL prints a list as `(col = ANY (ARRAY[...]))` and a single value as `(col = 'x'::text)`.
     const find = (column: string) =>
       r.rows.find((row) => row.def.startsWith(`CHECK ((${column} = `))?.def ?? '';

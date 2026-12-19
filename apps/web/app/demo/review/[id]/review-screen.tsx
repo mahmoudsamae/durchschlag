@@ -7,6 +7,8 @@ import {
   type InvoiceState,
   type SimpleEventType,
   transition,
+  wantsXrechnung,
+  xrechnungOffer,
   VAT_CATEGORIES,
   VAT_CATEGORY_CODES,
   type VatCategoryCode,
@@ -16,6 +18,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   type Command,
   DateInput,
   Field,
@@ -28,6 +31,7 @@ import {
   useToast,
 } from '@durchschlag/ui';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   createContext,
@@ -62,7 +66,8 @@ import {
 } from '../../../../lib/review/model';
 import styles from './review.module.css';
 import type { ValidationResult } from '../../../../lib/review/validate';
-import { checkDraft, rememberTemplate } from './actions';
+import * as demoActions from './actions';
+import { isDenied, type ReviewActions } from './review-actions';
 import { usePageCommands } from '../../../components/shell/page-commands';
 import { StateTrack } from '../../../components/state-track';
 import { InfoRow, useWhy } from './why-note';
@@ -151,7 +156,16 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
   );
 }
 
-export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
+export function ReviewScreen({
+  demo,
+  actions,
+}: {
+  readonly demo: ReviewSubject;
+  /** The demo's server actions unless the page of a real company passes its own (ADR-0017). */
+  readonly actions?: ReviewActions;
+}) {
+  const act: ReviewActions = actions ?? demoActions;
+  const router = useRouter();
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
   const tTrack = useTranslations('track');
@@ -182,6 +196,16 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
     setForm(change);
     if (machineRef.current.state === 'validation_failed') apply('return_to_review');
   };
+  // A document titled "Gutschrift" is self-billing in German VAT law (§ 14 Abs. 2 Satz 5 UStG): the type is not guessed,
+  // the reviewer chooses it, and "Prüfen" waits for that choice (ADR-0017).
+  const [typeChosen, setTypeChosen] = useState(demo.provenance?.selfBillingTitle !== true);
+  const [confirming, setConfirming] = useState<'idle' | 'saving'>('idle');
+  const [confirmError, setConfirmError] = useState<string>();
+  // XRechnung next to the ZUGFeRD PDF: required for a Leitweg-ID, offered with a buyer reference and an email.
+  const xrechnungState = xrechnungOffer({
+    buyerReference: form.buyerReference,
+    buyerEmail: form.buyer.email,
+  });
   const [result, setResult] = useState<Evaluation>(() => evaluate(formFromDemo(demo), demo));
   const [active, setActive] = useState<string>();
   const [fieldHover, setFieldHover] = useState<string>();
@@ -286,7 +310,7 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
   );
   const rememberLayout = (): void => {
     setRemember('saving');
-    rememberTemplate(demo.id, form).then(
+    act.rememberTemplate(demo.id, form).then(
       (r) => {
         setRemember(r.status === 'saved' ? 'saved' : r.status === 'nothing' ? 'nothing' : 'failed');
       },
@@ -330,9 +354,39 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
     [narrow],
   );
 
+  /** "Bestätigen": the server checks the form again, stores the draft and queues the validation. */
+  const confirmNow = (): void => {
+    if (!act.confirm || confirming === 'saving') return;
+    setConfirming('saving');
+    setConfirmError(undefined);
+    act.confirm(demo.id, form).then(
+      (r) => {
+        if (r.status === 'confirmed' || r.status === 'not_in_review') {
+          router.push(`/invoices/${demo.id}`);
+          return;
+        }
+        setConfirming('idle');
+        setConfirmError(
+          r.status === 'rejected'
+            ? (r.findings[0]?.message?.[locale] ?? t('confirm.failed'))
+            : t('confirm.failed'),
+        );
+      },
+      () => {
+        setConfirming('idle');
+        setConfirmError(t('confirm.failed'));
+      },
+    );
+  };
+
   /** "Prüfen": the real pipeline on the server. The verdict belongs to the form it was given for. */
   const runCheck = (): void => {
     if (locked) return;
+    if (!typeChosen) {
+      setAnnouncement(t('selfBilling.choose'));
+      goTo('documentType');
+      return;
+    }
     // Values read by a model are checked by a person first: jump to the first one, say why, and do not check yet.
     const firstAi = aiToLook[0];
     if (firstAi !== undefined) {
@@ -381,9 +435,14 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
           silent: true,
         });
     };
-    checkDraft(demo.id, sent).then(settle, () => {
-      settle({ status: 'unavailable' });
-    });
+    act.checkDraft(demo.id, sent).then(
+      (r) => {
+        settle(isDenied(r) ? { status: 'unavailable' } : r);
+      },
+      () => {
+        settle({ status: 'unavailable' });
+      },
+    );
   };
 
   /** The sentence under the stamp. The stamp itself shows the rule id, so the sentence does not repeat it. */
@@ -662,32 +721,46 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
       title={t('original.heading')}
       titleId={`${tabsId}-original-title`}
       meta={
-        <a className={styles['paneLink']} href={demo.pdf} target="_blank" rel="noopener noreferrer">
-          <Icon name="document" size="sm" />
-          {t('original.open')}
-        </a>
+        demo.pdf === '' ? undefined : (
+          <a
+            className={styles['paneLink']}
+            href={demo.pdf}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="document" size="sm" />
+            {t('original.open')}
+          </a>
+        )
       }
     >
       <Xray
         demoId={demo.id}
+        load={act.xrayXml}
         form={form}
         linked={fieldHover ?? active}
         onHover={setXmlHover}
         onPick={goTo}
       >
-        <PdfViewer
-          url={demo.pdf}
-          boxes={boxes}
-          active={active}
-          flagged={flaggedPaths}
-          onText={onText}
-          onPick={goTo}
-          labels={{
-            canvas: (page, pages) => t('original.canvas', { page, pages }),
-            loading: t('original.loading'),
-            failed: t('original.failed'),
-          }}
-        />
+        {demo.pdf === '' ? (
+          <p className={styles['summaryLine']} data-testid="no-original">
+            {t('original.none')}
+          </p>
+        ) : (
+          <PdfViewer
+            url={demo.pdf}
+            boxes={boxes}
+            active={active}
+            flagged={flaggedPaths}
+            onText={onText}
+            onPick={goTo}
+            labels={{
+              canvas: (page, pages) => t('original.canvas', { page, pages }),
+              loading: t('original.loading'),
+              failed: t('original.failed'),
+            }}
+          />
+        )}
       </Xray>
     </Card>
   );
@@ -711,6 +784,19 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
               <Badge state={machine.state} label={tStatus(machine.state)} />
             </div>
             <p className={styles['intro']}>{demo.upload ? t('uploadIntro') : t('intro')}</p>
+            {demo.tenant?.correctionOf ? (
+              <p className={styles['hint']} data-testid="correction-banner">
+                {t('correction.banner', {
+                  number: demo.tenant.correctionOf.number,
+                  reason: demo.tenant.correctionOf.reason,
+                })}
+              </p>
+            ) : null}
+            {typeChosen ? null : (
+              <p className={styles['hint']} role="status" data-testid="self-billing-notice">
+                {t('selfBilling.notice')}
+              </p>
+            )}
             <p className={styles['hint']}>{t('keyboardHint')}</p>
             <StateTrack state={machine.state} previous={machine.previous} label={tTrack('label')} />
           </header>
@@ -859,7 +945,28 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
                           ) : null}
                         </div>
                       ) : null}
-                      {validated ? (
+                      {current.status === 'passed' && demo.tenant && act.confirm ? (
+                        <div className={styles['remember']} data-testid="confirm-review">
+                          <p className={styles['verdictText']}>
+                            {toLook > 0 ? t('confirm.lookFirst') : t('confirm.explain')}
+                          </p>
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={toLook > 0}
+                            loading={confirming === 'saving'}
+                            onClick={confirmNow}
+                          >
+                            {t('confirm.button')}
+                          </Button>
+                          {confirmError ? (
+                            <p className={styles['verdictText']} role="alert">
+                              {confirmError}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {validated && !demo.tenant ? (
                         <p className={styles['verdictText']}>
                           {t('verdict.locked')}{' '}
                           {/* A full page load: a fresh draft, back in review. */}
@@ -946,18 +1053,41 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
                         why="correction"
                       >
                         <Select
-                          value={form.documentType}
+                          value={typeChosen ? form.documentType : ''}
                           onChange={(e) => {
+                            setTypeChosen(true);
                             set('documentType', e.target.value === '381' ? '381' : '380');
                           }}
                           {...control('documentType')}
                         >
+                          {typeChosen ? null : (
+                            <option value="" disabled>
+                              {t('selfBilling.placeholder')}
+                            </option>
+                          )}
                           <option value="380">{t('fields.documentType380')}</option>
                           <option value="381">{t('fields.documentType381')}</option>
                         </Select>
                       </ReviewField>
                       {dateField('issueDate', t('fields.issueDate'), 'issue-date')}
-                      {dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')}
+                      {form.serviceSameAsIssue ? (
+                        <p className={styles['hint']} data-testid="service-same-note">
+                          {t('serviceSame.note')}
+                        </p>
+                      ) : (
+                        dateField('deliveryDate', t('fields.deliveryDate'), 'delivery-date')
+                      )}
+                      <div className={styles['wide']}>
+                        <Checkbox
+                          label={t('serviceSame.label')}
+                          help={t('serviceSame.help')}
+                          checked={form.serviceSameAsIssue}
+                          data-testid="service-same-checkbox"
+                          onChange={(e) => {
+                            set('serviceSameAsIssue', e.target.checked);
+                          }}
+                        />
+                      </div>
                       {dateField('dueDate', t('fields.dueDate'))}
                       <div className={styles['wide']}>
                         {text(
@@ -969,6 +1099,20 @@ export function ReviewScreen({ demo }: { readonly demo: ReviewSubject }) {
                           },
                         )}
                       </div>
+                      {demo.tenant ? (
+                        <div className={styles['wide']}>
+                          <Checkbox
+                            label={t('format.label')}
+                            help={t(`format.${xrechnungState}`)}
+                            checked={wantsXrechnung(xrechnungState, form.xrechnung)}
+                            disabled={xrechnungState !== 'offered'}
+                            data-testid="xrechnung-checkbox"
+                            onChange={(e) => {
+                              set('xrechnung', e.target.checked);
+                            }}
+                          />
+                        </div>
+                      ) : null}
                     </div>
                   </fieldset>
 

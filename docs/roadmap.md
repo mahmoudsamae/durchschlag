@@ -39,3 +39,10 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - Queue with leases, kill-a-worker drill, k6 load test, observability dashboard, public demo with nightly reset
 
 **Done when:** throughput number and recovery drill in `docs/evidence.md`.
+
+## Later items named by session 7.2
+
+- **Partial corrections** (correcting some lines or amounts instead of cancelling the whole invoice): the data model has the reference (BT-25/26); the review needs line-level choices and the document type 384 or a 381 with a partial amount is a legal question first **[VERIFY]**.
+- **Tenant deletion procedure** for a company that leaves: export of everything, removal of personal data that is not part of a retained voucher, retention of finalized invoices, artifacts and the audit log until 8 years after the end of the calendar year, then one reviewed removal ([ADR-0017](adr/0017-finalize-artifacts-storno-audit.md)).
+- **XRechnung per buyer**: done in session 7.2b (ZUGFeRD default, XRechnung offered or required); a remembered default per customer would be next.
+- **Outside copy of the audit head**: shown in the UI now; the export (session 7.3) carries it; a scheduled mail to the owner would make the outside copy automatic.

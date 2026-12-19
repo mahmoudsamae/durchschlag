@@ -20,6 +20,7 @@
     "@durchschlag/db": "workspace:*",
     "@durchschlag/einvoice": "workspace:*",
     "@durchschlag/ooxml": "workspace:*",
+    "@durchschlag/storage": "workspace:*",
     "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
     "next-intl": "4.16.2",

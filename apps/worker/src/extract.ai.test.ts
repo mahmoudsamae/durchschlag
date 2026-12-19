@@ -33,7 +33,7 @@ import { createExtractHandler, type ExtractAiDeps } from './extract.js';
 import { readTextModel } from './extract/text-model.js';
 import type { LogFields, Logger } from './log.js';
 import { createRunner, type Runner } from './runner.js';
-import { createWorkerStorage } from './storage.js';
+import { createLocalStorage } from '@durchschlag/storage';
 import { clearQueue, env, seedTenant, sql, waitFor, type Seeded } from './test-support.js';
 
 // The AI tiers inside the extract job (ADR-0015), against a real PostgreSQL. No key and no network: the providers are the
@@ -42,7 +42,7 @@ import { clearQueue, env, seedTenant, sql, waitFor, type Seeded } from './test-s
 const app = createDb(env.appUrl);
 const workerDb = createWorkerDb(env.workerUrl, { max: 6 });
 const root = mkdtempSync(join(tmpdir(), 'durchschlag-extract-ai-'));
-const storage = createWorkerStorage(root);
+const storage = createLocalStorage(root);
 const prompt = loadPrompt();
 let tenant: Seeded;
 

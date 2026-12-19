@@ -28,6 +28,37 @@ describe('checkFormat', () => {
     expect(ids(noRef, 'zugferd', {})).toEqual([]);
   });
 
+  it('XRechnung only: both parties need an email address (BT-34, BT-49)', () => {
+    const noMail = variant('spike-mixed-vat', (d) => {
+      delete d.seller.email;
+      delete d.buyer.email;
+    });
+    expect(ids(noMail, 'xrechnung', contact)).toEqual([
+      'PEPPOL-EN16931-R020',
+      'PEPPOL-EN16931-R010',
+    ]);
+    expect(ids(noMail, 'zugferd', {})).toEqual([]);
+  });
+
+  it('ZUGFeRD only: DS-PDFA-TERMS when there is neither a due date nor payment terms', () => {
+    const bare = variant('spike-mixed-vat', (d) => {
+      delete d.dueDate;
+      if (d.payment) delete d.payment.paymentTerms;
+    });
+    expect(ids(bare, 'zugferd', {})).toEqual(['DS-PDFA-TERMS']);
+    expect(checkFormat(bare, 'zugferd', {})[0]?.path).toBe('dueDate');
+    expect(ids(bare, 'xrechnung', contact)).toEqual([]);
+    const withTermsOnly = variant('spike-mixed-vat', (d) => {
+      delete d.dueDate;
+      if (d.payment) d.payment.paymentTerms = 'Zahlbar sofort.';
+    });
+    expect(ids(withTermsOnly, 'zugferd', {})).toEqual([]);
+    const withDueOnly = variant('spike-mixed-vat', (d) => {
+      if (d.payment) delete d.payment.paymentTerms;
+    });
+    expect(ids(withDueOnly, 'zugferd', {})).toEqual([]);
+  });
+
   it('XRechnung only: a deliver-to country needs city and post code (BR-DE-10, BR-DE-11)', () => {
     expect(ids(fixture('intra-eu-k'), 'xrechnung', contact)).toEqual(['BR-DE-10', 'BR-DE-11']);
     expect(ids(fixture('intra-eu-k'), 'zugferd', {})).toEqual([]);

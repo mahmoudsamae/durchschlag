@@ -14,7 +14,8 @@ import {
 
 import type { ReviewForm } from '../../../../lib/review/model';
 import { annotateXml, type XmlLine } from '../../../../lib/review/xray-map';
-import { xrayXml } from './actions';
+import type { DraftXmlResult } from '../../../../lib/review/server';
+import type { Denied } from './review-actions';
 import styles from './review.module.css';
 
 // The X-ray (design.md, signature interaction 1): a handle dragged across the original. Left of it lies the paper,
@@ -34,6 +35,8 @@ type XmlState =
 
 export interface XrayProps {
   readonly demoId: string;
+  /** The server action that makes the XML of the draft (the demo's or the company's). */
+  readonly load: (id: string, form: unknown) => Promise<DraftXmlResult | Denied>;
   readonly form: ReviewForm;
   /** Field the reviewer is on (focus or hover); its XML line is highlighted. */
   readonly linked: string | undefined;
@@ -54,7 +57,7 @@ function xmlParts(text: string): { readonly tag: boolean; readonly text: string 
     .map((part) => ({ tag: part.startsWith('<'), text: part }));
 }
 
-export default function Xray({ demoId, form, linked, onHover, onPick, children }: XrayProps) {
+export default function Xray({ demoId, load, form, linked, onHover, onPick, children }: XrayProps) {
   const t = useTranslations('review.xray');
   const [position, setPosition] = useState(CLOSED);
   const [dragging, setDragging] = useState(false);
@@ -71,10 +74,11 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
     let cancelled = false;
     setXml((x) => (x.status === 'ready' ? x : { status: 'loading' }));
     const timer = setTimeout(() => {
-      xrayXml(demoId, form).then(
+      load(demoId, form).then(
         (r) => {
           if (cancelled) return;
-          if (r.ok) setXml({ status: 'ready', lines: annotateXml(r.xml) });
+          if (!('ok' in r)) setXml({ status: 'failed' });
+          else if (r.ok) setXml({ status: 'ready', lines: annotateXml(r.xml) });
           else setXml({ status: r.reason === 'incomplete' ? 'incomplete' : 'failed' });
         },
         () => {
@@ -86,7 +90,7 @@ export default function Xray({ demoId, form, linked, onHover, onPick, children }
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, demoId, form]);
+  }, [open, demoId, form, load]);
 
   // Keep the linked element in view inside the XML pane (not the page).
   useEffect(() => {

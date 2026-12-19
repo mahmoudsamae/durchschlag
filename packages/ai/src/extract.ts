@@ -128,6 +128,11 @@ function build(draft: Draft): { result: unknown; fields: Record<string, FieldPro
     return { value: f.value, confidence: confidenceOf(f.reasons) };
   };
   const result: Record<string, unknown> = {};
+  // "Gutschrift": no type is proposed at all, and the reason is recorded so the review asks the human (ADR-0017).
+  if (draft.selfBillingTitle) {
+    delete draft.scalars.documentType;
+    fields['documentType'] = { source: 'rule', reasons: ['self_billing_title'] };
+  }
   for (const field of SCALAR_FIELDS) {
     const v = out(field, draft.scalars[field]);
     if (v) result[field] = v;

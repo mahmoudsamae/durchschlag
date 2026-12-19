@@ -191,3 +191,22 @@ export type {
   TextModel,
   TextTable,
 } from './text-model.js';
+
+export {
+  checkFinalizeDates,
+  DATE_RULE_IDS,
+  hasServiceDate,
+  SERVICE_DATE_NOTE,
+} from './date-checks.js';
+export type { DateFinding, DateRuleId } from './date-checks.js';
+
+export { germanToday } from './date-checks.js';
+export {
+  VALIDATION_STAGES,
+  ValidationFindingSchema,
+  ValidationFindingsSchema,
+} from './validation.js';
+export type { ValidationFinding, ValidationStage } from './validation.js';
+
+export { isLeitwegId, wantsXrechnung, xrechnungOffer } from './target-format.js';
+export type { XRechnungOffer } from './target-format.js';

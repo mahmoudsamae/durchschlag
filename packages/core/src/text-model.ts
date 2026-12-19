@@ -163,6 +163,8 @@ export const CONFIDENCE_REASONS = [
   'template_locator',
   'ai_extracted',
   'ai_disagrees',
+  /** The document is titled "Gutschrift": in German VAT law that is self-billing, not a correction (ADR-0017). */
+  'self_billing_title',
 ] as const;
 export type ConfidenceReason = (typeof CONFIDENCE_REASONS)[number];
 

@@ -22,7 +22,7 @@ import { createConvertHandler } from './convert.js';
 import { createExtractHandler, ENGINE_VERSION } from './extract.js';
 import type { Logger } from './log.js';
 import { createRunner, type Runner } from './runner.js';
-import { createWorkerStorage } from './storage.js';
+import { createLocalStorage } from '@durchschlag/storage';
 import { clearQueue, env, jobRow, seedTenant, sql, waitFor, type Seeded } from './test-support.js';
 import { pdfFile } from './testing/pdf-writer.js';
 
@@ -30,7 +30,7 @@ import { pdfFile } from './testing/pdf-writer.js';
 const app = createDb(env.appUrl);
 const workerDb = createWorkerDb(env.workerUrl, { max: 6 });
 const root = mkdtempSync(join(tmpdir(), 'durchschlag-extract-'));
-const storage = createWorkerStorage(root);
+const storage = createLocalStorage(root);
 const pdfChild = { script: join(import.meta.dirname, '..', 'dist', 'extract', 'pdf-child.js') };
 let tenant: Seeded;
 let other: Seeded;

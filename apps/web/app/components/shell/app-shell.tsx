@@ -1,3 +1,4 @@
+import { can } from '@durchschlag/core';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -49,11 +50,28 @@ export async function AppShell({ children }: { children: ReactNode }) {
       label: tAccount('menu'),
       items: account
         ? [
+            // Only while uploads are switched on (ADR-0013), and only for roles that may upload.
+            ...(account.tenantId !== null &&
+            uploadsEnabled(process.env) &&
+            can(account.role, 'upload.create')
+              ? [
+                  {
+                    href: '/invoices/new',
+                    label: tAccount('uploadInvoice'),
+                    icon: 'invoice' as const,
+                  },
+                ]
+              : []),
             ...(account.canReadCompany
               ? [
                   {
                     href: '/settings/company',
                     label: tAccount('companyData'),
+                    icon: 'document' as const,
+                  },
+                  {
+                    href: '/settings/numbers',
+                    label: tAccount('numbers'),
                     icon: 'document' as const,
                   },
                 ]

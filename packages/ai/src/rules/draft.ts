@@ -62,6 +62,8 @@ export interface Draft {
   printed: Printed;
   /** VAT rates printed in tax rows ("USt 19 %"), canonical. */
   rates: Set<string>;
+  /** The document is titled "Gutschrift" (self-billing in German VAT law): the type stays open for the human. */
+  selfBillingTitle: boolean;
 }
 
 export const emptyDraft = (): Draft => ({
@@ -78,6 +80,7 @@ export const emptyDraft = (): Draft => ({
     payable: null,
   },
   rates: new Set(),
+  selfBillingTitle: false,
 });
 
 export const ruleValue = (value: string, ...reasons: ConfidenceReason[]): FieldValue => ({

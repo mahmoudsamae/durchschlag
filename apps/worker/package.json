@@ -27,6 +27,7 @@
     "@durchschlag/db": "workspace:*",
     "@durchschlag/einvoice": "workspace:*",
     "@durchschlag/ooxml": "workspace:*",
+    "@durchschlag/storage": "workspace:*",
     "pdfjs-dist": "6.5.438",
     "zod": "4.6.7"
   },

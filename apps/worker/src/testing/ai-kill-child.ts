@@ -14,7 +14,7 @@ import { createWorkerDb } from '@durchschlag/db';
 import { createConvertHandler } from '../convert.js';
 import { createExtractHandler } from '../extract.js';
 import { createRunner } from '../runner.js';
-import { createWorkerStorage } from '../storage.js';
+import { createLocalStorage } from '@durchschlag/storage';
 
 const need = (key: string): string => {
   const v = process.env[key];
@@ -34,7 +34,7 @@ const recordings = new Map(
   Object.entries(JSON.parse(need('KILL_RECORDINGS')) as Record<string, Recording>),
 );
 const db = createWorkerDb(need('WORKER_DATABASE_URL'), { max: 4 });
-const storage = createWorkerStorage(need('KILL_STORAGE_ROOT'));
+const storage = createLocalStorage(need('KILL_STORAGE_ROOT'));
 
 createRunner({
   db,

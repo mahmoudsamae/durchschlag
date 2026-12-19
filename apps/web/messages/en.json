@@ -201,7 +201,8 @@
       "canvas": "Original invoice, page {page} of {pages}",
       "loading": "Loading the original.",
       "failed": "The original could not be displayed.",
-      "open": "Open PDF in a new tab"
+      "open": "Open PDF in a new tab",
+      "none": "This invoice has no original document: it was created from a finalized invoice."
     },
     "flag": "Extracted with AI · please check",
     "sections": {
@@ -249,7 +250,7 @@
       "iban": "IBAN",
       "einvoice": "E-invoice",
       "archive": "Retention",
-      "einvoiceValue": "XRechnung and ZUGFeRD following EN 16931",
+      "einvoiceValue": "Structured per EN 16931: ZUGFeRD, optionally XRechnung",
       "archiveValue": "XML and PDF/A-3, immutable after finalization",
       "transition": "Transition rules",
       "transitionValue": "Paper and other formats only during the transition",
@@ -365,6 +366,31 @@
       "nothing": "There was nothing to learn from this document: the confirmed values are not printed in a recognizable place.",
       "failed": "The template could not be saved. Your check is not affected.",
       "lookFirst": "Look at every marked field first."
+    },
+    "selfBilling": {
+      "notice": "The document is titled \"Gutschrift\". In German VAT law a Gutschrift is an invoice issued by the recipient. Durchschlag does not issue it. Please choose yourself whether this is an invoice or a corrective invoice.",
+      "choose": "Please choose the type of the document first.",
+      "placeholder": "Please choose"
+    },
+    "correction": {
+      "banner": "Corrective invoice for {number}. Reason: {reason}"
+    },
+    "confirm": {
+      "explain": "The check passed. \"Confirm\" saves the draft; the official rules then check the invoice.",
+      "lookFirst": "Look at the marked fields first.",
+      "button": "Confirm",
+      "failed": "Confirming did not work. Please check the form and try again."
+    },
+    "serviceSame": {
+      "label": "Date of supply equals invoice date",
+      "help": "Sets the date of supply to the invoice date and prints \"Leistungsdatum entspricht Rechnungsdatum\" on the invoice. Unchecked, you enter the date yourself.",
+      "note": "The date of supply is the invoice date. The invoice says: \"Leistungsdatum entspricht Rechnungsdatum.\""
+    },
+    "format": {
+      "label": "Also produce XRechnung (XML)",
+      "required": "Required: your buyer reference is a Leitweg-ID, as public buyers use. XRechnung also needs an email address of the recipient.",
+      "offered": "Optional. You always get the ZUGFeRD PDF (EN 16931). For business customers a structured invoice following EN 16931 is enough; it does not have to be XRechnung.",
+      "unavailable": "Not possible without a buyer reference and an email address of the recipient. You get the ZUGFeRD PDF (EN 16931)."
     }
   },
   "track": {
@@ -528,7 +554,9 @@
     "companyData": "Master data",
     "team": "Team",
     "newCompany": "New company",
-    "menu": "Account"
+    "menu": "Account",
+    "uploadInvoice": "Upload invoice",
+    "numbers": "Number ranges"
   },
   "settings": {
     "roles": {
@@ -645,6 +673,162 @@
         "to": "After",
         "at": "When"
       }
+    },
+    "numbers": {
+      "metaTitle": "Number ranges",
+      "kicker": "Settings",
+      "title": "Number ranges",
+      "intro": "Invoices and corrective invoices each have their own prefix and counter per year. Numbers are only issued when you finalize, without gaps and never twice.",
+      "kind": {
+        "380": "Invoices",
+        "381": "Corrective invoices"
+      },
+      "last": "Last issued in {year}: {number}",
+      "noneYet": "No number has been issued in {year} yet.",
+      "prefixLocked": "A number has already been issued in {year}: a new prefix only applies from the next year.",
+      "prefix": "Prefix",
+      "prefixHelp": "Capital letters and digits, at most 8 characters.",
+      "fromYear": "Applies from year",
+      "savePrefix": "Save prefix",
+      "startFor": "First number {year}",
+      "startHelp": "If you continue your previous numbering: the number {year} starts at. Can be changed until the first invoice is finalized.",
+      "startLocked": "Locked: the first number of this year has been issued.",
+      "saveStart": "Save start number",
+      "saved": "Saved.",
+      "errors": {
+        "invalid": "Please check your input: prefix of capital letters and digits, four-digit year, start number from 1.",
+        "numbers_exist": "A number has already been issued in this year. Choose the next year.",
+        "same_prefix": "Invoices and corrective invoices need different prefixes."
+      }
+    }
+  },
+  "invoice": {
+    "metaTitle": "Invoice",
+    "kicker": "Invoice",
+    "draft": "draft",
+    "close": "Close",
+    "cancel": "Cancel",
+    "intro": {
+      "uploaded": "The document has arrived and is being read.",
+      "extracting": "The document is being read. This takes a moment.",
+      "extracted": "The document has been read and waits for your review.",
+      "in_review": "The invoice waits for your review. Check and confirm the recognised fields.",
+      "reviewed": "Confirmed. The invoice is now being checked against the official rules.",
+      "validated": "Checked and error-free. \"Finalize\" gives it its number and it can no longer be changed.",
+      "finalized": "Finalized. Number and content are fixed. Corrections only go through a corrective invoice.",
+      "sent": "Marked as sent. Number and content are fixed.",
+      "failed": "Something went wrong. The invoice is unchanged.",
+      "validation_failed": "The check found errors. Fix them and confirm again.",
+      "cancelled": "Cancelled by a corrective invoice. The invoice itself stays unchanged in the archive."
+    },
+    "actions": {
+      "continueReview": "Continue review",
+      "fix": "Fix the errors",
+      "retryValidation": "Check again",
+      "retryArtifacts": "Generate again",
+      "finalize": "Finalize",
+      "markSent": "Mark as sent",
+      "storno": "Cancel invoice",
+      "reissue": "Create corrected invoice",
+      "download": {
+        "xml": "XRechnung (XML)",
+        "pdf": "ZUGFeRD (PDF)"
+      }
+    },
+    "errors": {
+      "generic": "That did not work. Please try again.",
+      "forbidden": "You are not allowed to do that."
+    },
+    "finalize": {
+      "title": "Finalize this invoice?",
+      "titleCorrection": "Finalize this corrective invoice?",
+      "irreversible": "This cannot be undone.",
+      "confirm": "Finalize now",
+      "consequenceNumber": "The invoice gets its number. Numbers are never issued twice.",
+      "consequenceFrozen": "Content, number and your seller details of today are frozen.",
+      "consequenceCancels": "The original invoice then counts as cancelled.",
+      "nextNumber": "Next number (expected):",
+      "notValidated": "The invoice is not (or no longer) ready to be finalized. The page reloads.",
+      "refused": {
+        "future_date": "Durchschlag rule, not a law: the issue date lies in the future. Correct it in the review.",
+        "date_before_last": "Durchschlag rule, not a law: the issue date is earlier than that of the last finalized invoice of this number range. Numbers and dates must not run backwards.",
+        "no_master_data": "Your company data is missing. Enter it under \"Company data\".",
+        "master_data_changed": "Your company data changed since the check. Please confirm the invoice again so it is checked with the current data.",
+        "original_not_cancellable": "The original invoice can no longer be cancelled.",
+        "preceding_mismatch": "The reference to the original invoice no longer matches. Create the correction again."
+      },
+      "consequenceFilesBoth": "XRechnung (XML) and ZUGFeRD (PDF) are generated, checked again and archived.",
+      "consequenceFilesPdf": "The ZUGFeRD PDF is generated, checked again and archived."
+    },
+    "storno": {
+      "title": "Cancel invoice",
+      "explain": "A corrective invoice for this invoice is created. It goes through review and finalizing like any invoice; only when it is finalized does the original count as cancelled.",
+      "reason": "Reason for the cancellation",
+      "reasonHelp": "Stored with the corrective invoice. At most 500 characters.",
+      "create": "Create corrective invoice",
+      "invalid": "The corrective invoice could not be created. Only finalized or sent invoices can be cancelled, and a reason is required."
+    },
+    "notice": {
+      "validationUnavailable": "The check was not possible just now because a validation service does not answer. The invoice is unchanged. Please try again later.",
+      "artifactsPending": "The files are being generated and checked. The page refreshes itself.",
+      "artifactsFailed": "The files could not be generated. Invoice {number} keeps its number; no second one is issued. Try \"Generate again\".",
+      "artifactsReady": "The files are generated, checked and archived."
+    },
+    "findings": {
+      "title": "What the check found",
+      "unknown": "This rule has no plain-language text yet. The identifier helps support."
+    },
+    "facts": {
+      "title": "Details",
+      "type": "Type",
+      "issueDate": "Issue date",
+      "buyer": "Buyer",
+      "payable": "Amount payable",
+      "seller": "Seller (frozen)",
+      "reviewed": "Confirmed on",
+      "reason": "Reason for the correction"
+    },
+    "links": {
+      "label": "Related",
+      "corrects": "Corrects invoice {number}",
+      "correction": "Cancelled by {number}",
+      "correctionDraft": "Corrective invoice in progress",
+      "reissueOf": "Created from {number}",
+      "reissue": "View corrected invoice"
+    },
+    "timeline": {
+      "title": "History",
+      "none": "No entries yet.",
+      "head": "State of the log: entry {seq}, checksum "
+    },
+    "audit": {
+      "review_confirmed": "Review confirmed",
+      "validation_passed": "Official check passed",
+      "validation_rejected": "Official check found errors",
+      "validation_errored": "Official check not possible",
+      "review_reopened": "Reopened for correction",
+      "validation_retried": "Check started again",
+      "invoice_finalized": "Finalized",
+      "invoice_sent": "Marked as sent",
+      "invoice_cancelled": "Cancelled",
+      "invoice_correction_created": "Corrective invoice created",
+      "invoice_reissue_created": "Corrected invoice created",
+      "artifacts_ready": "Files generated and archived",
+      "artifacts_failed": "Files could not be generated",
+      "artifacts_retried": "Files requested again",
+      "artifact_downloaded": "File downloaded",
+      "range_prefix_changed": "Number range prefix changed",
+      "range_start_changed": "Number range start changed",
+      "masterdata_created": "Company data created",
+      "masterdata_changed": "Company data changed",
+      "member_added": "Person added",
+      "member_role_changed": "Role changed",
+      "member_removed": "Person removed"
+    },
+    "actor": {
+      "user": "by a person",
+      "worker": "by the background service",
+      "system": "by the system"
     }
   }
 }

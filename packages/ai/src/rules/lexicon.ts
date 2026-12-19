@@ -45,8 +45,10 @@ export const ALLOWANCE_LABEL =
 export const CHARGE_LABEL =
   /^(versandkosten|versand|fracht|frachtkosten|verpackung|verpackungskosten|zuschlag|mindermengenzuschlag|anfahrt pauschal|shipping|freight|delivery charge|handling|surcharge|packaging)\b/;
 
-export const CREDIT_NOTE =
-  /\b(gutschrift|rechnungskorrektur|stornorechnung|credit note|credit memo)\b/;
+// 381 in German: Rechnungskorrektur or Stornorechnung. NOT "Gutschrift": under § 14 Abs. 2 Satz 5 UStG that is an
+// invoice issued by the buyer (self-billing), a different document. It is flagged for the human, never mapped (ADR-0017).
+export const CREDIT_NOTE = /\b(rechnungskorrektur|stornorechnung|credit note|credit memo)\b/;
+export const SELF_BILLING_TITLE = /\bgutschrift\w*/;
 export const INVOICE_TITLE = /^(rechnung|invoice|tax invoice)\b/;
 
 export type Column = 'pos' | 'description' | 'quantity' | 'unit' | 'unitPrice' | 'vat' | 'amount';
