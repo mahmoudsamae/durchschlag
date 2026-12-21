@@ -9,6 +9,7 @@ import { DURATION_MS, EASE, seconds } from '../motion.js';
 import { Button } from './Button.js';
 import styles from './Dialog.module.css';
 import { Icon } from './Icon.js';
+import { useReturnFocus } from './return-focus.js';
 
 // Radix supplies focus trap, Escape, scroll lock and aria wiring (ADR-0010); the look and motion are ours.
 // The open state lives here so the content can play an exit animation before it unmounts.
@@ -65,6 +66,8 @@ export function DialogContent({
   children,
 }: DialogContentProps) {
   const open = useContext(OpenContext);
+  // A dialog opened by state (not by a Radix Trigger) must still give focus back to whatever opened it.
+  const returnFocus = useReturnFocus();
   const reduce = useReducedMotion() ?? false;
   const base = reduce ? 0 : seconds(DURATION_MS.base);
   // Reduced motion: no movement and no fade, the dialog is simply there.
@@ -88,6 +91,7 @@ export function DialogContent({
           <RadixDialog.Content
             forceMount
             asChild
+            {...returnFocus}
             {...(description ? {} : { 'aria-describedby': undefined })}
           >
             <m.div

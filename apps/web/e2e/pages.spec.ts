@@ -63,7 +63,7 @@ test('sortable headers say how they are sorted (aria-sort) and are links', async
     'aria-sort',
     'none',
   );
-  await expect(page.getByRole('link', { name: 'Nach Betrag sortieren' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Nach Brutto sortieren' })).toBeVisible();
 
   await openPath(page, '/styleguide/pages/list-filtered');
   await expect(page.getByRole('columnheader', { name: /Brutto/ })).toHaveAttribute(
@@ -154,7 +154,8 @@ test('the dashboard shows animated money, dated activity and the master data hin
   page,
 }) => {
   await openPath(page, '/styleguide/pages/dashboard');
-  await expect(page.getByText('23.645,00 €')).toBeVisible();
+  // AnimatedMoney also carries a hidden final value for assistive technology.
+  await expect(page.getByText('23.645,00 €').first()).toBeVisible();
   const first = page.locator('ol li').filter({ hasText: 'Festgeschrieben' }).first();
   await expect(first.locator('time')).toHaveAttribute('datetime', /^2026-12-21T/);
   await expect(first.locator('time')).toHaveAttribute('title', /2026/);

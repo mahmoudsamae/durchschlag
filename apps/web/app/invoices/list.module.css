@@ -57,9 +57,14 @@
   font-size: var(--text-sm);
 }
 
+/* The drawer panel is brand green: the form sits on a raised surface so labels keep their contrast. */
 .drawerForm {
   display: grid;
   gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  color: var(--text);
 }
 
 @media (max-width: 47.99rem) {
