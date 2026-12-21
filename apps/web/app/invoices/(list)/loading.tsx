@@ -1,8 +1,8 @@
 import { Skeleton } from '@durchschlag/ui';
 import { getTranslations } from 'next-intl/server';
 
-import { PageFrame, PageHeader } from '../components/page-header';
-import styles from './list.module.css';
+import { PageFrame, PageHeader } from '../../components/page-header';
+import styles from '../list.module.css';
 
 // Shown while the list loads: the header is real, the toolbar and the rows are placeholders in the same places.
 

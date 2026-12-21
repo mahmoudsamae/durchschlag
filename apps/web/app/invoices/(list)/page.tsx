@@ -3,11 +3,11 @@ import { LIST_SORTS, listExports, listInvoices } from '@durchschlag/db';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import { inTenant, requireMember } from '../../lib/auth/context';
-import { uploadsEnabled } from '../../lib/intake/config';
-import { PageFrame, PageHeader } from '../components/page-header';
-import { InvoiceList } from './invoice-list';
-import type { SortKey } from './list-types';
+import { inTenant, requireMember } from '../../../lib/auth/context';
+import { uploadsEnabled } from '../../../lib/intake/config';
+import { PageFrame, PageHeader } from '../../components/page-header';
+import { InvoiceList } from '../invoice-list';
+import type { SortKey } from '../list-types';
 
 // Tenant invoice list (ADR-0018): search, filters, keyset pagination. Every role that may read invoices, advisors too.
 
