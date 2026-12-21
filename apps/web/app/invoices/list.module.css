@@ -10,8 +10,8 @@
 
 /* Toolbar: search first, then the filters, one row on desktop. */
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   align-items: end;
   gap: var(--space-3);
   padding: var(--space-4);
@@ -21,16 +21,13 @@
 }
 
 .search {
-  flex: 1 1 14rem;
+  grid-column: span 1;
   min-inline-size: 0;
 }
 
+/* On desktop the filters are cells of the toolbar grid itself. */
 .inlineFilters {
-  display: grid;
-  flex: 3 1 36rem;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
-  align-items: end;
+  display: contents;
 }
 
 .toolbarActions {
@@ -79,7 +76,7 @@
   }
 
   .search {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
   }
 }
 
@@ -144,6 +141,7 @@
 }
 
 .numberLink {
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);

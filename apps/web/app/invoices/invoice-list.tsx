@@ -47,8 +47,9 @@ export interface InvoiceListProps {
   readonly action?: string;
 }
 
+// formatCentsDe already ends in the (non-breaking) euro sign.
 const money = (value: number | null): string =>
-  value === null ? '—' : `${formatCentsDe(cents(value))} €`;
+  value === null ? '—' : formatCentsDe(cents(value));
 
 function SortHeader({
   sortKey,
