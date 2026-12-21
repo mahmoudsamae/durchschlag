@@ -23,7 +23,7 @@
     "@durchschlag/storage": "workspace:*",
     "@durchschlag/ui": "workspace:*",
     "next": "16.4.6",
-    "next-intl": "4.16.2",
+    "next-intl": "4.16.4",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
