@@ -96,8 +96,9 @@
     align-items: start;
   }
 
-  /* The original stays in view while the long form scrolls. */
-  .originalPane {
+  /* The original stays in view while the long form scrolls. Nested in .split so it outranks Card's
+     `position: relative` whatever order the stylesheets load in. */
+  .split .originalPane {
     position: sticky;
     top: calc(var(--topbar-height) + var(--space-4));
     max-block-size: calc(100dvh - var(--topbar-height) - var(--space-8));
