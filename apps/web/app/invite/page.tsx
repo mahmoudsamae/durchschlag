@@ -7,6 +7,7 @@ import { currentCaller } from '../../lib/auth/context';
 import { parseEmail } from '../../lib/auth/service';
 import styles from '../account.module.css';
 import { acceptInviteAction } from './actions';
+import { PageFrame, PageHeader } from '../components/page-header';
 
 // The page an invitation link opens (ADR-0016). Like the sign-in page, opening it changes nothing: the button does.
 // If somebody else is signed in in this browser, the page asks them to sign out first instead of switching silently.
@@ -31,10 +32,8 @@ export default async function InvitePage({
   const otherUser = caller !== null && caller.email !== address;
 
   return (
-    <div className={[styles['page'], styles['narrow']].join(' ')}>
-      <header className={styles['masthead']}>
-        <h1 className={styles['title']}>{t('title')}</h1>
-      </header>
+    <PageFrame width="narrow">
+      <PageHeader kicker={t('kicker')} title={t('title')} />
       <Card>
         <div className={styles['form']}>
           {error === 'invalid' ? <MarginNote>{t('errors.invalid')}</MarginNote> : null}
@@ -56,6 +55,6 @@ export default async function InvitePage({
           )}
         </div>
       </Card>
-    </div>
+    </PageFrame>
   );
 }

@@ -519,7 +519,8 @@
       "button": "Sign in now",
       "why": "Why one more click? Mail programs often open links on their own to check them. So that this does not sign anyone in, you sign in with this click.",
       "incomplete": "This link is incomplete. Request a new one.",
-      "newLink": "Request a new link"
+      "newLink": "Request a new link",
+      "kicker": "Sign in"
     }
   },
   "invite": {
@@ -533,7 +534,8 @@
     "errors": {
       "invalid": "The invitation is invalid, expired or was already accepted. Ask for a new one.",
       "alreadyMember": "This address already belongs to the company."
-    }
+    },
+    "kicker": "Invitation"
   },
   "onboarding": {
     "metaTitle": "Create a company",

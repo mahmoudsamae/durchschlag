@@ -1,6 +1,6 @@
 import { can } from '@durchschlag/core';
 import { myTenants, pendingInvites, team } from '@durchschlag/db';
-import { Button, Card, Field, TextInput } from '@durchschlag/ui';
+import { Button, Card, Field, TextInput, Table, TableCell, TableHeaderCell } from '@durchschlag/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -16,6 +16,7 @@ import {
   withdrawInviteAction,
 } from './actions';
 import { RoleDays } from './role-days';
+import { PageFrame, PageHeader } from '../../components/page-header';
 
 // Team and roles (ADR-0016). Everyone who may read the team sees it; only owners see the controls. The company is the
 // one of the session, and every control posts to an action that checks the session and the role again.
@@ -63,12 +64,8 @@ export default async function TeamPage({
   }));
 
   return (
-    <div className={styles['page']}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro', { company })}</p>
-      </header>
+    <PageFrame width="wide">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro', { company })} />
 
       {notice ? (
         <p
@@ -81,60 +78,59 @@ export default async function TeamPage({
       ) : null}
 
       <Card title={t('members')}>
-        <div className={styles['scroll']}>
-          <table className={styles['table']}>
-            <thead>
-              <tr>
-                <th scope="col">{t('colEmail')}</th>
-                <th scope="col">{t('colRole')}</th>
-                <th scope="col">{t('colSince')}</th>
-                <th scope="col">{t('colUntil')}</th>
-                {manage ? <th scope="col">{t('changeRole')}</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m) => {
-                const self = m.userId === member.userId;
-                return (
-                  <tr key={m.userId}>
-                    <td>
-                      {m.email}{' '}
-                      {self ? <span className={styles['muted']}>({t('you')})</span> : null}
-                    </td>
-                    <td>{roles(m.role)}</td>
-                    <td>{date.format(m.since)}</td>
-                    <td>{m.advisorExpiresAt ? date.format(m.advisorExpiresAt) : '–'}</td>
-                    {manage ? (
-                      <td>
-                        <form action={changeRoleAction} className={styles['rowForm']}>
+        <Table aria-label={t('members')}>
+          <thead>
+            <tr>
+              <TableHeaderCell>{t('colEmail')}</TableHeaderCell>
+              <TableHeaderCell>{t('colRole')}</TableHeaderCell>
+              <TableHeaderCell>{t('colSince')}</TableHeaderCell>
+              <TableHeaderCell>{t('colUntil')}</TableHeaderCell>
+              {manage ? <TableHeaderCell>{t('changeRole')}</TableHeaderCell> : null}
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((m) => {
+              const self = m.userId === member.userId;
+              return (
+                <tr key={m.userId}>
+                  <TableCell>
+                    {m.email} {self ? <span className={styles['muted']}>({t('you')})</span> : null}
+                  </TableCell>
+                  <TableCell>{roles(m.role)}</TableCell>
+                  <TableCell>{date.format(m.since)}</TableCell>
+                  <TableCell>
+                    {m.advisorExpiresAt ? date.format(m.advisorExpiresAt) : '–'}
+                  </TableCell>
+                  {manage ? (
+                    <TableCell>
+                      <form action={changeRoleAction} className={styles['rowForm']}>
+                        <input type="hidden" name="userId" value={m.userId} />
+                        <RoleDays
+                          layout="row"
+                          defaultRole={m.role}
+                          roles={roleChoices}
+                          roleLabel={t('roleLabel')}
+                          daysLabel={t('daysLabel')}
+                        />
+                        <Button type="submit" variant="secondary" size="sm">
+                          {t('apply')}
+                        </Button>
+                      </form>
+                      {!self ? (
+                        <form action={removeMemberAction} className={styles['rowForm']}>
                           <input type="hidden" name="userId" value={m.userId} />
-                          <RoleDays
-                            layout="row"
-                            defaultRole={m.role}
-                            roles={roleChoices}
-                            roleLabel={t('roleLabel')}
-                            daysLabel={t('daysLabel')}
-                          />
-                          <Button type="submit" variant="secondary" size="sm">
-                            {t('apply')}
+                          <Button type="submit" variant="danger" size="sm">
+                            {t('remove')}
                           </Button>
                         </form>
-                        {!self ? (
-                          <form action={removeMemberAction} className={styles['rowForm']}>
-                            <input type="hidden" name="userId" value={m.userId} />
-                            <Button type="submit" variant="danger" size="sm">
-                              {t('remove')}
-                            </Button>
-                          </form>
-                        ) : null}
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      ) : null}
+                    </TableCell>
+                  ) : null}
+                </tr>
+              );
+            })}
+          </tbody>
+        </Table>
         <form action={leaveAction} className={styles['stack']}>
           <p className={styles['muted']}>{t('leaveHelp')}</p>
           <div className={styles['actions']}>
@@ -204,6 +200,6 @@ export default async function TeamPage({
       ) : (
         <p className={styles['muted']}>{t('readOnly')}</p>
       )}
-    </div>
+    </PageFrame>
   );
 }

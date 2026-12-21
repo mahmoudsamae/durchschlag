@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { currentCaller } from '../../lib/auth/context';
-import styles from '../account.module.css';
 import { LoginForm } from './login-form';
+import { PageFrame, PageHeader } from '../components/page-header';
 
 // Step 1 of the magic link (ADR-0016). Not indexed. A signed-in user has nothing to do here.
 
@@ -24,13 +24,9 @@ export default async function LoginPage({
   const { error } = await searchParams;
   if (error !== 'link' && (await currentCaller()) !== null) redirect('/settings/company');
   return (
-    <div className={[styles['page'], styles['narrow']].join(' ')}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro')}</p>
-      </header>
+    <PageFrame width="narrow">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       <LoginForm linkError={error === 'link'} devHint={process.env['EMAIL_SENDER'] === 'mailpit'} />
-    </div>
+    </PageFrame>
   );
 }

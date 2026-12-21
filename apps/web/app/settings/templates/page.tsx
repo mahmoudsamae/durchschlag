@@ -5,8 +5,8 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { inTenant, requireMember } from '../../../lib/auth/context';
-import styles from '../../account.module.css';
 import { deleteTemplateAction } from './actions';
+import { PageFrame, PageHeader } from '../../components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,12 +24,8 @@ export default async function TemplatesPage() {
   const when = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
-    <div className={styles['page']}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro')}</p>
-      </header>
+    <PageFrame width="form">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       <Card title={t('list')}>
         {templates.length === 0 ? (
           <p>{t('none')}</p>
@@ -59,6 +55,6 @@ export default async function TemplatesPage() {
           </ul>
         )}
       </Card>
-    </div>
+    </PageFrame>
   );
 }

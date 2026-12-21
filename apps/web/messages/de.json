@@ -519,7 +519,8 @@
       "button": "Jetzt anmelden",
       "why": "Warum noch ein Klick? Mail-Programme öffnen Links oft von selbst, um sie zu prüfen. Damit das keine Anmeldung auslöst, melden Sie sich erst mit diesem Klick an.",
       "incomplete": "Dieser Link ist unvollständig. Fordern Sie einen neuen an.",
-      "newLink": "Neuen Link anfordern"
+      "newLink": "Neuen Link anfordern",
+      "kicker": "Anmelden"
     }
   },
   "invite": {
@@ -533,7 +534,8 @@
     "errors": {
       "invalid": "Die Einladung ist ungültig, abgelaufen oder wurde schon angenommen. Bitten Sie um eine neue.",
       "alreadyMember": "Diese Adresse gehört schon zu dem Unternehmen."
-    }
+    },
+    "kicker": "Einladung"
   },
   "onboarding": {
     "metaTitle": "Unternehmen anlegen",

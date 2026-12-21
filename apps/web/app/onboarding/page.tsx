@@ -8,6 +8,7 @@ import { switchCompanyAction } from '../account-actions';
 import { requireUser } from '../../lib/auth/context';
 import styles from '../account.module.css';
 import { OnboardingForm } from './onboarding-form';
+import { PageFrame, PageHeader } from '../components/page-header';
 
 // First sign-in without a company (ADR-0016). A user who already has companies but none open (they were removed from
 // the one the session pointed at) can pick one here instead.
@@ -27,12 +28,8 @@ export default async function OnboardingPage() {
   const companies = await sharedDb().withUser(caller.userId, (tx) => myTenants(tx));
 
   return (
-    <div className={[styles['page'], styles['narrow']].join(' ')}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro')}</p>
-      </header>
+    <PageFrame width="narrow">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       <OnboardingForm />
       {companies.length > 0 ? (
         <Card title={t('switchTitle')}>
@@ -53,6 +50,6 @@ export default async function OnboardingPage() {
           </ul>
         </Card>
       ) : null}
-    </div>
+    </PageFrame>
   );
 }

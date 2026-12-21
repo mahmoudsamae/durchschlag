@@ -1,6 +1,6 @@
 import { can } from '@durchschlag/core';
 import { getMasterData, paymentAudit } from '@durchschlag/db';
-import { Card } from '@durchschlag/ui';
+import { Card, Table, TableCell, TableHeaderCell } from '@durchschlag/ui';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -9,6 +9,7 @@ import { parseNotice } from '../../../lib/auth/guard';
 import { valuesOf } from '../../../lib/settings/company-form';
 import styles from '../../account.module.css';
 import { CompanyForm } from './company-form';
+import { PageFrame, PageHeader } from '../../components/page-header';
 
 // Company master data (ADR-0016): the only source of seller identity and payment details. Every role of the company
 // reads it; only owners change it (the action and the database both check). The IBAN history is for owners.
@@ -39,12 +40,8 @@ export default async function CompanyPage({
   const when = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
-    <div className={styles['page']}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro')}</p>
-      </header>
+    <PageFrame width="form">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       {notice ? (
         <p
           className={styles['notice']}
@@ -61,31 +58,29 @@ export default async function CompanyPage({
           {audit.length === 0 ? (
             <p className={styles['muted']}>{t('audit.none')}</p>
           ) : (
-            <div className={styles['scroll']}>
-              <table className={styles['table']}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('audit.at')}</th>
-                    <th scope="col">{t('audit.field')}</th>
-                    <th scope="col">{t('audit.from')}</th>
-                    <th scope="col">{t('audit.to')}</th>
+            <Table aria-label={t('audit.title')}>
+              <thead>
+                <tr>
+                  <TableHeaderCell>{t('audit.at')}</TableHeaderCell>
+                  <TableHeaderCell>{t('audit.field')}</TableHeaderCell>
+                  <TableHeaderCell>{t('audit.from')}</TableHeaderCell>
+                  <TableHeaderCell>{t('audit.to')}</TableHeaderCell>
+                </tr>
+              </thead>
+              <tbody>
+                {audit.map((entry, index) => (
+                  <tr key={index}>
+                    <TableCell>{when.format(entry.at)}</TableCell>
+                    <TableCell>{entry.field.toUpperCase()}</TableCell>
+                    <TableCell className={styles['mono']}>{entry.oldMasked ?? '–'}</TableCell>
+                    <TableCell className={styles['mono']}>{entry.newMasked ?? '–'}</TableCell>
                   </tr>
-                </thead>
-                <tbody>
-                  {audit.map((entry, index) => (
-                    <tr key={index}>
-                      <td>{when.format(entry.at)}</td>
-                      <td>{entry.field.toUpperCase()}</td>
-                      <td className={styles['mono']}>{entry.oldMasked ?? '–'}</td>
-                      <td className={styles['mono']}>{entry.newMasked ?? '–'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </Table>
           )}
         </Card>
       ) : null}
-    </div>
+    </PageFrame>
   );
 }

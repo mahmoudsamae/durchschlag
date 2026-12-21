@@ -16,10 +16,13 @@ function sources(dir: string): string[] {
   });
 }
 
-const RAW: ReadonlyArray<readonly [string, RegExp]> = [
+// The third entry names pages that are out of scope: the review screen's printed-totals box is a layout
+// table of its own and is not part of the list, dashboard and settings pages this rule protects.
+const RAW: ReadonlyArray<readonly [string, RegExp, RegExp?]> = [
   ['a raw <select> (use Select)', /<select[\s>]/],
   ['<input type="date"> (use DateInput)', /type=["']date["']/],
   ['<input type="checkbox"> (use Checkbox)', /type=["']checkbox["']/],
+  ['a raw <table> (use Table)', /<table[\s>]/, /^demo\/review\//],
 ];
 
 describe('apps/web/app uses the design system components', () => {
@@ -29,11 +32,13 @@ describe('apps/web/app uses the design system components', () => {
     expect(files.length).toBeGreaterThan(20);
   });
 
-  for (const [what, pattern] of RAW) {
+  for (const [what, pattern, outOfScope] of RAW) {
     it(`has no ${what}`, () => {
       const offenders = files
-        .filter((file) => pattern.test(readFileSync(file, 'utf8')))
-        .map((file) => file.slice(ROOT.length + 1));
+        .map((file) => ({ file, name: file.slice(ROOT.length + 1).replaceAll('\\', '/') }))
+        .filter(({ name }) => !outOfScope?.test(name))
+        .filter(({ file }) => pattern.test(readFileSync(file, 'utf8')))
+        .map(({ name }) => name);
       expect(offenders).toEqual([]);
     });
   }

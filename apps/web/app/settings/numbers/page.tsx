@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { inTenant, requireMember } from '../../../lib/auth/context';
 import styles from '../../account.module.css';
 import { PrefixForm, StartForm } from './numbers-form';
+import { PageFrame, PageHeader } from '../../components/page-header';
 
 // Number ranges (ADR-0005, ADR-0017): invoices and corrections each have a prefix and a counter per year. Every role
 // may read; owners change them, and only while the year has no number of that range yet.
@@ -33,12 +34,8 @@ export default async function NumbersPage() {
   });
 
   return (
-    <div className={styles['page']}>
-      <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
-        <h1 className={styles['title']}>{t('title')}</h1>
-        <p className={styles['intro']}>{t('intro')}</p>
-      </header>
+    <PageFrame width="form">
+      <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       {KINDS.map((kind, i) => {
         const counters = data.ranges.counters.filter((c) => c.kind === kind);
         const issuedThisYear = counters.find((c) => c.year === year);
@@ -72,6 +69,6 @@ export default async function NumbersPage() {
           </Card>
         );
       })}
-    </div>
+    </PageFrame>
   );
 }
