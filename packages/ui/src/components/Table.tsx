@@ -12,6 +12,8 @@ import styles from './Table.module.css';
 export interface TableProps extends HTMLAttributes<HTMLTableElement> {
   /** Visible caption; every table needs one (or an aria-label). */
   readonly caption?: ReactNode;
+  /** Extra class for the scrolling frame (a height limit for a sticky header). */
+  readonly frameClassName?: string | undefined;
   readonly children: ReactNode;
 }
 
@@ -19,11 +21,11 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
  * A plain data table. On narrow screens it scrolls horizontally inside its own frame; the frame is a
  * focusable region named by the caption, so keyboard users can scroll it too (WCAG 2.1.1).
  */
-export function Table({ caption, className, children, ...rest }: TableProps) {
+export function Table({ caption, className, frameClassName, children, ...rest }: TableProps) {
   const captionId = useId();
   return (
     <div
-      className={styles['frame']}
+      className={cx(styles['frame'], frameClassName)}
       role="region"
       tabIndex={0}
       {...(caption ? { 'aria-labelledby': captionId } : { 'aria-label': rest['aria-label'] })}
