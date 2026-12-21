@@ -947,6 +947,8 @@
     "masterLink": "Stammdaten öffnen",
     "openList": "Alle Rechnungen",
     "activity": "Letzte Ereignisse",
-    "activityNone": "Noch keine Ereignisse."
+    "activityNone": "Noch keine Ereignisse.",
+    "upload": "Rechnung hochladen",
+    "kpiLabel": "Kennzahlen dieses Monats"
   }
 }

@@ -947,6 +947,8 @@
     "masterLink": "Open master data",
     "openList": "All invoices",
     "activity": "Latest events",
-    "activityNone": "No events yet."
+    "activityNone": "No events yet.",
+    "upload": "Upload invoice",
+    "kpiLabel": "Key figures this month"
   }
 }
