@@ -156,6 +156,8 @@ test('the dashboard shows animated money, dated activity and the master data hin
   await openPath(page, '/styleguide/pages/dashboard');
   // AnimatedMoney also carries a hidden final value for assistive technology.
   await expect(page.getByText('23.645,00 €').first()).toBeVisible();
+  // Invoices and corrections are counted apart (a correction is subtracted from the revenue, not added).
+  await expect(page.getByText('9 Rechnungen, 1 Korrektur')).toBeVisible();
   const first = page.locator('ol li').filter({ hasText: 'Festgeschrieben' }).first();
   await expect(first.locator('time')).toHaveAttribute('datetime', /^2026-12-21T/);
   await expect(first.locator('time')).toHaveAttribute('title', /2026/);

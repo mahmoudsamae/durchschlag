@@ -939,7 +939,7 @@
     "kicker": "Company",
     "title": "Overview",
     "intro": "This month's figures and the latest events.",
-    "finalized": "Finalized this month",
+    "finalized": "Revenue this month",
     "inReview": "To review",
     "validationFailed": "Validation failed",
     "avg": "Time from creation to finalizing",
@@ -951,6 +951,8 @@
     "activity": "Latest events",
     "activityNone": "No events yet.",
     "upload": "Upload invoice",
-    "kpiLabel": "Key figures this month"
+    "kpiLabel": "Key figures this month",
+    "countInvoices": "{count, plural, one {# invoice} other {# invoices}}",
+    "countCorrections": "{count, plural, one {# correction} other {# corrections}}"
   }
 }

@@ -173,7 +173,11 @@ export async function listInvoices(tx: Tx, query: InvoiceListQuery): Promise<Inv
 }
 
 export interface DashboardStats {
+  /** Finalized invoices (380) of the month, corrections not counted. */
   readonly finalizedCount: number;
+  /** Finalized corrections (381) of the month. */
+  readonly correctionCount: number;
+  /** Revenue of the month: sum of the 380 minus sum of the 381 (both are stored positive, EN 16931). */
   readonly finalizedGrossCents: number;
   readonly inReview: number;
   readonly validationFailed: number;
@@ -184,6 +188,7 @@ export interface DashboardStats {
 export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
   const r = await tx.query<{
     finalized_count: string;
+    correction_count: string;
     finalized_gross: string | null;
     in_review: string;
     validation_failed: string;
@@ -191,25 +196,26 @@ export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
   }>(
     `WITH month AS (
        SELECT date_trunc('month', (now() AT TIME ZONE 'Europe/Berlin')) AS start
+     ), f AS (
+       -- A correction (381) is stored with positive amounts, so revenue subtracts it: a cancelled 380 and its
+       -- 381 net to zero. Invoices and corrections are counted apart.
+       SELECT
+         count(*) FILTER (WHERE i.document_type = '380') AS finalized_count,
+         count(*) FILTER (WHERE i.document_type = '381') AS correction_count,
+         COALESCE(sum(CASE WHEN i.document_type = '381' THEN -i.tax_inclusive ELSE i.tax_inclusive END), 0)
+           AS finalized_gross
+         FROM invoices i, month m
+        WHERE i.status IN ('finalized', 'sent', 'cancelled')
+          AND i.invoice_number IS NOT NULL
+          AND EXISTS (
+            SELECT 1 FROM audit_log a
+             WHERE a.target_type = 'invoice' AND a.target_id = i.id
+               AND a.action = 'invoice.finalized'
+               AND to_timestamp(a.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
+          )
      )
      SELECT
-       (SELECT count(*) FROM invoices i, month m
-         WHERE i.status IN ('finalized', 'sent', 'cancelled')
-           AND i.invoice_number IS NOT NULL
-           AND EXISTS (
-             SELECT 1 FROM audit_log a
-              WHERE a.target_type = 'invoice' AND a.target_id = i.id
-                AND a.action = 'invoice.finalized'
-                AND to_timestamp(a.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
-           )) AS finalized_count,
-       (SELECT COALESCE(sum(i.tax_inclusive), 0) FROM invoices i, month m
-         WHERE i.status IN ('finalized', 'sent', 'cancelled')
-           AND EXISTS (
-             SELECT 1 FROM audit_log a
-              WHERE a.target_type = 'invoice' AND a.target_id = i.id
-                AND a.action = 'invoice.finalized'
-                AND to_timestamp(a.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
-           )) AS finalized_gross,
+       f.finalized_count, f.correction_count, f.finalized_gross,
        (SELECT count(*) FROM invoices WHERE status = 'in_review') AS in_review,
        (SELECT count(*) FROM invoices WHERE status = 'validation_failed') AS validation_failed,
        (SELECT avg(EXTRACT(EPOCH FROM (
@@ -220,11 +226,13 @@ export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
                             AND fin.action = 'invoice.finalized'
           CROSS JOIN month m
          WHERE to_timestamp(fin.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
-       ) AS avg_ms`,
+       ) AS avg_ms
+     FROM f`,
   );
   const row = r.rows[0];
   return {
     finalizedCount: Number(row?.finalized_count ?? 0),
+    correctionCount: Number(row?.correction_count ?? 0),
     finalizedGrossCents: Number(row?.finalized_gross ?? 0),
     inReview: Number(row?.in_review ?? 0),
     validationFailed: Number(row?.validation_failed ?? 0),

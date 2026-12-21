@@ -939,7 +939,7 @@
     "kicker": "Unternehmen",
     "title": "Übersicht",
     "intro": "Zahlen dieses Monats und die letzten Ereignisse.",
-    "finalized": "Festgeschrieben in diesem Monat",
+    "finalized": "Umsatz in diesem Monat",
     "inReview": "Zu prüfen",
     "validationFailed": "Validierung fehlgeschlagen",
     "avg": "Zeit vom Anlegen bis zum Festschreiben",
@@ -951,6 +951,8 @@
     "activity": "Letzte Ereignisse",
     "activityNone": "Noch keine Ereignisse.",
     "upload": "Rechnung hochladen",
-    "kpiLabel": "Kennzahlen dieses Monats"
+    "kpiLabel": "Kennzahlen dieses Monats",
+    "countInvoices": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
+    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}"
   }
 }

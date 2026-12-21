@@ -34,6 +34,7 @@ export default async function Page() {
       <DashboardView
         stats={{
           finalizedCount: view.stats.finalizedCount,
+          correctionCount: view.stats.correctionCount,
           finalizedGrossCents: view.stats.finalizedGrossCents,
           inReview: view.stats.inReview,
           validationFailed: view.stats.validationFailed,

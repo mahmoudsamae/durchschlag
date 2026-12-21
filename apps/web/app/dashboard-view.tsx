@@ -11,7 +11,11 @@ import { Money } from './money';
 
 export interface DashboardProps {
   readonly stats: {
+    /** Finalized invoices (380) of the month; corrections are counted apart. */
     readonly finalizedCount: number;
+    /** Finalized corrections (381) of the month. */
+    readonly correctionCount: number;
+    /** Revenue: invoices minus corrections. */
     readonly finalizedGrossCents: number;
     readonly inReview: number;
     readonly validationFailed: number;
@@ -103,8 +107,18 @@ export function DashboardView({
 
       <section aria-label={t('kpiLabel')} className={styles['grid']}>
         <Card title={t('finalized')}>
-          <p className={styles['stat']}>{stats.finalizedCount}</p>
-          <Money value={stats.finalizedGrossCents} className={styles['money']} />
+          {/* Revenue is the figure (corrections are subtracted in SQL); the count says what it is made of. */}
+          <p className={styles['statMoney']}>
+            <Money value={stats.finalizedGrossCents} />
+          </p>
+          <p className={styles['count']}>
+            {[
+              t('countInvoices', { count: stats.finalizedCount }),
+              ...(stats.correctionCount > 0
+                ? [t('countCorrections', { count: stats.correctionCount })]
+                : []),
+            ].join(', ')}
+          </p>
         </Card>
         <Card title={t('inReview')}>
           <p className={styles['stat']}>{stats.inReview}</p>

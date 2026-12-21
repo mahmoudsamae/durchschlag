@@ -18,13 +18,6 @@
   color: var(--text-danger);
 }
 
-.money {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-md);
-  font-variant-numeric: tabular-nums;
-}
-
 .avg {
   font-size: var(--text-md);
 }
@@ -84,4 +77,18 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
   white-space: nowrap;
+}
+
+.statMoney {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }

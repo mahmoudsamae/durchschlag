@@ -126,6 +126,7 @@ export const EMPTY_FILTERS: InvoiceListProps['filters'] = {
 export const DASHBOARD_PROPS: DashboardProps = {
   stats: {
     finalizedCount: 9,
+    correctionCount: 1,
     finalizedGrossCents: 2_364_500,
     inReview: 2,
     validationFailed: 1,
