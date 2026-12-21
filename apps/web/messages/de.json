@@ -70,6 +70,7 @@
       "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung; das Rechnungspapier bleibt hell. Limette ist Fläche oder Markierung, nie Text auf hellem Grund."
     },
     "contrast": {
+      "table": "Kontrastmessung je Paar",
       "help": "Jedes Paar, das ein Baustein tatsächlich malt, gemessen in der aktuellen Darstellung. Mindestens 4,5 für Text, 3 für Rahmen und Fokus. Ein Test im Build prüft dieselben Paare.",
       "pair": "Paar",
       "ratio": "Kontrast",
@@ -400,6 +401,10 @@
     "branches": "Abzweige von {state}"
   },
   "shell": {
+    "overview": "Übersicht",
+    "demoGroup": "Demo",
+    "demoUpload": "Demo-Upload",
+    "uploadShort": "Hochladen",
     "navLabel": "Hauptnavigation",
     "home": "Start",
     "demos": "Demo-Rechnungen",

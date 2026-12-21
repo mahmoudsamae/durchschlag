@@ -1,6 +1,14 @@
 'use client';
 
-import { CONTRAST_PAIRS, contrastRatio, type ContrastPair, type Rgb } from '@durchschlag/ui';
+import {
+  CONTRAST_PAIRS,
+  contrastRatio,
+  Table,
+  TableCell,
+  TableHeaderCell,
+  type ContrastPair,
+  type Rgb,
+} from '@durchschlag/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
@@ -40,11 +48,11 @@ function Row({ pair }: { pair: ContrastPair }) {
   const min = pair.kind === 'text' ? 4.5 : 3;
   return (
     <tr>
-      <td className={styles['pairCell']}>
+      <TableCell className={styles['pairCell']}>
         <code className={styles['tokenName']}>{pair.fg}</code>
         <code className={styles['tokenName']}>{pair.bg}</code>
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         {/* Paper pairs are measured on a paper surface, where the tokens resolve to their light values. */}
         <span
           ref={sample}
@@ -59,9 +67,9 @@ function Row({ pair }: { pair: ContrastPair }) {
           {/* A border or focus ring is not text: the UI sample is an empty framed box. */}
           {pair.kind === 'text' ? t('sampleText') : null}
         </span>
-      </td>
-      <td className={styles['numericCell']}>{ratio === null ? '…' : ratio.toFixed(2)}</td>
-      <td className={styles['numericCell']}>{min.toFixed(1)}</td>
+      </TableCell>
+      <TableCell numeric>{ratio === null ? '…' : ratio.toFixed(2)}</TableCell>
+      <TableCell numeric>{min.toFixed(1)}</TableCell>
     </tr>
   );
 }
@@ -69,26 +77,20 @@ function Row({ pair }: { pair: ContrastPair }) {
 export function ContrastTable() {
   const t = useTranslations('styleguide.contrast');
   return (
-    <div className={styles['tableFrame']}>
-      <table className={styles['contrastTable']}>
-        <thead>
-          <tr>
-            <th scope="col">{t('pair')}</th>
-            <th scope="col">{t('sample')}</th>
-            <th scope="col" className={styles['numericCell']}>
-              {t('ratio')}
-            </th>
-            <th scope="col" className={styles['numericCell']}>
-              {t('minimum')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {CONTRAST_PAIRS.map((pair) => (
-            <Row key={`${pair.fg}|${pair.bg}|${pair.schemes.join()}`} pair={pair} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <Table className={styles['contrastTable']} aria-label={t('table')}>
+      <thead>
+        <tr>
+          <TableHeaderCell>{t('pair')}</TableHeaderCell>
+          <TableHeaderCell>{t('sample')}</TableHeaderCell>
+          <TableHeaderCell numeric>{t('ratio')}</TableHeaderCell>
+          <TableHeaderCell numeric>{t('minimum')}</TableHeaderCell>
+        </tr>
+      </thead>
+      <tbody>
+        {CONTRAST_PAIRS.map((pair) => (
+          <Row key={`${pair.fg}|${pair.bg}|${pair.schemes.join()}`} pair={pair} />
+        ))}
+      </tbody>
+    </Table>
   );
 }

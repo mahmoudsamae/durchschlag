@@ -70,6 +70,7 @@
       "semanticHelp": "Components use roles only. Roles follow the appearance; the invoice paper stays light. Lime is a fill or a mark, never text on a light ground."
     },
     "contrast": {
+      "table": "Contrast measurement per pair",
       "help": "Every pair a component actually paints, measured in the current appearance. At least 4.5 for text, 3 for borders and focus. A build test checks the same pairs.",
       "pair": "Pair",
       "ratio": "Contrast",
@@ -400,6 +401,10 @@
     "branches": "Branches from {state}"
   },
   "shell": {
+    "overview": "Overview",
+    "demoGroup": "Demo",
+    "demoUpload": "Demo upload",
+    "uploadShort": "Upload",
     "navLabel": "Main navigation",
     "home": "Home",
     "demos": "Demo invoices",
