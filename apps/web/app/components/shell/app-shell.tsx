@@ -29,6 +29,81 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const account = await accountView();
   const tAccount = await getTranslations('account');
 
+  const uploads = uploadsEnabled(process.env);
+  const company = account !== null && account.tenantId !== null ? account : null;
+  const demoItems = DEMO_CASES.map((demo) => ({
+    href: `/demo/review/${demo.id}`,
+    label: demo.master.seller.name,
+    icon: 'invoice' as const,
+  }));
+  const system: NavGroup = {
+    label: t('system'),
+    items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
+  };
+
+  // Signed in with a company: the company's own pages first, the demo invoices closed behind "Demo".
+  if (company) {
+    const home: NavItem = { href: '/', label: t('overview'), icon: 'home' };
+    const all: NavGroup[] = [
+      {
+        label: tAccount('company'),
+        items: [
+          home,
+          ...(can(company.role, 'invoice.read')
+            ? [{ href: '/invoices', label: tAccount('invoices'), icon: 'invoice' as const }]
+            : []),
+          // Only while uploads are switched on (ADR-0013), and only for roles that may upload.
+          ...(uploads && can(company.role, 'upload.create')
+            ? [{ href: '/invoices/new', label: t('uploadShort'), icon: 'upload' as const }]
+            : []),
+        ],
+      },
+      {
+        label: tAccount('settings'),
+        items: [
+          ...(company.canReadCompany
+            ? [
+                {
+                  href: '/settings/company',
+                  label: tAccount('companyData'),
+                  icon: 'building' as const,
+                },
+                {
+                  href: '/settings/numbers',
+                  label: tAccount('numbers'),
+                  icon: 'document' as const,
+                },
+                {
+                  href: '/settings/templates',
+                  label: tAccount('templates'),
+                  icon: 'document' as const,
+                },
+              ]
+            : []),
+          ...(company.canReadTeam
+            ? [{ href: '/settings/team', label: tAccount('team'), icon: 'users' as const }]
+            : []),
+        ],
+      },
+      {
+        label: t('demoGroup'),
+        collapsible: true,
+        items: [
+          ...(uploads
+            ? [{ href: '/demo/upload', label: t('demoUpload'), icon: 'upload' as const }]
+            : []),
+          ...demoItems,
+        ],
+      },
+      system,
+    ];
+    return frame(
+      all.filter((group) => group.items.length > 0),
+      home,
+    );
+  }
+
+  // Signed out, or signed in without a company yet: unchanged.
   const home: NavItem = { href: '/', label: t('home'), icon: 'home' };
   const groups: NavGroup[] = [
     {
@@ -36,100 +111,49 @@ export async function AppShell({ children }: { children: ReactNode }) {
       items: [
         home,
         // Only while uploads are switched on (ADR-0013): no link to a route that answers 404.
-        ...(uploadsEnabled(process.env)
+        ...(uploads
           ? [{ href: '/demo/upload', label: t('upload'), icon: 'document' as const }]
           : []),
-        ...DEMO_CASES.map((demo) => ({
-          href: `/demo/review/${demo.id}`,
-          label: demo.master.seller.name,
-          icon: 'invoice' as const,
-        })),
+        ...demoItems,
       ],
     },
     {
       label: tAccount('menu'),
       items: account
-        ? [
-            // Only while uploads are switched on (ADR-0013), and only for roles that may upload.
-            ...(account.tenantId !== null && can(account.role, 'invoice.read')
-              ? [
-                  {
-                    href: '/invoices',
-                    label: tAccount('invoices'),
-                    icon: 'invoice' as const,
-                  },
-                ]
-              : []),
-            ...(account.tenantId !== null &&
-            uploadsEnabled(process.env) &&
-            can(account.role, 'upload.create')
-              ? [
-                  {
-                    href: '/invoices/new',
-                    label: tAccount('uploadInvoice'),
-                    icon: 'invoice' as const,
-                  },
-                ]
-              : []),
-            ...(account.canReadCompany
-              ? [
-                  {
-                    href: '/settings/company',
-                    label: tAccount('companyData'),
-                    icon: 'document' as const,
-                  },
-                  {
-                    href: '/settings/numbers',
-                    label: tAccount('numbers'),
-                    icon: 'document' as const,
-                  },
-                  {
-                    href: '/settings/templates',
-                    label: tAccount('templates'),
-                    icon: 'document' as const,
-                  },
-                ]
-              : []),
-            ...(account.canReadTeam
-              ? [{ href: '/settings/team', label: tAccount('team'), icon: 'approved' as const }]
-              : []),
-            ...(account.tenantId === null
-              ? [{ href: '/onboarding', label: tAccount('newCompany'), icon: 'pen' as const }]
-              : []),
-          ]
+        ? [{ href: '/onboarding', label: tAccount('newCompany'), icon: 'pen' as const }]
         : [{ href: '/login', label: tAccount('signIn'), icon: 'approved' as const }],
     },
-    {
-      label: t('system'),
-      items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
-    },
+    system,
   ];
+  return frame(groups, home);
 
-  return (
-    <PageCommandsProvider>
-      <div className={styles['app']}>
-        <aside className={styles['sidebar']}>
-          <Link href="/" className={styles['logo']}>
-            <LogoMark />
-            <span>{SITE_NAME}</span>
-          </Link>
-          <NavLinks groups={groups} label={t('navLabel')} />
-          {account ? <AccountMenu account={account} /> : null}
-          <DemoNotice badge={t('demoBadge')} note={t('demoNote')} />
-        </aside>
-        <div className={styles['column']}>
-          <TopBar
-            groups={groups}
-            home={home}
-            theme={theme}
-            locale={locale}
-            account={account ? <AccountMenu account={account} /> : null}
-          />
-          <main id="main" className={styles['main']}>
-            {children}
-          </main>
+  function frame(groups: NavGroup[], home: NavItem) {
+    return (
+      <PageCommandsProvider>
+        <div className={styles['app']}>
+          <aside className={styles['sidebar']}>
+            <Link href="/" className={styles['logo']}>
+              <LogoMark />
+              <span>{SITE_NAME}</span>
+            </Link>
+            <NavLinks groups={groups} label={t('navLabel')} />
+            {account ? <AccountMenu account={account} /> : null}
+            <DemoNotice badge={t('demoBadge')} note={t('demoNote')} />
+          </aside>
+          <div className={styles['column']}>
+            <TopBar
+              groups={groups}
+              home={home}
+              theme={theme}
+              locale={locale}
+              account={account ? <AccountMenu account={account} /> : null}
+            />
+            <main id="main" className={styles['main']}>
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
-    </PageCommandsProvider>
-  );
+      </PageCommandsProvider>
+    );
+  }
 }

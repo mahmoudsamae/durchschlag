@@ -5,7 +5,7 @@ export { AnimatedMoney, interpolateCents } from './components/AnimatedMoney.js';
 export type { AnimatedMoneyProps } from './components/AnimatedMoney.js';
 export { Badge, STATE_TONE } from './components/Badge.js';
 export type { BadgeProps, BadgeTone } from './components/Badge.js';
-export { Button } from './components/Button.js';
+export { Button, buttonClassName } from './components/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button.js';
 export { Card } from './components/Card.js';
 export type { CardProps } from './components/Card.js';

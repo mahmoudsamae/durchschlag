@@ -1,0 +1,157 @@
+import type { DashboardProps } from '../../dashboard-view';
+import type { InvoiceListProps } from '../../invoices/invoice-list';
+
+// Fictitious data only (AGENTS.md rule 1): invented companies, no real names, VAT IDs or IBANs.
+
+export const NOW_MS = Date.UTC(2026, 11, 21, 10, 30);
+const minutes = (n: number) => NOW_MS - n * 60_000;
+
+export const LIST_ROWS: InvoiceListProps['rows'] = [
+  {
+    id: 'f1',
+    number: '2026-0012',
+    buyer: 'Hafenkontor Nord GmbH',
+    date: '2026-12-18',
+    status: 'finalized',
+    typeLabel: 'Rechnung',
+    totalCents: 238000,
+  },
+  {
+    id: 'f2',
+    number: '2026-0011',
+    buyer: 'Atelier Lindenhof',
+    date: '2026-12-15',
+    status: 'sent',
+    typeLabel: 'Rechnung',
+    totalCents: 59500,
+  },
+  {
+    id: 'f3',
+    number: null,
+    buyer: 'Bäckerei Sonnenschein OHG',
+    date: '2026-12-14',
+    status: 'in_review',
+    typeLabel: 'Rechnung',
+    totalCents: 17850,
+  },
+  {
+    id: 'f4',
+    number: '2026-0010',
+    buyer: 'Hafenkontor Nord GmbH',
+    date: '2026-12-09',
+    status: 'cancelled',
+    typeLabel: 'Rechnung',
+    totalCents: 119000,
+  },
+  {
+    id: 'f5',
+    number: '2026-0009',
+    buyer: 'Hafenkontor Nord GmbH',
+    date: '2026-12-09',
+    status: 'finalized',
+    typeLabel: 'Stornorechnung',
+    totalCents: -119000,
+  },
+  {
+    id: 'f6',
+    number: null,
+    buyer: 'Gartenbau Wiese',
+    date: '2026-12-03',
+    status: 'validation_failed',
+    typeLabel: 'Rechnung',
+    totalCents: 41650,
+  },
+  {
+    id: 'f7',
+    number: '2026-0008',
+    buyer: 'Praxis am Markt',
+    date: '2026-11-27',
+    status: 'finalized',
+    typeLabel: 'Rechnung',
+    totalCents: 1234500,
+  },
+  {
+    id: 'f8',
+    number: null,
+    buyer: null,
+    date: '2026-11-20',
+    status: 'extracted',
+    typeLabel: 'Rechnung',
+    totalCents: null,
+  },
+];
+
+export const LIST_PROPS: Omit<InvoiceListProps, 'rows' | 'filters'> = {
+  sort: 'date',
+  dir: 'desc',
+  links: {
+    sort: {
+      date: '/styleguide/pages/list?sort=date&dir=asc',
+      number: '/styleguide/pages/list?sort=number&dir=asc',
+      total: '/styleguide/pages/list?sort=total&dir=desc',
+    },
+    reset: '/styleguide/pages/list',
+    firstPage: null,
+    nextPage: '/styleguide/pages/list?after=next',
+    upload: '/invoices/new',
+  },
+  statusOptions: [
+    { value: 'in_review', label: 'In Prüfung' },
+    { value: 'finalized', label: 'Festgeschrieben' },
+    { value: 'sent', label: 'Versendet' },
+    { value: 'cancelled', label: 'Storniert' },
+  ],
+  typeOptions: [
+    { value: '380', label: 'Rechnung' },
+    { value: '381', label: 'Gutschrift' },
+  ],
+  exports: [
+    { id: 'e1', kind: 'gobd', status: 'ready', invoiceCount: 12 },
+    { id: 'e2', kind: 'csv', status: 'running', invoiceCount: 12 },
+  ],
+  canExport: true,
+  locale: 'de',
+  action: '/styleguide/pages/list',
+};
+
+export const EMPTY_FILTERS: InvoiceListProps['filters'] = {
+  q: '',
+  status: '',
+  type: '',
+  from: '',
+  to: '',
+  format: '',
+};
+
+export const DASHBOARD_PROPS: DashboardProps = {
+  stats: {
+    finalizedCount: 9,
+    correctionCount: 1,
+    finalizedGrossCents: 2_364_500,
+    inReview: 2,
+    validationFailed: 1,
+    avgMinutes: 14,
+  },
+  activity: [
+    { seq: 7, action: 'invoice.finalized', atMs: minutes(12) },
+    { seq: 6, action: 'validation.passed', atMs: minutes(35) },
+    { seq: 5, action: 'review.confirmed', atMs: minutes(41) },
+    { seq: 4, action: 'validation.rejected', atMs: minutes(60 * 5) },
+    { seq: 3, action: 'export.created', atMs: minutes(60 * 26) },
+    { seq: 2, action: 'masterdata.changed', atMs: minutes(60 * 24 * 3) },
+  ],
+  hasMasterData: false,
+  uploadHref: '/invoices/new',
+  locale: 'de',
+  nowMs: NOW_MS,
+};
+
+export const AUDIT_ROWS = [
+  {
+    at: minutes(60 * 24 * 3),
+    field: 'iban',
+    from: 'DE•• •••• •••• •••• 3000 00',
+    to: 'DE•• •••• •••• •••• 4500 00',
+  },
+  { at: minutes(60 * 24 * 40), field: 'bic', from: '–', to: 'MUSTDEFF***' },
+] as const;

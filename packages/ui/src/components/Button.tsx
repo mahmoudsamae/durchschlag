@@ -19,6 +19,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly ref?: Ref<HTMLButtonElement>;
 }
 
+/** The look of a Button for a link (navigation is a link, not a button): `<Link className={buttonClassName()}>`. */
+export function buttonClassName({
+  variant = 'primary',
+  size = 'md',
+}: { variant?: ButtonVariant; size?: 'md' | 'sm' } = {}): string {
+  return cx(styles['button'], styles[variant], styles[size]);
+}
+
 // Only attached while loading, so a Button without handlers still renders in server components.
 const ignore = (event: MouseEvent<HTMLButtonElement>) => {
   event.preventDefault();

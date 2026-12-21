@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { parseEmail } from '../../../lib/auth/service';
 import styles from '../../account.module.css';
 import { confirmLoginAction } from '../actions';
+import { PageFrame, PageHeader } from '../../components/page-header';
 
 // The page a login link opens (ADR-0016). Opening it signs nobody in: mail scanners and link previews open links on
 // their own, so only the POST of this button does. The token stays in the URL and in a hidden field; the page is
@@ -30,10 +31,8 @@ export default async function ConfirmPage({
   const valid = isTokenShaped(token) && address !== null;
 
   return (
-    <div className={[styles['page'], styles['narrow']].join(' ')}>
-      <header className={styles['masthead']}>
-        <h1 className={styles['title']}>{t('title')}</h1>
-      </header>
+    <PageFrame width="narrow">
+      <PageHeader kicker={t('kicker')} title={t('title')} />
       <Card>
         {valid ? (
           <form action={confirmLoginAction} className={styles['form']}>
@@ -52,6 +51,6 @@ export default async function ConfirmPage({
           </div>
         )}
       </Card>
-    </div>
+    </PageFrame>
   );
 }

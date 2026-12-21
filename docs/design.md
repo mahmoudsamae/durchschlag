@@ -156,6 +156,19 @@ Route `/demo/review/[id]` (noindex, fictitious demo data). Screenshots: `docs/sc
 - **Dates:** our own `DateInput` ("14.12.2026" / "14/12/2026", integer arithmetic, no time zone shift).
 - **Keyboard:** Tab order is form order, Enter moves to the next field, Ctrl+Enter checks.
 
+## Company pages (list, dashboard, settings, sign-in)
+
+Polish 14 brought the pages of sessions 7.1 to 7.3 onto the same components. Before and after screenshots (light and dark, desktop and 390 px): `docs/screenshots/polish-14/`.
+
+- **One frame, one header.** `PageFrame` (width `narrow` 30 rem for sign-in, `form` 48 rem for settings, `wide` 72 rem for list, dashboard and team) and `PageHeader` (kicker, title row with the page's actions, intro) in `apps/web/app/components/page-header.tsx`. No page styles its own masthead.
+- **Sidebar when signed in with a company:** Unternehmen (Übersicht, Rechnungen, Hochladen), Einstellungen (Stammdaten, Nummernkreise, Vorlagen, Team), then the demo invoices in a collapsed "Demo" group (it opens by itself while one of its pages is open), then System. "Rechnung hochladen" appears once. Signed out, or signed in without a company: unchanged.
+- **One primary action per view.** The list has "Rechnung hochladen" (lime) and a secondary "Exportieren"; the export dialog has its own primary "Export erstellen". Navigation to a page is a link in the look of a button (`buttonClassName`), never a button inside a link.
+- **Invoice list:** one toolbar (search, status, type, from, to, format) as a GET form; below 48 rem the filters sit in a `Drawer` behind one "Filter" button. Dates are our `DateInput` (14.12.2026 / 14/12/2026) and travel as ISO. Sorting is a link in the header cell of number, date and total with `aria-sort`. Money is right-aligned in Geist Mono (`formatCentsDe` already carries the euro sign), status is a `Badge`, the number a link; the header is sticky inside the table frame; rows have `Checkbox`es and a selection bar with a count and bulk actions. Empty and loading states (`Skeleton`).
+- **Export:** one "Exportieren" button opens a `Dialog`: range (two dates) or the selection, GoBD-ZIP or CSV; the honest CSV label ("DATEV-ähnlich, kein zertifiziertes DATEV-Format") stays next to the choice; recent exports and their download are inside.
+- **Dashboard:** four KPI cards (the money one counts up with `AnimatedMoney`), an onboarding hint as a card, activity with an icon per area and a relative time (`<time>` with the exact time as title).
+- **No raw controls in pages.** `apps/web/app/no-raw-controls.test.ts` fails on a raw `<select>`, `<input type="date">`, `<input type="checkbox">` or `<table>` (the review screen's totals box is the one named exception).
+- **Fixture pages for the browser tests:** `/styleguide/pages/{list,list-empty,list-filtered,dashboard,settings}` render the same view components (`InvoiceList`, `DashboardView`, `CompanyView`) with fictitious static data, so Playwright and axe cover them in CI without a database or a sign-in (`e2e/pages.spec.ts`). They answer 404 with `DEPLOY_ENV=production` (`lib/fixtures/guard.ts`, tested).
+
 ## Motion
 
 - Keyframes animate only `transform` and `opacity`.

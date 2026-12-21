@@ -70,6 +70,7 @@
       "semanticHelp": "Components use roles only. Roles follow the appearance; the invoice paper stays light. Lime is a fill or a mark, never text on a light ground."
     },
     "contrast": {
+      "table": "Contrast measurement per pair",
       "help": "Every pair a component actually paints, measured in the current appearance. At least 4.5 for text, 3 for borders and focus. A build test checks the same pairs.",
       "pair": "Pair",
       "ratio": "Contrast",
@@ -400,6 +401,10 @@
     "branches": "Branches from {state}"
   },
   "shell": {
+    "overview": "Overview",
+    "demoGroup": "Demo",
+    "demoUpload": "Demo upload",
+    "uploadShort": "Upload",
     "navLabel": "Main navigation",
     "home": "Home",
     "demos": "Demo invoices",
@@ -514,7 +519,8 @@
       "button": "Sign in now",
       "why": "Why one more click? Mail programs often open links on their own to check them. So that this does not sign anyone in, you sign in with this click.",
       "incomplete": "This link is incomplete. Request a new one.",
-      "newLink": "Request a new link"
+      "newLink": "Request a new link",
+      "kicker": "Sign in"
     }
   },
   "invite": {
@@ -528,7 +534,8 @@
     "errors": {
       "invalid": "The invitation is invalid, expired or was already accepted. Ask for a new one.",
       "alreadyMember": "This address already belongs to the company."
-    }
+    },
+    "kicker": "Invitation"
   },
   "onboarding": {
     "metaTitle": "Create a company",
@@ -861,19 +868,11 @@
     "from": "From",
     "to": "To",
     "format": "Format",
-    "sort": "Sort",
-    "dir": "Direction",
     "any": "All",
     "zugferd": "ZUGFeRD",
     "xrechnung": "XRechnung",
-    "sortDate": "Date",
-    "sortNumber": "Number",
-    "sortTotal": "Amount",
-    "desc": "Descending",
-    "asc": "Ascending",
     "apply": "Apply",
     "empty": "No invoices match this selection.",
-    "colSelect": "Select",
     "colNumber": "Number",
     "colBuyer": "Buyer",
     "colDate": "Date",
@@ -888,10 +887,6 @@
     "exportTitle": "Export",
     "exportHint": "Only finalized, sent and cancelled invoices with finished files. At most 500 invoices or 200 MiB.",
     "csvLabel": "CSV for accounting (DATEV-like, not a certified DATEV format)",
-    "exportGobdRange": "GoBD ZIP for the date range",
-    "exportCsvRange": "CSV for the date range",
-    "exportGobdSelection": "GoBD ZIP for the selection",
-    "exportCsvSelection": "CSV for the selection",
     "exportQueued": "The export is being built. Reload the page when it is ready.",
     "exportEmpty": "No exportable invoices in this selection.",
     "exportTooLarge": "The selection is too large (at most 500 invoices or 200 MiB).",
@@ -909,14 +904,42 @@
       "failed": "failed"
     },
     "dupNumber": "Possible duplicate: same printed number and buyer as",
-    "dupGross": "Possible duplicate: same gross total and buyer within 30 days as"
+    "dupGross": "Possible duplicate: same gross total and buyer within 30 days as",
+    "filterButton": "Filter",
+    "filterTitle": "Filters",
+    "reset": "Reset",
+    "close": "Close",
+    "cancel": "Cancel",
+    "datePlaceholder": "DD/MM/YYYY",
+    "dateInvalid": "Enter a date as DD/MM/YYYY.",
+    "sortBy": "Sort by {column}",
+    "tableCaption": "Invoices",
+    "loading": "Loading invoices",
+    "uploadAction": "Upload invoice",
+    "selectAll": "Select all invoices on this page",
+    "selected": "{count, plural, one {# invoice selected} other {# invoices selected}}",
+    "clearSelection": "Clear selection",
+    "exportSelection": "Export selection",
+    "emptyFiltered": "No invoices match this selection.",
+    "emptyNone": "No invoices yet. Upload your first invoice.",
+    "exportOpen": "Export",
+    "exportIntro": "Choose what to export and in which format.",
+    "exportScope": "Scope",
+    "exportScopeRange": "Date range",
+    "exportScopeSelection": "Selection ({count})",
+    "exportFormat": "Format",
+    "gobdLabel": "Invoices, files and audit trail for retention (GoBD).",
+    "exportRun": "Create export",
+    "exportRangeNeeded": "Enter From and To (DD/MM/YYYY).",
+    "exportSelectionNeeded": "Select invoices in the list first.",
+    "exportRecent": "Recent exports"
   },
   "dashboard": {
     "metaTitle": "Overview",
     "kicker": "Company",
     "title": "Overview",
     "intro": "This month's figures and the latest events.",
-    "finalized": "Finalized this month",
+    "finalized": "Revenue this month",
     "inReview": "To review",
     "validationFailed": "Validation failed",
     "avg": "Time from creation to finalizing",
@@ -926,6 +949,10 @@
     "masterLink": "Open master data",
     "openList": "All invoices",
     "activity": "Latest events",
-    "activityNone": "No events yet."
+    "activityNone": "No events yet.",
+    "upload": "Upload invoice",
+    "kpiLabel": "Key figures this month",
+    "countInvoices": "{count, plural, one {# invoice} other {# invoices}}",
+    "countCorrections": "{count, plural, one {# correction} other {# corrections}}"
   }
 }

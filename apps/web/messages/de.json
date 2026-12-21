@@ -70,6 +70,7 @@
       "semanticHelp": "Bausteine verwenden nur Rollen. Rollen folgen der Darstellung; das Rechnungspapier bleibt hell. Limette ist Fläche oder Markierung, nie Text auf hellem Grund."
     },
     "contrast": {
+      "table": "Kontrastmessung je Paar",
       "help": "Jedes Paar, das ein Baustein tatsächlich malt, gemessen in der aktuellen Darstellung. Mindestens 4,5 für Text, 3 für Rahmen und Fokus. Ein Test im Build prüft dieselben Paare.",
       "pair": "Paar",
       "ratio": "Kontrast",
@@ -400,6 +401,10 @@
     "branches": "Abzweige von {state}"
   },
   "shell": {
+    "overview": "Übersicht",
+    "demoGroup": "Demo",
+    "demoUpload": "Demo-Upload",
+    "uploadShort": "Hochladen",
     "navLabel": "Hauptnavigation",
     "home": "Start",
     "demos": "Demo-Rechnungen",
@@ -514,7 +519,8 @@
       "button": "Jetzt anmelden",
       "why": "Warum noch ein Klick? Mail-Programme öffnen Links oft von selbst, um sie zu prüfen. Damit das keine Anmeldung auslöst, melden Sie sich erst mit diesem Klick an.",
       "incomplete": "Dieser Link ist unvollständig. Fordern Sie einen neuen an.",
-      "newLink": "Neuen Link anfordern"
+      "newLink": "Neuen Link anfordern",
+      "kicker": "Anmelden"
     }
   },
   "invite": {
@@ -528,7 +534,8 @@
     "errors": {
       "invalid": "Die Einladung ist ungültig, abgelaufen oder wurde schon angenommen. Bitten Sie um eine neue.",
       "alreadyMember": "Diese Adresse gehört schon zu dem Unternehmen."
-    }
+    },
+    "kicker": "Einladung"
   },
   "onboarding": {
     "metaTitle": "Unternehmen anlegen",
@@ -861,19 +868,11 @@
     "from": "Von",
     "to": "Bis",
     "format": "Format",
-    "sort": "Sortierung",
-    "dir": "Richtung",
     "any": "Alle",
     "zugferd": "ZUGFeRD",
     "xrechnung": "XRechnung",
-    "sortDate": "Datum",
-    "sortNumber": "Nummer",
-    "sortTotal": "Betrag",
-    "desc": "Absteigend",
-    "asc": "Aufsteigend",
     "apply": "Anwenden",
     "empty": "Keine Rechnungen für diese Auswahl.",
-    "colSelect": "Auswahl",
     "colNumber": "Nummer",
     "colBuyer": "Käufer",
     "colDate": "Datum",
@@ -888,10 +887,6 @@
     "exportTitle": "Export",
     "exportHint": "Nur festgeschriebene, versendete und stornierte Rechnungen mit fertigen Dateien. Höchstens 500 Rechnungen oder 200 MiB.",
     "csvLabel": "CSV für die Buchhaltung (DATEV-ähnlich, kein zertifiziertes DATEV-Format)",
-    "exportGobdRange": "GoBD-ZIP für den Zeitraum",
-    "exportCsvRange": "CSV für den Zeitraum",
-    "exportGobdSelection": "GoBD-ZIP für die Auswahl",
-    "exportCsvSelection": "CSV für die Auswahl",
     "exportQueued": "Der Export wird erstellt. Laden Sie die Seite neu, sobald er bereit ist.",
     "exportEmpty": "Keine exportierbaren Rechnungen in dieser Auswahl.",
     "exportTooLarge": "Die Auswahl ist zu groß (höchstens 500 Rechnungen oder 200 MiB).",
@@ -909,14 +904,42 @@
       "failed": "fehlgeschlagen"
     },
     "dupNumber": "Mögliche Dublette: gleiche gedruckte Nummer und gleicher Käufer wie",
-    "dupGross": "Mögliche Dublette: gleicher Bruttobetrag, gleicher Käufer, innerhalb von 30 Tagen wie"
+    "dupGross": "Mögliche Dublette: gleicher Bruttobetrag, gleicher Käufer, innerhalb von 30 Tagen wie",
+    "filterButton": "Filter",
+    "filterTitle": "Filter",
+    "reset": "Zurücksetzen",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "datePlaceholder": "TT.MM.JJJJ",
+    "dateInvalid": "Bitte als TT.MM.JJJJ eingeben.",
+    "sortBy": "Nach {column} sortieren",
+    "tableCaption": "Rechnungen",
+    "loading": "Rechnungen werden geladen",
+    "uploadAction": "Rechnung hochladen",
+    "selectAll": "Alle Rechnungen auf dieser Seite auswählen",
+    "selected": "{count, plural, one {# Rechnung ausgewählt} other {# Rechnungen ausgewählt}}",
+    "clearSelection": "Auswahl aufheben",
+    "exportSelection": "Auswahl exportieren",
+    "emptyFiltered": "Keine Rechnungen für diese Auswahl.",
+    "emptyNone": "Noch keine Rechnungen. Laden Sie Ihre erste Rechnung hoch.",
+    "exportOpen": "Exportieren",
+    "exportIntro": "Wählen Sie, was exportiert wird und in welchem Format.",
+    "exportScope": "Umfang",
+    "exportScopeRange": "Zeitraum",
+    "exportScopeSelection": "Auswahl ({count})",
+    "exportFormat": "Format",
+    "gobdLabel": "Rechnungen, Dateien und Prüfpfad für die Aufbewahrung (GoBD).",
+    "exportRun": "Export erstellen",
+    "exportRangeNeeded": "Geben Sie Von und Bis an (TT.MM.JJJJ).",
+    "exportSelectionNeeded": "Wählen Sie zuerst Rechnungen in der Liste aus.",
+    "exportRecent": "Letzte Exporte"
   },
   "dashboard": {
     "metaTitle": "Übersicht",
     "kicker": "Unternehmen",
     "title": "Übersicht",
     "intro": "Zahlen dieses Monats und die letzten Ereignisse.",
-    "finalized": "Festgeschrieben in diesem Monat",
+    "finalized": "Umsatz in diesem Monat",
     "inReview": "Zu prüfen",
     "validationFailed": "Validierung fehlgeschlagen",
     "avg": "Zeit vom Anlegen bis zum Festschreiben",
@@ -926,6 +949,10 @@
     "masterLink": "Stammdaten öffnen",
     "openList": "Alle Rechnungen",
     "activity": "Letzte Ereignisse",
-    "activityNone": "Noch keine Ereignisse."
+    "activityNone": "Noch keine Ereignisse.",
+    "upload": "Rechnung hochladen",
+    "kpiLabel": "Kennzahlen dieses Monats",
+    "countInvoices": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
+    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}"
   }
 }

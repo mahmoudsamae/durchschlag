@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
 import { insertInvoice } from './invoices.js';
-import { findDuplicateInvoices, listInvoices } from './lists.js';
+import { dashboardStats, findDuplicateInvoices, listInvoices } from './lists.js';
+import { frozenColumns, insertAs } from './test-support/invoices.js';
 import { asRole, sampleDraft, seedWorld, type World } from './test-support/seed.js';
 
 const env = inject('db');
@@ -63,5 +64,82 @@ describe('invoice list keyset', () => {
     const hits = await asA((tx) => findDuplicateInvoices(tx, first));
     expect(hits.some((h) => h.id === second && h.reason === 'printed_number')).toBe(true);
     expect(hits.some((h) => h.id === w.invoiceB)).toBe(false);
+  });
+});
+
+describe('dashboard month figures', () => {
+  async function freshTenant(): Promise<{ tenant: string; owner: string }> {
+    const tenant = randomUUID();
+    const owner = randomUUID();
+    await asRole(env.migratorUrl, 'INSERT INTO tenants (id, name) VALUES ($1, $2)', [
+      tenant,
+      'Dashboard',
+    ]);
+    await asRole(
+      env.migratorUrl,
+      `INSERT INTO users (id, email) VALUES ($1::uuid, $1::text || '@example.test')`,
+      [owner],
+    );
+    await asRole(
+      env.migratorUrl,
+      `INSERT INTO memberships (tenant_id, user_id, role) VALUES ($1, $2, 'owner')`,
+      [tenant, owner],
+    );
+    return { tenant, owner };
+  }
+
+  /** A frozen invoice finalized now: the row, its totals (gross in cents) and the audit entry the figures read. */
+  async function finalizedNow(
+    tenant: string,
+    number: string,
+    documentType: '380' | '381',
+    status: 'finalized' | 'sent' | 'cancelled',
+    grossCents: number,
+    cancelledBy?: string,
+  ): Promise<string> {
+    const id = await insertAs(env.migratorUrl, tenant, {
+      // status, number, year, artifacts_status and the seller snapshot of a frozen invoice
+      ...frozenColumns(status === 'sent' ? 'sent' : 'finalized', number),
+      document_type: documentType,
+      status,
+      ...(cancelledBy ? { cancelled_by_invoice_id: cancelledBy } : {}),
+      line_total: grossCents,
+      allowance_total: 0,
+      charge_total: 0,
+      tax_exclusive: grossCents,
+      tax_total: 0,
+      tax_inclusive: grossCents,
+      prepaid: 0,
+      rounding_amount: 0,
+      payable: grossCents,
+    });
+    await asRole(
+      env.migratorUrl,
+      `SELECT app.audit_append($1, 'invoice.finalized', 'invoice', $2, '{}'::jsonb)`,
+      [tenant, id],
+    );
+    return id;
+  }
+
+  it('subtracts corrections: a cancelled invoice and its correction net to zero', async () => {
+    const { tenant, owner } = await freshTenant();
+    // The data of the polish 14 dev run: RE-0001 to RE-0004, RE-0002 cancelled by RK-0001 (both 615,94 €).
+    await finalizedNow(tenant, 'RE-2026-0001', '380', 'finalized', 20_865);
+    // The correction exists before the cancelled invoice can point at it.
+    const correction = await finalizedNow(tenant, 'RK-2026-0001', '381', 'finalized', 61_594);
+    await finalizedNow(tenant, 'RE-2026-0002', '380', 'cancelled', 61_594, correction);
+    await finalizedNow(tenant, 'RE-2026-0003', '380', 'finalized', 36_218);
+    await finalizedNow(tenant, 'RE-2026-0004', '380', 'sent', 71_626);
+    const stats = await db.withTenant({ tenantId: tenant, userId: owner }, dashboardStats);
+    // 208,65 + 615,94 + 362,18 + 716,26 - 615,94 = 1.287,09 (not 2.518,97, which adds the correction)
+    expect(stats.finalizedGrossCents).toBe(128_709);
+    expect(stats.finalizedCount).toBe(4);
+    expect(stats.correctionCount).toBe(1);
+  });
+
+  it('shows zeros for a month without finalized invoices', async () => {
+    const { tenant, owner } = await freshTenant();
+    const stats = await db.withTenant({ tenantId: tenant, userId: owner }, dashboardStats);
+    expect(stats).toMatchObject({ finalizedGrossCents: 0, finalizedCount: 0, correctionCount: 0 });
   });
 });

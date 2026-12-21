@@ -154,11 +154,6 @@
 }
 
 /* Contrast */
-.tableFrame {
-  max-inline-size: 100%;
-  overflow-x: auto;
-}
-
 .contrastTable {
   inline-size: 100%;
   border-collapse: collapse;
@@ -185,16 +180,6 @@
 .pairCell {
   display: grid;
   gap: 2px;
-}
-
-.numericCell {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.contrastTable th.numericCell {
-  text-align: right;
 }
 
 .contrastSample,

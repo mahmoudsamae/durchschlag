@@ -56,6 +56,39 @@
   text-transform: uppercase;
 }
 
+/* A closed group ("Demo"): the label becomes a button with a caret. */
+.navGroupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 2rem;
+  margin-block-end: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-on-brand-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.navGroupToggle:hover {
+  color: var(--text-on-brand);
+}
+
+.navGroupToggle[aria-disabled='true'] {
+  cursor: default;
+}
+
+.navList[hidden] {
+  display: none;
+}
+
 .navList {
   display: grid;
   gap: var(--space-1);

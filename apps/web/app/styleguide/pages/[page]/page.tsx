@@ -1,0 +1,85 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
+
+import { guardFixtures } from '../../../../lib/fixtures/guard';
+import { valuesOf } from '../../../../lib/settings/company-form';
+import { DashboardView } from '../../../dashboard-view';
+import { InvoiceList } from '../../../invoices/invoice-list';
+import { PageFrame, PageHeader } from '../../../components/page-header';
+import { CompanyView } from '../../../settings/company/company-view';
+import { AUDIT_ROWS, DASHBOARD_PROPS, EMPTY_FILTERS, LIST_PROPS, LIST_ROWS } from '../fixtures';
+
+// The real list, dashboard and settings views with fictitious static data (no database, no sign-in), so the
+// browser tests (accessibility, keyboard) run in CI. 404 in production (lib/fixtures/guard.ts).
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Seiten-Fixtures',
+  robots: { index: false, follow: false },
+};
+
+const PAGES = ['list', 'list-empty', 'list-filtered', 'dashboard', 'settings'] as const;
+
+export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
+  guardFixtures();
+  const { page } = await params;
+  const t = await getTranslations('invoices');
+  const locale = (await getLocale()) === 'en' ? 'en' : 'de';
+  if (!PAGES.find((p) => p === page)) notFound();
+
+  switch (page) {
+    case 'dashboard':
+      return <DashboardView {...DASHBOARD_PROPS} locale={locale} />;
+    case 'settings':
+      return (
+        <CompanyView
+          notice={null}
+          stored
+          initial={valuesOf(null)}
+          editable
+          audit={AUDIT_ROWS.map((r) => ({
+            at: r.at,
+            field: r.field,
+            oldMasked: r.from,
+            newMasked: r.to,
+          }))}
+          locale={locale}
+        />
+      );
+    case 'list-empty':
+      return (
+        <PageFrame width="wide">
+          <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
+          <InvoiceList {...LIST_PROPS} locale={locale} rows={[]} filters={EMPTY_FILTERS} />
+        </PageFrame>
+      );
+    case 'list-filtered':
+      return (
+        <PageFrame width="wide">
+          <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
+          <InvoiceList
+            {...LIST_PROPS}
+            locale={locale}
+            rows={LIST_ROWS.filter((r) => r.status === 'finalized')}
+            filters={{
+              ...EMPTY_FILTERS,
+              status: 'finalized',
+              from: '2026-12-01',
+              to: '2026-12-31',
+            }}
+            sort="total"
+            dir="asc"
+          />
+        </PageFrame>
+      );
+    default:
+      return (
+        <PageFrame width="wide">
+          <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
+          <InvoiceList {...LIST_PROPS} locale={locale} rows={LIST_ROWS} filters={EMPTY_FILTERS} />
+        </PageFrame>
+      );
+  }
+}

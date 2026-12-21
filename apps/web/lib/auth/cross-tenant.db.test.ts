@@ -218,7 +218,7 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'invoices/[id]/review/page.tsx::default': TENANT(
     'invoice.write; an id of another company is a 404',
   ),
-  'invoices/page.tsx::default': TENANT('invoice.read; the list of the session company'),
+  'invoices/(list)/page.tsx::default': TENANT('invoice.read; the list of the session company'),
   'invoices/actions.ts::requestExportAction': TENANT(
     'invoice.export; selection and dates only, never another company',
   ),
@@ -259,6 +259,9 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'demo home when signed out; dashboard of the session company when signed in',
   ),
   'styleguide/page.tsx::default': PUBLIC('design system page'),
+  'styleguide/pages/[page]/page.tsx::default': PUBLIC(
+    'fictitious fixtures, no database; 404 with DEPLOY_ENV=production (lib/fixtures/guard.ts)',
+  ),
   'demo/review/[id]/page.tsx::default': DEMO('demo cases and uploads of the demo tenant'),
   'demo/review/[id]/actions.ts::xrayXml': DEMO('demo tenant only'),
   'demo/review/[id]/actions.ts::checkDraft': DEMO('demo tenant only'),
@@ -809,7 +812,7 @@ describe('company A against company B', () => {
     });
 
     it('A’s invoice list and dashboard never show B’s invoices', async () => {
-      const { default: ListPage } = await import('../../app/invoices/page');
+      const { default: ListPage } = await import('../../app/invoices/(list)/page');
       const { default: HomePage } = await import('../../app/page');
       as(w.a);
       const list = render((await ListPage({ searchParams: Promise.resolve({}) })) as ReactElement);
@@ -871,7 +874,7 @@ describe('company A against company B', () => {
     });
 
     it('an advisor opens the invoice list and cannot delete a template or confirm a review', async () => {
-      const { default: ListPage } = await import('../../app/invoices/page');
+      const { default: ListPage } = await import('../../app/invoices/(list)/page');
       const { default: ReviewPage } = await import('../../app/invoices/[id]/review/page');
       const { deleteTemplateAction } = await import('../../app/settings/templates/actions');
       const advisor = await member(w.a, 'advisor');
