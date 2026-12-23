@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
-import { asRole, seedWorld, sqlState, TABLES, type World } from './test-support/seed.js';
+import { asRole, seedWorld, sqlState, READABLE_TABLES, type World } from './test-support/seed.js';
 
 // Roles inside a tenant: owners and members write, advisors read while their access has not expired (T6).
 const env = inject('db');
@@ -52,7 +52,7 @@ describe('advisor (read-only, time limited)', () => {
 
   it('an expired advisor reads nothing at all', async () => {
     await as(w.expiredAdvisorA, async (tx) => {
-      for (const table of TABLES) {
+      for (const table of READABLE_TABLES) {
         const r = await tx.query<{ n: string }>(`SELECT count(*) AS n FROM ${table}`);
         expect(Number(r.rows[0]?.n), table).toBe(0);
       }

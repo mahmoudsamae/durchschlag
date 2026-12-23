@@ -182,4 +182,20 @@ export {
 } from './exports.js';
 export type { ExportKind, ExportRecord, ExportStatus } from './exports.js';
 
+export {
+  applySubscription,
+  beginBillingSync,
+  finalizedThisMonth,
+  getStripeCustomer,
+  getSubscription,
+  hitAiLimit,
+  linkStripeCustomer,
+  lockUsage,
+  receiveStripeEvent,
+  recordAiLimit,
+  recordBillingEvent,
+  seatsUsed,
+} from './billing.js';
+export type { BillingAuditEvent, ReceiveResult, SubscriptionRecord } from './billing.js';
+
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';

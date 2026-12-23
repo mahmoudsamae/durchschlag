@@ -4,7 +4,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
-import { asRole, seedWorld, sqlState, TABLES, type World } from './test-support/seed.js';
+import { asRole, seedWorld, sqlState, READABLE_TABLES, type World } from './test-support/seed.js';
 
 // Tenant isolation through Row Level Security, as the runtime role durchschlag_app (docs/security.md, T2).
 const env = inject('db');
@@ -115,20 +115,20 @@ describe('tenant A sees only tenant A', () => {
 describe('context is checked against membership', () => {
   it("the owner of B with A's tenant id sees nothing (tenant context alone is not enough)", async () => {
     await db.withTenant({ tenantId: w.tenantA, userId: w.ownerB }, async (tx) => {
-      for (const table of TABLES) expect(await count(tx, table), table).toBe(0);
+      for (const table of READABLE_TABLES) expect(await count(tx, table), table).toBe(0);
     });
   });
 
   it('a user that is a member of no tenant sees nothing', async () => {
     await db.withTenant({ tenantId: w.tenantA, userId: w.stranger }, async (tx) => {
-      for (const table of TABLES) expect(await count(tx, table), table).toBe(0);
+      for (const table of READABLE_TABLES) expect(await count(tx, table), table).toBe(0);
     });
   });
 });
 
 describe('no context = zero rows (fail closed)', () => {
   it('every table is empty for the app role without tenant context', async () => {
-    for (const table of TABLES) {
+    for (const table of READABLE_TABLES) {
       const r = await asRole<{ n: string }>(env.appUrl, `SELECT count(*) AS n FROM ${table}`);
       expect(Number(r.rows[0]?.n), table).toBe(0);
     }
@@ -149,7 +149,7 @@ describe('no context = zero rows (fail closed)', () => {
         "SELECT current_setting('app.tenant_id', true) AS v",
       );
       expect(leftover.rows[0]?.v).toBe('');
-      for (const table of TABLES) {
+      for (const table of READABLE_TABLES) {
         const r = await client.query<{ n: string }>(`SELECT count(*) AS n FROM ${table}`);
         expect(Number(r.rows[0]?.n), table).toBe(0);
       }
