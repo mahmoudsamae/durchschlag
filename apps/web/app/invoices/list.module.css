@@ -36,7 +36,8 @@
   gap: var(--space-3);
 }
 
-.filterButton {
+/* Nested: Button sets its own display, and the order of the two stylesheets is not fixed. */
+.toolbarActions .filterButton {
   display: none;
 }
 
@@ -72,7 +73,7 @@
     display: none;
   }
 
-  .filterButton {
+  .toolbarActions .filterButton {
     display: inline-flex;
   }
 
