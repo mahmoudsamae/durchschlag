@@ -836,8 +836,8 @@
       },
       "consequenceFilesBoth": "XRechnung (XML) und ZUGFeRD (PDF) werden erzeugt, nochmals geprüft und archiviert.",
       "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert.",
-      "limitUpgrade": "Ihr Tarif enthält {limit} festgeschriebene Rechnungen im Monat, und die sind verbraucht. Die Rechnung bleibt gespeichert. Mit Pro können Sie sofort weitermachen, sonst im nächsten Monat. Den Tarif ändern Inhaber:innen.",
-      "limitTop": "Ihr Tarif enthält {limit} festgeschriebene Rechnungen im Monat, und die sind verbraucht. Die Rechnung bleibt gespeichert; im nächsten Monat geht es weiter.",
+      "limitUpgrade": "Ihr Tarif enthält {limit, plural, one {# festgeschriebene Rechnung im Monat, und die ist verbraucht} other {# festgeschriebene Rechnungen im Monat, und die sind verbraucht}}. Die Rechnung bleibt gespeichert. Mit Pro können Sie sofort weitermachen, sonst im nächsten Monat. Den Tarif ändern Inhaber:innen.",
+      "limitTop": "Ihr Tarif enthält {limit, plural, one {# festgeschriebene Rechnung im Monat, und die ist verbraucht} other {# festgeschriebene Rechnungen im Monat, und die sind verbraucht}}. Die Rechnung bleibt gespeichert; im nächsten Monat geht es weiter.",
       "toPlans": "Zu Tarif und Verbrauch"
     },
     "storno": {
@@ -954,7 +954,7 @@
     "exportTooLarge": "Die Auswahl ist zu groß (höchstens 500 Rechnungen oder 200 MiB).",
     "exportFailed": "Der Export hat nicht geklappt.",
     "exportDownload": "Herunterladen",
-    "exportCount": "{count} Rechnungen",
+    "exportCount": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
     "exportKind": {
       "gobd": "GoBD-ZIP",
       "csv": "Buchhaltungs-CSV"
@@ -1008,7 +1008,7 @@
     "validationFailed": "Validierung fehlgeschlagen",
     "avg": "Zeit vom Anlegen bis zum Festschreiben",
     "avgNone": "Noch keine festgeschriebene Rechnung in diesem Monat.",
-    "avgValue": "{minutes} Minuten im Mittel",
+    "avgValue": "{minutes, plural, one {# Minute} other {# Minuten}} im Mittel",
     "masterHint": "Die Stammdaten fehlen noch.",
     "masterLink": "Stammdaten öffnen",
     "openList": "Alle Rechnungen",

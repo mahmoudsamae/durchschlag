@@ -836,8 +836,8 @@
       },
       "consequenceFilesBoth": "XRechnung (XML) and ZUGFeRD (PDF) are generated, checked again and archived.",
       "consequenceFilesPdf": "The ZUGFeRD PDF is generated, checked again and archived.",
-      "limitUpgrade": "Your plan includes {limit} finalized invoices a month, and they are used up. The invoice stays saved. With Pro you can go on now, otherwise next month. Owners change the plan.",
-      "limitTop": "Your plan includes {limit} finalized invoices a month, and they are used up. The invoice stays saved; you can go on next month.",
+      "limitUpgrade": "Your plan includes {limit, plural, one {# finalized invoice a month, and it is used up} other {# finalized invoices a month, and they are used up}}. The invoice stays saved. With Pro you can go on now, otherwise next month. Owners change the plan.",
+      "limitTop": "Your plan includes {limit, plural, one {# finalized invoice a month, and it is used up} other {# finalized invoices a month, and they are used up}}. The invoice stays saved; you can go on next month.",
       "toPlans": "Go to plan and usage"
     },
     "storno": {
@@ -954,7 +954,7 @@
     "exportTooLarge": "The selection is too large (at most 500 invoices or 200 MiB).",
     "exportFailed": "The export did not work.",
     "exportDownload": "Download",
-    "exportCount": "{count} invoices",
+    "exportCount": "{count, plural, one {# invoice} other {# invoices}}",
     "exportKind": {
       "gobd": "GoBD ZIP",
       "csv": "Accounting CSV"
@@ -1008,7 +1008,7 @@
     "validationFailed": "Validation failed",
     "avg": "Time from creation to finalizing",
     "avgNone": "No invoice finalized this month yet.",
-    "avgValue": "{minutes} minutes on average",
+    "avgValue": "{minutes, plural, one {# minute} other {# minutes}} on average",
     "masterHint": "Company master data is still missing.",
     "masterLink": "Open master data",
     "openList": "All invoices",
