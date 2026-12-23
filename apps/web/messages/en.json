@@ -757,7 +757,7 @@
       "upgrade": "Change to Pro",
       "manage": "Manage subscription",
       "askOwner": "Only owners change the plan. Please ask one of them.",
-      "stepUpNote": "Both need a sign-in within the last 15 minutes and open a page of Stripe. We never see or store card data.",
+      "stepUpNote": "This needs a sign-in within the last 15 minutes and opens a page of Stripe. We never see or store card data.",
       "unavailable": "Payments (Stripe, test mode) are not set up here.",
       "usageTitle": "Usage",
       "usage": {

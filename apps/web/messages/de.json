@@ -757,7 +757,7 @@
       "upgrade": "Auf Pro wechseln",
       "manage": "Abo verwalten",
       "askOwner": "Nur Inhaber:innen ändern den Tarif. Bitte wenden Sie sich an eine von ihnen.",
-      "stepUpNote": "Beides verlangt eine Anmeldung in den letzten 15 Minuten und öffnet eine Seite von Stripe. Kartendaten sehen und speichern wir nie.",
+      "stepUpNote": "Das verlangt eine Anmeldung in den letzten 15 Minuten und öffnet eine Seite von Stripe. Kartendaten sehen und speichern wir nie.",
       "unavailable": "Die Zahlungsanbindung (Stripe, Testmodus) ist hier nicht eingerichtet.",
       "usageTitle": "Verbrauch",
       "usage": {
