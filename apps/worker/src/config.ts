@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { hostname } from 'node:os';
 
+import { assertBillingConfig, workerKey } from '@durchschlag/billing';
 import { defaultStorageRoot } from '@durchschlag/storage';
 
 // Worker settings come from the environment. Errors name the key, never the value (the database URL holds a password).
@@ -49,6 +50,8 @@ export interface WorkerConfig {
   readonly storageDir: string;
   readonly ai: AiConfig;
   readonly mail: MailConfig;
+  /** Stripe TEST key for the re-fetch of subscriptions (ADR-0019). Non-enumerable, like the AI key. */
+  readonly stripeKey: string | undefined;
 }
 
 /** Mail of the outbox (ADR-0016). `sender: 'none'` = nothing is sent: nobody can sign in. */
@@ -145,7 +148,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     env['WORKER_ID'] ||
     `${hostname().slice(0, 40)}-${String(process.pid)}-${randomBytes(3).toString('hex')}`;
   if (workerId.length > 100) throw new Error('WORKER_ID must have at most 100 characters');
-  return {
+  assertBillingConfig(env);
+  const config = {
     databaseUrl,
     workerId,
     concurrency: integer(env, 'WORKER_CONCURRENCY', 2, 1, 50),
@@ -161,6 +165,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     ai: aiConfig(env),
     mail: mailConfig(env),
   };
+  Object.defineProperty(config, 'stripeKey', { value: workerKey(env), enumerable: false });
+  return config as WorkerConfig;
 }
 
 function mailConfig(env: NodeJS.ProcessEnv): MailConfig {

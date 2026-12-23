@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@durchschlag/ai": "workspace:*",
+    "@durchschlag/billing": "workspace:*",
     "@durchschlag/core": "workspace:*",
     "@durchschlag/db": "workspace:*",
     "@durchschlag/einvoice": "workspace:*",

@@ -210,3 +210,15 @@ export type { ValidationFinding, ValidationStage } from './validation.js';
 
 export { isLeitwegId, wantsXrechnung, xrechnungOffer } from './target-format.js';
 export type { XRechnungOffer } from './target-format.js';
+
+// Plans and entitlements (session 7.4, ADR-0019). Additive.
+export {
+  effectivePlan,
+  GRACE_DAYS,
+  graceEndsAt,
+  PLAN_IDS,
+  planOfLookupKey,
+  PLANS,
+  SUBSCRIPTION_STATUSES,
+} from './plans.js';
+export type { Plan, PlanId, SubscriptionState, SubscriptionStatus } from './plans.js';

@@ -13,6 +13,8 @@ const EXPECTED: Record<Role, Record<Action, boolean>> = {
     'masterData.write': true,
     'team.read': true,
     'team.manage': true,
+    'billing.read': true,
+    'billing.manage': true,
   },
   member: {
     'invoice.read': true,
@@ -23,6 +25,8 @@ const EXPECTED: Record<Role, Record<Action, boolean>> = {
     'masterData.write': false,
     'team.read': true,
     'team.manage': false,
+    'billing.read': true,
+    'billing.manage': false,
   },
   advisor: {
     'invoice.read': true,
@@ -33,6 +37,8 @@ const EXPECTED: Record<Role, Record<Action, boolean>> = {
     'masterData.write': false,
     'team.read': false,
     'team.manage': false,
+    'billing.read': false,
+    'billing.manage': false,
   },
 };
 

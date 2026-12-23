@@ -9,6 +9,9 @@ export async function register(): Promise<void> {
   // Imported here, not at the top: the file is also compiled for the Edge runtime, which has no node:crypto.
   const { assertAuthConfig } = await import('./lib/auth/config');
   assertAuthConfig(process.env);
+  // Stripe in test mode only (ADR-0019): any other key stops the server here.
+  const { assertBillingConfig } = await import('@durchschlag/billing');
+  assertBillingConfig(process.env);
   try {
     await import('@durchschlag/einvoice');
   } catch {
