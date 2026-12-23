@@ -6,6 +6,7 @@ import { UUID, type Tx } from './db.js';
 // receives verified events; only the worker, holding the lease of a `billing_sync` job, can change a subscription.
 
 export interface SubscriptionRecord extends SubscriptionState {
+  readonly subscriptionId: string;
   readonly currentPeriodEnd: Date | null;
   readonly cancelAt: Date | null;
   readonly fetchedAt: Date;
@@ -14,6 +15,7 @@ export interface SubscriptionRecord extends SubscriptionState {
 /** The subscription of the current tenant, or null: never subscribed. App role and worker (while it holds a job). */
 export async function getSubscription(tx: Tx): Promise<SubscriptionRecord | null> {
   const r = await tx.query<{
+    id: string;
     plan: PlanId;
     status: SubscriptionStatus;
     past_due_since: Date | null;
@@ -21,12 +23,13 @@ export async function getSubscription(tx: Tx): Promise<SubscriptionRecord | null
     cancel_at: Date | null;
     fetched_at: Date;
   }>(
-    `SELECT plan, status, past_due_since, current_period_end, cancel_at, fetched_at FROM subscriptions
+    `SELECT stripe_subscription_id AS id, plan, status, past_due_since, current_period_end, cancel_at, fetched_at FROM subscriptions
       WHERE tenant_id = app.current_tenant_id()`,
   );
   const row = r.rows[0];
   return row
     ? {
+        subscriptionId: row.id,
         plan: row.plan,
         status: row.status,
         pastDueSince: row.past_due_since,

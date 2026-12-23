@@ -236,11 +236,13 @@ function FinalizeDialog({
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
+  const [limited, setLimited] = useState(false);
 
   const confirm = async (): Promise<void> => {
     if (pending) return; // a double click does nothing: the button is also disabled, and the server is idempotent
     setPending(true);
     setError(undefined);
+    setLimited(false);
     try {
       const r = await finalizeAction(id);
       if (r.status === 'finalized' || r.status === 'already') {
@@ -248,6 +250,11 @@ function FinalizeDialog({
         onDone();
       } else if (r.status === 'refused') {
         setError(t(`finalize.refused.${r.code}`));
+      } else if (r.status === 'limit') {
+        setLimited(true);
+        setError(
+          t(r.canUpgrade ? 'finalize.limitUpgrade' : 'finalize.limitTop', { limit: r.limit }),
+        );
       } else if (r.status === 'not_validated') {
         setError(t('finalize.notValidated'));
       } else {
@@ -297,7 +304,7 @@ function FinalizeDialog({
         ) : null}
         {error ? (
           <p className={styles['message']} role="alert">
-            {error}
+            {error} {limited ? <Link href="/settings/billing">{t('finalize.toPlans')}</Link> : null}
           </p>
         ) : null}
       </DialogContent>

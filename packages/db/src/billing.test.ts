@@ -274,22 +274,22 @@ describe('usage', () => {
   });
 
   it('counts seats: members of every role and open invitations, not expired ones', async () => {
-    // Owner, member and advisor; the expired advisor has no access and no seat.
-    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(3);
+    // Owner, member, advisor, and the advisor whose access ran out (extending it is no way around the limit).
+    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(4);
     await asOwnerA((tx) =>
       createInvite(tx, { email: 'neu@example.test', role: 'member', advisorExpiresAt: null }),
     );
-    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(4);
-    expect(await asOwnerA((tx) => seatsUsed(tx, 'NEU@example.test'))).toBe(3);
+    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(5);
+    expect(await asOwnerA((tx) => seatsUsed(tx, 'NEU@example.test'))).toBe(4);
     // A member sees the number, not the invitation.
     const asMember = { tenantId: w.tenantA, userId: w.memberA };
-    expect(await db.withTenant(asMember, (tx) => seatsUsed(tx))).toBe(4);
+    expect(await db.withTenant(asMember, (tx) => seatsUsed(tx))).toBe(5);
     await asRole(
       env.migratorUrl,
       `UPDATE invites SET expires_at = now() - interval '1 minute' WHERE tenant_id = $1`,
       [w.tenantA],
     );
-    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(3);
+    expect(await asOwnerA((tx) => seatsUsed(tx))).toBe(4);
     // Somebody who is no member learns nothing.
     const stranger = { tenantId: w.tenantA, userId: w.stranger };
     expect(await db.withTenant(stranger, (tx) => seatsUsed(tx))).toBe(0);

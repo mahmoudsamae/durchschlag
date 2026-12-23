@@ -190,15 +190,15 @@ CREATE FUNCTION app.finalized_this_month() RETURNS integer
              * 1000)::bigint
   $$;
 
--- Members of every role plus open invitations. A number only: a member may see how full the company is, not who was
+-- Members of every role plus open invitations. An advisor whose access ran out keeps the seat until removed: extending
+-- the access must not be a way around the limit. A number only: a member may see how full the company is, not who was
 -- invited. `p_except_email` leaves out an open invitation that is about to be replaced or sent again.
 CREATE FUNCTION app.seats_used(p_except_email text DEFAULT NULL) RETURNS integer
   LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
   AS $$
     SELECT CASE WHEN app.can_read(app.current_tenant_id()) THEN (
       (SELECT pg_catalog.count(*) FROM public.memberships m
-        WHERE m.tenant_id = app.current_tenant_id()
-          AND (m.advisor_expires_at IS NULL OR m.advisor_expires_at > pg_catalog.now()))
+        WHERE m.tenant_id = app.current_tenant_id())
       + (SELECT pg_catalog.count(*) FROM public.invites i
           WHERE i.tenant_id = app.current_tenant_id() AND i.accepted_at IS NULL AND i.expires_at > pg_catalog.now()
             AND i.email IS DISTINCT FROM pg_catalog.lower(p_except_email)))::integer END

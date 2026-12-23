@@ -567,7 +567,8 @@
     "uploadInvoice": "Rechnung hochladen",
     "numbers": "Nummernkreise",
     "invoices": "Rechnungen",
-    "templates": "Vorlagen"
+    "templates": "Vorlagen",
+    "billing": "Tarif"
   },
   "settings": {
     "roles": {
@@ -589,7 +590,15 @@
       "invalid": "Die Eingabe ist nicht gültig.",
       "already-member": "Diese Adresse gehört schon zum Team.",
       "too-many-invites": "Es sind schon 20 Einladungen offen. Ziehen Sie eine zurück.",
-      "last-owner": "Ein Unternehmen braucht mindestens eine Inhaberin oder einen Inhaber. Machen Sie zuerst jemand anderen zum Inhaber."
+      "last-owner": "Ein Unternehmen braucht mindestens eine Inhaberin oder einen Inhaber. Machen Sie zuerst jemand anderen zum Inhaber.",
+      "seat-limit": "Alle Plätze Ihres Tarifs sind belegt (Mitglieder und offene Einladungen). Entfernen Sie jemanden, ziehen Sie eine Einladung zurück oder wechseln Sie den Tarif.",
+      "billing-off": "Die Zahlungsanbindung (Stripe, Testmodus) ist hier nicht eingerichtet.",
+      "billing-setup": "Bei Stripe fehlen Preis oder Portal. Bitte zuerst das Einrichtungsskript ausführen.",
+      "billing-failed": "Stripe hat nicht geantwortet. Es wurde nichts geändert. Bitte versuchen Sie es noch einmal.",
+      "already-subscribed": "Ihr Unternehmen hat schon ein Abo. Verwalten Sie es hier.",
+      "no-customer": "Es gibt noch kein Abo, das Sie verwalten könnten.",
+      "checkout-done": "Danke. Ihr Tarif ist jetzt Pro.",
+      "checkout-cancelled": "Der Kauf wurde abgebrochen. Es hat sich nichts geändert."
     },
     "team": {
       "metaTitle": "Team",
@@ -723,6 +732,51 @@
       "engine": "Regelversion",
       "updated": "Aktualisiert",
       "delete": "Vorlage löschen"
+    },
+    "billing": {
+      "metaTitle": "Tarif und Verbrauch",
+      "kicker": "Einstellungen",
+      "title": "Tarif und Verbrauch",
+      "intro": "Der Tarif gilt für das ganze Unternehmen.",
+      "testMode": "Testmodus – es wird nichts berechnet. Testkarte 4242 4242 4242 4242.",
+      "waiting": "Danke. Wir warten noch auf die Bestätigung von Stripe. Die Seite aktualisiert sich von selbst.",
+      "planTitle": "Ihr Tarif",
+      "plans": {
+        "free": "Free",
+        "pro": "Pro"
+      },
+      "status": {
+        "free": "Kostenlos, ohne Laufzeit.",
+        "active": "Ihr Abo ist aktiv.",
+        "renews": "Ihr Abo verlängert sich am {date}.",
+        "ending": "Gekündigt: Pro gilt noch bis {date}, danach Free. Ihre Daten bleiben erhalten.",
+        "ended": "Ihr Abo ist beendet, es gilt Free. Ihre Daten sind alle noch da.",
+        "grace": "Die letzte Zahlung ist fehlgeschlagen. Pro gilt noch bis {date}. Bitte prüfen Sie die Zahlungsart.",
+        "unpaid": "Ihr Abo ist nicht bezahlt, deshalb gilt Free. Bitte prüfen Sie die Zahlungsart."
+      },
+      "upgrade": "Auf Pro wechseln",
+      "manage": "Abo verwalten",
+      "askOwner": "Nur Inhaber:innen ändern den Tarif. Bitte wenden Sie sich an eine von ihnen.",
+      "stepUpNote": "Beides verlangt eine Anmeldung in den letzten 15 Minuten und öffnet eine Seite von Stripe. Kartendaten sehen und speichern wir nie.",
+      "unavailable": "Die Zahlungsanbindung (Stripe, Testmodus) ist hier nicht eingerichtet.",
+      "usageTitle": "Verbrauch",
+      "usage": {
+        "invoices": "Festgeschriebene Rechnungen im Monat",
+        "seats": "Plätze (Mitglieder und offene Einladungen)",
+        "ai": "KI-Budget im Monat",
+        "of": "{used} von {limit}",
+        "ofMoney": "{used} von {limit}",
+        "help": "Rechnungskorrekturen zählen nicht mit. Ist das KI-Budget verbraucht, lesen wir ohne KI weiter."
+      },
+      "compareTitle": "Tarife im Vergleich",
+      "compare": {
+        "feature": "Enthalten",
+        "price": "Preis im Monat",
+        "archive": "Archiv lesen, laden, exportieren",
+        "always": "immer"
+      },
+      "archiveNote": "Festgeschriebene Rechnungen können Sie immer lesen, herunterladen und exportieren: in jedem Tarif, auch nach einer Kündigung oder bei offener Zahlung.",
+      "toPlans": "Zu Tarif und Verbrauch"
     }
   },
   "invoice": {
@@ -781,7 +835,10 @@
         "preceding_mismatch": "Der Verweis auf die ursprüngliche Rechnung stimmt nicht mehr. Erstellen Sie die Korrektur neu."
       },
       "consequenceFilesBoth": "XRechnung (XML) und ZUGFeRD (PDF) werden erzeugt, nochmals geprüft und archiviert.",
-      "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert."
+      "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert.",
+      "limitUpgrade": "Ihr Tarif enthält {limit} festgeschriebene Rechnungen im Monat, und die sind verbraucht. Die Rechnung bleibt gespeichert. Mit Pro können Sie sofort weitermachen, sonst im nächsten Monat. Den Tarif ändern Inhaber:innen.",
+      "limitTop": "Ihr Tarif enthält {limit} festgeschriebene Rechnungen im Monat, und die sind verbraucht. Die Rechnung bleibt gespeichert; im nächsten Monat geht es weiter.",
+      "toPlans": "Zu Tarif und Verbrauch"
     },
     "storno": {
       "title": "Rechnung stornieren",
@@ -849,7 +906,12 @@
       "member_removed": "Person entfernt",
       "export_created": "Export erstellt",
       "export_downloaded": "Export heruntergeladen",
-      "export_failed": "Export fehlgeschlagen"
+      "export_failed": "Export fehlgeschlagen",
+      "billing_plan_changed": "Tarif oder Abo geändert",
+      "billing_checkout_started": "Tarifwechsel bei Stripe begonnen",
+      "billing_portal_opened": "Abo-Verwaltung geöffnet",
+      "billing_limit_hit": "Grenze des Tarifs erreicht",
+      "billing_sync_failed": "Abgleich mit Stripe fehlgeschlagen"
     },
     "actor": {
       "user": "durch eine Person",
@@ -932,7 +994,9 @@
     "exportRun": "Export erstellen",
     "exportRangeNeeded": "Geben Sie Von und Bis an (TT.MM.JJJJ).",
     "exportSelectionNeeded": "Wählen Sie zuerst Rechnungen in der Liste aus.",
-    "exportRecent": "Letzte Exporte"
+    "exportRecent": "Letzte Exporte",
+    "aiLimit": "Das KI-Budget Ihres Tarifs ist für diesen Monat verbraucht. Diese Rechnung wurde ohne KI gelesen: Bitte ergänzen Sie, was fehlt.",
+    "aiLimitLink": "Zu Tarif und Verbrauch"
   },
   "dashboard": {
     "metaTitle": "Übersicht",

@@ -567,7 +567,8 @@
     "uploadInvoice": "Upload invoice",
     "numbers": "Number ranges",
     "invoices": "Invoices",
-    "templates": "Templates"
+    "templates": "Templates",
+    "billing": "Plan"
   },
   "settings": {
     "roles": {
@@ -589,7 +590,15 @@
       "invalid": "The input is not valid.",
       "already-member": "This address is already on the team.",
       "too-many-invites": "20 invitations are already open. Withdraw one.",
-      "last-owner": "A company needs at least one owner. Make someone else an owner first."
+      "last-owner": "A company needs at least one owner. Make someone else an owner first.",
+      "seat-limit": "All seats of your plan are taken (members and open invitations). Remove somebody, withdraw an invitation or change the plan.",
+      "billing-off": "Payments (Stripe, test mode) are not set up here.",
+      "billing-setup": "Stripe has no price or portal yet. Please run the setup script first.",
+      "billing-failed": "Stripe did not answer. Nothing was changed. Please try again.",
+      "already-subscribed": "Your company already has a subscription. Manage it here.",
+      "no-customer": "There is no subscription to manage yet.",
+      "checkout-done": "Thank you. Your plan is now Pro.",
+      "checkout-cancelled": "The purchase was cancelled. Nothing has changed."
     },
     "team": {
       "metaTitle": "Team",
@@ -723,6 +732,51 @@
       "engine": "Rule version",
       "updated": "Updated",
       "delete": "Delete template"
+    },
+    "billing": {
+      "metaTitle": "Plan and usage",
+      "kicker": "Settings",
+      "title": "Plan and usage",
+      "intro": "The plan applies to the whole company.",
+      "testMode": "Test mode – nothing is charged. Test card 4242 4242 4242 4242.",
+      "waiting": "Thank you. We are still waiting for the confirmation from Stripe. This page updates by itself.",
+      "planTitle": "Your plan",
+      "plans": {
+        "free": "Free",
+        "pro": "Pro"
+      },
+      "status": {
+        "free": "Free of charge, no term.",
+        "active": "Your subscription is active.",
+        "renews": "Your subscription renews on {date}.",
+        "ending": "Cancelled: Pro applies until {date}, then Free. Your data stays.",
+        "ended": "Your subscription has ended, Free applies. All your data is still here.",
+        "grace": "The last payment failed. Pro applies until {date}. Please check the payment method.",
+        "unpaid": "Your subscription is not paid, so Free applies. Please check the payment method."
+      },
+      "upgrade": "Change to Pro",
+      "manage": "Manage subscription",
+      "askOwner": "Only owners change the plan. Please ask one of them.",
+      "stepUpNote": "Both need a sign-in within the last 15 minutes and open a page of Stripe. We never see or store card data.",
+      "unavailable": "Payments (Stripe, test mode) are not set up here.",
+      "usageTitle": "Usage",
+      "usage": {
+        "invoices": "Finalized invoices per month",
+        "seats": "Seats (members and open invitations)",
+        "ai": "AI budget per month",
+        "of": "{used} of {limit}",
+        "ofMoney": "{used} of {limit}",
+        "help": "Invoice corrections do not count. When the AI budget is used up, we go on reading without AI."
+      },
+      "compareTitle": "Plans compared",
+      "compare": {
+        "feature": "Included",
+        "price": "Price per month",
+        "archive": "Read, download and export the archive",
+        "always": "always"
+      },
+      "archiveNote": "You can always read, download and export finalized invoices: on every plan, also after a cancellation or with an open payment.",
+      "toPlans": "Go to plan and usage"
     }
   },
   "invoice": {
@@ -781,7 +835,10 @@
         "preceding_mismatch": "The reference to the original invoice no longer matches. Create the correction again."
       },
       "consequenceFilesBoth": "XRechnung (XML) and ZUGFeRD (PDF) are generated, checked again and archived.",
-      "consequenceFilesPdf": "The ZUGFeRD PDF is generated, checked again and archived."
+      "consequenceFilesPdf": "The ZUGFeRD PDF is generated, checked again and archived.",
+      "limitUpgrade": "Your plan includes {limit} finalized invoices a month, and they are used up. The invoice stays saved. With Pro you can go on now, otherwise next month. Owners change the plan.",
+      "limitTop": "Your plan includes {limit} finalized invoices a month, and they are used up. The invoice stays saved; you can go on next month.",
+      "toPlans": "Go to plan and usage"
     },
     "storno": {
       "title": "Cancel invoice",
@@ -849,7 +906,12 @@
       "member_removed": "Person removed",
       "export_created": "Export created",
       "export_downloaded": "Export downloaded",
-      "export_failed": "Export failed"
+      "export_failed": "Export failed",
+      "billing_plan_changed": "Plan or subscription changed",
+      "billing_checkout_started": "Plan change started at Stripe",
+      "billing_portal_opened": "Subscription management opened",
+      "billing_limit_hit": "Limit of the plan reached",
+      "billing_sync_failed": "Sync with Stripe failed"
     },
     "actor": {
       "user": "by a person",
@@ -932,7 +994,9 @@
     "exportRun": "Create export",
     "exportRangeNeeded": "Enter From and To (DD/MM/YYYY).",
     "exportSelectionNeeded": "Select invoices in the list first.",
-    "exportRecent": "Recent exports"
+    "exportRecent": "Recent exports",
+    "aiLimit": "The AI budget of your plan is used up for this month. This invoice was read without AI: please fill in what is missing.",
+    "aiLimitLink": "Go to plan and usage"
   },
   "dashboard": {
     "metaTitle": "Overview",

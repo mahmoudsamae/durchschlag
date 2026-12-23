@@ -22,6 +22,15 @@ export const NOTICES = [
   'already-member',
   'too-many-invites',
   'last-owner',
+  // plans and billing (ADR-0019)
+  'seat-limit',
+  'billing-off',
+  'billing-setup',
+  'billing-failed',
+  'already-subscribed',
+  'no-customer',
+  'checkout-done',
+  'checkout-cancelled',
 ] as const;
 export type Notice = (typeof NOTICES)[number];
 
