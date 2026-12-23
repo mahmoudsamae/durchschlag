@@ -12,6 +12,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
 
 import { SESSION_COOKIE } from './config';
+import { makePro } from '../billing/test-support/plan';
 import { deliver } from './test-support/mail';
 
 // The server actions end to end, against a real PostgreSQL, with the cookie jar and the redirects of Next.js replaced
@@ -47,6 +48,7 @@ vi.mock('next/headers', () => ({
   headers: () =>
     Promise.resolve({ get: (name: string) => hoisted.headers.get(name.toLowerCase()) ?? null }),
 }));
+vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('de') }));
 vi.mock('next/cache', () => ({ revalidatePath: () => undefined }));
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => {
@@ -491,6 +493,8 @@ describe('each role against each action', () => {
     ['resendInviteAction', 'team.manage'],
     ['withdrawInviteAction', 'team.manage'],
     ['saveCompanyAction', 'masterData.write'],
+    ['startCheckoutAction', 'billing.manage'],
+    ['openPortalAction', 'billing.manage'],
   ] as const;
 
   it.each(
@@ -499,6 +503,7 @@ describe('each role against each action', () => {
     ),
   )('%s as %s', async (action, role, permission) => {
     const owner = await company();
+    await makePro(env.migratorUrl, owner.tenantId); // five people: more than Free has seats for
     const people = {
       owner,
       member: await addPerson(owner, 'member'),
@@ -514,6 +519,7 @@ describe('each role against each action', () => {
       '';
     const team = await import('../../app/settings/team/actions');
     const { saveCompanyAction } = await import('../../app/settings/company/actions');
+    const billing = await import('../../app/settings/billing/actions');
     const { valuesOf } = await import('../settings/company-form');
     await makeFresh(people[role]);
     as(people[role]);
@@ -530,6 +536,8 @@ describe('each role against each action', () => {
       withdrawInviteAction: () => team.withdrawInviteAction(form({ id: inviteId })),
       saveCompanyAction: () =>
         saveCompanyAction({ status: 'idle' }, form(valuesOf(DEMO_MASTER_DATA))),
+      startCheckoutAction: () => billing.startCheckoutAction(),
+      openPortalAction: () => billing.openPortalAction(),
     };
     const out = await run(calls[action]);
     const allowed = role === 'owner';

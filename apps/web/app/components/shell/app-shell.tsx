@@ -83,6 +83,9 @@ export async function AppShell({ children }: { children: ReactNode }) {
           ...(company.canReadTeam
             ? [{ href: '/settings/team', label: tAccount('team'), icon: 'users' as const }]
             : []),
+          ...(company.canReadBilling
+            ? [{ href: '/settings/billing', label: tAccount('billing'), icon: 'settings' as const }]
+            : []),
         ],
       },
       {

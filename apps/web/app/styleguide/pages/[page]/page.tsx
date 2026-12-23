@@ -7,8 +7,17 @@ import { valuesOf } from '../../../../lib/settings/company-form';
 import { DashboardView } from '../../../dashboard-view';
 import { InvoiceList } from '../../../invoices/invoice-list';
 import { PageFrame, PageHeader } from '../../../components/page-header';
+import { BillingView } from '../../../settings/billing/billing-view';
 import { CompanyView } from '../../../settings/company/company-view';
-import { AUDIT_ROWS, DASHBOARD_PROPS, EMPTY_FILTERS, LIST_PROPS, LIST_ROWS } from '../fixtures';
+import {
+  AUDIT_ROWS,
+  BILLING_FREE,
+  BILLING_PRO,
+  DASHBOARD_PROPS,
+  EMPTY_FILTERS,
+  LIST_PROPS,
+  LIST_ROWS,
+} from '../fixtures';
 
 // The real list, dashboard and settings views with fictitious static data (no database, no sign-in), so the
 // browser tests (accessibility, keyboard) run in CI. 404 in production (lib/fixtures/guard.ts).
@@ -20,7 +29,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PAGES = ['list', 'list-empty', 'list-filtered', 'dashboard', 'settings'] as const;
+const PAGES = [
+  'list',
+  'list-empty',
+  'list-filtered',
+  'dashboard',
+  'settings',
+  'billing',
+  'billing-pro',
+] as const;
 
 export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
   guardFixtures();
@@ -48,6 +65,10 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
           locale={locale}
         />
       );
+    case 'billing':
+      return <BillingView {...BILLING_FREE} locale={locale} />;
+    case 'billing-pro':
+      return <BillingView {...BILLING_PRO} locale={locale} />;
     case 'list-empty':
       return (
         <PageFrame width="wide">

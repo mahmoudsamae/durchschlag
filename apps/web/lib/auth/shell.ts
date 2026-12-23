@@ -15,6 +15,7 @@ export interface AccountView {
   /** What the role may open in the settings area. */
   readonly canReadTeam: boolean;
   readonly canReadCompany: boolean;
+  readonly canReadBilling: boolean;
 }
 
 export async function accountView(): Promise<AccountView | null> {
@@ -29,6 +30,7 @@ export async function accountView(): Promise<AccountView | null> {
       companies,
       canReadTeam: can(caller.role, 'team.read'),
       canReadCompany: can(caller.role, 'masterData.read'),
+      canReadBilling: can(caller.role, 'billing.read'),
     };
   } catch {
     return null;

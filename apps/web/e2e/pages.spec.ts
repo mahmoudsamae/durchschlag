@@ -7,7 +7,15 @@ import { openPath, seriousViolations, THEMES } from './helpers';
 // in both themes and both languages, then keyboard and screen reader behaviour of the interactive parts.
 
 const LOCALES = ['de', 'en'] as const;
-const PAGES = ['list', 'list-empty', 'list-filtered', 'dashboard', 'settings'] as const;
+const PAGES = [
+  'list',
+  'list-empty',
+  'list-filtered',
+  'dashboard',
+  'settings',
+  'billing',
+  'billing-pro',
+] as const;
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 768;
 

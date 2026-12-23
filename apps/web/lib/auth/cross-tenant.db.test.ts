@@ -19,6 +19,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } fro
 
 import de from '../../messages/de.json';
 import { SESSION_COOKIE } from './config';
+import { createFakeStripe } from '@durchschlag/billing/testing';
+import { makePro } from '../billing/test-support/plan';
 import { deliver } from './test-support/mail';
 
 // Tenant isolation through every route, page and action (ADR-0016, security T2 and T6). Two parts:
@@ -61,6 +63,12 @@ vi.mock('next/navigation', () => ({
   // Client components rendered to a string by the page tests.
   useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
   usePathname: () => '/',
+}));
+// No network: Stripe lives in memory.
+const stripe = createFakeStripe();
+vi.mock('../billing/server', () => ({
+  billingGateway: () => stripe,
+  webhookSecret: () => undefined,
 }));
 vi.mock('next-intl/server', async () => {
   const messages = (await import('../../messages/de.json')).default;
@@ -239,6 +247,18 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'owner only; the company is the session’s',
   ),
   'settings/numbers/page.tsx::default': TENANT('every role reads; owners change'),
+  'settings/billing/page.tsx::default': TENANT(
+    'billing.read; plan and usage of the session company',
+  ),
+  'settings/billing/actions.ts::startCheckoutAction': TENANT(
+    'owner only, step-up; takes nothing from the request, the customer is the session company’s',
+  ),
+  'settings/billing/actions.ts::openPortalAction': TENANT(
+    'owner only, step-up; takes nothing from the request, the customer is the session company’s',
+  ),
+  'api/stripe/webhook/route.ts::POST': PUBLIC(
+    'the signature of Stripe is the credential; can only queue a re-fetch for the company of a known customer',
+  ),
   'api/invoices/uploads/route.ts::POST': TENANT('upload.create; stored under the session company'),
   'api/invoices/uploads/[documentId]/route.ts::GET': TENANT(
     'invoice.read; a document of the company',
@@ -410,6 +430,13 @@ async function world(): Promise<World> {
   const bName = `Fremde-Firma-${randomUUID().slice(0, 6)} GmbH`;
   const a = await owner('Firma A GmbH');
   const b = await owner('Firma B GmbH');
+  // More people than Free has seats for: the limits have their own tests (lib/billing).
+  await makePro(env.migratorUrl, a.tenantId);
+  await makePro(env.migratorUrl, b.tenantId);
+  await sql(
+    `INSERT INTO billing_customers (tenant_id, stripe_customer_id) VALUES ($1, 'cus_CompanyA'), ($2, 'cus_CompanyB')`,
+    [a.tenantId, b.tenantId],
+  );
   as(b);
   const values = {
     ...valuesOf(DEMO_MASTER_DATA),
@@ -497,6 +524,9 @@ async function snapshotOfB(w: World): Promise<string> {
        (SELECT count(*) FROM invoice_artifacts WHERE tenant_id = $1) AS artifacts,
        (SELECT count(*) FROM jobs WHERE tenant_id = $1) AS jobs,
        (SELECT count(*) FROM audit_log WHERE tenant_id = $1) AS audit_events,
+       (SELECT json_agg(s) FROM subscriptions s WHERE tenant_id = $1) AS subscription,
+       (SELECT json_agg(c) FROM billing_customers c WHERE tenant_id = $1) AS customer,
+       (SELECT count(*) FROM stripe_events WHERE tenant_id = $1) AS stripe_events,
        (SELECT count(*) FROM number_range_prefixes WHERE tenant_id = $1) AS prefixes,
        (SELECT count(*) FROM number_range_starts WHERE tenant_id = $1) AS starts`,
     [w.b.tenantId, w.bInviteEmail],
@@ -672,6 +702,27 @@ describe('company A against company B', () => {
       expect(mine.rows[0]?.n).toBe('1');
       return out;
     },
+    'settings/billing/actions.ts::startCheckoutAction': async () => {
+      const { startCheckoutAction } = await import('../../app/settings/billing/actions');
+      // A has no subscription for this one, so a Checkout really starts: for A's customer.
+      await sql('DELETE FROM subscriptions WHERE tenant_id = $1', [w.a.tenantId]);
+      const out = await run(() => startCheckoutAction());
+      await makePro(env.migratorUrl, w.a.tenantId);
+      expect(out.redirect).toBe('https://checkout.stripe.test/session');
+      expect(stripe.calls.at(-1)?.input).toMatchObject({
+        tenantId: w.a.tenantId,
+        customerId: 'cus_CompanyA',
+      });
+      expect(JSON.stringify(stripe.calls)).not.toContain('cus_CompanyB');
+      return out;
+    },
+    'settings/billing/actions.ts::openPortalAction': async () => {
+      const { openPortalAction } = await import('../../app/settings/billing/actions');
+      const out = await run(() => openPortalAction());
+      expect(out.redirect).toBe('https://portal.stripe.test/session');
+      expect(stripe.calls.at(-1)?.input).toMatchObject({ customerId: 'cus_CompanyA' });
+      return out;
+    },
     'account-actions.ts::switchCompanyAction': async (x) => {
       const { switchCompanyAction } = await import('../../app/account-actions');
       const out = await run(() => switchCompanyAction(form({ tenantId: x.b.tenantId })));
@@ -697,9 +748,11 @@ describe('company A against company B', () => {
     const attack = attacks[key];
     if (!attack) throw new Error(key);
     const out = await attack(w);
-    // The two that write into the caller's own company succeed there; the rest must be refused.
+    // The ones that work on the caller's own company succeed there; the rest must be refused.
     const ownCompany =
       key.endsWith('::inviteAction') ||
+      key.endsWith('::startCheckoutAction') ||
+      key.endsWith('::openPortalAction') ||
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||
       key.endsWith('::savePrefixAction') ||

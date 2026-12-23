@@ -17,6 +17,7 @@ import {
   ICON_NAMES,
   MotionProvider,
   MarginNote,
+  Meter,
   NumberInput,
   PACKAGE_NAME,
   Select,
@@ -38,6 +39,17 @@ const user = userEvent.setup();
 describe('package', () => {
   it('exposes its package name', () => {
     expect(PACKAGE_NAME).toBe('@durchschlag/ui');
+  });
+});
+
+describe('Meter', () => {
+  it('has a name, reads out its text, and stays full above the limit (after a downgrade)', () => {
+    render(<Meter label="Plätze" value={7} max={3} text="7 von 3" />);
+    const meter = screen.getByRole('meter', { name: 'Plätze' });
+    expect(meter.getAttribute('aria-valuetext')).toBe('7 von 3');
+    expect(meter.getAttribute('aria-valuenow')).toBe('3');
+    expect(meter.hasAttribute('data-full')).toBe(true);
+    expect((meter.firstElementChild as HTMLElement).style.inlineSize).toBe('100%');
   });
 });
 

@@ -1,0 +1,47 @@
+.meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.label {
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  overflow: hidden;
+  block-size: var(--space-2);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-sunken);
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background-color: currentcolor;
+  color: var(--text-accent);
+}
+
+.track[data-full] .fill {
+  border-inline-end: var(--space-2) solid var(--text);
+  color: var(--text-danger);
+}
+
+@media (forced-colors: active) {
+  .fill {
+    background-color: Highlight;
+  }
+}

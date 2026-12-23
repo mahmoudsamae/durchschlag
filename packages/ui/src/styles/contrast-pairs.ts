@@ -56,7 +56,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   text('--text-muted', '--surface-sunken', 'totals labels'),
   ui('--border-control', '--surface-sunken', 'inputs on a sunken box'),
   ui('--focus-ring', '--surface-sunken', 'focus ring on a sunken box'),
-  ui('--text-accent', '--surface-sunken', 'active command palette option bar'),
+  ui('--text-accent', '--surface-sunken', 'active command palette option bar, Meter'),
+  ui('--text-danger', '--surface-sunken', 'Meter when full'),
   // Brand (sidebar, XML pane)
   text('--text-on-brand', '--surface-brand', 'sidebar, XML pane'),
   text('--text-on-brand-muted', '--surface-brand', 'sidebar nav, demo badge'),
