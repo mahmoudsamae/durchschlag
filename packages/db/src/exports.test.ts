@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
-import { ExportRefusedError, requestExport } from './exports.js';
+import { ExportRefusedError, getExport, listExportInvoiceIds, requestExport } from './exports.js';
 import { deleteTemplate, listTemplates, saveTemplate } from './extraction.js';
 import { insertAs } from './test-support/invoices.js';
 import { asRole, seedWorld, sqlState, type World } from './test-support/seed.js';
@@ -54,6 +54,64 @@ describe('exports and templates', () => {
       tx.query('SELECT id FROM exports WHERE id = $1', [exportId]),
     );
     expect(other.rowCount).toBe(0);
+  });
+
+  it('counts invoices, not their files: the number at request time is the number of exported invoices', async () => {
+    const ids: string[] = [];
+    for (const [number, digit] of [
+      ['RE-2026-0301', '1'],
+      ['RE-2026-0302', '2'],
+    ] as const) {
+      const id = await insertAs(env.migratorUrl, w.tenantA, {
+        ...frozenColumns('finalized', number),
+        with_xrechnung: true,
+      });
+      for (const [kind, format] of [
+        ['pdf', 'zugferd'],
+        ['xml', 'xrechnung'],
+      ] as const) {
+        const sha = digit.repeat(63) + (kind === 'pdf' ? 'a' : 'b');
+        await asRole(
+          env.migratorUrl,
+          `INSERT INTO invoice_artifacts (tenant_id, invoice_id, kind, format, sha256, size_bytes, storage_key)
+           VALUES ($1, $2, $3, $4, $5, 12, $6)`,
+          [w.tenantA, id, kind, format, sha, `${w.tenantA}/artifacts/${sha}.${kind}`],
+        );
+      }
+      await asRole(
+        env.migratorUrl,
+        `UPDATE invoices SET artifacts_status = 'ready' WHERE id = $1`,
+        [id],
+      );
+      ids.push(id);
+    }
+    // Neither a draft nor an invoice whose files are not finished is exported, so neither is counted.
+    const draft = await insertAs(env.migratorUrl, w.tenantA, {});
+    const unfinished = await insertAs(
+      env.migratorUrl,
+      w.tenantA,
+      frozenColumns('finalized', 'RE-2026-0303'),
+    );
+
+    for (const [selection, count] of [
+      [ids.slice(0, 1), 1],
+      [[...ids, draft, unfinished], 2],
+    ] as const) {
+      const exportId = await as(w.ownerA)((tx) =>
+        requestExport(tx, { kind: 'gobd', ids: selection }),
+      );
+      const seen = await as(w.ownerA)(async (tx) => ({
+        record: await getExport(tx, exportId),
+        invoices: await listExportInvoiceIds(tx, exportId),
+        audit: await tx.query<{ count: string }>(
+          "SELECT payload->>'count' AS count FROM audit_log WHERE target_id = $1 AND action = 'export.created'",
+          [exportId],
+        ),
+      }));
+      expect(seen.record?.invoiceCount).toBe(count);
+      expect(seen.invoices).toHaveLength(count);
+      expect(seen.audit.rows[0]?.count).toBe(String(count));
+    }
   });
 
   it('lets a member delete a template and refuses an advisor', async () => {
