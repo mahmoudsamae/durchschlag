@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { BillingGateway } from '@durchschlag/billing';
 import {
   createFakeStripe,
   fakeSubscription,
@@ -31,12 +32,12 @@ const hoisted = vi.hoisted(() => {
       super(`redirect ${url}`);
     }
   }
+  const gateway: { current: BillingGateway | undefined } = { current: undefined };
   return {
     Redirected,
     jar: new Map<string, string>(),
     headers: new Map<string, string>(),
-    locale: 'de',
-    gateway: { current: undefined },
+    gateway,
   };
 });
 vi.mock('next/headers', () => ({
@@ -66,7 +67,7 @@ vi.mock('next-intl/server', async () => {
   const messages = (await import('../../messages/de.json')).default;
   const { createTranslator } = await import('next-intl');
   return {
-    getLocale: () => Promise.resolve(hoisted.locale),
+    getLocale: () => Promise.resolve('de'),
     getTranslations: (namespace?: string) =>
       Promise.resolve(
         createTranslator({ locale: 'de', messages, ...(namespace ? { namespace } : {}) } as never),
@@ -104,7 +105,6 @@ afterAll(async () => {
 beforeEach(() => {
   hoisted.jar.clear();
   hoisted.headers.clear();
-  hoisted.locale = 'de';
   stripe = createFakeStripe();
   hoisted.gateway.current = stripe;
 });
