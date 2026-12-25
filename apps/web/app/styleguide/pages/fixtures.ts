@@ -1,3 +1,4 @@
+import { EMPTY_CUSTOMER, type CustomerValues } from '../../../lib/customers/form';
 import type { DashboardProps } from '../../dashboard-view';
 import type { InvoiceListProps } from '../../invoices/invoice-list';
 import type { BillingViewProps } from '../../settings/billing/billing-view';
@@ -189,4 +190,38 @@ export const BILLING_PRO: Omit<BillingViewProps, 'locale'> = {
   hasCustomer: true,
   live: true,
   actions: BILLING_ACTIONS,
+};
+
+export const CUSTOMER_ROWS = [
+  {
+    id: '00000000-0000-4000-8000-000000000101',
+    name: 'Café Beispiel GmbH',
+    postalCode: '93049',
+    city: 'Regensburg',
+    vatId: 'DE987654328',
+    defaultFormat: 'zugferd',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000102',
+    name: 'Stadt Beispielhausen',
+    postalCode: '93047',
+    city: 'Regensburg',
+    vatId: null,
+    defaultFormat: 'xrechnung',
+  },
+] as const;
+
+export const CUSTOMER_FORM_VALUES: CustomerValues = {
+  ...EMPTY_CUSTOMER,
+  name: 'Stadt Beispielhausen',
+  street: 'Rathausplatz 1',
+  postalCode: '93047',
+  city: 'Regensburg',
+  email: 'rechnung@stadt-beispielhausen.example',
+  referenceKind: 'leitweg',
+  buyerReference: '04011000-1234512345-06',
+  defaultFormat: 'xrechnung',
+  paymentDays: '30',
+  skontoDays1: '14',
+  skontoPercent1: '2',
 };

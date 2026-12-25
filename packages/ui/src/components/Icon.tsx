@@ -1,4 +1,5 @@
 import {
+  AddressBookIcon,
   ArrowCounterClockwiseIcon,
   ArrowRightIcon,
   ArrowsDownUpIcon,
@@ -72,6 +73,7 @@ const ICONS = {
   settings: GearIcon,
   upload: UploadSimpleIcon,
   users: UsersIcon,
+  customers: AddressBookIcon,
 } as const satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof ICONS;

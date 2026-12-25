@@ -16,6 +16,8 @@ export const ACTIONS = [
   'team.manage',
   'billing.read',
   'billing.manage',
+  'customer.read',
+  'customer.write',
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -29,8 +31,10 @@ export const ROLE_MATRIX: Readonly<Record<Role, readonly Action[]>> = {
     'masterData.read',
     'team.read',
     'billing.read',
+    'customer.read',
+    'customer.write',
   ],
-  advisor: ['invoice.read', 'invoice.export', 'masterData.read'],
+  advisor: ['invoice.read', 'invoice.export', 'masterData.read', 'customer.read'],
 };
 
 /**
@@ -48,6 +52,8 @@ export const ACTION_LEVEL: Readonly<Record<Action, 'read' | 'write' | 'owner'>> 
   'team.manage': 'owner',
   'billing.read': 'read',
   'billing.manage': 'owner',
+  'customer.read': 'read',
+  'customer.write': 'write',
 };
 
 /** True when `role` may do `action`. A null role (no membership, expired advisor) may do nothing. */

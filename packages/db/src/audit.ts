@@ -19,7 +19,7 @@ export interface AuditEvent {
   readonly actorId: string | null;
   /** e.g. `invoice.finalized`; the UI has a German label for each. */
   readonly action: string;
-  readonly targetType: 'invoice' | 'artifact' | 'user' | 'tenant' | 'range' | 'export';
+  readonly targetType: 'invoice' | 'artifact' | 'user' | 'tenant' | 'range' | 'export' | 'customer';
   readonly targetId: string | null;
   /** Ids, codes and masked values; flat, strings only (the database refuses anything else). */
   readonly payload: Readonly<Record<string, string>>;

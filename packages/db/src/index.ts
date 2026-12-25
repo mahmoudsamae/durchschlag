@@ -199,3 +199,15 @@ export {
 export type { BillingAuditEvent, ReceiveResult, SubscriptionRecord } from './billing.js';
 
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';
+
+export {
+  createCustomer,
+  CUSTOMER_PAGE_SIZE,
+  findCustomerMatch,
+  getCustomer,
+  InvalidCustomerError,
+  listCustomers,
+  setCustomerArchived,
+  updateCustomer,
+} from './customers.js';
+export type { CustomerListPage, CustomerListQuery, CustomerRecord } from './customers.js';

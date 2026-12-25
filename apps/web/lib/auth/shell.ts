@@ -16,6 +16,7 @@ export interface AccountView {
   readonly canReadTeam: boolean;
   readonly canReadCompany: boolean;
   readonly canReadBilling: boolean;
+  readonly canReadCustomers: boolean;
 }
 
 export async function accountView(): Promise<AccountView | null> {
@@ -31,6 +32,7 @@ export async function accountView(): Promise<AccountView | null> {
       canReadTeam: can(caller.role, 'team.read'),
       canReadCompany: can(caller.role, 'masterData.read'),
       canReadBilling: can(caller.role, 'billing.read'),
+      canReadCustomers: can(caller.role, 'customer.read'),
     };
   } catch {
     return null;
