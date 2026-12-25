@@ -64,6 +64,12 @@ finalized ──► (only) cancelled by a Stornorechnung, never edited
 - Concurrency limits: at most 2 conversions at a time on 1 OCPU (`WORKER_CONCURRENCY`, default 2); the UI shows the queue position.
 - Defaults from measured job durations (docs/evidence.md): poll 500 ms, lease 15 s, renewal every 5 s; lease timers use a monotonic clock.
 
+## Plans and billing (test mode)
+
+- Free and Pro belong to the company; the numbers are data in `packages/core` (`PLANS`). Limits are checked on the server in the transaction of the action: finalize and invite in the web app, the AI budget in the worker. Reading, downloading and exporting never asks for a plan ([ADR-0019](adr/0019-billing-in-test-mode.md)).
+- `packages/billing` is the only code that talks to Stripe, and it refuses every key that is not a test key.
+- Inbox: `POST /api/stripe/webhook` verifies the signature and stores the event together with a `billing_sync` job. The worker asks Stripe for the current state and applies it through `app.apply_subscription`, which only its role may call and only with the lease of such a job.
+
 ## Load profile
 
 Invoice volume is bursty: it peaks at **month end and quarter end**. The design is sized for the peak, and the queue absorbs the burst instead of the server.

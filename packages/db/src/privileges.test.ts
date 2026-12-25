@@ -123,6 +123,7 @@ describe('every table is protected', () => {
       { table_name: 'ai_reservations', is_nullable: 'NO' },
       { table_name: 'audit_heads', is_nullable: 'NO' },
       { table_name: 'audit_log', is_nullable: 'NO' },
+      { table_name: 'billing_customers', is_nullable: 'NO' },
       { table_name: 'customers', is_nullable: 'NO' },
       { table_name: 'documents', is_nullable: 'NO' },
       { table_name: 'export_invoices', is_nullable: 'NO' },
@@ -140,6 +141,8 @@ describe('every table is protected', () => {
       { table_name: 'number_range_starts', is_nullable: 'NO' },
       // The one deliberate exception: a session exists before a company is chosen (accounts-schema.test.ts).
       { table_name: 'sessions', is_nullable: 'YES' },
+      { table_name: 'stripe_events', is_nullable: 'NO' },
+      { table_name: 'subscriptions', is_nullable: 'NO' },
       { table_name: 'templates', is_nullable: 'NO' },
       { table_name: 'tenant_master_data', is_nullable: 'NO' },
     ]);

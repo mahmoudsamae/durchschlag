@@ -18,6 +18,7 @@ export const JOB_TYPES = [
   'validate',
   'render_artifacts',
   'export',
+  'billing_sync',
 ] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 

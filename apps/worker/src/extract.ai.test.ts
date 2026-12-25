@@ -14,13 +14,14 @@ import {
   visibleOnly,
 } from '@durchschlag/ai';
 import { loadPrompt } from '@durchschlag/ai/node';
-import { INTAKE_MIME } from '@durchschlag/core';
+import { INTAKE_MIME, PLANS } from '@durchschlag/core';
 import {
   convertDedupeKey,
   createDb,
   createWorkerDb,
   enqueueJob,
   getInvoice,
+  hitAiLimit,
   latestExtraction,
   listAiCalls,
   registerDocument,
@@ -156,6 +157,11 @@ const inReview = (documentId: string) =>
     'invoice in review',
   );
 
+const limitHits = (documentId: string) =>
+  app.withTenant({ tenantId: tenant.tenantId, userId: tenant.userId }, (tx) =>
+    hitAiLimit(tx, documentId),
+  );
+
 const budget = async () => {
   const r = await sql<{ reserved: string; spent: string }>(
     env.migratorUrl,
@@ -285,6 +291,48 @@ describe('without a model', () => {
     expect(extraction?.provenance.code).toBe('ai_budget_exhausted');
     expect(small.totalCalls).toBe(0);
     expect(calls).toEqual([]);
+    // The cap of the operator, not of the plan: a bigger plan would not help, so nobody is told so.
+    expect(await limitHits(id)).toBe(false);
+  });
+
+  it('the budget of the plan caps the AI: Free is used up, the same use is fine on Pro (ADR-0019)', async () => {
+    const used = (micros: number) =>
+      sql(
+        env.migratorUrl,
+        `INSERT INTO ai_budget_month (tenant_id, month, reserved_micros, spent_micros)
+         VALUES ($1, date_trunc('month', now() AT TIME ZONE 'UTC')::date, 0, $2)`,
+        [tenant.tenantId, micros],
+      );
+    const bytes = messyDocx();
+    await used(PLANS.free.aiBudgetMicros - 1);
+    const id = await upload(bytes);
+    const small = new RecordedProvider(
+      SMALL,
+      new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]),
+    );
+    start(deps(small, new RecordedProvider(LARGE, new Map())));
+    const { extraction } = await inReview(id);
+    expect(extraction?.provenance.code).toBe('ai_budget_exhausted');
+    expect(small.totalCalls).toBe(0);
+    expect(await limitHits(id)).toBe(true);
+
+    await sql(
+      env.migratorUrl,
+      `INSERT INTO subscriptions (tenant_id, stripe_subscription_id, plan, status, fetched_at)
+       VALUES ($1, 'sub_test', 'pro', 'active', now())`,
+      [tenant.tenantId],
+    );
+    try {
+      const second = await upload(bytes);
+      const { extraction: onPro } = await inReview(second);
+      expect(onPro?.tier).toBe('ai_small');
+      expect(small.totalCalls).toBe(1);
+      expect(await limitHits(second)).toBe(false);
+    } finally {
+      await sql(env.migratorUrl, 'DELETE FROM subscriptions WHERE tenant_id = $1', [
+        tenant.tenantId,
+      ]);
+    }
   });
 });
 

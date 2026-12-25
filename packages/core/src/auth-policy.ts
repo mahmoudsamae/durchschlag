@@ -16,4 +16,8 @@ export const STEP_UP_SECONDS = 15 * 60;
 export const LOGIN_RATE_LIMITS = { emailMax: 5, ipMax: 20, windowSeconds: 15 * 60 } as const;
 
 /** Where a step-up sign-in may send the user afterwards: paths of ours, no query, no host. */
-export const STEP_UP_RETURN_PATHS = ['/settings/company', '/settings/team'] as const;
+export const STEP_UP_RETURN_PATHS = [
+  '/settings/company',
+  '/settings/team',
+  '/settings/billing',
+] as const;

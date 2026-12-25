@@ -1,8 +1,10 @@
+import { createStripeGateway } from '@durchschlag/billing';
 import { loadPrompt, selectProviders } from '@durchschlag/ai/node';
 import { SESSION_IDLE_SECONDS } from '@durchschlag/core';
 import { createMailDb, createWorkerDb } from '@durchschlag/db';
 import { buildEInvoice, localServices } from '@durchschlag/einvoice';
 
+import { createBillingSyncHandler } from './billing.js';
 import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
@@ -42,6 +44,12 @@ function main(): void {
     ...localServices({ timeoutMs: 60_000 }),
     gotenberg: { baseUrl: config.gotenbergUrl, timeoutMs: 60_000 },
   };
+  // Stripe, test mode only (ADR-0019): reads customers and subscriptions, nothing else. Off without a key.
+  const stripe = config.stripeKey ? createStripeGateway(config.stripeKey) : undefined;
+  stdoutLogger('info', 'billing', {
+    worker_id: config.workerId,
+    status: stripe ? 'enabled' : 'disabled',
+  });
   const runner = createRunner({
     db,
     handlers: defaultHandlers({
@@ -50,6 +58,7 @@ function main(): void {
       validate: createValidateHandler({ build: buildEInvoice, services }),
       render_artifacts: createRenderHandler({ build: buildEInvoice, services, storage }),
       export: createExportHandler({ storage }),
+      billing_sync: createBillingSyncHandler(stripe),
       extract: createExtractHandler({
         storage,
         log: stdoutLogger,

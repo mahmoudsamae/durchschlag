@@ -25,6 +25,8 @@ export { Field, useFieldControl } from './components/Field.js';
 export type { FieldProps } from './components/Field.js';
 export { MarginNote } from './components/MarginNote.js';
 export type { MarginNoteProps } from './components/MarginNote.js';
+export { Meter } from './components/Meter.js';
+export type { MeterProps } from './components/Meter.js';
 export { Icon, ICON_NAMES } from './components/Icon.js';
 export type { IconName, IconProps } from './components/Icon.js';
 export { formatAmountDe, parseAmountDe } from './components/money-text.js';

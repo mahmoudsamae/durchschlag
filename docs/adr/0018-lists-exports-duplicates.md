@@ -40,7 +40,7 @@ The GoBD ZIP holds each archived PDF and, when present, the XRechnung XML, plus 
 
 The accounting file is labelled `CSV für die Buchhaltung (DATEV-ähnlich, kein zertifiziertes DATEV-Format)`. It is semicolon-separated UTF-8 with a BOM and a German decimal comma. It is not DATEV EXTF. Cells that start with `=`, `+`, `-`, `@`, tab or CR get a leading apostrophe.
 
-Download uses a 5-minute signed URL of scope `export`. The selection is refused above 500 invoices or 200 MiB of archived files.
+Download uses a 5-minute signed URL of scope `export`. The selection is refused above 500 invoices or 200 MiB of archived files. Both the number shown while the export waits and the one in the audit log count invoices, not files (`0018_export_count.sql`; before, an invoice with PDF and XML counted twice).
 
 ### 5. Leftovers
 

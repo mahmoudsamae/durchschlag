@@ -14,6 +14,7 @@ import { redirect } from 'next/navigation';
 
 import { freshOrRedirect, memberOrRedirect, type Notice } from '../../../lib/auth/guard';
 import { inTenant } from '../../../lib/auth/context';
+import { inviteLimit, resendLimit } from '../../../lib/billing/limits';
 import { isUuid, parseEmail } from '../../../lib/auth/service';
 
 // Server actions of the team page. Each one: who is asking (from the session, never from the form), may their role do
@@ -43,8 +44,13 @@ export async function inviteAction(formData: FormData): Promise<void> {
   if (email === null || role === null) return done('invalid');
   const end = advisorEnd(role, formData.get('days'));
   if (end === 'invalid') return done('invalid');
+  let full: boolean;
   try {
-    await inTenant(member, (tx) => createInvite(tx, { email, role, advisorExpiresAt: end }));
+    full = await inTenant(member, async (tx) => {
+      if (await inviteLimit(tx, email)) return true;
+      await createInvite(tx, { email, role, advisorExpiresAt: end });
+      return false;
+    });
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === '55000')
@@ -53,7 +59,7 @@ export async function inviteAction(formData: FormData): Promise<void> {
     if (code === '42501') return done('forbidden');
     throw error;
   }
-  return done('invited');
+  return done(full ? 'seat-limit' : 'invited');
 }
 
 export async function resendInviteAction(formData: FormData): Promise<void> {
@@ -61,8 +67,11 @@ export async function resendInviteAction(formData: FormData): Promise<void> {
   await freshOrRedirect(member, BACK);
   const id = formData.get('id');
   if (!isUuid(id)) return done('not-found');
-  const ok = await inTenant(member, (tx) => resendInvite(tx, id));
-  return done(ok ? 'invite-resent' : 'not-found');
+  const outcome = await inTenant(member, async (tx): Promise<Notice> => {
+    if (await resendLimit(tx, id)) return 'seat-limit';
+    return (await resendInvite(tx, id)) ? 'invite-resent' : 'not-found';
+  });
+  return done(outcome);
 }
 
 export async function withdrawInviteAction(formData: FormData): Promise<void> {

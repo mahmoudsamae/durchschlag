@@ -44,6 +44,9 @@ importers:
       '@durchschlag/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@durchschlag/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@durchschlag/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -105,6 +108,9 @@ importers:
       '@durchschlag/ai':
         specifier: workspace:*
         version: link:../../packages/ai
+      '@durchschlag/billing':
+        specifier: workspace:*
+        version: link:../../packages/billing
       '@durchschlag/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -163,6 +169,15 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/billing:
+    dependencies:
+      '@durchschlag/core':
+        specifier: workspace:*
+        version: link:../core
+      stripe:
+        specifier: 23.3.0
+        version: 23.3.0(@types/node@24.19.4)
 
   packages/core:
     dependencies:
@@ -2273,6 +2288,15 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  stripe@23.3.0:
+    resolution: {integrity: sha512-bRi5Ow6G0/d+S+lOhlLnpMUqg5j0ZmW/64/GO+Y37VuJghaRctpF0ypnUcC9WKlFczzyFOgZImZsEfR6PPXG6w==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
   styled-jsx@5.1.6:
     resolution: {integrity: sha512-qSVyDTeMotdvQYoHWLNGwRFJHC+i+ZvdBRYosOFgC+Wg1vx4frN2/RG/NA7SYqqvKNLf39P2LSRA2pu6n0XYZA==}
     engines: {node: '>= 12.0.0'}
@@ -4289,6 +4313,10 @@ snapshots:
       fast-sha256: 1.3.0
 
   std-env@4.3.0: {}
+
+  stripe@23.3.0(@types/node@24.19.4):
+    optionalDependencies:
+      '@types/node': 24.19.4
 
   styled-jsx@5.1.6(react@19.3.1):
     dependencies:

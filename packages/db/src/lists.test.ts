@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
 import { createDb, type Tx } from './db.js';
 import { insertInvoice } from './invoices.js';
-import { dashboardStats, findDuplicateInvoices, listInvoices } from './lists.js';
+import { dashboardStats, findDuplicateInvoices, LIST_PAGE_SIZE, listInvoices } from './lists.js';
 import { frozenColumns, insertAs } from './test-support/invoices.js';
 import { asRole, sampleDraft, seedWorld, type World } from './test-support/seed.js';
 
@@ -48,9 +48,44 @@ describe('invoice list keyset', () => {
   });
 
   it('does not return another tenant’s invoices', async () => {
-    const page = await asA((tx) => listInvoices(tx, {}));
-    expect(page.rows.some((r) => r.id === w.invoiceB)).toBe(false);
-    expect(page.rows.some((r) => r.id === w.invoiceA)).toBe(true);
+    // Both companies have more than one page, on the same dates, so a leak would mix into every page. Every page is
+    // read and compared with the exact set: no invoice of B, and none of A missing, in both directions.
+    const own = await seedWorld(env.migratorUrl);
+    const perTenant = LIST_PAGE_SIZE + 5;
+    for (const tenantId of [own.tenantA, own.tenantB])
+      await asRole(
+        env.migratorUrl,
+        `INSERT INTO invoices (tenant_id, document_type, draft)
+         SELECT $1, '380', jsonb_set($2::jsonb, '{issueDate}', to_jsonb((date '2026-01-01' + n)::text))
+           FROM generate_series(1, $3::int) n`,
+        [tenantId, sampleDraft('Gleiche Tage'), perTenant],
+      );
+    const idsOf = async (tenantId: string) =>
+      (
+        await asRole<{ id: string }>(
+          env.migratorUrl,
+          'SELECT id FROM invoices WHERE tenant_id = $1',
+          [tenantId],
+        )
+      ).rows.map((r) => r.id);
+    const expected = await idsOf(own.tenantA);
+    const foreign = new Set(await idsOf(own.tenantB));
+    expect([expected.length, foreign.size]).toEqual([perTenant + 1, perTenant + 1]);
+
+    for (const dir of ['desc', 'asc'] as const) {
+      const seen: string[] = [];
+      let after: string | undefined;
+      do {
+        const cursor: string | undefined = after;
+        const page = await db.withTenant({ tenantId: own.tenantA, userId: own.ownerA }, (tx) =>
+          listInvoices(tx, { sort: 'date', dir, ...(cursor ? { after: cursor } : {}) }),
+        );
+        seen.push(...page.rows.map((r) => r.id));
+        after = page.next ?? undefined;
+      } while (after);
+      expect(seen.filter((id) => foreign.has(id))).toEqual([]);
+      expect(seen.sort()).toEqual([...expected].sort());
+    }
   });
 
   it('warns about the same printed number and buyer, never about another tenant', async () => {

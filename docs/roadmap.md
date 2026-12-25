@@ -24,6 +24,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - Archive, immutability, audit hash chain
 - Roadmap, not built: optional two-factor sign-in (TOTP) for owners; a real mail provider with SPF, DKIM and DMARC (session 9)
 - Done in session 7.3 ([ADR-0018](adr/0018-lists-exports-duplicates.md)): invoice list, signed-in dashboard, GoBD and accounting CSV exports, duplicate warnings, template list and delete, storage orphan cleanup
+- Done in session 7.4 ([ADR-0019](adr/0019-billing-in-test-mode.md)): plans, limits and Stripe subscriptions, test mode only
 - Cross-tenant negative tests
 
 **Done when:** security tests green; immutability proven by test.
@@ -46,3 +47,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - **Tenant deletion procedure** for a company that leaves: export of everything, removal of personal data that is not part of a retained voucher, retention of finalized invoices, artifacts and the audit log until 8 years after the end of the calendar year, then one reviewed removal ([ADR-0017](adr/0017-finalize-artifacts-storno-audit.md)).
 - **XRechnung per buyer**: done in session 7.2b (ZUGFeRD default, XRechnung offered or required); a remembered default per customer would be next.
 - **Outside copy of the audit head**: shown in the UI now; the export (session 7.3) carries it; a scheduled mail to the owner would make the outside copy automatic.
+
+## Out of scope: real payments
+
+Billing runs in Stripe's test mode and the code refuses live keys ([ADR-0019](adr/0019-billing-in-test-mode.md)). Taking money would first need: a registered business (Gewerbe), VAT handling for the subscription, invoices for the subscription itself (as e-invoices), terms, withdrawal and price information for customers, a contract with Stripe and the data-protection review of session 9. Technically: a periodic reconciliation with Stripe, reminders for failed payments, and yearly plans.

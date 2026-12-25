@@ -23,6 +23,7 @@ import {
   type Tx,
 } from '@durchschlag/db';
 
+import { invoiceLimit, type PlanLimit } from '../billing/limits';
 import type { ReviewSubject } from '../review/demo';
 import { draftInvoiceFor } from '../review/server';
 
@@ -140,14 +141,19 @@ export type FinalizeResult =
   | { readonly status: 'finalized'; readonly number: string }
   | { readonly status: 'already'; readonly number: string }
   | { readonly status: 'refused'; readonly code: FinalizeRefusal }
+  /** The plan has no invoice left this month (ADR-0019). Nothing changed. */
+  | ({ readonly status: 'limit' } & PlanLimit)
   | { readonly status: 'not_validated' };
 
 /**
  * "Festschreiben": takes the number (app.finalize_invoice: range lock, date order, seller snapshot, cancels the
  * original of a correction) and queues the render job in the SAME transaction: an invoice is never finalized without
- * its job. A second call finds it finalized and answers with the number it already has.
+ * its job. A second call finds it finalized and answers with the number it already has. The limit of the plan is
+ * checked first, under a lock of the company, so parallel calls cannot pass it together.
  */
 export async function finalizeCommand(tx: Tx, id: string): Promise<FinalizeResult> {
+  const limit = await invoiceLimit(tx, id);
+  if (limit) return { status: 'limit', ...limit };
   try {
     const number = await finalizeInvoice(tx, id);
     if (number === null) {

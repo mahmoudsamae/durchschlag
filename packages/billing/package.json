@@ -1,0 +1,28 @@
+{
+  "name": "@durchschlag/billing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "tsc -p tsconfig.build.json && vitest run",
+    "stripe:setup": "node dist/setup-cli.js"
+  },
+  "dependencies": {
+    "@durchschlag/core": "workspace:*",
+    "stripe": "23.3.0"
+  }
+}

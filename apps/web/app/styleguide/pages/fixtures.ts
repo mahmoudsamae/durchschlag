@@ -1,5 +1,7 @@
 import type { DashboardProps } from '../../dashboard-view';
 import type { InvoiceListProps } from '../../invoices/invoice-list';
+import type { BillingViewProps } from '../../settings/billing/billing-view';
+import { fixtureAction } from './fixture-action';
 
 // Fictitious data only (AGENTS.md rule 1): invented companies, no real names, VAT IDs or IBANs.
 
@@ -155,3 +157,36 @@ export const AUDIT_ROWS = [
   },
   { at: minutes(60 * 24 * 40), field: 'bic', from: '–', to: 'MUSTDEFF***' },
 ] as const;
+
+const BILLING_ACTIONS = { checkout: fixtureAction, portal: fixtureAction };
+
+/** Free, with the invoices of the month used up. */
+export const BILLING_FREE: Omit<BillingViewProps, 'locale'> = {
+  notice: null,
+  plan: 'free',
+  subscription: null,
+  usage: { invoices: 5, seats: 2, aiMicros: 120_000, aiCapMicros: 200_000 },
+  canManage: true,
+  available: true,
+  hasCustomer: false,
+  live: false,
+  actions: BILLING_ACTIONS,
+};
+
+/** Pro, cancelled to the end of the period. */
+export const BILLING_PRO: Omit<BillingViewProps, 'locale'> = {
+  notice: null,
+  plan: 'pro',
+  subscription: {
+    status: 'active',
+    currentPeriodEnd: new Date('2027-01-21T09:00:00Z'),
+    cancelAt: new Date('2027-01-21T09:00:00Z'),
+    graceEndsAt: null,
+  },
+  usage: { invoices: 42, seats: 6, aiMicros: 310_000, aiCapMicros: 1_000_000 },
+  canManage: true,
+  available: true,
+  hasCustomer: true,
+  live: true,
+  actions: BILLING_ACTIONS,
+};

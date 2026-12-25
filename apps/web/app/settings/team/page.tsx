@@ -2,6 +2,7 @@ import { can } from '@durchschlag/core';
 import { myTenants, pendingInvites, team } from '@durchschlag/db';
 import { Button, Card, Field, TextInput, Table, TableCell, TableHeaderCell } from '@durchschlag/ui';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { inTenant, requireMember } from '../../../lib/auth/context';
@@ -36,6 +37,7 @@ const WARNINGS: readonly Notice[] = [
   'already-member',
   'too-many-invites',
   'last-owner',
+  'seat-limit',
 ];
 
 export default async function TeamPage({
@@ -45,6 +47,7 @@ export default async function TeamPage({
 }) {
   const t = await getTranslations('settings.team');
   const roles = await getTranslations('settings.roles');
+  const billing = await getTranslations('settings.billing');
   const notices = await getTranslations('settings.notices');
   const required = (await getTranslations('common'))('required');
   const locale = await getLocale();
@@ -74,6 +77,12 @@ export default async function TeamPage({
           data-tone={WARNINGS.includes(notice) ? 'warn' : 'ok'}
         >
           {notices(notice)}
+          {notice === 'seat-limit' ? (
+            <>
+              {' '}
+              <Link href="/settings/billing">{billing('toPlans')}</Link>
+            </>
+          ) : null}
         </p>
       ) : null}
 

@@ -1,0 +1,13 @@
+/* The billing page (ADR-0019). Tokens only. */
+
+.testMode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius);
+  background-color: var(--highlight-soft-bg);
+  color: var(--highlight-text);
+  font-weight: var(--weight-semibold);
+}

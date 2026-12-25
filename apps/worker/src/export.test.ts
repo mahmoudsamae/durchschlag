@@ -59,8 +59,8 @@ async function readyInvoice(
   await sql(
     env.migratorUrl,
     `INSERT INTO invoices (tenant_id, id, status, document_type, draft, invoice_number, number_year,
-                           artifacts_status, seller_snapshot, cancelled_by_invoice_id)
-     VALUES ($1, $2, $3, $4, $5::jsonb, $6, 2026, 'pending', $7::jsonb, $8)`,
+                           artifacts_status, seller_snapshot, cancelled_by_invoice_id, with_xrechnung)
+     VALUES ($1, $2, $3, $4, $5::jsonb, $6, 2026, 'pending', $7::jsonb, $8, true)`,
     [
       tenantId,
       id,
@@ -80,6 +80,16 @@ async function readyInvoice(
     `INSERT INTO invoice_artifacts (tenant_id, invoice_id, kind, format, sha256, size_bytes, storage_key)
      VALUES ($1, $2, 'pdf', 'zugferd', $3, $4, $5)`,
     [tenantId, id, sha, pdf.length, artifactKey(tenantId, sha, 'pdf')],
+  );
+  // Two files per invoice, as for a real XRechnung: a count of files would be twice the count of invoices.
+  const xml = Buffer.from(`<invoice number="${number}"/>`);
+  const xmlSha = createHash('sha256').update(xml).digest('hex');
+  await storage.write(artifactKey(tenantId, xmlSha, 'xml'), xml);
+  await sql(
+    env.migratorUrl,
+    `INSERT INTO invoice_artifacts (tenant_id, invoice_id, kind, format, sha256, size_bytes, storage_key)
+     VALUES ($1, $2, 'xml', 'xrechnung', $3, $4, $5)`,
+    [tenantId, id, xmlSha, xml.length, artifactKey(tenantId, xmlSha, 'xml')],
   );
   await sql(env.migratorUrl, `UPDATE invoices SET artifacts_status = 'ready' WHERE id = $1`, [id]);
   return { id, sha };
@@ -136,12 +146,24 @@ describe('export job', () => {
       { tenantId: tenant.tenantId, userId: tenant.userId },
       (tx) => requestExport(tx, { kind: 'gobd', from: '2020-01-01', to: '2030-12-31' }),
     );
+    const announced = async () =>
+      (
+        await sql<{ invoice_count: number }>(
+          env.migratorUrl,
+          'SELECT invoice_count FROM exports WHERE id = $1',
+          [exportId],
+        )
+      ).rows[0]?.invoice_count;
+    expect(await announced()).toBe(2);
     const runner = startExport();
     const row = await waitReady(exportId);
     await runner.stop();
     expect(row.status).toBe('ready');
     const members = await inspectZipFile(keyPath(root, row.storage_key ?? ''), EXPORT_ZIP_LIMITS);
     const names = members.map((m) => m.name);
+    // Announced while waiting, and still true for the finished ZIP.
+    expect(await announced()).toBe(2);
+    expect(names.filter((n) => n.endsWith('.pdf'))).toHaveLength(2);
     expect(names).toContain('RE-2026-0101.pdf');
     expect(names).toContain('RK-2026-0101.pdf');
     expect(names).toContain('manifest.json');

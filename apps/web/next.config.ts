@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { assertBillingConfig } from '@durchschlag/billing';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
@@ -33,6 +34,8 @@ if (!existsSync(WORKER_TARGET)) {
 // uploads are switched on in production (session 8 adds the abuse limits) or without FILE_URL_SECRET.
 assertPipelineConfig(process.env);
 assertUploadConfig(process.env);
+// Refuses a Stripe key that is not a test key (ADR-0019).
+assertBillingConfig(process.env);
 
 const config: NextConfig = {
   reactStrictMode: true,

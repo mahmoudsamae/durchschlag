@@ -73,6 +73,7 @@ export function defaultHandlers(
     validate?: JobHandler;
     render_artifacts?: JobHandler;
     export?: JobHandler;
+    billing_sync?: JobHandler;
   } = {},
 ): HandlerRegistry {
   return {
@@ -82,5 +83,6 @@ export function defaultHandlers(
     ...(options.validate ? { validate: options.validate } : {}),
     ...(options.render_artifacts ? { render_artifacts: options.render_artifacts } : {}),
     ...(options.export ? { export: options.export } : {}),
+    ...(options.billing_sync ? { billing_sync: options.billing_sync } : {}),
   };
 }

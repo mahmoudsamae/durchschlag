@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
-import { findDuplicateInvoices } from '@durchschlag/db';
+import { findDuplicateInvoices, hitAiLimit } from '@durchschlag/db';
 import Link from 'next/link';
 
 import { inTenant, requireMember } from '../../../../lib/auth/context';
@@ -32,14 +32,26 @@ export default async function InvoiceReviewPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const member = await requireMember('invoice.write');
   if (!UUID.test(id)) notFound();
-  const found = await inTenant(member, async (tx) => ({
-    subject: await tenantSubject(member, tx, id),
-    duplicates: await findDuplicateInvoices(tx, id),
-  }));
+  const found = await inTenant(member, async (tx) => {
+    const subject = await tenantSubject(member, tx, id);
+    const document = subject?.invoice.sourceDocumentId;
+    return {
+      subject,
+      duplicates: await findDuplicateInvoices(tx, id),
+      aiLimit: document ? await hitAiLimit(tx, document) : false,
+    };
+  });
   if (!found.subject) redirect(`/invoices/${id}`);
   const t = await getTranslations('invoices');
   return (
     <>
+      {found.aiLimit ? (
+        <aside role="status">
+          <p>
+            {t('aiLimit')} <Link href="/settings/billing">{t('aiLimitLink')}</Link>
+          </p>
+        </aside>
+      ) : null}
       {found.duplicates.length > 0 ? (
         <aside role="status">
           {found.duplicates.map((hit) => (
