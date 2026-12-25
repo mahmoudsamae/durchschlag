@@ -1,6 +1,8 @@
 import type { DraftXmlResult } from '../../../../lib/review/server';
 import type { ValidationResult } from '../../../../lib/review/validate';
 import type { RememberResult } from '../../../../lib/intake/template';
+import type { SaveBuyerResult } from '../../../../lib/invoices/customer-commands';
+import type { CustomerChoice } from '../../../../lib/review/customer';
 import type { ConfirmResult } from '../../../../lib/invoices/commands';
 
 // The server actions a review screen talks to. The demo's (./actions.ts) work in the demo tenant; a real company's
@@ -22,4 +24,9 @@ export interface ReviewActions {
   readonly xrayXml: (id: string, form: unknown) => Promise<DraftXmlResult | Denied>;
   /** Present for a real company only: the review is confirmed and the validation job is queued. */
   readonly confirm?: (id: string, form: unknown) => Promise<ConfirmResult | Denied>;
+  /** Present for a real company only: the customer register (ADR-0020). */
+  readonly customers?: {
+    readonly search: (query: string) => Promise<readonly CustomerChoice[] | Denied>;
+    readonly saveBuyer: (id: string, form: unknown) => Promise<SaveBuyerResult | Denied>;
+  };
 }

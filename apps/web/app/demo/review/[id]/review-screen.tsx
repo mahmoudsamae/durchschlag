@@ -49,6 +49,7 @@ import {
 
 import type { LegalNoteId } from '../../../../content/legal-notes';
 import { locateFields } from '../../../../lib/review/anchors';
+import { type CustomerChoice, type ProposalPath, valueAt } from '../../../../lib/review/customer';
 import type { ReviewSubject } from '../../../../lib/review/demo';
 import type { Box, TextItem } from '../../../../lib/review/locate';
 import {
@@ -67,6 +68,7 @@ import {
 import styles from './review.module.css';
 import type { ValidationResult } from '../../../../lib/review/validate';
 import * as demoActions from './actions';
+import { CustomerPanel } from './customer-panel';
 import { isDenied, type ReviewActions } from './review-actions';
 import { usePageCommands } from '../../../components/shell/page-commands';
 import { StateTrack } from '../../../components/state-track';
@@ -252,6 +254,60 @@ export function ReviewScreen({
     };
   }, [form, demo]);
 
+  // The customer register (ADR-0020). A value the person took from it counts as looked at, for as long as the field
+  // still holds it.
+  const [linked, setLinked] = useState<CustomerChoice | undefined>(demo.tenant?.linked);
+  const [taken, setTaken] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const fromRegister = useCallback(
+    (path: string): boolean => {
+      const value = taken.get(path);
+      return value !== undefined && valueAt(form, path as ProposalPath) === value;
+    },
+    [taken, form],
+  );
+  const applyFromRegister = (
+    next: ReviewForm,
+    customer: CustomerChoice,
+    take: ReadonlySet<ProposalPath>,
+  ): void => {
+    edit(() => next);
+    setLinked(customer);
+    setTaken((prev) => {
+      const map = new Map(prev);
+      for (const path of take) map.set(path, valueAt(next, path));
+      return map;
+    });
+  };
+  const linkCustomer = (customer: CustomerChoice | undefined): void => {
+    setLinked(customer);
+    edit((f) => ({ ...f, customerId: customer?.id ?? '' }));
+  };
+  const [saving, setSaving] = useState<'idle' | 'saving' | 'created' | 'exists' | 'failed'>('idle');
+  const [existing, setExisting] = useState<CustomerChoice>();
+  const [invalidFields, setInvalidFields] = useState<readonly string[]>([]);
+  const saveBuyer = (): void => {
+    if (!act.customers) return;
+    setSaving('saving');
+    setInvalidFields([]);
+    act.customers.saveBuyer(demo.id, form).then(
+      (r) => {
+        if (r.status === 'created') {
+          linkCustomer(r.customer);
+          setSaving('created');
+        } else if (r.status === 'exists') {
+          setExisting(r.customer);
+          setSaving('exists');
+        } else {
+          setInvalidFields(r.status === 'invalid' ? r.paths : []);
+          setSaving('failed');
+        }
+      },
+      () => {
+        setSaving('failed');
+      },
+    );
+  };
+
   // Every value a model read must be looked at, whatever its confidence (EU AI Act Art. 50, ADR-0015); every other
   // value only when its confidence is low.
   const aiPaths = useMemo(
@@ -280,24 +336,28 @@ export function ReviewScreen({
   const marks = useMemo(
     () => ({
       sourceOf: (path: string) => {
+        if (fromRegister(path)) return t('customer.source');
         const source = sources?.[path];
         return source ? t(`source.${source}`) : undefined;
       },
       // Without provenance (the fixture demos) a flag keeps the original mark; with it, only a model's value is AI-marked.
       kindOf: (path: string) =>
-        !sources || aiPaths.has(path) ? ('ai' as const) : ('look' as const),
+        !fromRegister(path) && (!sources || aiPaths.has(path))
+          ? ('ai' as const)
+          : ('look' as const),
       look: (path: string) => {
         if (!sources || !flaggedPaths.has(path)) return;
         setLooked((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
       },
     }),
-    [sources, flaggedPaths, aiPaths, t],
+    [sources, flaggedPaths, aiPaths, fromRegister, t],
   );
-  const toLook = sources ? [...flaggedPaths].filter((p) => !looked.has(p)).length : 0;
+  const unseen = (p: string): boolean => !looked.has(p) && !fromRegister(p);
+  const toLook = sources ? [...flaggedPaths].filter(unseen).length : 0;
   /** Model values nobody has looked at yet: the check does not count as done before they are. */
-  const aiToLook = [...aiPaths].filter((p) => !looked.has(p));
+  const aiToLook = [...aiPaths].filter(unseen);
   const flag = (path: string): string | undefined => {
-    if (!flaggedPaths.has(path)) return undefined;
+    if (!flaggedPaths.has(path) || fromRegister(path)) return undefined;
     if (!sources) return t('flag');
     if (looked.has(path)) return undefined;
     const source = sources[path];
@@ -966,6 +1026,47 @@ export function ReviewScreen({
                           ) : null}
                         </div>
                       ) : null}
+                      {current.status === 'passed' && act.customers && !linked ? (
+                        <div className={styles['remember']} data-testid="save-customer">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            disabled={toLook > 0}
+                            loading={saving === 'saving'}
+                            onClick={saveBuyer}
+                          >
+                            {t('customer.save')}
+                          </Button>
+                          {saving === 'exists' && existing ? (
+                            <>
+                              <p className={styles['verdictText']} role="status">
+                                {t('customer.exists', { name: existing.name })}
+                              </p>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="quiet"
+                                onClick={() => {
+                                  linkCustomer(existing);
+                                }}
+                              >
+                                {t('customer.link')}
+                              </Button>
+                            </>
+                          ) : null}
+                          {saving === 'failed' ? (
+                            <p className={styles['verdictText']} role="alert">
+                              {t('customer.saveFailed', { fields: invalidFields.join(', ') })}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {saving === 'created' ? (
+                        <p className={styles['verdictText']} role="status">
+                          {t('customer.saved')}
+                        </p>
+                      ) : null}
                       {validated && !demo.tenant ? (
                         <p className={styles['verdictText']}>
                           {t('verdict.locked')}{' '}
@@ -1118,6 +1219,20 @@ export function ReviewScreen({
 
                   <fieldset className={styles['section']}>
                     <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>
+                    {act.customers ? (
+                      <CustomerPanel
+                        form={form}
+                        search={act.customers.search}
+                        locale={locale}
+                        linked={linked}
+                        suggestion={demo.tenant?.suggestion}
+                        disabled={locked}
+                        onApply={applyFromRegister}
+                        onUnlink={() => {
+                          linkCustomer(undefined);
+                        }}
+                      />
+                    ) : null}
                     <div className={styles['grid']}>
                       <div className={styles['wide']}>
                         {text(

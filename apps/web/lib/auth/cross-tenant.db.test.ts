@@ -197,6 +197,12 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'customers/actions.ts::archiveCustomerAction': TENANT(
     'customer.write; a customer id of the session company',
   ),
+  'invoices/[id]/actions.ts::searchCustomersAction': TENANT(
+    'customer.read; searches only the session company',
+  ),
+  'invoices/[id]/actions.ts::saveBuyerAction': TENANT(
+    'customer.write; an invoice of the company in review',
+  ),
   // invoices of a company (ADR-0017): every action resolves the member first and works on ids of that company only
   'invoices/[id]/actions.ts::xrayXmlAction': TENANT(
     'invoice.write; the id must be an invoice of the company',
@@ -646,6 +652,16 @@ describe('company A against company B', () => {
       const { archiveCustomerAction } = await import('../../app/customers/actions');
       return run(() => archiveCustomerAction(form({ id: x.bCustomer, archived: 'true' })));
     },
+    'invoices/[id]/actions.ts::searchCustomersAction': async () => {
+      const { searchCustomersAction } = await import('../../app/invoices/[id]/actions');
+      const out = await run(() => searchCustomersAction('Fremder'));
+      expect(out.value).toEqual([]); // A's own register: B's customer is not in it
+      return out;
+    },
+    'invoices/[id]/actions.ts::saveBuyerAction': async (x) => {
+      const { saveBuyerAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => saveBuyerAction(x.bInReview, {}));
+    },
     'invoices/[id]/actions.ts::xrayXmlAction': async (x) => {
       const { xrayXmlAction } = await import('../../app/invoices/[id]/actions');
       return run(() => xrayXmlAction(x.bInReview, {}));
@@ -796,7 +812,8 @@ describe('company A against company B', () => {
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||
       key.endsWith('::savePrefixAction') ||
-      key.endsWith('::saveStartAction');
+      key.endsWith('::saveStartAction') ||
+      key.endsWith('::searchCustomersAction');
     if (!ownCompany) {
       // A refusal is a redirect with a notice (team and company actions) or an answer that says nothing happened
       // (invoice actions return values, because a client component calls them).

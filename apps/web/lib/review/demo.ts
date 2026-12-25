@@ -1,3 +1,4 @@
+import type { CustomerChoice } from './customer';
 import {
   ExtractionResultSchema,
   type PrecedingInvoice,
@@ -76,6 +77,10 @@ export interface ReviewSubject {
     readonly lastIssueDate: string | null;
     /** The target format chosen so far (the invoice's own, when it returned to review). */
     readonly withXrechnung?: boolean;
+    /** The customer the invoice is linked to, and one the extracted buyer points at (ADR-0020). */
+    readonly customerId?: string;
+    readonly linked?: CustomerChoice;
+    readonly suggestion?: CustomerChoice;
     /** For a correction (381): the invoice it cancels and the reason that was given. */
     readonly correctionOf?: { readonly number: string; readonly reason: string };
   };

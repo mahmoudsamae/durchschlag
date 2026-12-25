@@ -18,7 +18,13 @@ import {
   retryValidationCommand,
   stornoCommand,
 } from '../../../lib/invoices/commands';
+import {
+  saveBuyerCommand,
+  type SaveBuyerResult,
+  searchCustomersCommand,
+} from '../../../lib/invoices/customer-commands';
 import { tenantSubject } from '../../../lib/invoices/subject';
+import type { CustomerChoice } from '../../../lib/review/customer';
 import { artifactUrl } from '../../../lib/invoices/urls';
 import { rememberTemplateFor, type RememberResult } from '../../../lib/intake/template';
 import {
@@ -97,6 +103,33 @@ export async function confirmReviewAction(
       : ({ status: 'not_in_review' } as const);
   });
   revalidatePath(`/invoices/${id}`);
+  return result;
+}
+
+// --- the customer register in the review (ADR-0020) --------------------------------------------------------------
+
+/** The company's active customers matching a name, for the picker. */
+export async function searchCustomersAction(
+  query: string,
+): Promise<readonly CustomerChoice[] | Denied> {
+  const result = await authorize('customer.read');
+  if (!result.ok) return { status: 'forbidden' };
+  return inTenant(result.member, (tx) => searchCustomersCommand(tx, query));
+}
+
+/** "Als Kunde speichern": the reviewed buyer of an invoice in review. */
+export async function saveBuyerAction(
+  id: string,
+  form: unknown,
+): Promise<SaveBuyerResult | Denied> {
+  const m = await member(id, 'customer.write');
+  if (denied(m)) return m;
+  const result = await inTenant(m, async (tx) =>
+    (await tenantSubject(m, tx, id))
+      ? saveBuyerCommand(tx, form)
+      : ({ status: 'not_found' } as const),
+  );
+  revalidatePath('/customers');
   return result;
 }
 

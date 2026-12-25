@@ -51,6 +51,8 @@ export const PRINTED_KEYS = [
 export type PrintedKey = (typeof PRINTED_KEYS)[number];
 
 export interface ReviewForm {
+  /** The customer of the register this invoice is for (ADR-0020), or ''. */
+  readonly customerId: string;
   readonly documentType: DocumentTypeCode;
   readonly issueDate: string;
   readonly dueDate: string;
@@ -140,6 +142,7 @@ export function formFromDemo(demo: ReviewSubject): ReviewForm {
     category: categoryFor(demo.regime, a.vatRate?.value),
   });
   return {
+    customerId: demo.tenant?.customerId ?? '',
     documentType: x.documentType?.value ?? '380',
     issueDate: x.issueDate?.value ?? '',
     dueDate: x.dueDate?.value ?? '',

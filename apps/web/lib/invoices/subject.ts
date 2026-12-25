@@ -7,6 +7,8 @@ import {
   type InvoiceDraft,
 } from '@durchschlag/core';
 import {
+  findCustomerMatch,
+  getCustomer,
   getInvoice,
   getMasterData,
   type InvoiceRecord,
@@ -17,6 +19,7 @@ import {
 
 import type { Member } from '../auth/context';
 import { documentUrl } from './urls';
+import { toChoice } from '../review/customer';
 import type { Regime, ReviewSubject } from '../review/demo';
 
 // The review subject of an invoice of a real company (ADR-0017): what the review screen opens for
@@ -128,7 +131,20 @@ export async function tenantSubject(
             : undefined,
         )
       : undefined;
+  // The register (ADR-0020): the linked customer, or one the buyer points at. A suggestion is only shown.
+  const linked = invoice.customerId ? await getCustomer(tx, invoice.customerId) : null;
+  const buyer = invoice.draft?.buyer;
+  const read = invoice.extraction?.buyer;
+  const suggestion = linked
+    ? null
+    : await findCustomerMatch(tx, {
+        name: buyer?.name ?? read?.name?.value ?? '',
+        postalCode: buyer?.address.postalCode ?? read?.postalCode?.value ?? '',
+        vatId: buyer?.vatId ?? read?.vatId?.value ?? '',
+      });
   const tenant = {
+    ...(linked ? { customerId: linked.id, linked: toChoice(linked) } : {}),
+    ...(suggestion ? { suggestion: toChoice(suggestion) } : {}),
     lastIssueDate: last,
     withXrechnung: invoice.withXrechnung,
     ...(correctionOf ? { correctionOf } : {}),

@@ -12,6 +12,8 @@ import {
   checkDraftAction,
   confirmReviewAction,
   rememberTemplateAction,
+  saveBuyerAction,
+  searchCustomersAction,
   xrayXmlAction,
 } from '../actions';
 
@@ -71,6 +73,7 @@ export default async function InvoiceReviewPage({ params }: { params: Promise<{ 
           rememberTemplate: rememberTemplateAction,
           xrayXml: xrayXmlAction,
           confirm: confirmReviewAction,
+          customers: { search: searchCustomersAction, saveBuyer: saveBuyerAction },
         }}
       />
     </>
