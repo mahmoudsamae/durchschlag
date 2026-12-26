@@ -26,7 +26,7 @@ Buyer data was typed or extracted again for every invoice, and payment terms exi
 
 - VAT IDs are checked per country prefix (core `isValidVatId`).
 - Leitweg-ID: "Leitweg-ID Format-Spezifikation" 2.0.2 (28.07.2021), chapters 2.1 to 2.4: coarse address of 2, 3, 5, 8, 9 or 12 digits starting with 01 to 16 or 99, fine address of up to 30 letters or digits, two check digits (ISO/IEC 7064 MOD 97-10). The specification has one worked example and no invalid one; the invalid test cases are derived from it.
-- An ordinary reference such as `4711-12` has the same shape, so the customer form asks which kind it is. Only a Leitweg-ID is checked strictly; it sets XRechnung and needs an email. That a Leitweg-ID makes XRechnung mandatory is **[VERIFY]**. The review keeps the frozen shape rule `isLeitwegId`.
+- An ordinary reference such as `4711-12` has the same shape, so the customer form asks which kind it is. Only a Leitweg-ID is checked strictly; it sets XRechnung and needs an email. That a Leitweg-ID makes XRechnung mandatory is **[VERIFY]** (to be checked in session 9). The review keeps the frozen shape rule `isLeitwegId`.
 
 ### 4. Skonto in BT-20
 
@@ -36,7 +36,7 @@ Source: "Spezifikation Standard XRechnung" 3.0.2, Fassung 20.06.2024, chapter 11
 - Free text beside the entries is allowed and must not contain `#`.
 - With Skonto, BT-20 is: one German sentence per level, then the invoice's own terms or else "Zahlbar bis zum <due date> ohne Abzug.", then the entries. The company default is left out, because it may say "ohne Abzug" for a period in which Skonto applies.
 - The same text goes into ZUGFeRD EN 16931. One function (`packages/einvoice` `paymentTerms`) builds it; the PDF page prints the sentences without the entries.
-- The date is the issue date plus the days, the amount is percent of the amount due in integer cents, rounded half away from zero ([ADR-0007](0007-money-quantities-and-rounding.md)). That `TAGE` counts from the issue date is **[VERIFY]**: we found no stated start in the specification.
+- The date is the issue date plus the days, the amount is percent of the amount due in integer cents, rounded half away from zero ([ADR-0007](0007-money-quantities-and-rounding.md)). That `TAGE` counts from the issue date is **[VERIFY]**: we found no stated start in the specification. The issue date stays; to be checked in session 9.
 - Skonto changes no amount of the invoice. The VAT correction happens when the customer actually pays with the discount (§ 17 Abs. 1 UStG).
 - Product rules, ours and not law (`DS-SKONTO-*`): a due date is required; a period does not end after it; above 0 and below 100 percent; at most two levels, the second longer and smaller; an amount due above zero; none on a correction (381). `app.create_correction` drops Skonto and the invoice's own terms.
 
@@ -47,4 +47,4 @@ Measured against KoSIT (configuration 2026-08-31): XRechnung rejects a missing f
 ## Consequences
 
 - A company whose master-data payment terms contain `#` must remove it before the next invoice.
-- Skonto printed on an uploaded document is not extracted; the reviewer enters it.
+- Skonto printed on an uploaded document is not extracted; the reviewer enters it. A "Skonto found on the original" hint is planned for session 7b.2.

@@ -45,7 +45,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 
 - **Partial corrections** (correcting some lines or amounts instead of cancelling the whole invoice): the data model has the reference (BT-25/26); the review needs line-level choices and the document type 384 or a 381 with a partial amount is a legal question first **[VERIFY]**.
 - **Tenant deletion procedure** for a company that leaves: export of everything, removal of personal data that is not part of a retained voucher, retention of finalized invoices, artifacts and the audit log until 8 years after the end of the calendar year, then one reviewed removal ([ADR-0017](adr/0017-finalize-artifacts-storno-audit.md)).
-- **XRechnung per buyer**: done in session 7.2b (ZUGFeRD default, XRechnung offered or required). A default per customer came with session 7b.1 ([ADR-0020](adr/0020-customers-and-skonto.md)). Still open: suggesting Skonto found on an uploaded original.
+- **XRechnung per buyer**: done in session 7.2b (ZUGFeRD default, XRechnung offered or required). A default per customer came with session 7b.1 ([ADR-0020](adr/0020-customers-and-skonto.md)). Session 7b.2 adds a "Skonto found on the original" hint for uploaded documents. Session 9 checks the two **[VERIFY]** points of ADR-0020: the start of the Skonto period, and whether a Leitweg-ID makes XRechnung mandatory.
 - **Outside copy of the audit head**: shown in the UI now; the export (session 7.3) carries it; a scheduled mail to the owner would make the outside copy automatic.
 
 ## Out of scope: real payments
