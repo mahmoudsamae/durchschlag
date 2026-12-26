@@ -81,7 +81,7 @@ async function main(): Promise<Output> {
   if (second) return { ok: false, code: 'pdf_two_invoices' };
   if (!invoice) return { ok: false, code: xml.length > 0 ? 'pdf_attachment_name' : 'pdf_no_xml' };
 
-  const content = (await document.getAttachmentContent(invoice.id));
+  const content = await document.getAttachmentContent(invoice.id);
   if (!content || content.byteLength === 0) return { ok: false, code: 'pdf_unreadable' };
   if (content.byteLength > INCOMING_MAX_XML_BYTES) {
     return { ok: false, code: 'attachment_too_large' };

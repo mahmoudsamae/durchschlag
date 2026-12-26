@@ -32,8 +32,15 @@ export async function POST(request: Request): Promise<Response> {
     );
     if (!result.ok)
       return json({ error: result.code }, result.code === 'file_too_large' ? 413 : 422);
-    const { ok: _ok, ...body } = result;
-    return json(body, 202);
+    return json(
+      {
+        documentId: result.documentId,
+        duplicate: result.duplicate,
+        ...(result.receivedAt ? { receivedAt: result.receivedAt } : {}),
+        ...(result.incomingId ? { incomingId: result.incomingId } : {}),
+      },
+      202,
+    );
   } catch {
     return json({ error: 'internal' }, 500);
   }
