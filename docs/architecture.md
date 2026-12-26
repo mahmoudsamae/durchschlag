@@ -37,6 +37,10 @@ browser <--link-- mailbox      GET /login/confirm shows a button; POST signs in:
 - The client address for the rate limits comes only from the one header of our proxy named in `TRUSTED_PROXY`; in production the server refuses to start without it (`instrumentation.ts`). Next.js runs as `next dev` / `next start`, so the Docker image can use standalone output.
 - Seller identity and payment details come from `tenant_master_data` (owner writes, every role reads). `/demo` and the upload routes still run as the demo tenant without a session until the sandbox of session 8.
 
+## Customers and payment terms
+
+The customer register (`customers`, RLS as every tenant table) is where buyer data can come from instead of the document: the review compares, the person chooses, and `invoices.draft.buyer` keeps the buyer as used. Payment terms and Skonto of an invoice travel in the draft; `packages/einvoice` builds BT-20 from them in one place. See [ADR-0020](adr/0020-customers-and-skonto.md).
+
 ## Invoice state machine
 
 ```

@@ -70,6 +70,12 @@ Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und
 | Accessibility | Barrierefreiheitsstärkungsgesetz (BFSG), since 28 Jun 2025, mainly for consumer-facing services | WCAG 2.1 AA as a quality goal, although this is a B2B tool **[VERIFY]** whether it applies |
 | AI | EU AI Act: invoice extraction is not a high-risk use; Art. 4 requires AI literacy of deployers **[VERIFY]** | AI use disclosed in the UI and the docs |
 
+## 5a. Skonto and agreed reductions
+
+- § 14 Abs. 4 Satz 1 Nr. 7 UStG: an invoice states every reduction of the consideration agreed in advance that is not already deducted. The Skonto sentence in BT-20 and on the page does that. ([§ 14 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14.html), checked 25 Dec 2026)
+- § 17 Abs. 1 UStG: when the consideration changes, the supplier corrects the VAT and the recipient the input tax, for the period in which the change happens. Skonto therefore changes no amount of the invoice. ([§ 17 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html), checked 25 Dec 2026)
+- The machine-readable form in BT-20 is a rule of XRechnung (BR-DE-18), not a law ([ADR-0020](adr/0020-customers-and-skonto.md)).
+
 ## 6. "Warum?" notes in the review screen
 
 The review screen explains key fields with short notes from one registry, `apps/web/content/legal-notes.ts` (German and English, norm, official URL, Stand date). They are general information, not legal or tax advice, and each note says so. Every shown note was checked against the linked text on gesetze-im-internet.de on 15 Dec 2026; the pages carry no date of their own, so the Stand date is the date of our check. A note whose wording we cannot find in a primary source stays in the registry marked **[VERIFY]** with `verified: false` and is never shown (unit test).
@@ -78,6 +84,7 @@ The review screen explains key fields with short notes from one registry, `apps/
 |------|------|--------|
 | Invoice number | § 14 Abs. 4 Satz 1 Nr. 4 UStG | [§ 14 UStG](https://www.gesetze-im-internet.de/ustg_1980/__14.html) |
 | Issue date | § 14 Abs. 4 Satz 1 Nr. 3 UStG | same |
+| Skonto (checked 25 Dec 2026) | § 17 Abs. 1 UStG | [§ 17 UStG](https://www.gesetze-im-internet.de/ustg_1980/__17.html) |
 | Delivery date | § 14 Abs. 4 Satz 1 Nr. 6 UStG | same |
 | Seller tax number / VAT ID | § 14 Abs. 4 Satz 1 Nr. 2 UStG | same |
 | VAT rate and category | § 14 Abs. 4 Satz 1 Nr. 8 UStG | same |
