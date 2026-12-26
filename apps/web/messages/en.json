@@ -449,6 +449,12 @@
         "skonto": "Skonto"
       },
       "skontoLevel": "{percent}% within {days, plural, one {# day} other {# days}}"
+    },
+    "skontoHint": {
+      "title": "Skonto found on the original",
+      "level": "{percent}% Skonto for payment within {days, plural, one {# day} other {# days}}",
+      "apply": "Use it",
+      "taken": "Taken over"
     }
   },
   "track": {

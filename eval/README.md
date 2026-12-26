@@ -33,3 +33,7 @@ pnpm --filter @durchschlag/eval eval:live   # needs ANTHROPIC_API_KEY and AI_ENA
 - `eval:live` writes `report-ai-live.json`, marked `"mode": "live"`. Nothing gates it and nothing in CI runs it. Its numbers, once there is a key, go to `docs/evidence.md` as live numbers, separate from the synthetic ones.
 
 Honest limit: the synthetic numbers show that the pipeline holds when a model answers badly or follows an injection. They say nothing about how often a real model does.
+
+## Skonto suggestion (ADR-0021)
+
+`run-skonto.ts` (part of `eval:check`) reads 8 `skonto-*` fixtures from `src/skonto-specs.ts` (4 that state a discount, 4 that must stay silent) and the extraction fixtures, which state none. The gate is fixed, not a baseline: every stated discount is found and no hint is ever wrong. The same author wrote rule and fixtures, so this is a regression gate, not an accuracy figure.

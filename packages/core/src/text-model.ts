@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { parseCents } from './money.js';
+import { SkontoSchema } from './skonto-schema.js';
 
 // Document text model and extraction provenance (ADR-0014). One normalized shape for DOCX, XLSX and text PDFs, so
 // that every extraction tier reads the same thing: ordered items, each a block (a paragraph or a line) or a table
@@ -205,6 +206,8 @@ export const ExtractionProvenanceSchema = z.strictObject({
   code: z.enum(EXTRACTION_ERROR_CODES).nullable(),
   /** Blocks and cells that a human reader cannot see; removed before any tier read the text (ADR-0015). */
   hiddenBlocks: z.number().int().min(0).max(100_000).optional(),
+  /** Skonto wording found on the document: a suggestion for the person, never applied (ADR-0021). */
+  skontoHint: SkontoSchema.optional(),
 });
 export type ExtractionProvenance = z.infer<typeof ExtractionProvenanceSchema>;
 

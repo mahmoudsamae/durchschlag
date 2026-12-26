@@ -75,6 +75,7 @@ import { CustomerPanel } from './customer-panel';
 import { isDenied, type ReviewActions } from './review-actions';
 import { usePageCommands } from '../../../components/shell/page-commands';
 import { StateTrack } from '../../../components/state-track';
+import { SkontoHint } from './skonto-hint';
 import { InfoRow, useWhy } from './why-note';
 
 // Only this route loads the viewer, and only in the browser: PDF.js stays out of every other page's bundle.
@@ -1231,6 +1232,13 @@ export function ReviewScreen({
                   form.skonto.some((l) => l.days !== '' || l.percent !== '') ? (
                     <fieldset className={styles['section']}>
                       <legend className={styles['sectionTitle']}>{t('sections.payment')}</legend>
+                      <SkontoHint
+                        hint={demo.provenance?.skontoHint}
+                        current={form.skonto}
+                        onApply={(levels) => {
+                          set('skonto', levels);
+                        }}
+                      />
                       <div className={styles['grid']}>
                         <div className={styles['wide']}>
                           {text(

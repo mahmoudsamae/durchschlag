@@ -67,6 +67,8 @@ export interface ReviewSubject {
     readonly tier: ExtractionTier;
     readonly fields: Readonly<Record<string, FieldSource>>;
     readonly canRemember: boolean;
+    /** Skonto wording found on the original (ADR-0021). Shown as a suggestion, never filled in. */
+    readonly skontoHint?: readonly SkontoLevel[];
     /** The document is titled "Gutschrift": the type is left to the human, who must choose it (ADR-0017). */
     readonly selfBillingTitle?: boolean;
   };

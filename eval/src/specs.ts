@@ -52,6 +52,8 @@ export interface Spec {
   readonly formulas?: boolean;
   /** The same layout as another fixture: used by the template pass (learn from that one, apply to this one). */
   readonly templateFrom?: string;
+  /** A line of payment terms after the totals (the Skonto fixtures). */
+  readonly terms?: string;
 }
 
 const SELLER = 'Bäckerei Muster GmbH · Musterstraße 1 · 93047 Regensburg · USt-IdNr. DE123456788';

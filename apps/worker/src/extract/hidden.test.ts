@@ -100,7 +100,10 @@ describe('PDF hidden text (real child process)', () => {
       script: join(import.meta.dirname, '..', '..', 'dist', 'extract', 'pdf-child.js'),
     });
     if (!read.ok) throw new Error(read.code);
-    const flat = read.model.items.flatMap((i) => (i.kind === 'block' ? [i] : i.rows.flat()));
+    // The element type is written out: inferring it from the two branches depends on the checker's visiting order.
+    const flat = read.model.items.flatMap((i): { text: string; hidden?: true | undefined }[] =>
+      i.kind === 'block' ? [i] : i.rows.flat(),
+    );
     const hidden = flat.filter((b) => b.hidden).map((b) => b.text);
     const visible = flat.filter((b) => !b.hidden).map((b) => b.text);
     expect(visible).toEqual(['Rechnung RE-1', 'Zahlbar bis 14.01.2027']);

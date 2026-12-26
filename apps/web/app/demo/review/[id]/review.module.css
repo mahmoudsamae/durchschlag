@@ -551,3 +551,23 @@
   padding: 0;
   list-style: none;
 }
+
+/* A suggestion read from the original: set apart, so it is not mistaken for a filled field. */
+.skontoHint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) dashed var(--border-control);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.skontoHint ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

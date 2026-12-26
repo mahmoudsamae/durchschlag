@@ -449,6 +449,12 @@
         "skonto": "Skonto"
       },
       "skontoLevel": "{percent} % bei Zahlung in {days, plural, one {# Tag} other {# Tagen}}"
+    },
+    "skontoHint": {
+      "title": "Skonto auf dem Original gefunden",
+      "level": "{percent} % Skonto bei Zahlung innerhalb von {days, plural, one {# Tag} other {# Tagen}}",
+      "apply": "Übernehmen",
+      "taken": "Übernommen"
     }
   },
   "track": {
