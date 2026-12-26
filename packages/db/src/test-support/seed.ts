@@ -161,6 +161,10 @@ export const TABLES = [
   'billing_customers',
   'subscriptions',
   'stripe_events',
+  'incoming_invoices',
+  'incoming_files',
+  'incoming_validations',
+  'export_incoming',
 ] as const;
 /** The webhook inbox has no SELECT for any runtime role: refused, not empty (billing.test.ts). */
 export const READABLE_TABLES = TABLES.filter((t) => t !== 'stripe_events');

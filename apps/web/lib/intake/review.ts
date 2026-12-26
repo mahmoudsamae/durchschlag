@@ -71,6 +71,7 @@ export async function resolveReviewSubject(id: unknown): Promise<ReviewSubject |
               Object.entries(provenance.fields).map(([path, f]) => [path, f.source]),
             ),
             canRemember: provenance.fingerprint !== null,
+            ...(provenance.skontoHint ? { skontoHint: provenance.skontoHint } : {}),
           },
         }
       : {}),

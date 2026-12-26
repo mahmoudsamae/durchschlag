@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,8 @@ import {
   hashToken,
   type MailDb,
 } from '@durchschlag/db';
+import { parseIncomingXml, readIncomingInvoice } from '@durchschlag/einvoice';
+import { incomingXml } from '@durchschlag/einvoice/testing';
 import pg from 'pg';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -99,6 +102,13 @@ beforeAll(() => {
   mail = createMailDb(env.workerUrl);
 });
 afterAll(() => mail.close());
+afterAll(async () => {
+  // Received invoices cannot be deleted, and other test files of this throwaway database delete all documents. Only
+  // the owner of the tables can lift the guard, which no runtime role is.
+  await sql(`ALTER TABLE incoming_invoices DISABLE TRIGGER USER`);
+  await sql(`DELETE FROM incoming_invoices`);
+  await sql(`ALTER TABLE incoming_invoices ENABLE TRIGGER USER`);
+});
 let nextIp = Math.floor(Math.random() * 60_000);
 beforeEach(() => {
   hoisted.jar.clear();
@@ -275,6 +285,28 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'api/stripe/webhook/route.ts::POST': PUBLIC(
     'the signature of Stripe is the credential; can only queue a re-fetch for the company of a known customer',
   ),
+  'api/incoming/uploads/route.ts::POST': TENANT('incoming.write; stored under the session company'),
+  'api/incoming/uploads/[documentId]/route.ts::GET': TENANT(
+    'incoming.read; a received file of the company',
+  ),
+  'api/incoming/files/[incomingId]/[kind]/route.ts::GET': TENANT(
+    'incoming.export; signed URL of the kind bound to the session company',
+  ),
+  'incoming/page.tsx::default': TENANT('incoming.read; the list of the session company'),
+  'incoming/new/page.tsx::default': TENANT('incoming.write; only the form'),
+  'incoming/[id]/page.tsx::default': TENANT('every role reads; an id of another company is a 404'),
+  'incoming/actions.ts::viewedIncomingAction': TENANT(
+    'incoming.read; only an invoice of the company',
+  ),
+  'incoming/actions.ts::incomingStatusAction': TENANT(
+    'incoming.write; only an invoice of the company',
+  ),
+  'incoming/actions.ts::recheckIncomingAction': TENANT(
+    'incoming.write; only an invoice of the company',
+  ),
+  'incoming/actions.ts::incomingDownloadUrlAction': TENANT(
+    'incoming.export; a URL only for an invoice of the company',
+  ),
   'api/invoices/uploads/route.ts::POST': TENANT('upload.create; stored under the session company'),
   'api/invoices/uploads/[documentId]/route.ts::GET': TENANT(
     'invoice.read; a document of the company',
@@ -438,6 +470,36 @@ interface World {
   bArtifact: string;
   bCancelled: string;
   bCustomer: string;
+  /** A received invoice of company B. */
+  bIncoming: string;
+}
+
+/** A recorded received invoice, inserted directly (lib/incoming and the worker tests cover how one gets there). */
+async function receivedInvoice(tenantId: string): Promise<string> {
+  const parsed = parseIncomingXml(Buffer.from(await incomingXml('CII')));
+  if (!parsed.ok) throw new Error(parsed.code);
+  const document = randomUUID();
+  const id = randomUUID();
+  const sha = 'b'.repeat(64);
+  await sql(
+    `INSERT INTO documents (tenant_id, id, sha256, mime, size_bytes, display_name, storage_key)
+     VALUES ($1, $2, $3, 'application/xml', 10, 'rechnung', $4)`,
+    [tenantId, document, sha, `${tenantId}/${sha}`],
+  );
+  await sql(
+    `INSERT INTO incoming_invoices (tenant_id, id, document_id, syntax, xml_sha256, xml_size_bytes, xml_storage_key,
+                                    content, seller_name)
+     VALUES ($1, $2, $3, 'cii', $4, 10, $5, $6, 'Mehlwerk Nord GmbH')`,
+    [
+      tenantId,
+      id,
+      document,
+      sha,
+      `${tenantId}/incoming/${sha}.xml`,
+      JSON.stringify(readIncomingInvoice(parsed)),
+    ],
+  );
+  return id;
 }
 
 async function world(): Promise<World> {
@@ -513,6 +575,7 @@ async function world(): Promise<World> {
      SELECT $1, $2, 'cancelled', '380', $3, 'RE-2026-0002', 2026, 'pending', $4, $5::uuid`,
     [b.tenantId, bCancelled, draft, snapshot, bFinalized],
   ).catch(() => undefined); // needs a finalized 381 as the cancelling document; the attack on it is covered by the others
+  const bIncoming = await receivedInvoice(b.tenantId);
   const bCustomer = randomUUID();
   await sql('INSERT INTO customers (tenant_id, id, name) VALUES ($1, $2, $3)', [
     b.tenantId,
@@ -531,6 +594,7 @@ async function world(): Promise<World> {
     bFinalized,
     bArtifact,
     bCancelled,
+    bIncoming,
   };
 }
 
@@ -553,7 +617,8 @@ async function snapshotOfB(w: World): Promise<string> {
        (SELECT json_agg(c) FROM billing_customers c WHERE tenant_id = $1) AS customer,
        (SELECT count(*) FROM stripe_events WHERE tenant_id = $1) AS stripe_events,
        (SELECT count(*) FROM number_range_prefixes WHERE tenant_id = $1) AS prefixes,
-       (SELECT count(*) FROM number_range_starts WHERE tenant_id = $1) AS starts`,
+       (SELECT count(*) FROM number_range_starts WHERE tenant_id = $1) AS starts,
+       (SELECT json_agg(json_build_array(id, status, verdict, bank_confirmed)) FROM incoming_invoices WHERE tenant_id = $1) AS incoming`,
     [w.b.tenantId, w.bInviteEmail],
   );
   return JSON.stringify(rows.rows[0]);
@@ -787,6 +852,25 @@ describe('company A against company B', () => {
     },
   };
 
+  attacks['incoming/actions.ts::viewedIncomingAction'] = async (x) => {
+    const { viewedIncomingAction } = await import('../../app/incoming/actions');
+    return run(() => viewedIncomingAction(x.bIncoming));
+  };
+  attacks['incoming/actions.ts::incomingStatusAction'] = async (x) => {
+    const { incomingStatusAction } = await import('../../app/incoming/actions');
+    return run(() => incomingStatusAction(x.bIncoming, 'check', true));
+  };
+  attacks['incoming/actions.ts::recheckIncomingAction'] = async (x) => {
+    const { recheckIncomingAction } = await import('../../app/incoming/actions');
+    return run(() => recheckIncomingAction(x.bIncoming));
+  };
+  attacks['incoming/actions.ts::incomingDownloadUrlAction'] = async (x) => {
+    const { incomingDownloadUrlAction } = await import('../../app/incoming/actions');
+    const out = await run(() => incomingDownloadUrlAction(x.bIncoming, 'original'));
+    expect(out.value).not.toHaveProperty('url');
+    return out;
+  };
+
   it('has an attack for every entry point that works inside a company', () => {
     const tenantActions = Object.entries(REGISTRY)
       .filter(([key, entry]) => entry.scope === 'tenant' && key.includes('actions.ts'))
@@ -871,6 +955,69 @@ describe('company A against company B', () => {
     expect((await call(artifactUrl(w.a.tenantId, w.bArtifact))).status).toBe(403);
   });
 
+  it('A cannot ask what became of a file B received', async () => {
+    process.env['DURCHSCHLAG_UPLOADS'] = '1';
+    process.env['FILE_URL_SECRET'] = 'f'.repeat(40);
+    process.env['DURCHSCHLAG_STORAGE_DIR'] ??= mkdtempSync(join(tmpdir(), 'ct-incoming-'));
+    const { POST } = await import('../../app/api/incoming/uploads/route');
+    const { GET } = await import('../../app/api/incoming/uploads/[documentId]/route');
+    const status = (documentId: string) =>
+      GET(new Request('http://localhost/x'), { params: Promise.resolve({ documentId }) });
+    as(w.b);
+    const uploaded = await POST(
+      new Request('http://localhost/api/incoming/uploads', {
+        method: 'POST',
+        body: `<?xml version="1.0"?><a>${randomUUID()}</a>`,
+      }),
+    );
+    expect(uploaded.status).toBe(202);
+    const { documentId } = (await uploaded.json()) as { documentId: string };
+    expect((await status(documentId)).status).toBe(200);
+    as(w.a);
+    expect((await status(documentId)).status).toBe(404);
+    expect((await status('not-a-uuid')).status).toBe(404);
+    as(null);
+    expect((await status(documentId)).status).toBe(401);
+  });
+
+  it('a signed URL of a file B received opens nothing for A, and each role does what it may', async () => {
+    process.env['FILE_URL_SECRET'] = 'f'.repeat(40);
+    const { incomingFileUrl } = await import('../incoming/urls');
+    const { GET } = await import('../../app/api/incoming/files/[incomingId]/[kind]/route');
+    const call = async (url: string, kind = 'xml') =>
+      GET(new Request(`http://localhost${url}`), {
+        params: Promise.resolve({ incomingId: w.bIncoming, kind }),
+      });
+    as(w.a);
+    expect((await call(incomingFileUrl(w.b.tenantId, w.bIncoming, 'xml'))).status).toBe(403);
+    expect((await call(incomingFileUrl(w.a.tenantId, w.bIncoming, 'xml'))).status).toBe(404);
+    // A link to the XML does not open the original.
+    expect((await call(incomingFileUrl(w.a.tenantId, w.bIncoming, 'xml'), 'original')).status).toBe(
+      403,
+    );
+    as(null);
+    expect((await call(incomingFileUrl(w.b.tenantId, w.bIncoming, 'xml'))).status).toBe(403);
+
+    const actions = await import('../../app/incoming/actions');
+    const advisor = await member(w.b, 'advisor');
+    as(advisor);
+    expect(await actions.viewedIncomingAction(w.bIncoming)).toEqual({ status: 'ok' });
+    expect(await actions.incomingDownloadUrlAction(w.bIncoming, 'xml')).toMatchObject({
+      status: 'ok',
+    });
+    expect(await actions.incomingStatusAction(w.bIncoming, 'check', false)).toEqual({
+      status: 'forbidden',
+    });
+    expect(await actions.recheckIncomingAction(w.bIncoming)).toEqual({ status: 'forbidden' });
+    as(w.bMember);
+    expect(await actions.incomingStatusAction(w.bIncoming, 'pay', false)).toEqual({
+      status: 'conflict',
+    });
+    expect(await actions.incomingStatusAction(w.bIncoming, 'check', false)).toEqual({
+      status: 'ok',
+    });
+  });
+
   it('a cookie never carries a company: B’s tenant id in a cookie, a header or a URL changes nothing', async () => {
     const { currentCaller } = await import('./context');
     as(w.a);
@@ -886,6 +1033,21 @@ describe('company A against company B', () => {
         createElement(NextIntlClientProvider, { locale: 'de', messages: de, children: element }),
       );
     const search = Promise.resolve({});
+
+    it('A sees nothing B received, on the list or by id', async () => {
+      const { default: ListPage } = await import('../../app/incoming/page');
+      const { default: DetailPage } = await import('../../app/incoming/[id]/page');
+      process.env['DURCHSCHLAG_STORAGE_DIR'] ??= mkdtempSync(join(tmpdir(), 'ct-incoming-'));
+      const detail = () => run(() => DetailPage({ params: Promise.resolve({ id: w.bIncoming }) }));
+      as(w.a);
+      const mine = render((await ListPage({ searchParams: search })) as ReactElement);
+      expect(mine).not.toContain('Mehlwerk');
+      expect((await detail()).redirect).toBe('/404');
+      as(w.b);
+      const theirs = render((await ListPage({ searchParams: search })) as ReactElement);
+      expect(theirs).toContain('Mehlwerk Nord GmbH');
+      expect((await detail()).redirect).toBeUndefined();
+    });
 
     it('A sees A on the team page and the master-data page, never B', async () => {
       const { default: TeamPage } = await import('../../app/settings/team/page');

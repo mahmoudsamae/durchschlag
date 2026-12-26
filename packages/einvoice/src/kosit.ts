@@ -81,7 +81,8 @@ export interface KositClientOptions extends HttpOptions {
 }
 
 export async function validateWithKosit(
-  xml: string,
+  /** Text, or the bytes exactly as received (their XML declaration names the encoding). */
+  xml: string | Uint8Array,
   options: KositClientOptions,
 ): Promise<{ ok: true; value: KositReport } | { ok: false; error: KositError }> {
   // The last path segment only names the input in the report; it never contains invoice data.

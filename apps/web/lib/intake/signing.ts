@@ -35,7 +35,8 @@ export function fileUrlSecret(
  * What a token is for. A token made for a review PDF never opens a final artifact and the other way round: the scope
  * is part of what is signed (ADR-0017). `file` keeps the text of version 1, so earlier tokens stay valid.
  */
-export type TokenScope = 'file' | 'artifact' | 'export';
+export type TokenScope =
+  'file' | 'artifact' | 'export' | 'incoming-original' | 'incoming-xml' | 'incoming-report';
 
 const mac = (
   secret: string,

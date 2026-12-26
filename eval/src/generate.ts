@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { expectedOf } from './expected.js';
 import { render } from './render.js';
+import { SKONTO_SPECS } from './skonto-specs.js';
 import { SPECS } from './specs.js';
 
 // Writes eval/fixtures/<id>.<format> and eval/expected/<id>.json from the specs. Deterministic: the same specs give
@@ -32,5 +33,7 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
     writeFileSync(fixturePath(spec.id, spec.format), render(spec));
     writeFileSync(expectedPath(spec.id), expectedJson(spec.id));
   }
+  for (const spec of SKONTO_SPECS) writeFileSync(fixturePath(spec.id, spec.format), render(spec));
   console.log(`wrote ${String(SPECS.length)} fixtures and expected results`);
+  console.log(`wrote ${String(SKONTO_SPECS.length)} Skonto fixtures`);
 }

@@ -7,6 +7,8 @@ import { valuesOf } from '../../../../lib/settings/company-form';
 import { CustomerListView } from '../../../customers/customer-list';
 import { CustomerView } from '../../../customers/customer-view';
 import { DashboardView } from '../../../dashboard-view';
+import { IncomingView } from '../../../incoming/[id]/incoming-view';
+import { IncomingList } from '../../../incoming/incoming-list';
 import { InvoiceList } from '../../../invoices/invoice-list';
 import { PageFrame, PageHeader } from '../../../components/page-header';
 import { BillingView } from '../../../settings/billing/billing-view';
@@ -22,6 +24,12 @@ import {
   LIST_PROPS,
   LIST_ROWS,
 } from '../fixtures';
+import {
+  INCOMING_ROWS,
+  incomingBankWarning,
+  incomingDetail,
+  incomingInvalid,
+} from '../incoming-fixtures';
 
 // The real list, dashboard and settings views with fictitious static data (no database, no sign-in), so the
 // browser tests (accessibility, keyboard) run in CI. 404 in production (lib/fixtures/guard.ts).
@@ -43,6 +51,10 @@ const PAGES = [
   'billing-pro',
   'customers',
   'customer-form',
+  'incoming',
+  'incoming-detail',
+  'incoming-bank',
+  'incoming-invalid',
 ] as const;
 
 export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
@@ -52,7 +64,31 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
   const locale = (await getLocale()) === 'en' ? 'en' : 'de';
   if (!PAGES.find((p) => p === page)) notFound();
 
+  const tIncoming = await getTranslations('incoming.list');
+
   switch (page) {
+    case 'incoming':
+      return (
+        <PageFrame width="wide">
+          <PageHeader
+            kicker={tIncoming('kicker')}
+            title={tIncoming('title')}
+            intro={tIncoming('intro')}
+          />
+          <IncomingList
+            rows={INCOMING_ROWS}
+            filters={{ q: '', verdict: '', from: '', to: '' }}
+            links={{ firstPage: null, nextPage: null, upload: '/incoming/new' }}
+            locale={locale}
+          />
+        </PageFrame>
+      );
+    case 'incoming-detail':
+      return <IncomingView data={incomingDetail()} canWrite canExport />;
+    case 'incoming-bank':
+      return <IncomingView data={incomingBankWarning()} canWrite canExport />;
+    case 'incoming-invalid':
+      return <IncomingView data={incomingInvalid(locale)} canWrite canExport />;
     case 'dashboard':
       return <DashboardView {...DASHBOARD_PROPS} locale={locale} />;
     case 'settings':

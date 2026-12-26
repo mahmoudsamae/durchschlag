@@ -23,6 +23,7 @@ import {
 import { detectLocale, readBuyer, readScalars } from './rules/fields.js';
 import { type Locale } from './rules/parse.js';
 import { rowsOf } from './rules/rows.js';
+import { findSkonto } from './rules/skonto.js';
 import { fillSingleRate, findHeader, readLines } from './rules/table.js';
 import { readTotals } from './rules/totals.js';
 import { RULES_VERSION } from './rules/lexicon.js';
@@ -113,9 +114,18 @@ function extractVisible(
   if (!parsed.success) return emptyExtraction('text_model_malformed', fingerprint);
   const hasAny = Object.keys(built.fields).length > 0;
   const tier: ExtractionTier = !hasAny ? 'manual' : fromTemplate > 0 ? 'template' : 'rules';
+  // Not part of the extraction: the AI schema derives from that contract (ADR-0021).
+  const skontoHint = findSkonto(rows);
   return {
     result: parsed.data,
-    provenance: { tier, fields: built.fields, printed: draft.printed, fingerprint, code: null },
+    provenance: {
+      tier,
+      fields: built.fields,
+      printed: draft.printed,
+      fingerprint,
+      code: null,
+      ...(skontoHint.length > 0 ? { skontoHint } : {}),
+    },
     locale,
   };
 }

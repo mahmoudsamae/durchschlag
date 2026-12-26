@@ -196,6 +196,7 @@ function renderDocx(spec: Spec): Buffer {
     ...headerPairs(spec, l, p).map(([a, b]) => `${a} ${b}`),
     [l.header, ...spec.lines.map((line, i) => lineCells(line, i, t.nets[i] ?? ZERO_CENTS, p))],
     totalRows(spec, t, l, p),
+    ...(spec.terms ? [spec.terms] : []),
     PAYMENT_NOTE,
   ];
   return docxFile(items);
@@ -240,6 +241,7 @@ function renderXlsx(spec: Spec): Buffer {
   totalRow(l.net, spec.formulas ? { formula: `SUM(G${String(first)}:G${String(last)})`, cached: num(t.net) } : num(t.net));
   for (const [rate, tax] of t.taxes) totalRow(l.tax(rate), num(tax));
   totalRow(l.gross, num(t.gross));
+  if (spec.terms) rows.push([], [spec.terms]);
   rows.push([], [PAYMENT_NOTE]);
   return xlsxFile([rows]);
 }
@@ -303,6 +305,7 @@ function renderPdf(spec: Spec): Buffer {
     text(amount, COLUMNS[6], y);
     y += 15;
   }
+  if (spec.terms) text(spec.terms, 45, y + 15, { size: 9 });
   text(PAYMENT_NOTE, 45, y + 30, { size: 8 });
   if (pages.length > 1) text(`Seite ${String(pages.length)} von 2`, 45, 800, { size: 8 });
   return pdfFile(pages.map((texts) => ({ texts })));

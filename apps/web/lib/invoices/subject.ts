@@ -208,6 +208,7 @@ export async function tenantSubject(
                 Object.entries(provenance.fields).map(([path, f]) => [path, f.source]),
               ),
               canRemember: provenance.fingerprint !== null,
+              ...(provenance.skontoHint ? { skontoHint: provenance.skontoHint } : {}),
               selfBillingTitle:
                 provenance.fields['documentType']?.reasons.includes('self_billing_title') === true,
             },

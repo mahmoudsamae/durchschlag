@@ -125,8 +125,9 @@ jobs:
       - name: einvoice fixtures and negative cases against the real services
         run: pnpm --filter @durchschlag/einvoice test:services
 
-      - name: Build the worker's dependencies
-        run: pnpm --filter "@durchschlag/worker^..." build
+      # The worker itself too: a PDF is read by a child process that runs from dist (ADR-0014).
+      - name: Build the worker and its dependencies
+        run: pnpm --filter "@durchschlag/worker..." build
 
       # DOCX, XLSX and PDF through the LibreOffice route and the PDF info route; prints the measured durations.
       - name: Upload conversion against the real Gotenberg

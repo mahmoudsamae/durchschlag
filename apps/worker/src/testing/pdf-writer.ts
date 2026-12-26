@@ -3,6 +3,8 @@
 // be an image only (no text operators at all): that is what a scan looks like to a text extractor. No dates, no
 // random ids: the same input gives the same bytes.
 
+import { constants, deflateRawSync, deflateSync } from 'node:zlib';
+
 export interface PdfText {
   readonly text: string;
   /** Left edge in points. */
@@ -16,6 +18,15 @@ export interface PdfText {
 }
 
 export type PdfPage = { readonly texts: readonly PdfText[] } | { readonly image: true };
+
+/** A file embedded in the PDF (/Names /EmbeddedFiles), as ZUGFeRD / Factur-X does it. */
+export interface PdfAttachment {
+  readonly name: string;
+  readonly data: Buffer;
+  readonly compress?: boolean;
+  /** Attack test: a deflate stream of this many MiB of zeros instead of `data`. */
+  readonly bombMiB?: number;
+}
 
 const A4 = { width: 595, height: 842 } as const;
 
@@ -76,7 +87,24 @@ const IMAGE_SIDE = 16;
 const imagePixels = () =>
   Buffer.from(Array.from({ length: IMAGE_SIDE * IMAGE_SIDE }, (_, i) => ((i * 37) % 200) + 40));
 
-export function pdfFile(pages: readonly PdfPage[]): Buffer {
+/** A zlib stream of `mib` MiB of zeros, built from one compressed block so that the test needs no gigabytes. */
+function deflateBomb(mib: number): Buffer {
+  // A raw deflate block flushed with Z_FULL_FLUSH ends on a byte boundary and can be repeated as it is.
+  const block = deflateRawSync(Buffer.alloc(1024 * 1024), { finishFlush: constants.Z_FULL_FLUSH });
+  const end = Buffer.from([0x03, 0x00]);
+  // The Adler-32 trailer is left wrong: a reader inflates everything before it can notice.
+  return Buffer.concat([
+    Buffer.from([0x78, 0x9c]),
+    ...Array.from({ length: mib }, () => block),
+    end,
+    Buffer.alloc(4),
+  ]);
+}
+
+export function pdfFile(
+  pages: readonly PdfPage[],
+  options: { readonly attachments?: readonly PdfAttachment[] } = {},
+): Buffer {
   const objects: Buffer[] = [];
   const add = (body: Buffer | string) => {
     objects.push(typeof body === 'string' ? Buffer.from(body, 'latin1') : body);
@@ -119,6 +147,30 @@ export function pdfFile(pages: readonly PdfPage[]): Buffer {
       add(
         `<< /Type /Page /Parent ${String(pagesId)} 0 R /MediaBox [0 0 ${String(A4.width)} ${String(A4.height)}] /Resources ${resources} /Contents ${String(contents)} 0 R >>`,
       ),
+    );
+  }
+  const names = (options.attachments ?? []).map((file) => {
+    const compressed = file.bombMiB !== undefined || file.compress === true;
+    const data =
+      file.bombMiB !== undefined
+        ? deflateBomb(file.bombMiB)
+        : file.compress
+          ? deflateSync(file.data)
+          : file.data;
+    const embedded = add(
+      stream(`/Type /EmbeddedFile${compressed ? ' /Filter /FlateDecode' : ''}`, data),
+    );
+    const name = pdfString(file.name).toString('latin1');
+    const spec = add(
+      `<< /Type /Filespec /F ${name} /UF ${name} /EF << /F ${String(embedded)} 0 R >> >>`,
+    );
+    return { key: file.name, entry: `${name} ${String(spec)} 0 R` };
+  });
+  if (names.length > 0) {
+    const sorted = [...names].sort((a, b) => (a.key < b.key ? -1 : 1)).map((n) => n.entry);
+    objects[catalog - 1] = Buffer.from(
+      `<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [${sorted.join(' ')}] >> >> >>`,
+      'latin1',
     );
   }
   objects[pagesId - 1] = Buffer.from(

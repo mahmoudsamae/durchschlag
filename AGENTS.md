@@ -17,7 +17,7 @@ The single source of rules for every AI coding agent on this repository (Claude 
 | `apps/web` | Next.js (App Router): UI and API routes |
 | `apps/worker` | Node worker: queue consumer, invoice pipeline |
 | `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
-| `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files |
+| `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files; reads received CII and UBL (ADR-0021) |
 | `packages/ai` | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O |
 | `packages/ooxml` | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers |
 | `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`, numbering and finalize, number ranges, the append-only archive and audit chain (ADR-0017). No pool is exported (ADR-0008). Tests need a running database (see its README) |

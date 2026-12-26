@@ -7,6 +7,7 @@ import { expectedJson, expectedPath, fixturePath } from './generate.js';
 import { compare } from './metrics.js';
 import { render } from './render.js';
 import { BaselineSchema, check, type Report } from './run.js';
+import { SKONTO_SPECS } from './skonto-specs.js';
 import { SPECS } from './specs.js';
 
 // The eval's own correctness: committed fixtures are exactly what the generator makes, the metrics count wrong
@@ -31,6 +32,15 @@ describe('fixtures', () => {
       expect(text).not.toMatch(/iban|bic|DE89/i);
     }
   });
+});
+
+describe('Skonto fixtures', () => {
+  it.each(SKONTO_SPECS.map((s) => [s.id, s] as const))(
+    '%s: committed bytes equal a fresh generation',
+    (_, spec) => {
+      expect(render(spec).equals(readFileSync(fixturePath(spec.id, spec.format)))).toBe(true);
+    },
+  );
 });
 
 describe('metrics', () => {

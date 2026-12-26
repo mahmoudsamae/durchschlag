@@ -10,6 +10,8 @@ import { z } from 'zod';
  * validates the confirmed draft (KoSIT, Mustang) and moves `reviewed` to `validated` or `validation_failed`;
  * `render_artifacts` renders and archives the final XML and PDF of a finalized invoice (ADR-0017). Payload of both:
  * `{ invoiceId }`. `export` builds a GoBD ZIP or an accounting CSV for one tenant (ADR-0018). Payload: `{ exportId }`.
+ * `receive` reads an incoming e-invoice out of an uploaded file (payload `{ documentId }`); `incoming_validate` asks
+ * KoSIT about it (payload `{ incomingId }`, ADR-0021).
  */
 export const JOB_TYPES = [
   'noop',
@@ -19,6 +21,8 @@ export const JOB_TYPES = [
   'render_artifacts',
   'export',
   'billing_sync',
+  'receive',
+  'incoming_validate',
 ] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 

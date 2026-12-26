@@ -52,6 +52,9 @@ export async function AppShell({ children }: { children: ReactNode }) {
           ...(can(company.role, 'invoice.read')
             ? [{ href: '/invoices', label: tAccount('invoices'), icon: 'invoice' as const }]
             : []),
+          ...(can(company.role, 'incoming.read')
+            ? [{ href: '/incoming', label: tAccount('incoming'), icon: 'download' as const }]
+            : []),
           ...(company.canReadCustomers
             ? [{ href: '/customers', label: tAccount('customers'), icon: 'customers' as const }]
             : []),

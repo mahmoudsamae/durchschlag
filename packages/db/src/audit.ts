@@ -19,7 +19,8 @@ export interface AuditEvent {
   readonly actorId: string | null;
   /** e.g. `invoice.finalized`; the UI has a German label for each. */
   readonly action: string;
-  readonly targetType: 'invoice' | 'artifact' | 'user' | 'tenant' | 'range' | 'export' | 'customer';
+  readonly targetType:
+    'invoice' | 'artifact' | 'user' | 'tenant' | 'range' | 'export' | 'customer' | 'incoming';
   readonly targetId: string | null;
   /** Ids, codes and masked values; flat, strings only (the database refuses anything else). */
   readonly payload: Readonly<Record<string, string>>;
@@ -158,6 +159,22 @@ export async function listInvoiceAudit(
          OR (target_type = 'artifact' AND payload ->> 'invoice' = $1::uuid::text)
       ORDER BY seq DESC LIMIT $2`,
     [invoiceId, limit],
+  );
+  return r.rows.map(toEvent);
+}
+
+/** The newest events about one incoming invoice (its timeline), newest first. */
+export async function listIncomingAudit(
+  tx: Tx,
+  incomingId: string,
+  limit = 50,
+): Promise<AuditEvent[]> {
+  if (!UUID.test(incomingId)) throw new TypeError('incoming id must be a UUID');
+  const r = await tx.query<AuditRow>(
+    `SELECT ${COLUMNS} FROM audit_log
+      WHERE target_type = 'incoming' AND target_id = $1::uuid
+      ORDER BY seq DESC LIMIT $2`,
+    [incomingId, limit],
   );
   return r.rows.map(toEvent);
 }
