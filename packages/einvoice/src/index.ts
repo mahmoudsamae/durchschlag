@@ -20,6 +20,8 @@ export { generateXml } from './xml.js';
 export type { XmlError } from './xml.js';
 export { renderInvoiceHtml } from './html.js';
 
+export { decodeXml, parseIncomingXml } from './incoming/decode.js';
+export type { IncomingRoot, IncomingXml, IncomingXmlCode } from './incoming/decode.js';
 export { validateWithKosit } from './kosit.js';
 export type { KositClientOptions, KositError, KositFinding, KositReport } from './kosit.js';
 export { mustangAccepts, validateWithMustang } from './mustang.js';

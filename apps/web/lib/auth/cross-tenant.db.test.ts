@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -274,6 +275,10 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   ),
   'api/stripe/webhook/route.ts::POST': PUBLIC(
     'the signature of Stripe is the credential; can only queue a re-fetch for the company of a known customer',
+  ),
+  'api/incoming/uploads/route.ts::POST': TENANT('incoming.write; stored under the session company'),
+  'api/incoming/uploads/[documentId]/route.ts::GET': TENANT(
+    'incoming.read; a received file of the company',
   ),
   'api/invoices/uploads/route.ts::POST': TENANT('upload.create; stored under the session company'),
   'api/invoices/uploads/[documentId]/route.ts::GET': TENANT(
@@ -869,6 +874,31 @@ describe('company A against company B', () => {
     // No session at all.
     as(null);
     expect((await call(artifactUrl(w.a.tenantId, w.bArtifact))).status).toBe(403);
+  });
+
+  it('A cannot ask what became of a file B received', async () => {
+    process.env['DURCHSCHLAG_UPLOADS'] = '1';
+    process.env['FILE_URL_SECRET'] = 'f'.repeat(40);
+    process.env['DURCHSCHLAG_STORAGE_DIR'] ??= mkdtempSync(join(tmpdir(), 'ct-incoming-'));
+    const { POST } = await import('../../app/api/incoming/uploads/route');
+    const { GET } = await import('../../app/api/incoming/uploads/[documentId]/route');
+    const status = (documentId: string) =>
+      GET(new Request('http://localhost/x'), { params: Promise.resolve({ documentId }) });
+    as(w.b);
+    const uploaded = await POST(
+      new Request('http://localhost/api/incoming/uploads', {
+        method: 'POST',
+        body: `<?xml version="1.0"?><a>${randomUUID()}</a>`,
+      }),
+    );
+    expect(uploaded.status).toBe(202);
+    const { documentId } = (await uploaded.json()) as { documentId: string };
+    expect((await status(documentId)).status).toBe(200);
+    as(w.a);
+    expect((await status(documentId)).status).toBe(404);
+    expect((await status('not-a-uuid')).status).toBe(404);
+    as(null);
+    expect((await status(documentId)).status).toBe(401);
   });
 
   it('a cookie never carries a company: B’s tenant id in a cookie, a header or a URL changes nothing', async () => {

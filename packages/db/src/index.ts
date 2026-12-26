@@ -222,6 +222,7 @@ export {
 } from './incoming.js';
 export type {
   IncomingFile,
+  IncomingFileState,
   IncomingFinding,
   IncomingListPage,
   IncomingListQuery,

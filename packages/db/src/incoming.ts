@@ -84,13 +84,33 @@ export async function registerIncoming(tx: Tx, documentId: string): Promise<bool
   return r.rows[0]?.fresh === true;
 }
 
-export async function getIncomingFile(tx: Tx, documentId: string): Promise<IncomingFile | null> {
+export interface IncomingFileState extends IncomingFile {
+  /** When the invoice this file belongs to arrived (or else the file itself). */
+  readonly receivedAt: Date;
+  /** Pending, but no job is left to process it. Uploading the file again queues a new one. */
+  readonly stalled: boolean;
+}
+
+export async function getIncomingFile(
+  tx: Tx,
+  documentId: string,
+): Promise<IncomingFileState | null> {
   if (!UUID.test(documentId)) return null;
-  const r = await tx.query<FileRow>(
-    `SELECT ${FILE_COLUMNS} FROM incoming_files WHERE document_id = $1`,
+  const r = await tx.query<FileRow & { received_at: Date; stalled: boolean }>(
+    `SELECT f.document_id, f.outcome, f.code, f.incoming_id, f.differences, f.other_iban, f.created_at,
+            COALESCE(i.received_at, f.created_at) AS received_at,
+            f.outcome = 'pending' AND NOT EXISTS (
+              SELECT 1 FROM jobs j
+               WHERE j.tenant_id = f.tenant_id AND j.type = 'receive'
+                 AND j.payload ->> 'documentId' = f.document_id::text
+                 AND j.status IN ('queued', 'running', 'failed')) AS stalled
+       FROM incoming_files f
+       LEFT JOIN incoming_invoices i ON i.tenant_id = f.tenant_id AND i.id = f.incoming_id
+      WHERE f.document_id = $1`,
     [documentId],
   );
-  return r.rows[0] ? toFile(r.rows[0]) : null;
+  const row = r.rows[0];
+  return row ? { ...toFile(row), receivedAt: row.received_at, stalled: row.stalled } : null;
 }
 
 /** Further files that carried the same seller and number as this invoice, oldest first. */
