@@ -11,6 +11,7 @@ describe('@durchschlag/db public API', () => {
         'findRecordedInvoice',
         'getIncoming',
         'getIncomingFile',
+        'readIncomingFile',
         'INCOMING_PAGE_SIZE',
         'insertIncoming',
         'insertIncomingValidation',

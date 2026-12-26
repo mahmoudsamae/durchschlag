@@ -91,6 +91,17 @@ export interface IncomingFileState extends IncomingFile {
   readonly stalled: boolean;
 }
 
+/** The file as the worker sees it: without the job state, which its role cannot read. */
+export async function readIncomingFile(tx: Tx, documentId: string): Promise<IncomingFile | null> {
+  if (!UUID.test(documentId)) return null;
+  const r = await tx.query<FileRow>(
+    `SELECT ${FILE_COLUMNS} FROM incoming_files WHERE document_id = $1`,
+    [documentId],
+  );
+  const row = r.rows[0];
+  return row ? toFile(row) : null;
+}
+
 export async function getIncomingFile(
   tx: Tx,
   documentId: string,
@@ -170,7 +181,7 @@ export interface RecordedMatch {
   readonly id: string;
   readonly receivedAt: Date;
   readonly xmlSha256: string;
-  readonly iban: string | null;
+  readonly ibans: string | null;
   readonly payableCents: number | null;
   readonly issueDate: string | null;
   readonly dueDate: string | null;
@@ -180,7 +191,7 @@ interface MatchRow {
   id: string;
   received_at: Date;
   xml_sha256: string;
-  iban: string | null;
+  ibans: string | null;
   payable_cents: string | null;
   issue_date: Date | string | null;
   due_date: Date | string | null;
@@ -196,7 +207,7 @@ export async function findRecordedInvoice(
   },
 ): Promise<RecordedMatch | null> {
   const r = await tx.query<MatchRow>(
-    `SELECT id, received_at, xml_sha256, iban, payable_cents, issue_date, due_date FROM incoming_invoices
+    `SELECT id, received_at, xml_sha256, ibans, payable_cents, issue_date, due_date FROM incoming_invoices
       WHERE xml_sha256 = $1 OR ($2::text IS NOT NULL AND $3 <> '' AND seller_vat_id = $2 AND invoice_number = $3)
       ORDER BY (xml_sha256 = $1) DESC, received_at LIMIT 1`,
     [key.xmlSha256, key.sellerVatId, key.invoiceNumber],
@@ -207,7 +218,7 @@ export async function findRecordedInvoice(
     id: row.id,
     receivedAt: row.received_at,
     xmlSha256: row.xml_sha256,
-    iban: row.iban,
+    ibans: row.ibans,
     payableCents: row.payable_cents === null ? null : Number(row.payable_cents),
     issueDate: date(row.issue_date),
     dueDate: date(row.due_date),
@@ -217,10 +228,10 @@ export async function findRecordedInvoice(
 export interface SellerHistory {
   /** Invoices of this seller received before. */
   readonly count: number;
-  /** The IBAN of the newest of them that had one. */
-  readonly lastIban: string | null;
-  /** The IBAN of the newest one that had no bank warning, or whose bank details a person confirmed. */
-  readonly trustedIban: string | null;
+  /** The accounts (see `NewIncoming.ibans`) of the newest of them that had any. */
+  readonly lastIbans: string | null;
+  /** Of the newest one that had no bank warning, or whose bank details a person confirmed. */
+  readonly trustedIbans: string | null;
   /** Among them, one has this invoice number. */
   readonly sameNumber: boolean;
 }
@@ -239,23 +250,23 @@ export async function sellerHistory(
 ): Promise<SellerHistory> {
   const r = await tx.query<{
     count: string;
-    last_iban: string | null;
-    trusted_iban: string | null;
+    last_ibans: string | null;
+    trusted_ibans: string | null;
     same_number: boolean | null;
   }>(
     `WITH by_vat AS (
-       SELECT iban, received_at, id, invoice_number, bank_warning, bank_confirmed
+       SELECT ibans, received_at, id, invoice_number, bank_warning, bank_confirmed
          FROM incoming_invoices WHERE $1::text IS NOT NULL AND seller_vat_id = $1),
      history AS (
        SELECT * FROM by_vat
        UNION ALL
-       SELECT iban, received_at, id, invoice_number, bank_warning, bank_confirmed
+       SELECT ibans, received_at, id, invoice_number, bank_warning, bank_confirmed
          FROM incoming_invoices
         WHERE $2 <> '' AND seller_name_key = $2 AND NOT EXISTS (SELECT 1 FROM by_vat))
      SELECT count(*) AS count,
-            (SELECT iban FROM history WHERE iban IS NOT NULL ORDER BY received_at DESC, id LIMIT 1) AS last_iban,
-            (SELECT iban FROM history WHERE iban IS NOT NULL AND (NOT bank_warning OR bank_confirmed)
-              ORDER BY received_at DESC, id LIMIT 1) AS trusted_iban,
+            (SELECT ibans FROM history WHERE ibans IS NOT NULL ORDER BY received_at DESC, id LIMIT 1) AS last_ibans,
+            (SELECT ibans FROM history WHERE ibans IS NOT NULL AND (NOT bank_warning OR bank_confirmed)
+              ORDER BY received_at DESC, id LIMIT 1) AS trusted_ibans,
             bool_or(invoice_number = $3 AND $3 <> '') AS same_number
        FROM history`,
     [seller.vatId, seller.nameKey, seller.invoiceNumber],
@@ -263,8 +274,8 @@ export async function sellerHistory(
   const row = r.rows[0];
   return {
     count: Number(row?.count ?? 0),
-    lastIban: row?.last_iban ?? null,
-    trustedIban: row?.trusted_iban ?? null,
+    lastIbans: row?.last_ibans ?? null,
+    trustedIbans: row?.trusted_ibans ?? null,
     sameNumber: row?.same_number === true,
   };
 }
@@ -280,7 +291,7 @@ export interface NewIncoming {
   readonly sellerVatId: string | null;
   readonly skontoDate: string | null;
   readonly payableCents: number | null;
-  readonly iban: string | null;
+  readonly ibans: string | null;
   readonly bankWarning: boolean;
 }
 
@@ -290,7 +301,7 @@ export async function insertIncoming(tx: Tx, input: NewIncoming): Promise<string
   const r = await tx.query<{ id: string }>(
     `INSERT INTO incoming_invoices (tenant_id, document_id, syntax, profile, xml_sha256, xml_size_bytes,
        xml_storage_key, content, warnings, seller_name_key, seller_vat_id, seller_name, invoice_number, issue_date,
-       due_date, skonto_date, currency, payable_cents, iban, bank_warning)
+       due_date, skonto_date, currency, payable_cents, ibans, bank_warning)
      VALUES (app.current_tenant_id(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
        $18, $19)
      RETURNING id`,
@@ -312,7 +323,7 @@ export async function insertIncoming(tx: Tx, input: NewIncoming): Promise<string
       input.skontoDate,
       content.currency?.slice(0, 10) ?? null,
       input.payableCents,
-      input.iban,
+      input.ibans,
       input.bankWarning,
     ],
   );

@@ -204,6 +204,7 @@ export {
   findRecordedInvoice,
   getIncoming,
   getIncomingFile,
+  readIncomingFile,
   INCOMING_PAGE_SIZE,
   insertIncoming,
   insertIncomingValidation,

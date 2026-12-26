@@ -21,6 +21,9 @@ export type { XmlError } from './xml.js';
 export { renderInvoiceHtml } from './html.js';
 
 export { decodeXml, parseIncomingXml } from './incoming/decode.js';
+export { elementsInOrder, readIncomingInvoice } from './incoming/read.js';
+export { parseXml } from './safe-xml.js';
+export type { XmlElement } from './safe-xml.js';
 export type { IncomingRoot, IncomingXml, IncomingXmlCode } from './incoming/decode.js';
 export { validateWithKosit } from './kosit.js';
 export type { KositClientOptions, KositError, KositFinding, KositReport } from './kosit.js';

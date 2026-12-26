@@ -9,6 +9,8 @@ import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
+import { createIncomingValidateHandler } from './incoming-validate.js';
+import { createReceiveHandler } from './receive.js';
 import { stdoutLogger } from './log.js';
 import { cleanupMode, runStorageCleanup } from './cleanup.js';
 import { createExportHandler } from './export.js';
@@ -59,6 +61,8 @@ function main(): void {
       render_artifacts: createRenderHandler({ build: buildEInvoice, services, storage }),
       export: createExportHandler({ storage }),
       billing_sync: createBillingSyncHandler(stripe),
+      receive: createReceiveHandler({ storage }),
+      incoming_validate: createIncomingValidateHandler({ storage, kosit: services.kosit }),
       extract: createExtractHandler({
         storage,
         log: stdoutLogger,

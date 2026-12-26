@@ -41,7 +41,8 @@ CREATE TABLE incoming_invoices (
   skonto_date       date,
   currency          text CHECK (length(currency) <= 10),
   payable_cents     bigint,
-  iban              text CHECK (length(iban) <= 64),
+  -- Every account named for payment, canonical, sorted and separated by spaces.
+  ibans             text CHECK (length(ibans) <= 400),
   bank_warning      boolean NOT NULL DEFAULT false,
   -- Invoice date, or else the day it arrived (German time). Set by trigger.
   sort_date         date NOT NULL DEFAULT CURRENT_DATE,
@@ -150,7 +151,7 @@ CREATE TABLE incoming_files (
   incoming_id uuid,
   -- For a duplicate with other content: what differs (IncomingDifference of packages/core), and its IBAN.
   differences text[] NOT NULL DEFAULT '{}',
-  other_iban  text CHECK (length(other_iban) <= 64),
+  other_iban  text CHECK (length(other_iban) <= 400),
   created_by  uuid DEFAULT app.current_user_id(),
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now(),
@@ -450,7 +451,7 @@ GRANT SELECT ON incoming_invoices, incoming_files, incoming_validations TO durch
 GRANT UPDATE (status, bank_confirmed) ON incoming_invoices TO durchschlag_app;
 GRANT INSERT (tenant_id, id, document_id, syntax, profile, xml_sha256, xml_size_bytes, xml_storage_key, content,
               warnings, seller_name_key, seller_vat_id, seller_name, invoice_number, issue_date, due_date, skonto_date,
-              currency, payable_cents, iban, bank_warning)
+              currency, payable_cents, ibans, bank_warning)
   ON incoming_invoices TO durchschlag_worker;
 GRANT UPDATE (outcome, code, incoming_id, differences, other_iban) ON incoming_files TO durchschlag_worker;
 GRANT INSERT (tenant_id, incoming_id, verdict, scenario, findings, report_sha256, report_storage_key)

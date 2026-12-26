@@ -284,3 +284,5 @@ export type {
   IncomingWarning,
   IncomingWarningCode,
 } from './incoming.js';
+export { checkIncomingTotals, incomingCents, parseSkontoTerms } from './incoming-checks.js';
+export type { IncomingTotalDifference, IncomingTotalsCheck } from './incoming-checks.js';

@@ -127,7 +127,7 @@ const newIncoming = (
   sellerVatId: 'DE987654328',
   skontoDate: null,
   payableCents: 11_900,
-  iban: 'DE89370400440532013000',
+  ibans: 'DE89370400440532013000',
   bankWarning: false,
   ...change,
 });
@@ -254,7 +254,7 @@ describe('the recorded invoice', () => {
     expect(await as(w.tenantB, w.ownerB, (tx) => getIncoming(tx, incomingId))).toBeNull();
     for (const statement of [
       `UPDATE incoming_invoices SET payable_cents = 1 WHERE id = $1`,
-      `UPDATE incoming_invoices SET iban = 'DE02120300000000202051' WHERE id = $1`,
+      `UPDATE incoming_invoices SET ibans = 'DE02120300000000202051' WHERE id = $1`,
       `UPDATE incoming_invoices SET status = 'paid' WHERE id = $1`,
       `DELETE FROM incoming_invoices WHERE id = $1`,
     ]) {
@@ -315,10 +315,10 @@ describe('the recorded invoice', () => {
       sellerVatId: vatId,
       sellerNameKey: nameKey,
     });
-    await receive('hist-1', 'H-1', { ...at('DE111111117', 'kornbude'), iban: 'IBAN-A' });
+    await receive('hist-1', 'H-1', { ...at('DE111111117', 'kornbude'), ibans: 'IBAN-A' });
     await receive('hist-2', 'H-2', {
       ...at('DE111111117', 'kornbude'),
-      iban: 'IBAN-B',
+      ibans: 'IBAN-B',
       bankWarning: true,
     });
     const { id } = await upload('hist-3');
@@ -343,16 +343,16 @@ describe('the recorded invoice', () => {
     }));
     expect(history.byVat).toEqual({
       count: 2,
-      lastIban: 'IBAN-B',
-      trustedIban: 'IBAN-A',
+      lastIbans: 'IBAN-B',
+      trustedIbans: 'IBAN-A',
       sameNumber: true,
     });
-    expect(history.withoutVat).toMatchObject({ count: 2, trustedIban: 'IBAN-A' });
-    expect(history.newVatSameName).toMatchObject({ count: 2, trustedIban: 'IBAN-A' });
+    expect(history.withoutVat).toMatchObject({ count: 2, trustedIbans: 'IBAN-A' });
+    expect(history.newVatSameName).toMatchObject({ count: 2, trustedIbans: 'IBAN-A' });
     expect(history.stranger).toEqual({
       count: 0,
-      lastIban: null,
-      trustedIban: null,
+      lastIbans: null,
+      trustedIbans: null,
       sameNumber: false,
     });
   });
