@@ -15,6 +15,7 @@ export {
   canonicalEvent,
   canonicalPayload,
   hashEvent,
+  listIncomingAudit,
   listInvoiceAudit,
   listRecentAudit,
   readAuditChain,
@@ -197,6 +198,41 @@ export {
   seatsUsed,
 } from './billing.js';
 export type { BillingAuditEvent, ReceiveResult, SubscriptionRecord } from './billing.js';
+
+export {
+  enqueueIncomingValidate,
+  findRecordedInvoice,
+  getIncoming,
+  getIncomingFile,
+  INCOMING_PAGE_SIZE,
+  insertIncoming,
+  insertIncomingValidation,
+  latestIncomingValidation,
+  listExportIncoming,
+  listIncoming,
+  listIncomingRepeats,
+  lockIncomingReceipt,
+  recheckIncoming,
+  recordIncomingDownload,
+  recordIncomingViewed,
+  registerIncoming,
+  sellerHistory,
+  setIncomingStatus,
+  settleIncomingFile,
+} from './incoming.js';
+export type {
+  IncomingFile,
+  IncomingFinding,
+  IncomingListPage,
+  IncomingListQuery,
+  IncomingListRow,
+  IncomingRecord,
+  IncomingValidation,
+  NewIncoming,
+  NewIncomingValidation,
+  RecordedMatch,
+  SellerHistory,
+} from './incoming.js';
 
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';
 

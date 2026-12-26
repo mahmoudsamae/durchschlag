@@ -15,6 +15,8 @@ describe('job queue contract', () => {
       'render_artifacts',
       'export',
       'billing_sync',
+      'receive',
+      'incoming_validate',
     ]);
   });
 

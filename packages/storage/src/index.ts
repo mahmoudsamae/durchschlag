@@ -13,7 +13,7 @@ export const PACKAGE_NAME = '@durchschlag/storage';
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const SHA = '[0-9a-f]{64}';
 const KEY = new RegExp(
-  `^${UUID}/(?:${SHA}(?:\\.pdf)?|artifacts/${SHA}\\.(?:xml|pdf)|exports/${SHA}\\.(?:zip|csv))$`,
+  `^${UUID}/(?:${SHA}(?:\\.pdf)?|artifacts/${SHA}\\.(?:xml|pdf)|exports/${SHA}\\.(?:zip|csv)|incoming/${SHA}\\.xml)$`,
 );
 
 export const isStorageKey = (key: string): boolean => KEY.test(key);
@@ -32,6 +32,13 @@ export const artifactKey = (tenantId: string, sha256: string, kind: 'xml' | 'pdf
 /** A finished export, addressed by the hash of its bytes. GoBD is a ZIP; the accounting CSV is a CSV. */
 export const exportKey = (tenantId: string, sha256: string, ext: 'zip' | 'csv' = 'zip'): string =>
   `${tenantId}/exports/${sha256}.${ext}`;
+
+/**
+ * The XML of a received e-invoice, and the validator's report about it: addressed by the hash of the bytes. Never
+ * deleted by the cleanup (GoBD, ADR-0021).
+ */
+export const incomingKey = (tenantId: string, sha256: string): string =>
+  `${tenantId}/incoming/${sha256}.xml`;
 
 export function defaultStorageRoot(env: NodeJS.ProcessEnv = process.env): string {
   return resolve(env['DURCHSCHLAG_STORAGE_DIR'] || join(homedir(), '.durchschlag', 'storage'));
@@ -138,7 +145,7 @@ export async function walkStorageKeys(root: string): Promise<StoredFile[]> {
       continue;
     }
     for (const name of names) {
-      if (name === 'artifacts' || name === 'exports') {
+      if (name === 'artifacts' || name === 'exports' || name === 'incoming') {
         const nested = await readdir(join(dir, name)).catch(() => [] as string[]);
         for (const file of nested) {
           const key = `${tenant}/${name}/${file}`;

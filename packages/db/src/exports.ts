@@ -23,6 +23,8 @@ export interface ExportRecord {
   readonly fromDate: string | null;
   readonly toDate: string | null;
   readonly invoiceCount: number;
+  /** Received e-invoices in a GoBD export of a date range (ADR-0021). */
+  readonly incomingCount: number;
   readonly sizeBytes: number | null;
   readonly sha256: string | null;
   readonly storageKey: string | null;
@@ -43,6 +45,7 @@ function toExport(row: {
   from_date: Date | string | null;
   to_date: Date | string | null;
   invoice_count: number;
+  incoming_count: number;
   size_bytes: string | null;
   sha256: string | null;
   storage_key: string | null;
@@ -57,6 +60,7 @@ function toExport(row: {
     fromDate: asDate(row.from_date),
     toDate: asDate(row.to_date),
     invoiceCount: row.invoice_count,
+    incomingCount: row.incoming_count,
     sizeBytes: row.size_bytes === null ? null : Number(row.size_bytes),
     sha256: row.sha256,
     storageKey: row.storage_key,
@@ -66,8 +70,8 @@ function toExport(row: {
   };
 }
 
-const COLUMNS = `id, kind, status, from_date, to_date, invoice_count, size_bytes, sha256, storage_key,
-                 last_error, audit_head_hash, created_at`;
+const COLUMNS = `id, kind, status, from_date, to_date, invoice_count, incoming_count,
+                 size_bytes, sha256, storage_key, last_error, audit_head_hash, created_at`;
 
 export async function requestExport(
   tx: Tx,

@@ -5,8 +5,8 @@ import { defaultStorageRoot, keyPath, walkStorageKeys } from '@durchschlag/stora
 
 import type { Logger } from './log.js';
 
-// Periodic storage cleanup (ADR-0018), like mail purge: not a tenant job. Keys under `.../artifacts/` are never
-// deleted. Files younger than 24 hours stay. Dry-run logs keys and does not unlink.
+// Periodic storage cleanup (ADR-0018), like mail purge: not a tenant job. Archived artifacts and received files
+// (`.../artifacts/`, `.../incoming/`) are never deleted. Files younger than 24 hours stay. Dry-run only logs keys.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -34,7 +34,7 @@ export async function runStorageCleanup(options: {
   let removed = 0;
   let kept = 0;
   for (const file of files) {
-    if (file.key.includes('/artifacts/')) {
+    if (file.key.includes('/artifacts/') || file.key.includes('/incoming/')) {
       kept += 1;
       continue;
     }

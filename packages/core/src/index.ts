@@ -240,3 +240,47 @@ export {
   skontoSentence,
 } from './skonto.js';
 export type { SkontoFinding, SkontoLevel, SkontoRuleId } from './skonto.js';
+
+// Incoming e-invoices (session 7b.2, ADR-0021). Additive.
+export {
+  INCOMING_DIFFERENCES,
+  INCOMING_MAX_LINES,
+  INCOMING_MAX_XML_BYTES,
+  INCOMING_OUTCOMES,
+  INCOMING_REFUSAL_CODES,
+  INCOMING_STATUSES,
+  INCOMING_SYNTAXES,
+  INCOMING_VERDICTS,
+  INCOMING_WARNING_CODES,
+  IncomingAccountSchema,
+  IncomingAdjustmentSchema,
+  IncomingDecimalSchema,
+  IncomingInvoiceSchema,
+  IncomingLineSchema,
+  IncomingPartySchema,
+  IncomingProblemSchema,
+  IncomingSkontoSchema,
+  IncomingTotalsSchema,
+  IncomingVatGroupSchema,
+  IncomingWarningSchema,
+  isIncomingRefusalCode,
+} from './incoming.js';
+export type {
+  IncomingAccount,
+  IncomingAdjustment,
+  IncomingDifference,
+  IncomingInvoice,
+  IncomingLine,
+  IncomingOutcome,
+  IncomingParty,
+  IncomingProblem,
+  IncomingRefusalCode,
+  IncomingSkonto,
+  IncomingStatus,
+  IncomingSyntax,
+  IncomingTotals,
+  IncomingVatGroup,
+  IncomingVerdict,
+  IncomingWarning,
+  IncomingWarningCode,
+} from './incoming.js';
