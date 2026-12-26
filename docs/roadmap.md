@@ -53,6 +53,11 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - **Receiving by email or Peppol**: today a received invoice is uploaded by hand.
 - **PDF/A check of a received ZUGFeRD file and a comparison of its printed page with the XML**: not done; the XML is what counts.
 
+## Session 9
+
+- **PDF attachment parser in its own container**: no network, read-only file system. Today it is a child process with an empty environment and memory and time limits, which is not a sandbox ([ADR-0021](adr/0021-incoming-e-invoices.md)).
+- **[VERIFY] MINIMUM and BASIC-WL**: read the BMF letters of 15 Oct 2024 and 15 Oct 2025 and confirm the warning on received files ([compliance-de.md](compliance-de.md), section 1).
+
 ## Out of scope: real payments
 
 Billing runs in Stripe's test mode and the code refuses live keys ([ADR-0019](adr/0019-billing-in-test-mode.md)). Taking money would first need: a registered business (Gewerbe), VAT handling for the subscription, invoices for the subscription itself (as e-invoices), terms, withdrawal and price information for customers, a contract with Stripe and the data-protection review of session 9. Technically: a periodic reconciliation with Stripe, reminders for failed payments, and yearly plans.

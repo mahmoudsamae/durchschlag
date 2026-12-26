@@ -1328,7 +1328,8 @@
       "buyer_vat_differs": "The buyer VAT identifier is not yours: {value}",
       "possible_duplicate": "Possibly a duplicate: an invoice of this supplier has the same number.",
       "extra_attachments": "The PDF contains further XML files that were not read.",
-      "activeContent": "The PDF contains active content. Open it with care."
+      "activeContent": "The PDF contains active content. Open it with care.",
+      "profile_incomplete": "Not a complete e-invoice format (profile without invoice lines, not EN 16931) – ask the supplier for an XRechnung or a ZUGFeRD of profile EN 16931 or higher."
     },
     "actions": {
       "check": "Mark as checked",

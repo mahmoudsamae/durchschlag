@@ -72,6 +72,7 @@ export const INCOMING_WARNING_CODES = [
   'buyer_vat_differs',
   'possible_duplicate',
   'extra_attachments',
+  'profile_incomplete',
 ] as const;
 export type IncomingWarningCode = (typeof INCOMING_WARNING_CODES)[number];
 

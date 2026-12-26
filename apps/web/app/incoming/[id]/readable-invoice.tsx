@@ -12,7 +12,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import styles from '../incoming.module.css';
-import { amount, decimalDe } from '../money';
+import { amount, decimalDe, price } from '../money';
 
 // The fields of a received invoice laid out like an invoice: the paper of the X-ray. Every value is what the
 // document says; hovering one highlights its XML line.
@@ -116,7 +116,7 @@ export function ReadableInvoice({ invoice, locale, linked, onHover }: ReadableIn
                   {value(`lines[${String(i)}].quantity`, decimalDe(line.quantity))} {line.unitCode}
                 </TableCell>
                 <TableCell numeric>
-                  {value(`lines[${String(i)}].unitPrice`, decimalDe(line.unitPrice))}
+                  {value(`lines[${String(i)}].unitPrice`, price(line.unitPrice, currency))}
                 </TableCell>
                 <TableCell numeric>
                   {value(`lines[${String(i)}].rate`, decimalDe(line.rate))} %

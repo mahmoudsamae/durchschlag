@@ -44,7 +44,7 @@ A tolerant model separate from the strict `InvoiceSchema`: real invoices carry o
 - A warning when the IBAN differs from the seller's last invoice **or** from the last trusted one. "Trusted" means it had no bank warning, or a person ticked "Bankverbindung telefonisch bestätigt". Comparing with the last one only would go quiet on the second fraudulent invoice.
 - The warning never blocks and nothing is trusted by itself.
 - The seller is found by VAT ID, else by normalised name.
-- Also: IBAN checksum, first invoice of this seller, payee other than the seller, buyer name or VAT ID other than the master data.
+- Also: a Factur-X / ZUGFeRD MINIMUM or BASIC-WL file gets its own warning (not a full e-invoice, **[VERIFY]**); IBAN checksum, first invoice of this seller, payee other than the seller, buyer name or VAT ID other than the master data.
 
 ### 7. Viewer and export
 

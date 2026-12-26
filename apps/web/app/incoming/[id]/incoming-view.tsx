@@ -47,7 +47,10 @@ export function IncomingView({ data, canWrite, canExport }: IncomingViewProps) {
   }, [linked]);
 
   const bank = data.warnings.find((w) => w.code === 'bank_changed');
-  const others = data.warnings.filter((w) => w.code !== 'bank_changed');
+  const incomplete = data.warnings.some((w) => w.code === 'profile_incomplete');
+  const others = data.warnings.filter(
+    (w) => w.code !== 'bank_changed' && w.code !== 'profile_incomplete',
+  );
   const warningText = (w: IncomingWarning) =>
     tWarn(w.code as 'iban_invalid', {
       value: Object.values(w.detail ?? {}).join(', '),
@@ -96,6 +99,12 @@ export function IncomingView({ data, canWrite, canExport }: IncomingViewProps) {
             </p>
             {data.bankConfirmed ? <p>{tWarn('bankConfirmed')}</p> : null}
           </div>
+        </div>
+      ) : null}
+      {incomplete ? (
+        <div className={styles['alarm']} role="alert" data-testid="profile-warning">
+          <Icon name="warning" size="lg" />
+          <p className={styles['alarmTitle']}>{tWarn('profile_incomplete')}</p>
         </div>
       ) : null}
       {data.repeats.length > 0 ? (

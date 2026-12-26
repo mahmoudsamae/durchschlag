@@ -1328,7 +1328,8 @@
       "buyer_vat_differs": "Die USt-IdNr. des Rechnungsempfängers ist nicht Ihre: {value}",
       "possible_duplicate": "Möglicherweise doppelt: Eine Rechnung dieses Lieferanten hat dieselbe Nummer.",
       "extra_attachments": "Das PDF enthält weitere XML-Dateien, die nicht gelesen wurden.",
-      "activeContent": "Das PDF enthält aktive Inhalte. Öffnen Sie es nur mit Vorsicht."
+      "activeContent": "Das PDF enthält aktive Inhalte. Öffnen Sie es nur mit Vorsicht.",
+      "profile_incomplete": "Kein vollständiges E-Rechnungsformat (Profil ohne Rechnungspositionen, nicht EN 16931) – beim Lieferanten eine XRechnung oder ZUGFeRD ab Profil EN 16931 anfordern."
     },
     "actions": {
       "check": "Als geprüft markieren",

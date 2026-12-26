@@ -29,6 +29,28 @@ const context = (change: Partial<IncomingContext> = {}): IncomingContext => ({
 
 const codes = (i: IncomingInvoice, c: IncomingContext) => incomingWarnings(i, c).map((w) => w.code);
 
+describe('profile', () => {
+  const of = (profile: string | null) => codes({ ...invoice([A]), profile }, context());
+
+  it.each([
+    'urn:factur-x.eu:1p0:minimum',
+    'urn:factur-x.eu:1p0:basicwl',
+    'urn:zugferd.de:2p0:minimum',
+    'urn:zugferd.de:2p0:basicwl',
+  ])('warns that %s is not a full e-invoice', (profile) => {
+    expect(of(profile)).toEqual(['profile_incomplete']);
+  });
+
+  it.each([
+    'urn:cen.eu:en16931:2017',
+    'urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic',
+    'urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended',
+    null,
+  ])('says nothing for %s', (profile) => {
+    expect(of(profile)).toEqual([]);
+  });
+});
+
 describe('bank details', () => {
   it('says nothing about a known account, however it is written', () => {
     expect(codes(invoice(['de89 3704 0044 0532 0130 00']), context())).toEqual([]);

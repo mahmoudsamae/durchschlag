@@ -168,6 +168,20 @@ describe('receive', () => {
     );
   });
 
+  it('records a MINIMUM profile with its own warning', async () => {
+    start();
+    const bytes = Buffer.from(
+      (await xml())
+        .toString('utf8')
+        .replace('>urn:cen.eu:en16931:2017<', '>urn:factur-x.eu:1p0:minimum<'),
+    );
+    const file = await settled(await upload(bytes));
+    expect(file.outcome).toBe('recorded');
+    const invoice = await asOwner((tx) => getIncoming(tx, file.incomingId ?? ''));
+    expect(invoice?.warnings.map((w) => w.code)).toContain('profile_incomplete');
+    await validated(file.incomingId ?? '');
+  });
+
   it('takes the XML out of a PDF and keeps both', async () => {
     start();
     const inner = await xml();

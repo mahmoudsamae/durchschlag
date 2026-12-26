@@ -42,12 +42,20 @@ function unknownAccounts(current: string, known: readonly (string | null)[]): st
   return null;
 }
 
+/**
+ * Factur-X / ZUGFeRD MINIMUM and BASIC-WL: no invoice lines, not EN 16931. That they do not count as e-invoices is
+ * [VERIFY] (docs/compliance-de.md, session 9).
+ */
+const INCOMPLETE_PROFILE = /^urn:(?:factur-x\.eu:1p0|zugferd\.de:2p0):(?:minimum|basicwl)$/i;
+
 export function incomingWarnings(
   invoice: IncomingInvoice,
   context: IncomingContext,
 ): IncomingWarning[] {
   const out: IncomingWarning[] = [];
   const ibans = incomingIbans(invoice);
+
+  if (INCOMPLETE_PROFILE.test(invoice.profile ?? '')) out.push({ code: 'profile_incomplete' });
 
   const known =
     ibans === null ? null : unknownAccounts(ibans, [context.trustedIbans, context.lastIbans]);
