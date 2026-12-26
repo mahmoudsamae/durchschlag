@@ -5,21 +5,25 @@ import {
   customerMatchKey,
   type IncomingDifference,
   incomingCents,
+  incomingIbans,
+  incomingWarnings,
   type IncomingInvoice,
   type IncomingRefusalCode,
   INTAKE_LIMITS,
   INTAKE_MIME,
-  normalizeIban,
   normalizeVatId,
+  TenantMasterDataSchema,
 } from '@durchschlag/core';
 import {
   enqueueIncomingValidate,
   findRecordedInvoice,
   readIncomingFile,
+  readMasterForValidation,
   insertIncoming,
   lockIncomingReceipt,
   readDocument,
   type RecordedMatch,
+  sellerHistory,
   settleIncomingFile,
 } from '@durchschlag/db';
 import { parseIncomingXml, readIncomingInvoice } from '@durchschlag/einvoice';
@@ -56,12 +60,6 @@ function firstSkontoDate(invoice: IncomingInvoice): string | null {
   return addDays(issue, Math.min(...days));
 }
 
-/** The accounts of an invoice as one comparable value: canonical, sorted, separated by spaces. */
-export const ibansOf = (invoice: IncomingInvoice): string | null => {
-  const ibans = [...new Set(invoice.accounts.map((a) => normalizeIban(a.iban)))].sort().join(' ');
-  return ibans === '' ? null : ibans.slice(0, 400);
-};
-
 /** How a second file with the same seller and number differs from the recorded invoice. */
 export function differencesOf(
   recorded: RecordedMatch,
@@ -69,7 +67,7 @@ export function differencesOf(
 ): IncomingDifference[] {
   if (recorded.xmlSha256 === next.xmlSha256) return [];
   const out: IncomingDifference[] = [];
-  if (recorded.ibans !== ibansOf(next.invoice)) out.push('iban');
+  if (recorded.ibans !== incomingIbans(next.invoice)) out.push('iban');
   if (recorded.payableCents !== incomingCents(next.invoice.totals.payable)) out.push('payable');
   if (recorded.issueDate !== columnDate(next.invoice.issueDate)) out.push('issueDate');
   if (recorded.dueDate !== columnDate(next.invoice.dueDate)) out.push('dueDate');
@@ -156,23 +154,41 @@ export function createReceiveHandler(deps: ReceiveDeps): JobHandler {
             outcome: 'duplicate',
             incomingId: recorded.id,
             differences,
-            otherIban: differences.includes('iban') ? ibansOf(invoice) : null,
+            otherIban: differences.includes('iban') ? incomingIbans(invoice) : null,
           });
           return;
         }
+        const history = await sellerHistory(tx, {
+          vatId: sellerVatId,
+          nameKey: sellerNameKey,
+          invoiceNumber: invoice.number ?? '',
+        });
+        const master = TenantMasterDataSchema.safeParse(
+          (await readMasterForValidation(tx))?.master,
+        );
+        const warnings = incomingWarnings(invoice, {
+          previousCount: history.count,
+          lastIbans: history.lastIbans,
+          trustedIbans: history.trustedIbans,
+          sameNumber: history.sameNumber,
+          company: master.success
+            ? { name: master.data.seller.name, vatId: master.data.seller.vatId ?? null }
+            : null,
+          extraAttachments: stored.extraAttachments,
+        });
         const incomingId = await insertIncoming(tx, {
           documentId: id,
           xmlSha256: stored.xmlSha256,
           xmlSizeBytes: stored.size,
           xmlStorageKey: stored.xmlStorageKey,
           content: invoice,
-          warnings: [],
+          warnings,
           sellerNameKey,
           sellerVatId,
           skontoDate: firstSkontoDate(invoice),
           payableCents: incomingCents(invoice.totals.payable),
-          ibans: ibansOf(invoice),
-          bankWarning: false,
+          ibans: incomingIbans(invoice),
+          bankWarning: warnings.some((w) => w.code === 'bank_changed'),
         });
         await settleIncomingFile(tx, id, { outcome: 'recorded', incomingId });
         await enqueueIncomingValidate(tx, incomingId);

@@ -286,3 +286,5 @@ export type {
 } from './incoming.js';
 export { checkIncomingTotals, incomingCents, parseSkontoTerms } from './incoming-checks.js';
 export type { IncomingTotalDifference, IncomingTotalsCheck } from './incoming-checks.js';
+export { incomingIbans, incomingWarnings } from './incoming-warnings.js';
+export type { IncomingContext } from './incoming-warnings.js';

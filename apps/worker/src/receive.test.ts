@@ -14,6 +14,7 @@ import {
   listIncomingRepeats,
   registerDocument,
   registerIncoming,
+  setIncomingStatus,
 } from '@durchschlag/db';
 import type { HttpOptions } from '@durchschlag/einvoice';
 import { incomingXml, OTHER_IBAN, SUPPLIER_IBAN } from '@durchschlag/einvoice/testing';
@@ -235,6 +236,72 @@ describe('receive', () => {
     start();
     const outcomes = (await Promise.all(ids.map(settled))).map((f) => f.outcome).sort();
     expect(outcomes).toEqual(['duplicate', 'recorded']);
+  });
+
+  /** One invoice of a seller of its own, received and settled. */
+  async function from(seller: string, iban: string, change: Record<string, unknown> = {}) {
+    const bytes = await xml({
+      seller: {
+        name: seller,
+        address: { street: 'Weg 1', postalCode: '24937', city: 'Flensburg', country: 'DE' },
+        taxRegistrationId: '22/815/08154',
+      },
+      payment: { meansCode: '58', iban },
+      ...change,
+    });
+    const file = await settled(await upload(bytes));
+    const invoice = await asOwner((tx) => getIncoming(tx, file.incomingId ?? ''));
+    if (!invoice) throw new Error('not recorded');
+    return invoice;
+  }
+  const codes = (i: { warnings: readonly { code: string }[] }) => i.warnings.map((w) => w.code);
+
+  it('warns about a changed IBAN, again on the next one, and no more once a person confirmed it', async () => {
+    start();
+    const seller = `Kontowechsel ${randomUUID().slice(0, 8)} GmbH`;
+    expect(codes(await from(seller, SUPPLIER_IBAN))).toEqual(['first_from_seller']);
+    const changed = await from(seller, OTHER_IBAN);
+    expect(changed.warnings).toEqual([
+      { code: 'bank_changed', detail: { previous: SUPPLIER_IBAN, current: OTHER_IBAN } },
+    ]);
+    expect(codes(await from(seller, OTHER_IBAN))).toEqual(['bank_changed']);
+    await asOwner((tx) => setIncomingStatus(tx, changed.id, 'check', { bankConfirmed: true }));
+    expect(codes(await from(seller, OTHER_IBAN))).toEqual([]);
+    expect(codes(await from(seller, SUPPLIER_IBAN))).toEqual(['bank_changed']);
+  });
+
+  it('compares the buyer with the company master data', async () => {
+    await sql(
+      env.migratorUrl,
+      'INSERT INTO tenant_master_data (tenant_id, master) VALUES ($1, $2)',
+      [
+        tenant.tenantId,
+        JSON.stringify({
+          seller: {
+            name: 'Andere Firma GmbH',
+            address: { street: 'Weg 2', postalCode: '10115', city: 'Berlin', country: 'DE' },
+            vatId: 'DE987654328',
+          },
+          payment: { meansCode: '58', iban: SUPPLIER_IBAN },
+        }),
+      ],
+    );
+    start();
+    expect(codes(await from(`Käufer ${randomUUID().slice(0, 8)} GmbH`, SUPPLIER_IBAN))).toEqual([
+      'first_from_seller',
+      'buyer_name_differs',
+      'buyer_vat_differs',
+    ]);
+  });
+
+  it('two first invoices of a seller arriving together: one of them knows about the other', async () => {
+    const seller = `Gleichzeitig ${randomUUID().slice(0, 8)} GmbH`;
+    start();
+    const both = await Promise.all([from(seller, SUPPLIER_IBAN), from(seller, OTHER_IBAN)]);
+    const all = both
+      .flatMap(codes)
+      .filter((c) => c !== 'buyer_name_differs' && c !== 'buyer_vat_differs');
+    expect(all.sort()).toEqual(['bank_changed', 'first_from_seller']);
   });
 
   it('keeps the invoice when the validator is down, and says unavailable after the last attempt', async () => {
