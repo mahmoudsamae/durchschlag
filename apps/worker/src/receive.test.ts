@@ -14,13 +14,16 @@ import {
   listIncomingRepeats,
   registerDocument,
   registerIncoming,
+  requestExport,
   setIncomingStatus,
 } from '@durchschlag/db';
 import type { HttpOptions } from '@durchschlag/einvoice';
+import { EXPORT_ZIP_LIMITS, inspectZipFile } from '@durchschlag/ooxml';
 import { incomingXml, OTHER_IBAN, SUPPLIER_IBAN } from '@durchschlag/einvoice/testing';
 import { createLocalStorage, keyPath } from '@durchschlag/storage';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
+import { createExportHandler } from './export.js';
 import { readPdfInvoiceXml } from './extract/pdf-attachments.js';
 import { createIncomingValidateHandler } from './incoming-validate.js';
 import type { Logger } from './log.js';
@@ -70,6 +73,7 @@ function start(fetch: NonNullable<HttpOptions['fetch']> = accepts, retryBaseSeco
   const runner = createRunner({
     db: workerDb,
     handlers: {
+      export: createExportHandler({ storage }),
       receive: createReceiveHandler({
         storage,
         readAttachment: (pdf, options) => readPdfInvoiceXml(pdf, { ...options, script }),
@@ -302,6 +306,63 @@ describe('receive', () => {
       .flatMap(codes)
       .filter((c) => c !== 'buyer_name_differs' && c !== 'buyer_vat_differs');
     expect(all.sort()).toEqual(['bank_changed', 'first_from_seller']);
+  });
+
+  it('puts received files into the GoBD export, in their own folder with an index, byte for byte', async () => {
+    const other = await seedTenant('Export Eingang GmbH');
+    const own = tenant;
+    tenant = other;
+    try {
+      start();
+      const number = 'EXP-1';
+      const inner = await xml({ number });
+      const pdf = pdfFile([{ texts: [] }], {
+        attachments: [{ name: 'factur-x.xml', data: inner }],
+      });
+      const first = await settled(await upload(pdf, 'application/pdf'));
+      const second = await xml({ number, payment: { meansCode: '58', iban: OTHER_IBAN } });
+      await settled(await upload(second));
+      const exportId = await asOwner((tx) =>
+        requestExport(tx, { kind: 'gobd', from: '2026-01-01', to: '2026-12-31' }),
+      );
+      let row:
+        { status: string; storage_key: string | null; last_error: string | null } | undefined;
+      await waitFor(
+        async () => {
+          row = (
+            await sql<NonNullable<typeof row>>(
+              env.migratorUrl,
+              'SELECT status, storage_key, last_error FROM exports WHERE id = $1',
+              [exportId],
+            )
+          ).rows[0];
+          return row?.status === 'ready' || row?.status === 'failed';
+        },
+        20_000,
+        'the export',
+      );
+      expect(row?.last_error ?? null).toBeNull();
+      const members = await inspectZipFile(
+        keyPath(root, row?.storage_key ?? ''),
+        EXPORT_ZIP_LIMITS,
+      );
+      const at = `eingang/${first.incomingId ?? ''}`;
+      const bytesOf = (name: string) => members.find((m) => m.name === name)?.bytes;
+      expect(bytesOf(`${at}/original.pdf`)?.equals(pdf)).toBe(true);
+      expect(bytesOf(`${at}/rechnung.xml`)?.equals(inner)).toBe(true);
+      expect(bytesOf(`${at}/weitere-datei-1.xml`)?.equals(second)).toBe(true);
+      expect(bytesOf('eingang/index.csv')?.toString('utf8')).toContain('Mehlwerk Nord GmbH;EXP-1');
+      const manifest = JSON.parse(bytesOf('manifest.json')?.toString('utf8') ?? '{}') as {
+        files: Record<string, string>;
+      };
+      for (const member of members.filter((m) => m.name !== 'manifest.json')) {
+        expect(manifest.files[member.name], member.name).toBe(
+          createHash('sha256').update(member.bytes).digest('hex'),
+        );
+      }
+    } finally {
+      tenant = own;
+    }
   });
 
   it('keeps the invoice when the validator is down, and says unavailable after the last attempt', async () => {

@@ -10,7 +10,10 @@ import {
   getExport,
   getInvoice,
   listArtifacts,
+  listExportIncoming,
   listExportInvoiceIds,
+  listIncomingRepeats,
+  readDocument,
   markExportFailed,
   markExportReady,
   markExportRunning,
@@ -20,6 +23,7 @@ import { EXPORT_ZIP_LIMITS, inspectZipFile, writeZipFile, type ZipEntry } from '
 import { exportKey, type FileStore } from '@durchschlag/storage';
 
 import { csvDocument } from './csv.js';
+import { incomingMembers, type IncomingBundle } from './export-incoming.js';
 import { JobError, type JobHandler } from './handlers.js';
 
 // Job `export` (ADR-0018): builds a GoBD ZIP or an accounting CSV for one tenant. Idempotent: a ready export is left
@@ -86,10 +90,24 @@ export function createExportHandler(deps: ExportDeps): JobHandler {
           if (invoice.artifactsStatus !== 'ready') continue;
           invoices.push({ invoice, artifacts: await listArtifacts(tx, id) });
         }
-        return { invoices, head: await auditHead(tx) };
+        // Received invoices belong to the GoBD export of a date range, never to the accounting CSV.
+        const incoming: IncomingBundle[] = [];
+        if (current.kind === 'gobd') {
+          for (const record of await listExportIncoming(tx, exportId)) {
+            const repeats = [];
+            for (const repeat of await listIncomingRepeats(tx, record.id)) {
+              const document = await readDocument(tx, repeat.documentId);
+              if (document) repeats.push(document);
+            }
+            incoming.push({ record, repeats });
+          }
+        }
+        return { invoices, incoming, head: await auditHead(tx) };
       });
 
-      if (built.invoices.length === 0) throw new JobError('export_empty', false);
+      if (built.invoices.length === 0 && built.incoming.length === 0) {
+        throw new JobError('export_empty', false);
+      }
 
       let archived = 0;
       const files: { name: string; path: string; sha256: string }[] = [];
@@ -173,7 +191,14 @@ export function createExportHandler(deps: ExportDeps): JobHandler {
           { name: 'index.xml', data: indexXml },
           { name: 'audit-head.txt', data: `${headHash}\n` },
         ];
-        const manifestFiles: Record<string, string> = {};
+        const received = await incomingMembers(
+          deps.storage,
+          built.incoming,
+          dir,
+          MAX_BYTES - archived,
+        );
+        members.push(...received.members);
+        const manifestFiles: Record<string, string> = { ...received.hashes };
         for (const file of files) manifestFiles[file.name] = file.sha256;
         manifestFiles['index.csv'] = sha256(Buffer.from(indexCsv, 'utf8'));
         manifestFiles['index.xml'] = sha256(Buffer.from(indexXml, 'utf8'));
