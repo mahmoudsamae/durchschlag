@@ -17,6 +17,7 @@ import {
 import type { Invoice as LibraryInvoice } from '@e-invoice-eu/core';
 
 import { type EInvoiceFormat, FORMAT_SPECS } from './formats.js';
+import { paymentTermsNote } from './payment-terms.js';
 
 // The ONE place where our invoice meets the input format of @e-invoice-eu/core (UBL-shaped JSON; the library
 // converts it to CII). No arithmetic happens here: every amount comes from `Totals` (computeTotals in
@@ -122,6 +123,7 @@ export function toLibraryInput(
   const { seller, buyer } = invoice;
   const contact = options.sellerContact;
   const payment = invoice.payment;
+  const terms = paymentTermsNote(invoice, totals.payable);
 
   const lines = invoice.lines.map((line) => ({
     'cbc:ID': line.id,
@@ -293,10 +295,8 @@ export function toLibraryInput(
                 },
               },
             ],
-            ...(payment.paymentTerms === undefined
-              ? {}
-              : { 'cac:PaymentTerms': { 'cbc:Note': payment.paymentTerms } }),
           }),
+      ...(terms === undefined ? {} : { 'cac:PaymentTerms': { 'cbc:Note': terms } }),
       ...(documentAdjustments.length === 0 ? {} : { 'cac:AllowanceCharge': documentAdjustments }),
       'cac:TaxTotal': [
         {

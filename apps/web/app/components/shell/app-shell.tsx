@@ -52,6 +52,9 @@ export async function AppShell({ children }: { children: ReactNode }) {
           ...(can(company.role, 'invoice.read')
             ? [{ href: '/invoices', label: tAccount('invoices'), icon: 'invoice' as const }]
             : []),
+          ...(company.canReadCustomers
+            ? [{ href: '/customers', label: tAccount('customers'), icon: 'customers' as const }]
+            : []),
           // Only while uploads are switched on (ADR-0013), and only for roles that may upload.
           ...(uploads && can(company.role, 'upload.create')
             ? [{ href: '/invoices/new', label: t('uploadShort'), icon: 'upload' as const }]

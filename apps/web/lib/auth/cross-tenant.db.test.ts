@@ -187,6 +187,22 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'owner only; the company is the session’s',
   ),
   'settings/company/page.tsx::default': TENANT('every role reads; owners also see the IBAN log'),
+  // the customer register (ADR-0020)
+  'customers/page.tsx::default': TENANT('customer.read; the customers of the session company'),
+  'customers/new/page.tsx::default': TENANT('customer.write'),
+  'customers/[id]/page.tsx::default': TENANT('customer.read; an id of another company is a 404'),
+  'customers/actions.ts::saveCustomerAction': TENANT(
+    'customer.write; a customer id of the session company',
+  ),
+  'customers/actions.ts::archiveCustomerAction': TENANT(
+    'customer.write; a customer id of the session company',
+  ),
+  'invoices/[id]/actions.ts::searchCustomersAction': TENANT(
+    'customer.read; searches only the session company',
+  ),
+  'invoices/[id]/actions.ts::saveBuyerAction': TENANT(
+    'customer.write; an invoice of the company in review',
+  ),
   // invoices of a company (ADR-0017): every action resolves the member first and works on ids of that company only
   'invoices/[id]/actions.ts::xrayXmlAction': TENANT(
     'invoice.write; the id must be an invoice of the company',
@@ -421,6 +437,7 @@ interface World {
   bFinalized: string;
   bArtifact: string;
   bCancelled: string;
+  bCustomer: string;
 }
 
 async function world(): Promise<World> {
@@ -496,7 +513,14 @@ async function world(): Promise<World> {
      SELECT $1, $2, 'cancelled', '380', $3, 'RE-2026-0002', 2026, 'pending', $4, $5::uuid`,
     [b.tenantId, bCancelled, draft, snapshot, bFinalized],
   ).catch(() => undefined); // needs a finalized 381 as the cancelling document; the attack on it is covered by the others
+  const bCustomer = randomUUID();
+  await sql('INSERT INTO customers (tenant_id, id, name) VALUES ($1, $2, $3)', [
+    b.tenantId,
+    bCustomer,
+    'Fremder Kunde KG',
+  ]);
   return {
+    bCustomer,
     a,
     b,
     bMember,
@@ -517,6 +541,7 @@ async function snapshotOfB(w: World): Promise<string> {
        (SELECT coalesce(json_agg(json_build_array(user_id, role) ORDER BY user_id), '[]') FROM memberships WHERE tenant_id = $1) AS members,
        (SELECT coalesce(json_agg(json_build_array(id, email, role, token_hash IS NOT NULL, expires_at) ORDER BY id), '[]') FROM invites WHERE tenant_id = $1) AS invites,
        (SELECT master FROM tenant_master_data WHERE tenant_id = $1) AS master,
+       (SELECT json_agg(c ORDER BY id) FROM customers c WHERE tenant_id = $1) AS customers,
        (SELECT count(*) FROM master_data_audit WHERE tenant_id = $1) AS audit,
        (SELECT name FROM tenants WHERE id = $1) AS name,
        (SELECT count(*) FROM email_outbox WHERE email = $2) AS invite_mails,
@@ -605,6 +630,37 @@ describe('company A against company B', () => {
       );
       expect(mine.rows[0]?.name).toBe('Eingeschleust GmbH'); // A's own data, saved to A
       return out;
+    },
+    'customers/actions.ts::saveCustomerAction': async (x) => {
+      const { saveCustomerAction } = await import('../../app/customers/actions');
+      const { EMPTY_CUSTOMER } = await import('../customers/form');
+      return run(() =>
+        saveCustomerAction(
+          { status: 'idle' },
+          form({
+            ...EMPTY_CUSTOMER,
+            id: x.bCustomer,
+            name: 'Eingeschleust KG',
+            street: 'Weg 2',
+            postalCode: '93047',
+            city: 'Regensburg',
+          }),
+        ),
+      );
+    },
+    'customers/actions.ts::archiveCustomerAction': async (x) => {
+      const { archiveCustomerAction } = await import('../../app/customers/actions');
+      return run(() => archiveCustomerAction(form({ id: x.bCustomer, archived: 'true' })));
+    },
+    'invoices/[id]/actions.ts::searchCustomersAction': async () => {
+      const { searchCustomersAction } = await import('../../app/invoices/[id]/actions');
+      const out = await run(() => searchCustomersAction('Fremder'));
+      expect(out.value).toEqual([]); // A's own register: B's customer is not in it
+      return out;
+    },
+    'invoices/[id]/actions.ts::saveBuyerAction': async (x) => {
+      const { saveBuyerAction } = await import('../../app/invoices/[id]/actions');
+      return run(() => saveBuyerAction(x.bInReview, {}));
     },
     'invoices/[id]/actions.ts::xrayXmlAction': async (x) => {
       const { xrayXmlAction } = await import('../../app/invoices/[id]/actions');
@@ -756,7 +812,8 @@ describe('company A against company B', () => {
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||
       key.endsWith('::savePrefixAction') ||
-      key.endsWith('::saveStartAction');
+      key.endsWith('::saveStartAction') ||
+      key.endsWith('::searchCustomersAction');
     if (!ownCompany) {
       // A refusal is a redirect with a notice (team and company actions) or an answer that says nothing happened
       // (invoice actions return values, because a client component calls them).
@@ -874,6 +931,46 @@ describe('company A against company B', () => {
       const dash = render((await HomePage()) as ReactElement);
       expect(dash).not.toContain('RE-2026-0001');
       expect(dash).not.toContain('Fremder Käufer GmbH');
+    });
+
+    it('A’s customer pages never show B’s customers', async () => {
+      const { default: ListPage } = await import('../../app/customers/page');
+      const { default: CustomerPage } = await import('../../app/customers/[id]/page');
+      const open = (id: string) =>
+        CustomerPage({ params: Promise.resolve({ id }), searchParams: search });
+      as(w.a);
+      expect(render((await ListPage({ searchParams: search })) as ReactElement)).not.toContain(
+        'Fremder Kunde KG',
+      );
+      expect((await run(() => open(w.bCustomer))).redirect).toBe('/404');
+      as(w.b);
+      expect(render((await ListPage({ searchParams: search })) as ReactElement)).toContain(
+        'Fremder Kunde KG',
+      );
+      expect(render((await open(w.bCustomer)) as ReactElement)).toContain('Fremder Kunde KG');
+    });
+
+    it('an advisor reads customers and cannot change them', async () => {
+      const { default: ListPage } = await import('../../app/customers/page');
+      const { default: NewPage } = await import('../../app/customers/new/page');
+      const { saveCustomerAction, archiveCustomerAction } =
+        await import('../../app/customers/actions');
+      const advisor = await member(w.b, 'advisor');
+      as(advisor);
+      const list = render((await ListPage({ searchParams: search })) as ReactElement);
+      expect(list).toContain('Fremder Kunde KG');
+      expect(list).not.toContain('/customers/new');
+      expect((await run(() => NewPage())).redirect).toBe('/404');
+      const before = await snapshotOfB(w);
+      expect(
+        (await run(() => saveCustomerAction({ status: 'idle' }, form({ id: w.bCustomer }))))
+          .redirect,
+      ).toBe('/customers?notice=forbidden');
+      expect(
+        (await run(() => archiveCustomerAction(form({ id: w.bCustomer, archived: 'true' }))))
+          .redirect,
+      ).toBe('/customers?notice=forbidden');
+      expect(await snapshotOfB(w)).toBe(before);
     });
 
     it('A’s number settings page shows A’s ranges, never B’s', async () => {

@@ -215,7 +215,8 @@
       "tax": "Steuerbefreiung",
       "totals": "Summen",
       "master": "Aus Ihren Stammdaten",
-      "legal": "Rechtlicher Rahmen"
+      "legal": "Rechtlicher Rahmen",
+      "payment": "Zahlung und Skonto"
     },
     "fields": {
       "documentType": "Belegart",
@@ -256,7 +257,10 @@
       "transition": "Übergangsregeln",
       "transitionValue": "Papier und andere Formate nur noch übergangsweise",
       "smallBusiness": "Kleinunternehmer",
-      "smallBusinessValue": "Papier oder andere Formate bleiben erlaubt"
+      "smallBusinessValue": "Papier oder andere Formate bleiben erlaubt",
+      "paymentTerms": "Zahlungsbedingungen (leer: Standard Ihrer Firma)",
+      "skontoDays": "Skonto {n}: Tage",
+      "skontoPercent": "Skonto {n}: Prozent"
     },
     "units": {
       "H87": "Stück (H87)",
@@ -392,6 +396,59 @@
       "required": "Pflicht: Ihre Käuferreferenz ist eine Leitweg-ID, wie sie öffentliche Auftraggeber verwenden. Die XRechnung braucht außerdem eine E-Mail-Adresse des Empfängers.",
       "offered": "Optional. Das ZUGFeRD-PDF (EN 16931) bekommen Sie immer. Für Geschäftskunden genügt eine strukturierte Rechnung nach EN 16931, es muss nicht die XRechnung sein.",
       "unavailable": "Nicht möglich ohne Käuferreferenz und E-Mail-Adresse des Empfängers. Sie bekommen das ZUGFeRD-PDF (EN 16931)."
+    },
+    "customer": {
+      "pick": "Kunde wählen",
+      "change": "Anderen Kunden wählen",
+      "linked": "Kunde: {name}",
+      "compare": "Vergleichen",
+      "unlink": "Verknüpfung lösen",
+      "suggestion": "Passt zu Ihrem Kunden „{name}“. Es wurde nichts übernommen.",
+      "pickTitle": "Kunde wählen",
+      "pickIntro": "Die Käuferdaten kommen aus Ihrem Kundenstamm, nicht aus dem Dokument.",
+      "compareTitle": "Vergleich mit „{name}“",
+      "compareIntro": "Nur was angehakt ist, wird übernommen. Leere Felder sind schon angehakt, Abweichungen nicht.",
+      "search": "Name suchen",
+      "none": "Kein Kunde gefunden.",
+      "failed": "Die Suche ist fehlgeschlagen. Bitte laden Sie die Seite neu.",
+      "takeAll": "Alle aus dem Kundenstamm",
+      "keepAll": "Alle wie im Dokument",
+      "tableCaption": "Unterschiede zwischen Dokument und Kundenstamm",
+      "colField": "Feld",
+      "colDocument": "Auf dem Dokument",
+      "colRegister": "Aus Kundenstamm",
+      "colTake": "Übernehmen",
+      "takeField": "{field} aus dem Kundenstamm übernehmen",
+      "keeps": "bleibt",
+      "noDifference": "Keine Unterschiede. „Übernehmen“ verknüpft nur den Kunden.",
+      "apply": "Übernehmen",
+      "cancel": "Abbrechen",
+      "close": "Schließen",
+      "source": "Aus Kundenstamm",
+      "save": "Als Kunde speichern",
+      "saved": "Als Kunde gespeichert und verknüpft.",
+      "exists": "Diesen Käufer gibt es schon als Kunde „{name}“.",
+      "link": "Diesen Kunden verknüpfen",
+      "saveFailed": "Nicht gespeichert. Bitte prüfen Sie den Käufer. {fields}",
+      "format": {
+        "zugferd": "ZUGFeRD (PDF)",
+        "xrechnung": "XRechnung (XML)"
+      },
+      "fields": {
+        "name": "Name",
+        "street": "Straße",
+        "postalCode": "Postleitzahl",
+        "city": "Ort",
+        "country": "Land",
+        "vatId": "USt-IdNr.",
+        "email": "E-Mail",
+        "buyerReference": "Käuferreferenz",
+        "dueDate": "Fällig am",
+        "xrechnung": "Format",
+        "paymentTerms": "Zahlungsbedingungen",
+        "skonto": "Skonto"
+      },
+      "skontoLevel": "{percent} % bei Zahlung in {days, plural, one {# Tag} other {# Tagen}}"
     }
   },
   "track": {
@@ -568,7 +625,8 @@
     "numbers": "Nummernkreise",
     "invoices": "Rechnungen",
     "templates": "Vorlagen",
-    "billing": "Tarif"
+    "billing": "Tarif",
+    "customers": "Kunden"
   },
   "settings": {
     "roles": {
@@ -911,7 +969,11 @@
       "billing_checkout_started": "Tarifwechsel bei Stripe begonnen",
       "billing_portal_opened": "Abo-Verwaltung geöffnet",
       "billing_limit_hit": "Grenze des Tarifs erreicht",
-      "billing_sync_failed": "Abgleich mit Stripe fehlgeschlagen"
+      "billing_sync_failed": "Abgleich mit Stripe fehlgeschlagen",
+      "customer_created": "Kunde angelegt",
+      "customer_updated": "Kunde geändert",
+      "customer_archived": "Kunde archiviert",
+      "customer_restored": "Kunde wiederhergestellt"
     },
     "actor": {
       "user": "durch eine Person",
@@ -1018,5 +1080,96 @@
     "kpiLabel": "Kennzahlen dieses Monats",
     "countInvoices": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
     "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}"
+  },
+  "customers": {
+    "metaTitle": "Kunden",
+    "kicker": "Stammdaten",
+    "title": "Kunden",
+    "intro": "Die Käufer, an die Sie Rechnungen stellen. In der Prüfung übernehmen Sie ihre Daten mit einem Klick; nichts davon wird automatisch überschrieben.",
+    "formIntro": "Änderungen gelten für neue Rechnungen. Festgeschriebene Rechnungen bleiben unverändert.",
+    "archivedIntro": "Dieser Kunde ist archiviert. Zum Bearbeiten stellen Sie ihn wieder her.",
+    "new": "Neuer Kunde",
+    "newTitle": "Neuer Kunde",
+    "back": "Zur Liste",
+    "search": "Name suchen",
+    "show": "Anzeigen",
+    "active": "Aktive",
+    "archived": "Archivierte",
+    "apply": "Anwenden",
+    "reset": "Zurücksetzen",
+    "empty": "Noch keine Kunden. Legen Sie hier einen an oder speichern Sie einen Käufer aus der Prüfung.",
+    "emptyFiltered": "Kein Kunde passt zu Ihrer Auswahl.",
+    "tableCaption": "Kundenliste",
+    "colPlace": "Ort",
+    "colFormat": "Format",
+    "pager": "Seiten",
+    "firstPage": "Erste Seite",
+    "nextPage": "Nächste Seite",
+    "zugferd": "ZUGFeRD (PDF)",
+    "xrechnung": "XRechnung (XML)",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "notSaved": "Nicht gespeichert. Bitte prüfen Sie die markierten Felder.",
+    "readOnly": "Sie dürfen Kunden ansehen, aber nicht ändern.",
+    "archiveTitle": "Kunde archivieren",
+    "archiveText": "Archivierte Kunden stehen nicht mehr zur Auswahl. Sie werden nicht gelöscht, weil Rechnungen auf sie verweisen können.",
+    "archive": "Archivieren",
+    "restoreTitle": "Kunde wiederherstellen",
+    "restoreText": "Der Kunde steht danach wieder zur Auswahl.",
+    "restore": "Wiederherstellen",
+    "reference": {
+      "own": "Eigene Referenz des Käufers",
+      "leitweg": "Leitweg-ID (öffentliche Auftraggeber)"
+    },
+    "sections": {
+      "address": "Anschrift und Steuer",
+      "delivery": "Versand und Format",
+      "payment": "Zahlung und Skonto"
+    },
+    "fields": {
+      "name": "Name",
+      "street": "Straße und Hausnummer",
+      "postalCode": "Postleitzahl",
+      "city": "Ort",
+      "country": "Land",
+      "vatId": "USt-IdNr.",
+      "email": "E-Mail für Rechnungen",
+      "referenceKind": "Art der Referenz",
+      "buyerReference": "Käuferreferenz",
+      "defaultFormat": "Standardformat",
+      "paymentDays": "Zahlungsziel in Tagen",
+      "paymentTerms": "Zahlungsbedingungen",
+      "skontoDays1": "Skonto: Tage",
+      "skontoPercent1": "Skonto: Prozent",
+      "skontoDays2": "Zweite Stufe: Tage",
+      "skontoPercent2": "Zweite Stufe: Prozent"
+    },
+    "help": {
+      "country": "Zweistelliger Code, z. B. DE.",
+      "vatId": "Geprüft werden Aufbau und, für Deutschland, die Prüfziffer.",
+      "email": "Für XRechnung erforderlich.",
+      "leitweg": "Aufbau und Prüfziffer werden geprüft, z. B. 04011000-1234512345-06.",
+      "ownReference": "Zum Beispiel eine Bestell- oder Kundennummer. Wird nicht geprüft.",
+      "formatForced": "Mit Leitweg-ID ist es immer XRechnung.",
+      "paymentDays": "Ergibt das Fälligkeitsdatum ab dem Rechnungsdatum.",
+      "paymentTerms": "Ersetzt den Standardtext Ihrer Firma.",
+      "skonto": "Skonto ändert keine Beträge auf der Rechnung. Lassen Sie die Felder leer, wenn Sie keines gewähren."
+    },
+    "errors": {
+      "required": "Bitte ausfüllen.",
+      "tooLong": "Zu lang.",
+      "invalidVatId": "Diese USt-IdNr. passt nicht zum Aufbau ihres Landes.",
+      "invalidEmail": "Keine gültige E-Mail-Adresse.",
+      "invalidCountry": "Zwei Buchstaben, z. B. DE.",
+      "leitwegFormat": "So ist keine Leitweg-ID aufgebaut.",
+      "leitwegState": "Die ersten beiden Ziffern müssen 01 bis 16 oder 99 sein.",
+      "leitwegCheck": "Die Prüfziffer passt nicht. Bitte vergleichen Sie die Leitweg-ID.",
+      "invalidDays": "Eine ganze Zahl von Tagen, höchstens 365.",
+      "invalidPercent": "Über 0 und unter 100, höchstens zwei Nachkommastellen.",
+      "skontoOrder": "Die zweite Stufe läuft länger und gewährt weniger als die erste.",
+      "skontoAfterDue": "Die Skontofrist darf nicht länger sein als das Zahlungsziel.",
+      "noHash": "Das Zeichen # ist hier nicht erlaubt.",
+      "invalid": "Ungültige Eingabe."
+    }
   }
 }

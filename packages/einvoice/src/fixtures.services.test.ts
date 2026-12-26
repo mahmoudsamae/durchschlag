@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FORMAT_SPECS } from './formats.js';
+import { validateWithKosit } from './kosit.js';
 import { buildEInvoice, localServices } from './pipeline.js';
 import {
   FIXTURE_FORMATS,
@@ -82,4 +83,31 @@ describe('determinism', () => {
       ['| Fixture | Format | KoSIT | Mustang | PDF |', '|---|---|---|---|---|', ...rows].join('\n'),
     );
   });
+});
+
+describe('what KoSIT proves about the Skonto syntax', () => {
+  // The golden XML of the Skonto fixtures is accepted above. A broken entry is rejected for XRechnung only: the
+  // ZUGFeRD scenario has no rule for it, so for ZUGFeRD our own tests of the exact text are the proof (ADR-0020).
+  const broken = {
+    'no final line break': (xml: string) => xml.replace('#PROZENT=2.00#\n', '#PROZENT=2.00#'),
+    'one decimal': (xml: string) => xml.replace('PROZENT=2.00', 'PROZENT=2.0'),
+    comma: (xml: string) => xml.replace('PROZENT=2.00', 'PROZENT=2,00'),
+  };
+
+  it.each(Object.entries(broken))(
+    '%s: XRechnung rejected (BR-DE-18), ZUGFeRD not',
+    async (what, damage) => {
+      for (const format of ['xrechnung', 'zugferd'] as const) {
+        const golden = readGolden(`skonto.${format}.xml`);
+        const xml = damage(golden);
+        expect(xml).not.toBe(golden);
+        const report = await validateWithKosit(xml, services.kosit);
+        if (!report.ok) throw new Error(JSON.stringify(report.error));
+        expect(report.value.accepted).toBe(format === 'zugferd');
+        const rules = report.value.findings.filter((f) => f.level === 'error').map((f) => f.id);
+        expect(rules).toEqual(format === 'zugferd' ? [] : ['BR-DE-18']);
+        rows.push(`${what}, ${format}: ${report.value.accepted ? 'accepted' : rules.join(', ')}`);
+      }
+    },
+  );
 });

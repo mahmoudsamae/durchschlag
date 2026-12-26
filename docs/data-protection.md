@@ -14,6 +14,7 @@
 | Log of IBAN and BIC changes | Partly (sole traders) | Detect payment-detail fraud | Postgres (`master_data_audit`): who, when, old and new value **masked except the last 4 characters** | With the company |
 | Plan and subscription | No (ids, status, dates) | Limits of the plan | Postgres (`billing_customers`, `subscriptions`, `stripe_events`): Stripe ids, status, period end; **no card data, no payload of an event** | With the company |
 | Seller master data | Partly (sole traders) | Generating invoices | Postgres (EU) | Account lifetime |
+| Customer register: name, address, VAT ID, email, reference, payment defaults | Partly (sole traders, contact addresses) | Fill invoices without retyping | Postgres (EU), isolated per company; the audit log records only ids and changed field names | With the company; archived, not deleted, while invoices refer to it |
 | Buyer data on invoices | Partly | Invoice content | Postgres + storage (EU) | 8 years (tax law) |
 | Original upload | Partly | Extraction, evidence | Storage (EU) | Deleted after finalization, or kept if tax-relevant **[decision: ADR]** |
 | Logs | Pseudonymous (ids only) | Operations, security | Server | 14 days |

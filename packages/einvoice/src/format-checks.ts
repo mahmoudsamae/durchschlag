@@ -1,4 +1,4 @@
-import { computeTotals, type Invoice } from '@durchschlag/core';
+import { checkSkonto, computeTotals, type Invoice, type SkontoRuleId } from '@durchschlag/core';
 
 import type { EInvoiceFormat } from './formats.js';
 import type { MappingOptions } from './mapping.js';
@@ -20,7 +20,9 @@ export type FormatRuleId =
   | 'PEPPOL-EN16931-R020'
   | 'DS-381-REF'
   | 'DS-381-SIGN'
-  | 'DS-PDFA-TERMS';
+  | 'DS-PDFA-TERMS'
+  | 'DS-SKONTO-TEXT'
+  | SkontoRuleId;
 
 export interface FormatFinding {
   readonly ruleId: FormatRuleId;
@@ -74,6 +76,7 @@ export function checkFormat(
   if (
     format === 'zugferd' &&
     invoice.dueDate === undefined &&
+    invoice.paymentTerms === undefined &&
     invoice.payment?.paymentTerms === undefined
   ) {
     add(
@@ -82,6 +85,25 @@ export function checkFormat(
       'Bitte tragen Sie ein Fälligkeitsdatum ein. Ohne Fälligkeit oder Zahlungsbedingungen kann das ZUGFeRD-PDF nicht normgerecht erzeugt werden.',
       'Please enter a due date. Without a due date or payment terms the ZUGFeRD PDF cannot be produced to the standard.',
     );
+  }
+  // Skonto (both formats): our product rules, and no "#" in free text, where BT-20 would read it as an entry
+  // (BR-DE-18). KoSIT does not check this for ZUGFeRD, so we do (ADR-0020).
+  if (invoice.payment?.paymentTerms?.includes('#') === true && invoice.paymentTerms === undefined) {
+    add(
+      'DS-SKONTO-TEXT',
+      'payment.paymentTerms',
+      'Die Zahlungsbedingungen in den Stammdaten dürfen das Zeichen # nicht enthalten.',
+      'The payment terms in the master data must not contain the character #.',
+    );
+  }
+  for (const f of checkSkonto({
+    skonto: invoice.skonto ?? [],
+    documentType: invoice.documentType,
+    issueDate: invoice.issueDate,
+    dueDate: invoice.dueDate,
+    payable: computeTotals(invoice).payable,
+  })) {
+    add(f.ruleId, f.path, f.message.de, f.message.en);
   }
   if (format !== 'xrechnung') return out;
 

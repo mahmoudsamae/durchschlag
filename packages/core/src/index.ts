@@ -222,3 +222,21 @@ export {
   SUBSCRIPTION_STATUSES,
 } from './plans.js';
 export type { Plan, PlanId, SubscriptionState, SubscriptionStatus } from './plans.js';
+
+// Customer register and Skonto (session 7b.1, ADR-0020). Additive.
+export { CustomerSchema, customerMatchKey, matchCustomer, REFERENCE_KINDS } from './customers.js';
+export type { Customer, MatchCandidate, ReferenceKind } from './customers.js';
+export { checkLeitwegId, leitwegCheckDigits, normalizeLeitwegId } from './leitweg.js';
+export type { LeitwegProblem } from './leitweg.js';
+export {
+  addDays,
+  checkSkonto,
+  skontoAmount,
+  SKONTO_MAX_LEVELS,
+  skontoLine,
+  SkontoLevelSchema,
+  SkontoPercentSchema,
+  SkontoSchema,
+  skontoSentence,
+} from './skonto.js';
+export type { SkontoFinding, SkontoLevel, SkontoRuleId } from './skonto.js';

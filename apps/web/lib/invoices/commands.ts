@@ -25,6 +25,8 @@ import {
 
 import { invoiceLimit, type PlanLimit } from '../billing/limits';
 import type { ReviewSubject } from '../review/demo';
+import { parseReviewForm } from '../review/form-schema';
+import { linkedCustomer } from './customer-commands';
 import { draftInvoiceFor } from '../review/server';
 
 // What a person can do with an invoice of a real company (ADR-0017), as functions of a transaction. The server
@@ -116,7 +118,14 @@ export async function confirmReviewCommand(
     xrechnungOffer({ buyerReference: draft.buyerReference, buyerEmail: draft.buyer.email }),
     requested,
   );
-  if (!(await confirmReview(tx, subject.id, draft, totals, withXrechnung)))
+  // The link to the register comes from the form, so it is checked like everything else from the browser.
+  const customerId = await linkedCustomer(
+    tx,
+    parseReviewForm(form)?.customerId ?? '',
+    subject.tenant?.customerId,
+  );
+  if (customerId === undefined) return { status: 'invalid' };
+  if (!(await confirmReview(tx, subject.id, draft, totals, withXrechnung, customerId)))
     return { status: 'not_in_review' };
   const invoice = await getInvoice(tx, subject.id);
   const round = invoice?.reviewRound ?? 1;

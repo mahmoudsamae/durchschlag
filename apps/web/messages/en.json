@@ -215,7 +215,8 @@
       "tax": "VAT exemption",
       "totals": "Totals",
       "master": "From your master data",
-      "legal": "Legal framework"
+      "legal": "Legal framework",
+      "payment": "Payment and Skonto"
     },
     "fields": {
       "documentType": "Document type",
@@ -256,7 +257,10 @@
       "transition": "Transition rules",
       "transitionValue": "Paper and other formats only during the transition",
       "smallBusiness": "Small business",
-      "smallBusinessValue": "Paper or other formats remain allowed"
+      "smallBusinessValue": "Paper or other formats remain allowed",
+      "paymentTerms": "Payment terms (empty: your company’s default)",
+      "skontoDays": "Skonto {n}: days",
+      "skontoPercent": "Skonto {n}: percent"
     },
     "units": {
       "H87": "Piece (H87)",
@@ -392,6 +396,59 @@
       "required": "Required: your buyer reference is a Leitweg-ID, as public buyers use. XRechnung also needs an email address of the recipient.",
       "offered": "Optional. You always get the ZUGFeRD PDF (EN 16931). For business customers a structured invoice following EN 16931 is enough; it does not have to be XRechnung.",
       "unavailable": "Not possible without a buyer reference and an email address of the recipient. You get the ZUGFeRD PDF (EN 16931)."
+    },
+    "customer": {
+      "pick": "Choose customer",
+      "change": "Choose another customer",
+      "linked": "Customer: {name}",
+      "compare": "Compare",
+      "unlink": "Remove link",
+      "suggestion": "Matches your customer “{name}”. Nothing has been taken over.",
+      "pickTitle": "Choose customer",
+      "pickIntro": "The buyer data comes from your customer register, not from the document.",
+      "compareTitle": "Compare with “{name}”",
+      "compareIntro": "Only what is ticked is taken over. Empty fields are already ticked, differences are not.",
+      "search": "Search by name",
+      "none": "No customer found.",
+      "failed": "The search failed. Please reload the page.",
+      "takeAll": "Take all from the register",
+      "keepAll": "Keep all as on the document",
+      "tableCaption": "Differences between document and customer register",
+      "colField": "Field",
+      "colDocument": "On the document",
+      "colRegister": "From the register",
+      "colTake": "Take",
+      "takeField": "Take {field} from the register",
+      "keeps": "kept",
+      "noDifference": "No differences. “Apply” only links the customer.",
+      "apply": "Apply",
+      "cancel": "Cancel",
+      "close": "Close",
+      "source": "From the customer register",
+      "save": "Save as customer",
+      "saved": "Saved as a customer and linked.",
+      "exists": "This buyer already exists as customer “{name}”.",
+      "link": "Link this customer",
+      "saveFailed": "Not saved. Please check the buyer. {fields}",
+      "format": {
+        "zugferd": "ZUGFeRD (PDF)",
+        "xrechnung": "XRechnung (XML)"
+      },
+      "fields": {
+        "name": "Name",
+        "street": "Street",
+        "postalCode": "Post code",
+        "city": "City",
+        "country": "Country",
+        "vatId": "VAT ID",
+        "email": "Email",
+        "buyerReference": "Buyer reference",
+        "dueDate": "Due date",
+        "xrechnung": "Format",
+        "paymentTerms": "Payment terms",
+        "skonto": "Skonto"
+      },
+      "skontoLevel": "{percent}% within {days, plural, one {# day} other {# days}}"
     }
   },
   "track": {
@@ -568,7 +625,8 @@
     "numbers": "Number ranges",
     "invoices": "Invoices",
     "templates": "Templates",
-    "billing": "Plan"
+    "billing": "Plan",
+    "customers": "Customers"
   },
   "settings": {
     "roles": {
@@ -911,7 +969,11 @@
       "billing_checkout_started": "Plan change started at Stripe",
       "billing_portal_opened": "Subscription management opened",
       "billing_limit_hit": "Limit of the plan reached",
-      "billing_sync_failed": "Sync with Stripe failed"
+      "billing_sync_failed": "Sync with Stripe failed",
+      "customer_created": "Customer created",
+      "customer_updated": "Customer changed",
+      "customer_archived": "Customer archived",
+      "customer_restored": "Customer restored"
     },
     "actor": {
       "user": "by a person",
@@ -1018,5 +1080,96 @@
     "kpiLabel": "Key figures this month",
     "countInvoices": "{count, plural, one {# invoice} other {# invoices}}",
     "countCorrections": "{count, plural, one {# correction} other {# corrections}}"
+  },
+  "customers": {
+    "metaTitle": "Customers",
+    "kicker": "Master data",
+    "title": "Customers",
+    "intro": "The buyers you invoice. In the review you take over their data with one click; nothing is overwritten automatically.",
+    "formIntro": "Changes apply to new invoices. Finalized invoices stay as they are.",
+    "archivedIntro": "This customer is archived. Restore it to make changes.",
+    "new": "New customer",
+    "newTitle": "New customer",
+    "back": "Back to the list",
+    "search": "Search by name",
+    "show": "Show",
+    "active": "Active",
+    "archived": "Archived",
+    "apply": "Apply",
+    "reset": "Reset",
+    "empty": "No customers yet. Create one here or save a buyer from the review.",
+    "emptyFiltered": "No customer matches your selection.",
+    "tableCaption": "Customer list",
+    "colPlace": "Place",
+    "colFormat": "Format",
+    "pager": "Pages",
+    "firstPage": "First page",
+    "nextPage": "Next page",
+    "zugferd": "ZUGFeRD (PDF)",
+    "xrechnung": "XRechnung (XML)",
+    "save": "Save",
+    "saved": "Saved.",
+    "notSaved": "Not saved. Please check the marked fields.",
+    "readOnly": "You may view customers but not change them.",
+    "archiveTitle": "Archive customer",
+    "archiveText": "Archived customers can no longer be picked. They are not deleted, because invoices may refer to them.",
+    "archive": "Archive",
+    "restoreTitle": "Restore customer",
+    "restoreText": "The customer can be picked again.",
+    "restore": "Restore",
+    "reference": {
+      "own": "The buyer’s own reference",
+      "leitweg": "Leitweg-ID (public buyers)"
+    },
+    "sections": {
+      "address": "Address and tax",
+      "delivery": "Delivery and format",
+      "payment": "Payment and Skonto"
+    },
+    "fields": {
+      "name": "Name",
+      "street": "Street and number",
+      "postalCode": "Post code",
+      "city": "City",
+      "country": "Country",
+      "vatId": "VAT ID",
+      "email": "Email for invoices",
+      "referenceKind": "Kind of reference",
+      "buyerReference": "Buyer reference",
+      "defaultFormat": "Default format",
+      "paymentDays": "Payment term in days",
+      "paymentTerms": "Payment terms",
+      "skontoDays1": "Skonto: days",
+      "skontoPercent1": "Skonto: percent",
+      "skontoDays2": "Second level: days",
+      "skontoPercent2": "Second level: percent"
+    },
+    "help": {
+      "country": "Two-letter code, e.g. DE.",
+      "vatId": "The format is checked and, for Germany, the check digit.",
+      "email": "Needed for XRechnung.",
+      "leitweg": "Format and check digits are checked, e.g. 04011000-1234512345-06.",
+      "ownReference": "For example an order or customer number. Not checked.",
+      "formatForced": "With a Leitweg-ID it is always XRechnung.",
+      "paymentDays": "Sets the due date, counted from the invoice date.",
+      "paymentTerms": "Replaces your company’s default sentence.",
+      "skonto": "Skonto changes no amount on the invoice. Leave the fields empty if you grant none."
+    },
+    "errors": {
+      "required": "Please fill this in.",
+      "tooLong": "Too long.",
+      "invalidVatId": "This VAT ID does not fit the format of its country.",
+      "invalidEmail": "Not a valid email address.",
+      "invalidCountry": "Two letters, e.g. DE.",
+      "leitwegFormat": "This is not the format of a Leitweg-ID.",
+      "leitwegState": "The first two digits must be 01 to 16 or 99.",
+      "leitwegCheck": "The check digits do not match. Please compare the Leitweg-ID.",
+      "invalidDays": "A whole number of days, at most 365.",
+      "invalidPercent": "Above 0 and below 100, at most two decimals.",
+      "skontoOrder": "The second level runs longer and grants less than the first.",
+      "skontoAfterDue": "The Skonto period must not be longer than the payment term.",
+      "noHash": "The character # is not allowed here.",
+      "invalid": "Invalid input."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { DOCUMENT_TYPE_CODES } from './document-types.js';
 import { cents as toCents } from './money.js';
 import { PaymentInfoSchema } from './payment.js';
 import { TextSchema } from './primitives.js';
+import { SkontoSchema } from './skonto-schema.js';
 import { INVOICE_STATES, SIMPLE_EVENT_TYPES } from './state-machine.js';
 import { VAT_CATEGORY_CODES } from './vat.js';
 
@@ -170,6 +171,15 @@ export const InvoiceSchema = z.strictObject({
    * the invoice is being built; BR-DE-1 (checks) requires them for an XRechnung.
    */
   payment: PaymentInfoSchema.optional(),
+  /**
+   * The payment terms of THIS invoice (part of BT-20). They replace the company default in `payment.paymentTerms`.
+   * Added in session 7b.1 (ADR-0020). No "#": that character marks the Skonto entries of BT-20.
+   */
+  paymentTerms: TextSchema.max(500)
+    .regex(/^[^#]*$/, { error: 'must not contain #' })
+    .optional(),
+  /** Skonto levels, written into BT-20. They change no amount of the invoice. Added in session 7b.1 (ADR-0020). */
+  skonto: SkontoSchema.optional(),
 });
 
 /** VAT breakdown group (BG-23): one per VAT category and rate. */

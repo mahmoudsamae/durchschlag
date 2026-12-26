@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { guardFixtures } from '../../../../lib/fixtures/guard';
 import { valuesOf } from '../../../../lib/settings/company-form';
+import { CustomerListView } from '../../../customers/customer-list';
+import { CustomerView } from '../../../customers/customer-view';
 import { DashboardView } from '../../../dashboard-view';
 import { InvoiceList } from '../../../invoices/invoice-list';
 import { PageFrame, PageHeader } from '../../../components/page-header';
@@ -11,6 +13,8 @@ import { BillingView } from '../../../settings/billing/billing-view';
 import { CompanyView } from '../../../settings/company/company-view';
 import {
   AUDIT_ROWS,
+  CUSTOMER_FORM_VALUES,
+  CUSTOMER_ROWS,
   BILLING_FREE,
   BILLING_PRO,
   DASHBOARD_PROPS,
@@ -37,6 +41,8 @@ const PAGES = [
   'settings',
   'billing',
   'billing-pro',
+  'customers',
+  'customer-form',
 ] as const;
 
 export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
@@ -63,6 +69,29 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
             newMasked: r.to,
           }))}
           locale={locale}
+        />
+      );
+    case 'customers':
+      return (
+        <CustomerListView
+          rows={CUSTOMER_ROWS}
+          q=""
+          archived={false}
+          canWrite
+          notice={null}
+          firstPage={null}
+          nextPage={null}
+        />
+      );
+    case 'customer-form':
+      return (
+        <CustomerView
+          id={CUSTOMER_ROWS[1].id}
+          name={CUSTOMER_FORM_VALUES.name}
+          initial={CUSTOMER_FORM_VALUES}
+          editable
+          archived={false}
+          notice={null}
         />
       );
     case 'billing':

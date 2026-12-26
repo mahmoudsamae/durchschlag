@@ -723,3 +723,25 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* The customer register in the review (ADR-0020). */
+.customer {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.customerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.customerList {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,3 +1,6 @@
+import type { SkontoLevel } from '@durchschlag/core';
+
+import type { CustomerChoice } from './customer';
 import {
   ExtractionResultSchema,
   type PrecedingInvoice,
@@ -76,12 +79,19 @@ export interface ReviewSubject {
     readonly lastIssueDate: string | null;
     /** The target format chosen so far (the invoice's own, when it returned to review). */
     readonly withXrechnung?: boolean;
+    /** The customer the invoice is linked to, and one the extracted buyer points at (ADR-0020). */
+    readonly customerId?: string;
+    readonly linked?: CustomerChoice;
+    readonly suggestion?: CustomerChoice;
     /** For a correction (381): the invoice it cancels and the reason that was given. */
     readonly correctionOf?: { readonly number: string; readonly reason: string };
   };
   /** What the form does not edit but the invoice keeps (a correction's reference, a note, a period). */
   readonly carry?: {
     readonly precedingInvoice?: PrecedingInvoice | undefined;
+    /** Payment terms and Skonto of a saved draft: the start values of the form (ADR-0020). */
+    readonly paymentTerms?: string;
+    readonly skonto?: readonly SkontoLevel[];
     readonly note?: string | undefined;
     readonly period?:
       { readonly start?: string | undefined; readonly end?: string | undefined } | undefined;

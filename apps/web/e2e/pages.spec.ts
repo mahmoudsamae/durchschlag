@@ -15,6 +15,8 @@ const PAGES = [
   'settings',
   'billing',
   'billing-pro',
+  'customers',
+  'customer-form',
 ] as const;
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 768;
