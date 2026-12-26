@@ -47,4 +47,4 @@ Measured against KoSIT (configuration 2026-08-31): XRechnung rejects a missing f
 ## Consequences
 
 - A company whose master-data payment terms contain `#` must remove it before the next invoice.
-- Skonto printed on an uploaded document is not extracted; the reviewer enters it. A "Skonto found on the original" hint is planned for session 7b.2.
+- Skonto printed on an uploaded document is not extracted; the reviewer enters it. Session 7b.2 added a "Skonto found on the original" hint ([ADR-0021](0021-incoming-e-invoices.md)).

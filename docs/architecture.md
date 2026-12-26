@@ -41,6 +41,16 @@ browser <--link-- mailbox      GET /login/confirm shows a button; POST signs in:
 
 The customer register (`customers`, RLS as every tenant table) is where buyer data can come from instead of the document: the review compares, the person chooses, and `invoices.draft.buyer` keeps the buyer as used. Payment terms and Skonto of an invoice travel in the draft; `packages/einvoice` builds BT-20 from them in one place. See [ADR-0020](adr/0020-customers-and-skonto.md).
 
+## Incoming invoices
+
+```
+POST /api/incoming/uploads  size, magic bytes, encryption -> original write-once -> job receive
+job receive                 PDF: attachment child process -> safe XML parse -> read -> recompute -> checks -> incoming_invoices
+job incoming_validate       KoSIT on the received bytes -> verdict, findings, raw report
+```
+
+A separate area with its own tables: no numbering, no finalize, no Storno. The viewer at `/incoming` shows the readable invoice beside the XML, the verdict and the warnings. See [ADR-0021](adr/0021-incoming-e-invoices.md).
+
 ## Invoice state machine
 
 ```

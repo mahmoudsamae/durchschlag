@@ -50,9 +50,16 @@ Sources: [IHK Ostthüringen, transition rules](https://www.ihk.de/gera/recht-und
 | Aufbewahrung (retention) | Finalized invoices and their files cannot be deleted (8 years from the end of the calendar year); a tenant's deletion request is handled by an operator and never removes retained records |
 | Verweis auf die ursprüngliche Rechnung bei Korrektur | A Rechnungskorrektur names the original in BT-25/BT-26 from the original's frozen number and date (§ 31 Abs. 5 UStDV) |
 
-**GoBD export (session 7.3, [ADR-0018](adr/0018-lists-exports-duplicates.md)).** The ZIP contains finalized, sent and cancelled invoices whose files are ready: the archived PDF, the XRechnung XML when it was produced, an index, a manifest of sha256 hashes, and the current audit head. It does **not** contain a Verfahrensdokumentation, received invoices, drafts, or a certified DATEV format. The accounting CSV is DATEV-like only.
+**GoBD export (session 7.3, [ADR-0018](adr/0018-lists-exports-duplicates.md)).** The ZIP contains finalized, sent and cancelled invoices whose files are ready: the archived PDF, the XRechnung XML when it was produced, an index, a manifest of sha256 hashes, and the current audit head. Since session 7b.2 a date-range export also holds the received invoices under `eingang/`. It does **not** contain a Verfahrensdokumentation, drafts, or a certified DATEV format. The accounting CSV is DATEV-like only.
 
-**Still the business's own duty, not something software can do for it:** the **Verfahrensdokumentation** (the written description of how the business creates, sends, receives and archives invoices; ours is a template), **tax-law correctness of what is invoiced** (VAT category and rate, reverse charge, exemption wording), keeping the originals of **received** invoices, **backups and the 8-year retention in practice** (a company that stops using the product must export its data first), and sending the invoice to the buyer in a format the buyer can process. The audit log's integrity against someone with full database rights depends on keeping an outside copy of its head hash (ADR-0017).
+**Still the business's own duty, not something software can do for it:** the **Verfahrensdokumentation** (the written description of how the business creates, sends, receives and archives invoices; ours is a template), **tax-law correctness of what is invoiced** (VAT category and rate, reverse charge, exemption wording), keeping the originals of invoices **received outside this product** (on paper, or by email and never uploaded), **backups and the 8-year retention in practice** (a company that stops using the product must export its data first), and sending the invoice to the buyer in a format the buyer can process. The audit log's integrity against someone with full database rights depends on keeping an outside copy of its head hash (ADR-0017).
+
+**Received invoices (session 7b.2, [ADR-0021](adr/0021-incoming-e-invoices.md)).** This covers the receiving duty of section 1 for a file the business uploads.
+
+- The received file is archived byte-exact and write-once with its sha256 before anything reads it; for a hybrid PDF the embedded XML is archived too, with its own sha256.
+- A recorded invoice's content cannot be changed or deleted (database triggers). Receipt, viewing, checking, "marked paid" and downloads are in the hash-chained audit log.
+- The validator's report is kept. An invalid invoice is kept and marked, not refused.
+- **What the product does not do:** it pays nothing, books nothing, decides nothing about input tax deduction, never corrects a received document, and has no email or Peppol inbox. Whether a received invoice entitles to input tax deduction is for the business and its tax advisor.
 
 ## 4. Invoice numbers
 
