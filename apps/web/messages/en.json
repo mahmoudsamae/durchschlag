@@ -1385,6 +1385,48 @@
       "payee": "Payee",
       "paymentReference": "Payment reference",
       "paymentTerms": "Payment terms"
+    },
+    "field": {
+      "amount": "Amount",
+      "baseQuantity": "Price base quantity",
+      "buyerReference": "Buyer reference",
+      "city": "City",
+      "country": "Country",
+      "deliveryDate": "Delivery date",
+      "description": "Description",
+      "dueDate": "Due date",
+      "email": "Email",
+      "exemptionReason": "Exemption reason",
+      "issueDate": "Issue date",
+      "name": "Name",
+      "netAmount": "Net amount",
+      "paymentMeansCode": "Payment means",
+      "paymentReference": "Payment reference",
+      "paymentTerms": "Payment terms",
+      "phone": "Phone",
+      "postalCode": "Post code",
+      "prepaid": "Already paid",
+      "profile": "Profile",
+      "quantity": "Quantity",
+      "rate": "VAT rate",
+      "rounding": "Rounding amount",
+      "street": "Street",
+      "tax": "VAT amount",
+      "taxable": "Taxable amount",
+      "taxExclusive": "Net total",
+      "taxInclusive": "Gross total",
+      "taxTotal": "VAT total",
+      "allowanceTotal": "Total allowances",
+      "chargeTotal": "Total charges",
+      "lineTotal": "Sum of lines",
+      "payable": "Amount due",
+      "unitPrice": "Unit price"
+    },
+    "fieldGroup": {
+      "line": "Line {n}: {label}",
+      "vatGroup": "VAT group {n}: {label}",
+      "seller": "Seller: {label}",
+      "buyer": "Buyer: {label}"
     }
   }
 }

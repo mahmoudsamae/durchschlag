@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import type { IncomingViewData } from '../../../lib/incoming/view';
+import { incomingFieldLabel } from '../../../lib/incoming/field-label';
 import { scrollToXmlField, XmlCode, XrayNote, XraySlider } from '../../components/xray';
 import { StatusBadge, VerdictBadge } from '../badges';
 import styles from '../incoming.module.css';
@@ -26,6 +27,8 @@ export function IncomingView({ data, canWrite, canExport }: IncomingViewProps) {
   const t = useTranslations('incoming.detail');
   const tWarn = useTranslations('incoming.warnings');
   const tXray = useTranslations('incoming.xray');
+  const tField = useTranslations('incoming.field');
+  const tGroup = useTranslations('incoming.fieldGroup');
   const locale: DateLocale = useLocale() === 'en' ? 'en' : 'de';
   const [linked, setLinked] = useState<string | undefined>(undefined);
   const pane = useRef<HTMLDivElement>(null);
@@ -49,15 +52,20 @@ export function IncomingView({ data, canWrite, canExport }: IncomingViewProps) {
     tWarn(w.code as 'iban_invalid', {
       value: Object.values(w.detail ?? {}).join(', '),
     });
+  const fieldName = (path: string): string => {
+    const { field, group, n } = incomingFieldLabel(path);
+    const label = field === null ? path : tField(field);
+    return group === null ? label : tGroup(group, { n, label });
+  };
   const problems = [
     ...data.totals.differences.map((d) =>
       t('difference', {
-        field: d.field,
+        field: fieldName(d.field),
         printed: amount(d.printed, invoice.currency),
         computed: amount(d.computed, invoice.currency),
       }),
     ),
-    ...invoice.problems.map((p) => t(`problem.${p.code}`, { field: p.field })),
+    ...invoice.problems.map((p) => t(`problem.${p.code}`, { field: fieldName(p.field) })),
   ];
 
   return (

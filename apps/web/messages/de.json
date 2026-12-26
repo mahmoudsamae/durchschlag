@@ -1385,6 +1385,48 @@
       "payee": "Zahlungsempfänger",
       "paymentReference": "Verwendungszweck",
       "paymentTerms": "Zahlungsbedingungen"
+    },
+    "field": {
+      "amount": "Betrag",
+      "baseQuantity": "Preisbasismenge",
+      "buyerReference": "Käuferreferenz",
+      "city": "Ort",
+      "country": "Land",
+      "deliveryDate": "Leistungsdatum",
+      "description": "Beschreibung",
+      "dueDate": "Fälligkeit",
+      "email": "E-Mail",
+      "exemptionReason": "Befreiungsgrund",
+      "issueDate": "Rechnungsdatum",
+      "name": "Name",
+      "netAmount": "Nettobetrag",
+      "paymentMeansCode": "Zahlungsart",
+      "paymentReference": "Verwendungszweck",
+      "paymentTerms": "Zahlungsbedingungen",
+      "phone": "Telefon",
+      "postalCode": "Postleitzahl",
+      "prepaid": "Bereits gezahlt",
+      "profile": "Profil",
+      "quantity": "Menge",
+      "rate": "Steuersatz",
+      "rounding": "Rundungsbetrag",
+      "street": "Straße",
+      "tax": "Steuerbetrag",
+      "taxable": "Bemessungsgrundlage",
+      "taxExclusive": "Netto gesamt",
+      "taxInclusive": "Brutto",
+      "taxTotal": "Umsatzsteuer gesamt",
+      "allowanceTotal": "Summe Nachlässe",
+      "chargeTotal": "Summe Zuschläge",
+      "lineTotal": "Summe Positionen",
+      "payable": "Zahlbetrag",
+      "unitPrice": "Einzelpreis"
+    },
+    "fieldGroup": {
+      "line": "Position {n}: {label}",
+      "vatGroup": "Steuergruppe {n}: {label}",
+      "seller": "Lieferant: {label}",
+      "buyer": "Rechnungsempfänger: {label}"
     }
   }
 }

@@ -54,8 +54,8 @@ export const INCOMING_ROWS: IncomingListProps['rows'] = [
   },
 ];
 
-function data(change: Partial<IncomingViewData>): IncomingViewData {
-  const parsed = parseIncomingXml(new TextEncoder().encode(INCOMING_XML));
+function data(change: Partial<IncomingViewData>, xml = INCOMING_XML): IncomingViewData {
+  const parsed = parseIncomingXml(new TextEncoder().encode(xml));
   if (!parsed.ok) throw new Error(parsed.code);
   const invoice = readIncomingInvoice(parsed);
   return {
@@ -93,18 +93,27 @@ export const incomingDetail = (): IncomingViewData => data({});
 
 export const incomingBankWarning = (): IncomingViewData => data({ warnings: [BANK] });
 
+/** The same invoice stating one euro more than its own totals give. */
+const WRONG_PAYABLE = INCOMING_XML.replace(
+  '<ram:DuePayableAmount>637.51<',
+  '<ram:DuePayableAmount>638.51<',
+);
+
 export const incomingInvalid = (locale: 'de' | 'en'): IncomingViewData =>
-  data({
-    verdict: 'invalid',
-    warnings: [{ code: 'first_from_seller' }],
-    totals: {
-      differences: [{ field: 'totals.payable', printed: '638.51', computed: '637.51' }],
-      unchecked: [],
+  data(
+    {
+      verdict: 'invalid',
+      warnings: [{ code: 'first_from_seller' }],
+      totals: {
+        differences: [{ field: 'totals.payable', printed: '638.51', computed: '637.51' }],
+        unchecked: [],
+      },
+      findings: ['BR-CO-16'].map((ruleId) => ({
+        ruleId,
+        level: 'error',
+        text: incomingRuleText(ruleId)?.[locale] ?? null,
+        technical: '',
+      })),
     },
-    findings: ['BR-CO-16', 'BR-DE-15'].map((ruleId) => ({
-      ruleId,
-      level: 'error',
-      text: incomingRuleText(ruleId)?.[locale] ?? null,
-      technical: '',
-    })),
-  });
+    WRONG_PAYABLE,
+  );
