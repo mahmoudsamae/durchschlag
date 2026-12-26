@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { buildInvoice, type Customer } from '@durchschlag/core';
 import {
+  createCorrection,
   createCustomer,
   createDb,
   DEMO_MASTER_DATA,
@@ -241,5 +242,46 @@ describe('"Als Kunde speichern"', () => {
       [tenantId],
     );
     expect(made.rows[0]?.n).toBe('0');
+  });
+});
+
+describe('Skonto from the review to the correction', () => {
+  const withTerms = (f: ReviewForm): ReviewForm => ({
+    ...f,
+    dueDate: '2026-12-31',
+    paymentTerms: 'Sonst netto bis zum 31.12.2026.',
+    skonto: [
+      { days: '14', percent: '2' },
+      { days: '', percent: '' },
+    ],
+  });
+
+  it('is stored, comes back when the review is opened again, is finalized and is not copied to the 381', async () => {
+    const id = await inReview();
+    expect((await confirm(id, withTerms)).status).toBe('confirmed');
+    await sql(`UPDATE invoices SET status = 'validation_failed' WHERE id = $1`, [id]);
+    await sql(`UPDATE invoices SET status = 'in_review' WHERE id = $1`, [id]);
+    const reopened = formFromDemo(await inTenant((tx) => subjectOf(tx, id)));
+    expect(reopened.paymentTerms).toBe('Sonst netto bis zum 31.12.2026.');
+    expect(reopened.skonto[0]).toEqual({ days: '14', percent: '2' });
+
+    expect((await confirm(id)).status).toBe('confirmed');
+    await sql(`UPDATE invoices SET status = 'validated' WHERE id = $1`, [id]);
+    await sql(
+      `INSERT INTO invoice_validations (tenant_id, invoice_id, round, outcome, master_updated_at)
+       SELECT $1, $2, i.review_round, 'passed', m.updated_at FROM invoices i
+         JOIN tenant_master_data m ON m.tenant_id = i.tenant_id WHERE i.tenant_id = $1 AND i.id = $2`,
+      [tenantId, id],
+    );
+    expect((await inTenant((tx) => finalizeCommand(tx, id))).status).toBe('finalized');
+    const invoice = await inTenant((tx) => getInvoice(tx, id));
+    expect(invoice?.draft?.skonto).toEqual([{ days: 14, percent: '2' }]);
+    expect(invoice?.totals?.payable).toBe(9630);
+
+    const correction = await inTenant((tx) => createCorrection(tx, id, 'Falscher Betrag'));
+    const draft = (await inTenant((tx) => getInvoice(tx, correction)))?.draft;
+    expect(draft?.documentType).toBe('381');
+    expect(draft).not.toHaveProperty('skonto');
+    expect(draft).not.toHaveProperty('paymentTerms');
   });
 });

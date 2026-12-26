@@ -82,3 +82,37 @@ describe('comparing a customer with the form', () => {
     );
   });
 });
+
+describe('payment terms and Skonto of a customer', () => {
+  const rich = {
+    ...customer,
+    paymentTerms: 'Zahlbar in 14 Tagen.',
+    skonto: [{ days: 7, percent: '2.5' }],
+  };
+
+  it('are proposed like every other field and written only when chosen', () => {
+    const proposals = compareCustomer(form, rich);
+    expect(proposals.find((p) => p.path === 'skonto')).toMatchObject({
+      kind: 'add',
+      register: '7/2,5',
+    });
+    expect(applyCustomer(form, rich, new Set()).skonto).toBe(form.skonto);
+    const next = applyCustomer(form, rich, preselected(proposals));
+    expect(next.skonto).toEqual([
+      { days: '7', percent: '2,5' },
+      { days: '', percent: '' },
+    ]);
+    expect(next.paymentTerms).toBe('Zahlbar in 14 Tagen.');
+  });
+
+  it('differ, and are not preselected, when the draft already has others', () => {
+    const typed = {
+      ...form,
+      skonto: [
+        { days: '10', percent: '1' },
+        { days: '', percent: '' },
+      ],
+    };
+    expect(preselected(compareCustomer(typed, rich)).has('skonto')).toBe(false);
+  });
+});

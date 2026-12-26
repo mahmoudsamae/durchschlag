@@ -1,6 +1,7 @@
 import {
   buildInvoice,
   type Cents,
+  checkSkonto,
   checkTotals,
   computeTotals,
   type DocumentTypeCode,
@@ -12,6 +13,8 @@ import {
   runChecks,
   SERVICE_DATE_NOTE,
   type Severity,
+  type SkontoLevel,
+  type SkontoRuleId,
   type Totals,
   type VatCategoryCode,
 } from '@durchschlag/core';
@@ -50,6 +53,21 @@ export const PRINTED_KEYS = [
 ] as const;
 export type PrintedKey = (typeof PRINTED_KEYS)[number];
 
+export interface SkontoForm {
+  readonly days: string;
+  /** Percent as German text, e.g. "2" or "2,5". */
+  readonly percent: string;
+}
+
+/** The stored levels as the two levels of the form. */
+export const skontoForm = (levels: readonly SkontoLevel[] = []): SkontoForm[] =>
+  [0, 1].map((i) => {
+    const level = levels[i];
+    return level
+      ? { days: String(level.days), percent: level.percent.replace('.', ',') }
+      : { days: '', percent: '' };
+  });
+
 export interface ReviewForm {
   /** The customer of the register this invoice is for (ADR-0020), or ''. */
   readonly customerId: string;
@@ -79,6 +97,10 @@ export interface ReviewForm {
   readonly serviceSameAsIssue: boolean;
   /** XRechnung in addition to the ZUGFeRD PDF; core's `xrechnungOffer` decides whether it is offered or required. */
   readonly xrechnung: boolean;
+  /** Payment terms of this invoice; empty: the company default (ADR-0020). */
+  readonly paymentTerms: string;
+  /** The two Skonto levels as typed; an empty level is no level. */
+  readonly skonto: readonly SkontoForm[];
   /** Totals as printed on the original. The reviewer confirms them; we never overwrite them. */
   readonly printed: Readonly<Record<PrintedKey, Cents | null>>;
 }
@@ -170,6 +192,8 @@ export function formFromDemo(demo: ReviewSubject): ReviewForm {
     exemptionText: demo.exemptions[0]?.text ?? '',
     serviceSameAsIssue: sameDay,
     xrechnung: demo.tenant?.withXrechnung ?? false,
+    paymentTerms: demo.carry?.paymentTerms ?? '',
+    skonto: skontoForm(demo.carry?.skonto),
     printed: {
       lineTotal: centsOf(demo.printed.lineTotal),
       taxExclusive: centsOf(demo.printed.taxExclusive),
@@ -213,7 +237,7 @@ export interface FieldProblem {
 }
 
 export interface ReviewFinding {
-  readonly ruleId: RuleId;
+  readonly ruleId: RuleId | SkontoRuleId;
   /** Errors block "Prüfen"; warnings are shown but left to KoSIT to judge. */
   readonly severity: Severity;
   readonly message: { readonly de: string; readonly en: string };
@@ -255,6 +279,9 @@ function formPathOfDraft(path: readonly PropertyKey[]): string {
       : `${base}.${head === 'lines' ? 'name' : 'reason'}`;
   }
   if (head === 'delivery') return 'deliveryDate';
+  if (head === 'skonto') {
+    return `skonto[${String(typeof i === 'number' ? i : 0)}].${key === 'percent' ? 'percent' : 'days'}`;
+  }
   if (head === 'exemptions') return 'exemptionText';
   return typeof head === 'string' ? head : 'issueDate';
 }
@@ -277,6 +304,7 @@ export function targetOfFinding(path: string): string | undefined {
   if (/^totals\.vat\[\d+\]\.exemptionReason$/.test(path)) return 'exemptionText';
   if (path.startsWith('totals.vat')) return 'lines[0].category';
   if (path === 'delivery.date' || path === 'period') return 'deliveryDate';
+  if (path === 'dueDate' || path.startsWith('skonto[')) return path;
   return undefined;
 }
 
@@ -343,6 +371,20 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
       };
     });
 
+  // A level counts when either of its fields is filled; then both are needed. The second needs the first.
+  const skonto = form.skonto.flatMap((level, i) => {
+    const days = level.days.trim();
+    const percent = level.percent.trim();
+    if (days === '' && percent === '') return [];
+    const at = `skonto[${String(i)}]`;
+    if (i > 0 && form.skonto[0]?.days.trim() === '' && form.skonto[0].percent.trim() === '') {
+      problems.push({ path: 'skonto[0].days', problem: 'required' });
+    }
+    if (days === '') problems.push({ path: `${at}.days`, problem: 'required' });
+    else if (!/^\d{1,3}$/.test(days)) problems.push({ path: `${at}.days`, problem: 'number' });
+    return [{ days: Number(days), percent: decimal(`${at}.percent`, percent, 'number') }];
+  });
+
   const exemption = demo.exemptions[0];
   const issueDate = date('issueDate', form.issueDate, true);
   const note = ((base) =>
@@ -394,6 +436,8 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
       form.serviceSameAsIssue ? issueDate : date('deliveryDate', form.deliveryDate, false),
     ),
     note,
+    paymentTerms: optional(form.paymentTerms),
+    ...(skonto.length === 0 ? {} : { skonto }),
     ...(demo.carry?.precedingInvoice === undefined
       ? {}
       : { precedingInvoice: demo.carry.precedingInvoice }),
@@ -436,6 +480,14 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
       ...checkTotals(invoice, declared).filter((f) => PRINTED_ARITHMETIC.has(f.ruleId)),
     );
   }
+  // Our rules on Skonto (ADR-0020); packages/einvoice checks them again before any file is made.
+  const skontoFindings = checkSkonto({
+    skonto: invoice.skonto ?? [],
+    documentType: invoice.documentType,
+    issueDate: invoice.issueDate,
+    dueDate: invoice.dueDate,
+    payable: totals.payable,
+  });
   for (const key of PRINTED_KEYS) {
     if (p[key] === null && !notOnOriginal(demo, key)) {
       problems.push({ path: `printed.${key}`, problem: 'amount' });
@@ -453,7 +505,10 @@ export function evaluate(form: ReviewForm, demo: ReviewSubject): Evaluation {
     invoice,
     totals,
     problems,
-    findings: findings.map((f) => ({
+    findings: [
+      ...findings,
+      ...skontoFindings.map((f) => ({ ...f, severity: 'error' as const })),
+    ].map((f) => ({
       ruleId: f.ruleId,
       severity: f.severity,
       message: f.message,

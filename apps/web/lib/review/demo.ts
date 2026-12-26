@@ -1,3 +1,5 @@
+import type { SkontoLevel } from '@durchschlag/core';
+
 import type { CustomerChoice } from './customer';
 import {
   ExtractionResultSchema,
@@ -87,6 +89,9 @@ export interface ReviewSubject {
   /** What the form does not edit but the invoice keeps (a correction's reference, a note, a period). */
   readonly carry?: {
     readonly precedingInvoice?: PrecedingInvoice | undefined;
+    /** Payment terms and Skonto of a saved draft: the start values of the form (ADR-0020). */
+    readonly paymentTerms?: string;
+    readonly skonto?: readonly SkontoLevel[];
     readonly note?: string | undefined;
     readonly period?:
       { readonly start?: string | undefined; readonly end?: string | undefined } | undefined;

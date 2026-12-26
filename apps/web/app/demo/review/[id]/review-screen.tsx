@@ -5,10 +5,12 @@ import {
   formatCents,
   formatCentsDe,
   type InvoiceState,
+  skontoSentence,
   type SimpleEventType,
   transition,
   wantsXrechnung,
   xrechnungOffer,
+  ZERO_CENTS,
   VAT_CATEGORIES,
   VAT_CATEGORY_CODES,
   type VatCategoryCode,
@@ -35,6 +37,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   createContext,
+  Fragment,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -552,6 +555,12 @@ export function ReviewScreen({
     edit((f) => ({
       ...f,
       lines: f.lines.map((l, k) => (k === i ? { ...l, [key]: value } : l)),
+    }));
+  };
+  const setSkonto = (i: number, key: 'days' | 'percent', value: string): void => {
+    edit((f) => ({
+      ...f,
+      skonto: f.skonto.map((l, k) => (k === i ? { ...l, [key]: value } : l)),
     }));
   };
   const setAdjustment = <K extends keyof AdjustmentForm>(
@@ -1216,6 +1225,61 @@ export function ReviewScreen({
                       ) : null}
                     </div>
                   </fieldset>
+
+                  {form.documentType !== '381' ||
+                  form.paymentTerms !== '' ||
+                  form.skonto.some((l) => l.days !== '' || l.percent !== '') ? (
+                    <fieldset className={styles['section']}>
+                      <legend className={styles['sectionTitle']}>{t('sections.payment')}</legend>
+                      <div className={styles['grid']}>
+                        <div className={styles['wide']}>
+                          {text(
+                            'paymentTerms',
+                            t('fields.paymentTerms'),
+                            form.paymentTerms,
+                            (v) => {
+                              set('paymentTerms', v);
+                            },
+                          )}
+                        </div>
+                        {form.skonto.map((level, i) => (
+                          <Fragment key={i}>
+                            {text(
+                              `skonto[${String(i)}].days`,
+                              t('fields.skontoDays', { n: i + 1 }),
+                              level.days,
+                              (v) => {
+                                setSkonto(i, 'days', v);
+                              },
+                              { inputMode: 'decimal', why: i === 0 ? 'skonto' : undefined },
+                            )}
+                            {text(
+                              `skonto[${String(i)}].percent`,
+                              t('fields.skontoPercent', { n: i + 1 }),
+                              level.percent,
+                              (v) => {
+                                setSkonto(i, 'percent', v);
+                              },
+                              { inputMode: 'decimal', suffix: '%' },
+                            )}
+                          </Fragment>
+                        ))}
+                      </div>
+                      {result.invoice?.skonto && result.totals ? (
+                        <ul className={styles['hint']} data-testid="skonto-sentences">
+                          {result.invoice.skonto.map((level, i) => (
+                            <li key={i} lang="de">
+                              {skontoSentence(
+                                level,
+                                result.invoice?.issueDate ?? '',
+                                result.totals?.payable ?? ZERO_CENTS,
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </fieldset>
+                  ) : null}
 
                   <fieldset className={styles['section']}>
                     <legend className={styles['sectionTitle']}>{t('sections.buyer')}</legend>

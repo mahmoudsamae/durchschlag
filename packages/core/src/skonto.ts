@@ -1,8 +1,15 @@
-import { z } from 'zod';
-
 import { isValidIsoDate } from './contracts.js';
 import { divRoundHalfAwayFromZero, parseScaledDecimal } from './decimal.js';
 import { type Cents, cents, formatCentsDe } from './money.js';
+import type { SkontoLevel } from './skonto-schema.js';
+
+export {
+  SKONTO_MAX_LEVELS,
+  SkontoLevelSchema,
+  SkontoPercentSchema,
+  SkontoSchema,
+} from './skonto-schema.js';
+export type { SkontoLevel } from './skonto-schema.js';
 
 // Skonto: a discount for paying within a shorter time. It never changes the invoice: lines, VAT and the amount due
 // stay as they are, and nothing here feeds computeTotals. The VAT base is corrected only when the customer actually
@@ -12,25 +19,6 @@ import { type Cents, cents, formatCentsDe } from './money.js';
 // one entry per level, `#SKONTO#TAGE=14#PROZENT=2.00#`, upper case, percent with a dot and two decimals, no other
 // whitespace, and a line break after every entry. BASISBETRAG is only for a base other than the amount due (BT-115);
 // ours always is the amount due, so it is never written. The product rules (DS-SKONTO-*) are ours, not law.
-
-/** Percent with up to 2 decimals, above 0 and below 100, as a machine decimal string ("2", "2.5"). */
-export const SkontoPercentSchema = z.string().refine(
-  (s) => {
-    const parsed = parseScaledDecimal(s, 2, false);
-    return parsed.ok && parsed.value > 0n && parsed.value < 10_000n;
-  },
-  { error: 'invalid Skonto percentage (above 0, below 100, up to 2 decimals)' },
-);
-
-export const SkontoLevelSchema = z.strictObject({
-  /** Days from the issue date within which the discount applies. */
-  days: z.number().int().min(1).max(365),
-  percent: SkontoPercentSchema,
-});
-
-export const SKONTO_MAX_LEVELS = 2;
-export const SkontoSchema = z.array(SkontoLevelSchema).max(SKONTO_MAX_LEVELS);
-export type SkontoLevel = z.infer<typeof SkontoLevelSchema>;
 
 /** Percent in hundredths of a percent ("2.25" -> 225). */
 function percentUnits(percent: string): bigint {

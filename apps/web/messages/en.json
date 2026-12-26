@@ -215,7 +215,8 @@
       "tax": "VAT exemption",
       "totals": "Totals",
       "master": "From your master data",
-      "legal": "Legal framework"
+      "legal": "Legal framework",
+      "payment": "Payment and Skonto"
     },
     "fields": {
       "documentType": "Document type",
@@ -256,7 +257,10 @@
       "transition": "Transition rules",
       "transitionValue": "Paper and other formats only during the transition",
       "smallBusiness": "Small business",
-      "smallBusinessValue": "Paper or other formats remain allowed"
+      "smallBusinessValue": "Paper or other formats remain allowed",
+      "paymentTerms": "Payment terms (empty: your company’s default)",
+      "skontoDays": "Skonto {n}: days",
+      "skontoPercent": "Skonto {n}: percent"
     },
     "units": {
       "H87": "Piece (H87)",
@@ -440,8 +444,11 @@
         "email": "Email",
         "buyerReference": "Buyer reference",
         "dueDate": "Due date",
-        "xrechnung": "Format"
-      }
+        "xrechnung": "Format",
+        "paymentTerms": "Payment terms",
+        "skonto": "Skonto"
+      },
+      "skontoLevel": "{percent}% within {days, plural, one {# day} other {# days}}"
     }
   },
   "track": {

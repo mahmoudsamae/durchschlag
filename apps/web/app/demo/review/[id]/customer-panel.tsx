@@ -104,6 +104,15 @@ export function CustomerPanel({
   const shown = (p: Proposal, value: string): string => {
     if (value === '') return '—';
     if (p.path === 'dueDate') return formatDateText(value, locale);
+    if (p.path === 'skonto') {
+      return value
+        .split(';')
+        .map((level) => {
+          const [days = '', percent = ''] = level.split('/');
+          return t('skontoLevel', { days: Number(days), percent });
+        })
+        .join(', ');
+    }
     if (p.path === 'xrechnung')
       return t(`format.${value === 'xrechnung' ? 'xrechnung' : 'zugferd'}`);
     return value;

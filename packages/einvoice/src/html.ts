@@ -14,6 +14,8 @@ import {
   type VatCategoryCode,
 } from '@durchschlag/core';
 
+import { paymentTerms } from './payment-terms.js';
+
 // The human-readable page of the hybrid PDF. Plain and readable; the design comes in session 4.
 // Deterministic: the output depends only on the invoice and its totals (no clock, no locale data, no random ids),
 // so the same invoice always gives the same bytes. Every value is HTML-escaped. The page loads nothing from the
@@ -185,13 +187,17 @@ export function renderInvoiceHtml(invoice: Invoice, totals: Totals): string {
   ];
 
   const payment = invoice.payment;
+  // The page shows what a person reads; the machine-readable Skonto entries are in the XML only.
+  const terms = paymentTerms(invoice, totals.payable)
+    .prose.map((line) => `<div>${escape(line)}</div>`)
+    .join('\n');
   const paymentBlock =
     payment === undefined
       ? ''
       : `<section class="payment"><h2>Zahlung</h2>
 <div>Überweisung an: IBAN ${escape(payment.iban.replace(/(.{4})(?=.)/g, '$1 '))}${payment.bic === undefined ? '' : `, BIC ${escape(payment.bic)}`}</div>
 ${payment.remittanceInfo === undefined ? '' : `<div>Verwendungszweck: ${escape(payment.remittanceInfo)}</div>`}
-${payment.paymentTerms === undefined ? '' : `<div>${escape(payment.paymentTerms)}</div>`}
+${terms}
 </section>`;
 
   return `<!doctype html>

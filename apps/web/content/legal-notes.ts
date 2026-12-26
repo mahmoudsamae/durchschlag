@@ -23,7 +23,8 @@ export type LegalNoteId =
   | 'seller-address'
   | 'seller-register'
   | 'seller-contact'
-  | 'seller-payment';
+  | 'seller-payment'
+  | 'skonto';
 
 export interface LegalNote {
   readonly id: LegalNoteId;
@@ -49,6 +50,18 @@ const USTDV = 'https://www.gesetze-im-internet.de/ustdv_1980';
 const STAND = '2026-12-15';
 
 export const LEGAL_NOTES: readonly LegalNote[] = [
+  {
+    id: 'skonto',
+    field: 'skonto',
+    text: {
+      de: 'Skonto ändert die Beträge der Rechnung nicht. Die Umsatzsteuer wird erst berichtigt, wenn der Kunde tatsächlich mit Abzug zahlt, und zwar für den Zeitraum, in dem das geschieht.',
+      en: 'Skonto does not change the amounts of the invoice. VAT is corrected only when the customer actually pays with the discount, for the period in which that happens.',
+    },
+    norm: '§ 17 Abs. 1 UStG',
+    url: `${USTG}/__17.html`,
+    stand: '2026-12-25',
+    verified: true,
+  },
   {
     id: 'invoice-number',
     field: 'number',

@@ -1,7 +1,7 @@
 import { addDays, type SkontoLevel } from '@durchschlag/core';
 import type { CustomerRecord } from '@durchschlag/db';
 
-import type { ReviewForm } from './model';
+import { type ReviewForm, skontoForm, type SkontoForm } from './model';
 
 // Taking buyer data from the customer register into the review (ADR-0020). Pure: `compareCustomer` lists what would
 // change, `applyCustomer` changes exactly what the person chose and nothing else. Nothing is ever overwritten by
@@ -43,7 +43,12 @@ export const toChoice = (c: CustomerRecord): CustomerChoice => ({
 const BUYER_KEYS = ['name', 'street', 'postalCode', 'city', 'country', 'vatId', 'email'] as const;
 
 export type ProposalPath =
-  `buyer.${(typeof BUYER_KEYS)[number]}` | 'buyerReference' | 'dueDate' | 'xrechnung';
+  | `buyer.${(typeof BUYER_KEYS)[number]}`
+  | 'buyerReference'
+  | 'dueDate'
+  | 'paymentTerms'
+  | 'skonto'
+  | 'xrechnung';
 
 export interface Proposal {
   readonly path: ProposalPath;
@@ -70,6 +75,13 @@ function dueDateFor(form: ReviewForm, customer: CustomerChoice): string {
   }
 }
 
+/** The Skonto levels as one comparable text, "14/2;28/1". */
+const skontoText = (levels: readonly SkontoForm[]): string =>
+  levels
+    .filter((l) => l.days.trim() !== '' || l.percent.trim() !== '')
+    .map((l) => `${l.days.trim()}/${l.percent.trim()}`)
+    .join(';');
+
 /** Every field in which the form and the customer are not the same. */
 export function compareCustomer(form: ReviewForm, customer: CustomerChoice): Proposal[] {
   const out: Proposal[] = [];
@@ -84,6 +96,10 @@ export function compareCustomer(form: ReviewForm, customer: CustomerChoice): Pro
   // Due date and format are defaults of the customer, proposed like everything else.
   const due = dueDateFor(form, customer);
   if (due !== '') add('dueDate', form.dueDate, due);
+  if (customer.paymentTerms !== '') add('paymentTerms', form.paymentTerms, customer.paymentTerms);
+  if (customer.skonto.length > 0) {
+    add('skonto', skontoText(form.skonto), skontoText(skontoForm(customer.skonto)));
+  }
   if (customer.defaultFormat === 'xrechnung' && !form.xrechnung) {
     out.push({ path: 'xrechnung', current: 'zugferd', register: 'xrechnung', kind: 'differs' });
   }
@@ -107,6 +123,8 @@ export function applyCustomer(
     if (p.path === 'xrechnung') next = { ...next, xrechnung: true };
     else if (p.path === 'buyerReference') next = { ...next, buyerReference: p.register };
     else if (p.path === 'dueDate') next = { ...next, dueDate: p.register };
+    else if (p.path === 'paymentTerms') next = { ...next, paymentTerms: p.register };
+    else if (p.path === 'skonto') next = { ...next, skonto: skontoForm(customer.skonto) };
     else {
       const key = p.path.slice('buyer.'.length) as (typeof BUYER_KEYS)[number];
       next = { ...next, buyer: { ...next.buyer, [key]: p.register } };
@@ -118,6 +136,9 @@ export function applyCustomer(
 /** The value of a form path a proposal can write, as text. */
 export function valueAt(form: ReviewForm, path: ProposalPath): string {
   if (path === 'xrechnung') return form.xrechnung ? 'xrechnung' : 'zugferd';
-  if (path === 'buyerReference' || path === 'dueDate') return form[path];
+  if (path === 'skonto') return skontoText(form.skonto);
+  if (path === 'buyerReference' || path === 'dueDate' || path === 'paymentTerms') {
+    return form[path];
+  }
   return form.buyer[path.slice('buyer.'.length) as (typeof BUYER_KEYS)[number]];
 }

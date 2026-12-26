@@ -361,6 +361,26 @@ const b2gLeitweg: InvoiceInput = {
   payment: { ...PAYMENT, remittanceInfo: 'RE-2026-0010' },
 };
 
+/** Skonto, one level: the company default terms give way to the sentence and the due date without discount. */
+const skontoOneLevel: InvoiceInput = {
+  ...spike,
+  number: 'RE-2026-0011',
+  skonto: [{ days: 14, percent: '2' }],
+  payment: { ...PAYMENT, remittanceInfo: 'RE-2026-0011' },
+};
+
+/** Skonto, two levels, with the invoice's own payment terms, for a public buyer. */
+const skontoTwoLevels: InvoiceInput = {
+  ...b2gLeitweg,
+  number: 'RE-2026-0012',
+  paymentTerms: 'Sonst zahlbar bis zum 28.12.2026 ohne Abzug.',
+  skonto: [
+    { days: 7, percent: '3' },
+    { days: 10, percent: '1.5' },
+  ],
+  payment: { ...PAYMENT, remittanceInfo: 'RE-2026-0012' },
+};
+
 export const FIXTURE_INPUTS = {
   'spike-mixed-vat': spike,
   'credit-note-381': creditNote381,
@@ -372,6 +392,8 @@ export const FIXTURE_INPUTS = {
   'rounding-edge': roundingEdge,
   'steuernummer-only': steuernummerOnly,
   'xrechnung-b2g-leitweg': b2gLeitweg,
+  skonto: skontoOneLevel,
+  'skonto-two-levels': skontoTwoLevels,
 } as const satisfies Record<string, InvoiceInput>;
 
 export type FixtureName = keyof typeof FIXTURE_INPUTS;
@@ -393,6 +415,8 @@ export const FIXTURE_FORMATS: Readonly<Record<FixtureName, readonly ('zugferd' |
     'rounding-edge': ['zugferd', 'xrechnung'],
     'steuernummer-only': ['zugferd', 'xrechnung'],
     'xrechnung-b2g-leitweg': ['zugferd', 'xrechnung'],
+    skonto: ['zugferd', 'xrechnung'],
+    'skonto-two-levels': ['zugferd', 'xrechnung'],
   };
 export const FIXTURE_NAMES = Object.keys(FIXTURE_INPUTS) as FixtureName[];
 

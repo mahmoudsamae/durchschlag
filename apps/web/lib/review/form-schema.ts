@@ -51,6 +51,8 @@ export const ReviewFormSchema = z.strictObject({
   exemptionText: text(500),
   serviceSameAsIssue: z.boolean(),
   xrechnung: z.boolean(),
+  paymentTerms: text(500),
+  skonto: z.array(z.strictObject({ days: text(5), percent: text(10) })).length(2),
   printed: z.strictObject(
     Object.fromEntries(PRINTED_KEYS.map((k) => [k, cents])) as Record<
       (typeof PRINTED_KEYS)[number],

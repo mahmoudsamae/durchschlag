@@ -176,6 +176,8 @@ export async function tenantSubject(
             : {}),
           ...(invoice.draft.note ? { note: invoice.draft.note } : {}),
           ...(invoice.draft.period ? { period: invoice.draft.period } : {}),
+          ...(invoice.draft.paymentTerms ? { paymentTerms: invoice.draft.paymentTerms } : {}),
+          ...(invoice.draft.skonto ? { skonto: invoice.draft.skonto } : {}),
         },
       },
     };

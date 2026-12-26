@@ -215,7 +215,8 @@
       "tax": "Steuerbefreiung",
       "totals": "Summen",
       "master": "Aus Ihren Stammdaten",
-      "legal": "Rechtlicher Rahmen"
+      "legal": "Rechtlicher Rahmen",
+      "payment": "Zahlung und Skonto"
     },
     "fields": {
       "documentType": "Belegart",
@@ -256,7 +257,10 @@
       "transition": "Übergangsregeln",
       "transitionValue": "Papier und andere Formate nur noch übergangsweise",
       "smallBusiness": "Kleinunternehmer",
-      "smallBusinessValue": "Papier oder andere Formate bleiben erlaubt"
+      "smallBusinessValue": "Papier oder andere Formate bleiben erlaubt",
+      "paymentTerms": "Zahlungsbedingungen (leer: Standard Ihrer Firma)",
+      "skontoDays": "Skonto {n}: Tage",
+      "skontoPercent": "Skonto {n}: Prozent"
     },
     "units": {
       "H87": "Stück (H87)",
@@ -440,8 +444,11 @@
         "email": "E-Mail",
         "buyerReference": "Käuferreferenz",
         "dueDate": "Fällig am",
-        "xrechnung": "Format"
-      }
+        "xrechnung": "Format",
+        "paymentTerms": "Zahlungsbedingungen",
+        "skonto": "Skonto"
+      },
+      "skontoLevel": "{percent} % bei Zahlung in {days, plural, one {# Tag} other {# Tagen}}"
     }
   },
   "track": {
