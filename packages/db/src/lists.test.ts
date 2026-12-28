@@ -1,8 +1,10 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 
+import { resolveSession } from './auth.js';
 import { createDb, type Tx } from './db.js';
+import { finishDemoSeed, startDemo } from './demo.js';
 import { insertInvoice } from './invoices.js';
 import { dashboardStats, findDuplicateInvoices, LIST_PAGE_SIZE, listInvoices } from './lists.js';
 import { frozenColumns, insertAs } from './test-support/invoices.js';
@@ -150,8 +152,8 @@ describe('dashboard month figures', () => {
     });
     await asRole(
       env.migratorUrl,
-      `SELECT app.audit_append($1, 'invoice.finalized', 'invoice', $2, '{}'::jsonb)`,
-      [tenant, id],
+      `SELECT app.audit_append($1, 'invoice.finalized', 'invoice', $2, jsonb_build_object('type', $3::text))`,
+      [tenant, id, documentType],
     );
     return id;
   }
@@ -170,6 +172,38 @@ describe('dashboard month figures', () => {
     expect(stats.finalizedGrossCents).toBe(128_709);
     expect(stats.finalizedCount).toBe(4);
     expect(stats.correctionCount).toBe(1);
+  });
+
+  it('the processing time leaves out corrections', async () => {
+    const { tenant, owner } = await freshTenant();
+    await finalizedNow(tenant, 'RE-2026-0001', '380', 'finalized', 100);
+    await finalizedNow(tenant, 'RK-2026-0001', '381', 'finalized', 100);
+    const stats = await db.withTenant({ tenantId: tenant, userId: owner }, dashboardStats);
+    expect(stats.processedCount).toBe(1);
+    expect(stats.avgUploadToFinalizedMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('in a sandbox only the invoices of the visitor count, not the prepared ones', async () => {
+    const session = randomBytes(32);
+    await db.withAnonymous((tx) =>
+      startDemo(tx, {
+        tokenHash: randomBytes(32),
+        ipBucket: `d:${randomUUID()}`,
+        sessionHash: session,
+        previousHash: null,
+        companyName: 'Bäckerei Muster GmbH',
+        maxLive: 100_000,
+      }),
+    );
+    const box = await db.withAnonymous((tx) => resolveSession(tx, session, 3600));
+    const context = { tenantId: box?.tenantId ?? '', userId: box?.userId ?? '' };
+    for (const n of [1, 2, 3])
+      await finalizedNow(context.tenantId, `RE-2026-000${String(n)}`, '380', 'finalized', 100);
+    await db.withTenant(context, (tx) => finishDemoSeed(tx, { invoices: 3, incomplete: false }));
+    expect((await db.withTenant(context, dashboardStats)).processedCount).toBe(0);
+    await finalizedNow(context.tenantId, 'RE-2026-0004', '380', 'finalized', 100);
+    const stats = await db.withTenant(context, dashboardStats);
+    expect(stats).toMatchObject({ processedCount: 1, finalizedCount: 4 });
   });
 
   it('shows zeros for a month without finalized invoices', async () => {

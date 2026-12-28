@@ -246,6 +246,17 @@ export type {
   SellerHistory,
 } from './incoming.js';
 
+export {
+  finishTour,
+  markOnboarding,
+  onboardingState,
+  tourDone,
+  tourExamples,
+} from './onboarding.js';
+export type { OnboardingState, TourExamples } from './onboarding.js';
+export { opsMetrics, queueHealth } from './ops.js';
+export type { OpsMetrics, QueueHealth } from './ops.js';
+
 export { APP_ROLE, MIGRATOR_ROLE, WORKER_ROLE } from './roles.js';
 
 export {

@@ -115,6 +115,10 @@ export async function fillTenant(client: pg.Client, tenantId: string): Promise<v
     `INSERT INTO incoming_validations (tenant_id, incoming_id, verdict) VALUES ($1, $2, 'valid')`,
     [incoming],
   );
+  await q(
+    `INSERT INTO onboarding_marks (tenant_id, user_id, kind)
+     SELECT $1, user_id, 'dismissed' FROM memberships WHERE tenant_id = $1 LIMIT 1`,
+  );
   const exported = await q(
     `INSERT INTO exports (tenant_id, kind) VALUES ($1, 'gobd') RETURNING id`,
   );
