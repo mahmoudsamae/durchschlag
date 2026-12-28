@@ -127,6 +127,8 @@ export {
 export { ACTION_LEVEL, ACTIONS, can, ROLE_MATRIX, ROLES } from './roles.js';
 export type { Action, Role } from './roles.js';
 
+export { DEMO_LIMITS, DEMO_WATERMARK } from './demo.js';
+
 export { isValidTaxNumber, isValidVatId, normalizeVatId } from './tax-ids.js';
 
 export {

@@ -17,6 +17,10 @@ export interface SessionInfo {
   readonly role: Role | null;
   /** When the user last proved control of the mailbox. */
   readonly authenticatedAt: Date;
+  /** `demo`: the visitor of a sandbox (demo.ts). Such a session never reaches another company. */
+  readonly kind: 'user' | 'demo';
+  /** The absolute end of the session; for a demo session also the end of its sandbox. */
+  readonly expiresAt: Date;
 }
 
 export interface RateLimits {
@@ -81,6 +85,8 @@ export async function resolveSession(
     tenant_id: string | null;
     role: Role | null;
     authenticated_at: Date;
+    kind: 'user' | 'demo';
+    expires_at: Date;
   }>('SELECT * FROM auth.resolve_session($1, $2)', [sessionHash, idleSeconds]);
   const row = r.rows[0];
   if (!row) return null;
@@ -90,6 +96,8 @@ export async function resolveSession(
     tenantId: row.tenant_id,
     role: row.role,
     authenticatedAt: row.authenticated_at,
+    kind: row.kind,
+    expiresAt: row.expires_at,
   };
 }
 
