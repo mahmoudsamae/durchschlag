@@ -1,6 +1,6 @@
 'use server';
 
-import { setRangePrefix, setRangeStart } from '@durchschlag/db';
+import { markOnboarding, setRangePrefix, setRangeStart } from '@durchschlag/db';
 import { revalidatePath } from 'next/cache';
 
 import { inTenant } from '../../../lib/auth/context';
@@ -61,4 +61,11 @@ export async function saveStartAction(
   if (result !== 'ok') return { status: 'error', code: result };
   revalidatePath(BACK);
   return { status: 'saved' };
+}
+
+/** "Nummernkreise passen so": the owner looked at them and changes nothing. Ticks the checklist of the dashboard. */
+export async function confirmNumbersAction(): Promise<void> {
+  const member = await memberOrRedirect('masterData.write', BACK);
+  await inTenant(member, (tx) => markOnboarding(tx, 'numbers_confirmed'));
+  revalidatePath(BACK);
 }

@@ -1,11 +1,12 @@
 import { can, germanToday } from '@durchschlag/core';
-import { getNumberRanges, rangePrefix } from '@durchschlag/db';
-import { Card } from '@durchschlag/ui';
+import { getNumberRanges, onboardingState, rangePrefix } from '@durchschlag/db';
+import { Button, Card, Icon } from '@durchschlag/ui';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { inTenant, requireMember } from '../../../lib/auth/context';
 import styles from '../../account.module.css';
+import { confirmNumbersAction } from './actions';
 import { PrefixForm, StartForm } from './numbers-form';
 import { PageFrame, PageHeader } from '../../components/page-header';
 
@@ -30,7 +31,8 @@ export default async function NumbersPage() {
   const data = await inTenant(member, async (tx) => {
     const ranges = await getNumberRanges(tx);
     const prefixes = await Promise.all(KINDS.map((k) => rangePrefix(tx, k, year)));
-    return { ranges, prefixes };
+    const { numbers } = await onboardingState(tx);
+    return { ranges, prefixes, checked: numbers };
   });
 
   return (
@@ -69,6 +71,18 @@ export default async function NumbersPage() {
           </Card>
         );
       })}
+      {data.checked ? (
+        <p className={styles['notice']} data-tone="ok" data-testid="numbers-checked">
+          {t('checked')}
+        </p>
+      ) : editable ? (
+        <form action={confirmNumbersAction} className={styles['actions']}>
+          <Button type="submit" variant="secondary" icon={<Icon name="check" size="sm" />}>
+            {t('confirm')}
+          </Button>
+          <p className={styles['muted']}>{t('confirmHelp')}</p>
+        </form>
+      ) : null}
     </PageFrame>
   );
 }

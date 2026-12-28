@@ -17,6 +17,7 @@ import { TourProvider } from '../tour/tour';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
 import styles from './shell.module.css';
+import { StickyHeader } from './sticky-header';
 import { TopBar } from './top-bar';
 
 // App frame (ADR-0011): dark brand sidebar on desktop, sticky top bar with breadcrumb, command palette,
@@ -133,23 +134,25 @@ export async function AppShell({ children }: { children: ReactNode }) {
               {account ? <AccountMenu account={account} /> : null}
             </aside>
             <div className={styles['column']}>
-              <TopBar
-                groups={groups}
-                home={home}
-                theme={theme}
-                locale={locale}
-                account={account ? <AccountMenu account={account} /> : null}
-              />
-              {account?.demo ? (
-                <DemoBanner
-                  expiresAt={account.demo.expiresAt.toISOString()}
-                  minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
-                  ready={account.demo.ready}
-                  incomplete={account.demo.incomplete}
-                  siteKey={turnstileConfig().siteKey}
-                  action={TURNSTILE_ACTION}
+              <StickyHeader>
+                <TopBar
+                  groups={groups}
+                  home={home}
+                  theme={theme}
+                  locale={locale}
+                  account={account ? <AccountMenu account={account} /> : null}
                 />
-              ) : null}
+                {account?.demo ? (
+                  <DemoBanner
+                    expiresAt={account.demo.expiresAt.toISOString()}
+                    minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
+                    ready={account.demo.ready}
+                    incomplete={account.demo.incomplete}
+                    siteKey={turnstileConfig().siteKey}
+                    action={TURNSTILE_ACTION}
+                  />
+                ) : null}
+              </StickyHeader>
               <main id="main" className={styles['main']}>
                 {children}
               </main>

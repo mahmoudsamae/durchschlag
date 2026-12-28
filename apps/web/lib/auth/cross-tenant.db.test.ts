@@ -270,6 +270,12 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'settings/numbers/actions.ts::savePrefixAction': TENANT(
     'owner only; the company is the session’s',
   ),
+  'settings/numbers/actions.ts::confirmNumbersAction': TENANT(
+    'owner only; marks the ranges of the session’s company as checked',
+  ),
+  'onboarding/actions.ts::dismissChecklistAction': TENANT(
+    'invoice.write; hides the checklist for the session’s user in the session’s company',
+  ),
   'settings/numbers/actions.ts::saveStartAction': TENANT(
     'owner only; the company is the session’s',
   ),
@@ -704,6 +710,15 @@ describe('company A against company B', () => {
     return out;
   };
 
+  /** Who marked what; nothing may ever land in company B. */
+  const marks = async (x: World): Promise<string[]> => {
+    const r = await sql<{ tenant_id: string; user_id: string; kind: string }>(
+      'SELECT tenant_id, user_id, kind FROM onboarding_marks WHERE tenant_id = ANY ($1::uuid[])',
+      [[x.a.tenantId, x.b.tenantId]],
+    );
+    expect(r.rows.filter((m) => m.tenant_id === x.b.tenantId)).toEqual([]);
+    return r.rows.map((m) => `${m.tenant_id} ${m.user_id} ${m.kind}`);
+  };
   const attacks: Record<string, (w: World) => Promise<{ redirect?: string; value?: unknown }>> = {
     'components/tour/actions.ts::tourPagesAction': async (x) => {
       const { tourPagesAction } = await import('../../app/components/tour/actions');
@@ -897,6 +912,18 @@ describe('company A against company B', () => {
       expect(mine.rows[0]?.n).toBe('1'); // A's own range, saved to A
       return out;
     },
+    'settings/numbers/actions.ts::confirmNumbersAction': async (x) => {
+      const { confirmNumbersAction } = await import('../../app/settings/numbers/actions');
+      const out = await run(() => confirmNumbersAction());
+      expect(await marks(x)).toContain(`${x.a.tenantId} ${x.a.userId} numbers_confirmed`);
+      return out;
+    },
+    'onboarding/actions.ts::dismissChecklistAction': async (x) => {
+      const { dismissChecklistAction } = await import('../../app/onboarding/actions');
+      const out = await run(() => dismissChecklistAction());
+      expect(await marks(x)).toContain(`${x.a.tenantId} ${x.a.userId} dismissed`);
+      return out;
+    },
     'settings/numbers/actions.ts::saveStartAction': async (x) => {
       const { saveStartAction } = await import('../../app/settings/numbers/actions');
       const out = await run(() =>
@@ -1001,6 +1028,8 @@ describe('company A against company B', () => {
       key.endsWith('::leaveAction') ||
       key.endsWith('::savePrefixAction') ||
       key.endsWith('::saveStartAction') ||
+      key.endsWith('::confirmNumbersAction') ||
+      key.endsWith('::dismissChecklistAction') ||
       key.endsWith('::searchCustomersAction');
     if (!ownCompany) {
       // A refusal is a redirect with a notice (team and company actions) or an answer that says nothing happened

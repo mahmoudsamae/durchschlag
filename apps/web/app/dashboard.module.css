@@ -45,16 +45,31 @@
   list-style: none;
 }
 
-.activity li {
+/* One row per minute: its events, and one time for all of them. */
+.activity > li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-3);
   padding-block: var(--space-2);
   border-block-end: var(--border-width) solid var(--border-hairline);
 }
 
-.activity li:last-child {
+.activityEvents {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activityEvents li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.activity > li:last-child {
   border-block-end: 0;
 }
 
@@ -74,9 +89,48 @@
 }
 
 .when {
+  line-height: 2rem;
   color: var(--text-muted);
   font-size: var(--text-sm);
   white-space: nowrap;
+}
+
+/* The checklist of a new company. */
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.stepMark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-full);
+}
+
+.steps li[data-done='true'] .stepMark {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.stepTitle {
+  font-weight: var(--weight-medium);
+}
+
+.steps li[data-done='true'] .stepTitle {
+  color: var(--text-muted);
 }
 
 .statMoney {

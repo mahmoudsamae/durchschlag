@@ -12,6 +12,7 @@ const PAGES = [
   'list-empty',
   'list-filtered',
   'dashboard',
+  'dashboard-new',
   'tour',
   'settings',
   'billing',
@@ -178,13 +179,63 @@ test('the dashboard shows animated money, dated activity and the master data hin
   await expect(page.getByText('23.645,00 €').first()).toBeVisible();
   // Invoices and corrections are counted apart (a correction is subtracted from the revenue, not added).
   await expect(page.getByText('9 Rechnungen, 1 Korrektur')).toBeVisible();
-  const first = page.locator('ol li').filter({ hasText: 'Festgeschrieben' }).first();
+  // Events of the same minute share one time, equal ones one line.
+  const first = page.getByTestId('activity').locator('> li').first();
+  await expect(first).toContainText('3 × Festgeschrieben');
+  await expect(first.locator('time')).toHaveCount(1);
   await expect(first.locator('time')).toHaveAttribute('datetime', /^2026-12-21T/);
   await expect(first.locator('time')).toHaveAttribute('title', /2026/);
   await expect(page.getByText('Die Stammdaten fehlen noch.')).toBeVisible();
   await expect(
     page.getByRole('main').getByRole('link', { name: 'Rechnung hochladen' }),
   ).toBeVisible();
+});
+
+test('a new company sees its checklist, and no average made of nothing', async ({ page }) => {
+  await openPath(page, '/styleguide/pages/dashboard-new');
+  const list = page.getByTestId('onboarding-card');
+  await expect(list).toContainText('1 von 4 erledigt');
+  await expect(list.getByRole('listitem')).toHaveCount(5);
+  await expect(list.getByRole('link', { name: 'Nummernkreis prüfen' })).toHaveAttribute(
+    'href',
+    '/settings/numbers',
+  );
+  // What the role cannot do is explained, not linked.
+  await expect(list.getByRole('link', { name: 'Team einladen' })).toHaveCount(0);
+  await expect(list).toContainText('Das kann nur ein Inhaber erledigen.');
+  await expect(page.getByTestId('processing-time')).toContainText('Noch zu wenig Daten');
+});
+
+test('the demo banner stays visible under the top bar while the page scrolls', async ({ page }) => {
+  await openPath(page, '/styleguide/pages/demo-banner');
+  const banner = page.getByTestId('demo-banner');
+  const before = await banner.boundingBox();
+  // A short table on a tall window would not scroll: make sure there is something to scroll.
+  await page.evaluate(() => {
+    document.body.style.minHeight = '3000px';
+    document.querySelector('main')?.setAttribute('style', 'min-height: 3000px');
+    window.scrollTo(0, 900);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  const bar = await page.locator('[data-app-header] header').boundingBox();
+  const after = await banner.boundingBox();
+  expect(after?.y).toBeCloseTo(before?.y ?? -1, 0);
+  expect(after?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0) - 1);
+  // Nothing lies on top of it.
+  expect(
+    await banner.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + 24, r.y + r.height / 2));
+    }),
+  ).toBe(true);
+  // One line on the phone.
+  if (isPhone(page)) expect(after?.height).toBeLessThanOrEqual(48);
+  const header = await page.locator('[data-app-header]').boundingBox();
+  expect(
+    await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')),
+    ),
+  ).toBeCloseTo(header?.height ?? 0, 0);
 });
 
 test('the settings page has the same header as the other pages and a labelled form', async ({

@@ -24,11 +24,13 @@ import {
   CUSTOMER_ROWS,
   BILLING_FREE,
   BILLING_PRO,
+  DASHBOARD_NEW,
   DASHBOARD_PROPS,
   EMPTY_FILTERS,
   LIST_PROPS,
   LIST_ROWS,
 } from '../fixtures';
+import { InHeader } from '../in-header';
 import {
   INCOMING_ROWS,
   incomingBankWarning,
@@ -51,6 +53,7 @@ const PAGES = [
   'list-empty',
   'list-filtered',
   'dashboard',
+  'dashboard-new',
   'tour',
   'settings',
   'billing',
@@ -94,19 +97,27 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
     case 'demo-banner':
       return (
         <>
-          <DemoBanner
-            expiresAt="2099-01-01T00:00:00Z"
-            minutesLeft={23 * 60 + 12}
-            ready
-            incomplete={false}
-            siteKey={TEST_KEYS.sitePasses}
-            action={TURNSTILE_ACTION}
-          />
+          <InHeader>
+            <DemoBanner
+              expiresAt="2099-01-01T00:00:00Z"
+              minutesLeft={23 * 60 + 12}
+              ready
+              incomplete={false}
+              siteKey={TEST_KEYS.sitePasses}
+              action={TURNSTILE_ACTION}
+            />
+          </InHeader>
           <PageFrame width="wide">
             <PageHeader
               kicker={tIncoming('kicker')}
               title={tIncoming('title')}
               intro={tIncoming('intro')}
+            />
+            <IncomingList
+              rows={INCOMING_ROWS}
+              filters={{ q: '', verdict: '', from: '', to: '' }}
+              links={{ firstPage: null, nextPage: null, upload: '/incoming/new' }}
+              locale={locale}
             />
           </PageFrame>
         </>
@@ -135,6 +146,8 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
       return <IncomingView data={incomingInvalid(locale)} canWrite canExport />;
     case 'dashboard':
       return <DashboardView {...DASHBOARD_PROPS} locale={locale} />;
+    case 'dashboard-new':
+      return <DashboardView {...DASHBOARD_NEW} locale={locale} />;
     case 'tour':
       return (
         <>

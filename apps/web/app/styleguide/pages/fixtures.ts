@@ -133,9 +133,12 @@ export const DASHBOARD_PROPS: DashboardProps = {
     finalizedGrossCents: 2_364_500,
     inReview: 2,
     validationFailed: 1,
-    avgMinutes: 14,
+    processing: { kind: 'minutes', minutes: 14 },
   },
   activity: [
+    { seq: 10, action: 'invoice.finalized', atMs: minutes(12) },
+    { seq: 9, action: 'invoice.finalized', atMs: minutes(12) },
+    { seq: 8, action: 'validation.passed', atMs: minutes(12) },
     { seq: 7, action: 'invoice.finalized', atMs: minutes(12) },
     { seq: 6, action: 'validation.passed', atMs: minutes(35) },
     { seq: 5, action: 'review.confirmed', atMs: minutes(41) },
@@ -144,9 +147,43 @@ export const DASHBOARD_PROPS: DashboardProps = {
     { seq: 2, action: 'masterdata.changed', atMs: minutes(60 * 24 * 3) },
   ],
   hasMasterData: false,
+  onboarding: null,
   uploadHref: '/invoices/new',
   locale: 'de',
   nowMs: NOW_MS,
+};
+
+/** A company on its first day. */
+export const DASHBOARD_NEW: DashboardProps = {
+  ...DASHBOARD_PROPS,
+  stats: {
+    finalizedCount: 0,
+    correctionCount: 0,
+    finalizedGrossCents: 0,
+    inReview: 1,
+    validationFailed: 0,
+    processing: { kind: 'too-few', missing: 5 },
+  },
+  activity: [{ seq: 1, action: 'masterdata.changed', atMs: minutes(0) }],
+  hasMasterData: true,
+  onboarding: {
+    state: {
+      masterData: true,
+      numbers: false,
+      customer: false,
+      finalized: false,
+      team: false,
+      dismissed: false,
+    },
+    links: {
+      masterData: '/settings/company',
+      numbers: '/settings/numbers',
+      customer: '/customers',
+      finalized: '/invoices/new',
+      team: null,
+    },
+    dismiss: fixtureAction,
+  },
 };
 
 export const AUDIT_ROWS = [

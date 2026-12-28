@@ -794,7 +794,10 @@
         "invalid": "Please check your input: prefix of capital letters and digits, four-digit year, start number from 1.",
         "numbers_exist": "A number has already been issued in this year. Choose the next year.",
         "same_prefix": "Invoices and corrective invoices need different prefixes."
-      }
+      },
+      "confirm": "Number ranges are fine",
+      "confirmHelp": "Ticks the step in the checklist. You can still change them until the first number is issued.",
+      "checked": "Number ranges checked."
     },
     "templates": {
       "metaTitle": "Templates",
@@ -1091,7 +1094,6 @@
     "inReview": "To review",
     "validationFailed": "Validation failed",
     "avg": "Time from creation to finalizing",
-    "avgNone": "No invoice finalized this month yet.",
     "avgValue": "{minutes, plural, one {# minute} other {# minutes}} on average",
     "masterHint": "Company master data is still missing.",
     "masterLink": "Open master data",
@@ -1101,7 +1103,9 @@
     "upload": "Upload invoice",
     "kpiLabel": "Key figures this month",
     "countInvoices": "{count, plural, one {# invoice} other {# invoices}}",
-    "countCorrections": "{count, plural, one {# correction} other {# corrections}}"
+    "countCorrections": "{count, plural, one {# correction} other {# corrections}}",
+    "avgTooFew": "Not enough data yet: {missing, plural, one {# invoice is} other {# invoices are}} missing.",
+    "avgUnderMinute": "Under 1 minute on average"
   },
   "customers": {
     "metaTitle": "Customers",
@@ -1508,7 +1512,8 @@
       "minutes": "{minutes, plural, one {# minute} other {# minutes}} left.",
       "over": "This demo has ended.",
       "preparing": "Example data is still being added.",
-      "incomplete": "Some example data is missing because a service could not be reached."
+      "incomplete": "Some example data is missing because a service could not be reached.",
+      "short": "Demo."
     }
   },
   "help": {
@@ -1562,6 +1567,37 @@
         "title": "Received invoice with new bank details",
         "what": "Received e-invoices are validated and compared with earlier ones from the same sender; a new IBAN raises this warning.",
         "why": "Fake invoices with a swapped IBAN are a common fraud: before paying, ask back on a number you already know."
+      }
+    }
+  },
+  "onboardingCard": {
+    "title": "First steps",
+    "progress": "{done} of {total} done",
+    "optional": "(optional)",
+    "done": "Done.",
+    "open": "Open.",
+    "ownerOnly": "Only an owner can do this.",
+    "dismiss": "Do not show again",
+    "items": {
+      "masterData": {
+        "title": "Complete the company data",
+        "text": "Name, address, tax number and bank details are on every invoice."
+      },
+      "numbers": {
+        "title": "Check the number range",
+        "text": "Prefix and first number can only be changed before the first invoice."
+      },
+      "customer": {
+        "title": "Add the first customer",
+        "text": "Afterwards you take over their data in every review with one click."
+      },
+      "finalized": {
+        "title": "Finalize the first invoice",
+        "text": "Upload, review, finalize: then it is an e-invoice."
+      },
+      "team": {
+        "title": "Invite the team",
+        "text": "Employees and tax advisors work with their own access."
       }
     }
   }

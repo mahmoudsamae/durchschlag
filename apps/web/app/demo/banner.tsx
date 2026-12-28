@@ -57,7 +57,10 @@ export function DemoBanner({
       <div className={styles['bannerText']}>
         <Icon name="info" size="sm" />
         <p>
-          <strong>{t('text')}</strong>{' '}
+          <strong className={styles['bannerLong']}>{t('text')}</strong>
+          <strong className={styles['bannerShort']} aria-hidden="true">
+            {t('short')}
+          </strong>{' '}
           <span>
             {left === 0
               ? t('over')

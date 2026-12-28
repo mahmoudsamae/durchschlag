@@ -794,7 +794,10 @@
         "invalid": "Bitte prüfen Sie Ihre Eingabe: Präfix aus Großbuchstaben und Ziffern, Jahr vierstellig, Startnummer ab 1.",
         "numbers_exist": "In diesem Jahr ist schon eine Nummer vergeben. Wählen Sie das Folgejahr.",
         "same_prefix": "Rechnungen und Rechnungskorrekturen brauchen verschiedene Präfixe."
-      }
+      },
+      "confirm": "Nummernkreise passen so",
+      "confirmHelp": "Hakt den Schritt in der Checkliste ab. Änderungen bleiben möglich, bis die erste Nummer vergeben ist.",
+      "checked": "Nummernkreise geprüft."
     },
     "templates": {
       "metaTitle": "Vorlagen",
@@ -1091,7 +1094,6 @@
     "inReview": "Zu prüfen",
     "validationFailed": "Validierung fehlgeschlagen",
     "avg": "Zeit vom Anlegen bis zum Festschreiben",
-    "avgNone": "Noch keine festgeschriebene Rechnung in diesem Monat.",
     "avgValue": "{minutes, plural, one {# Minute} other {# Minuten}} im Mittel",
     "masterHint": "Die Stammdaten fehlen noch.",
     "masterLink": "Stammdaten öffnen",
@@ -1101,7 +1103,9 @@
     "upload": "Rechnung hochladen",
     "kpiLabel": "Kennzahlen dieses Monats",
     "countInvoices": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
-    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}"
+    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}",
+    "avgTooFew": "Noch zu wenig Daten: Es {missing, plural, one {fehlt # Rechnung} other {fehlen # Rechnungen}}.",
+    "avgUnderMinute": "Unter 1 Minute im Mittel"
   },
   "customers": {
     "metaTitle": "Kunden",
@@ -1508,7 +1512,8 @@
       "minutes": "Noch {minutes, plural, one {# Minute} other {# Minuten}}.",
       "over": "Diese Demo ist abgelaufen.",
       "preparing": "Beispieldaten werden noch angelegt.",
-      "incomplete": "Einige Beispieldaten fehlen, weil ein Dienst nicht erreichbar war."
+      "incomplete": "Einige Beispieldaten fehlen, weil ein Dienst nicht erreichbar war.",
+      "short": "Demo."
     }
   },
   "help": {
@@ -1562,6 +1567,37 @@
         "title": "Eingangsrechnung mit neuer Bankverbindung",
         "what": "Empfangene E-Rechnungen werden geprüft und mit früheren desselben Absenders verglichen; eine neue IBAN löst diese Warnung aus.",
         "why": "Gefälschte Rechnungen mit ausgetauschter IBAN sind ein häufiger Betrug: Fragen Sie vor der Zahlung unter einer bekannten Nummer nach."
+      }
+    }
+  },
+  "onboardingCard": {
+    "title": "Erste Schritte",
+    "progress": "{done} von {total} erledigt",
+    "optional": "(freiwillig)",
+    "done": "Erledigt.",
+    "open": "Offen.",
+    "ownerOnly": "Das kann nur ein Inhaber erledigen.",
+    "dismiss": "Nicht mehr anzeigen",
+    "items": {
+      "masterData": {
+        "title": "Stammdaten vervollständigen",
+        "text": "Name, Anschrift, Steuernummer und Bankverbindung stehen auf jeder Rechnung."
+      },
+      "numbers": {
+        "title": "Nummernkreis prüfen",
+        "text": "Präfix und erste Nummer lassen sich nur vor der ersten Rechnung ändern."
+      },
+      "customer": {
+        "title": "Ersten Kunden anlegen",
+        "text": "Seine Daten übernehmen Sie danach in jeder Prüfung mit einem Klick."
+      },
+      "finalized": {
+        "title": "Erste Rechnung festschreiben",
+        "text": "Hochladen, prüfen, festschreiben: Dann ist sie eine E-Rechnung."
+      },
+      "team": {
+        "title": "Team einladen",
+        "text": "Mitarbeitende und Steuerberatung arbeiten mit eigenem Zugang."
       }
     }
   }

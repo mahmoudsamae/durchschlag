@@ -103,6 +103,8 @@
   --control-height: 2.625rem;
   --sidebar-width: 14.5rem;
   --topbar-height: 3.75rem;
+  /* The sticky block at the top: the bar, and in the demo the banner. The app measures it (sticky-header.tsx). */
+  --header-height: var(--topbar-height);
   --dot-grid-size: 22px;
   --spotlight-size: 200px;
 

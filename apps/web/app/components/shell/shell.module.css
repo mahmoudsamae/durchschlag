@@ -153,18 +153,21 @@
   min-inline-size: 0;
 }
 
-.topbar {
+.stickyHeader {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-sticky);
+  background-color: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.topbar {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-block-size: var(--topbar-height);
   padding-inline: var(--space-8);
   border-block-end: var(--border-width) solid var(--border-hairline);
-  background-color: color-mix(in srgb, var(--surface-page) 88%, transparent);
-  backdrop-filter: blur(10px);
 }
 
 .topbarLogo {

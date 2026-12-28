@@ -145,7 +145,7 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
   }, [groups, pageCommands, router, startTour, t]);
 
   return (
-    <header className={styles['topbar']} data-app-header="">
+    <header className={styles['topbar']}>
       <button
         type="button"
         className={[styles['iconButton'], styles['menuButton']].join(' ')}

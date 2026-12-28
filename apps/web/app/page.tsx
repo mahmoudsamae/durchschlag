@@ -4,6 +4,7 @@ import {
   demoSandbox,
   getMasterData,
   listRecentAudit,
+  onboardingState,
   tourDone,
 } from '@durchschlag/db';
 import { buttonClassName, Icon } from '@durchschlag/ui';
@@ -14,7 +15,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { authorize, inTenant } from '../lib/auth/context';
 import { uploadsEnabled } from '../lib/intake/config';
 import { TourAutoStart } from './components/tour/tour';
+import { processingTime } from './activity';
 import { DashboardView } from './dashboard-view';
+import { onboardingOpen } from './onboarding-card';
+import { dismissChecklistAction } from './onboarding/actions';
 import styles from './home.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,21 +35,30 @@ export default async function Page() {
   const access = await authorize('invoice.read');
   if (access.ok) {
     const locale = (await getLocale()) === 'en' ? 'en' : 'de';
-    const view = await inTenant(access.member, async (tx) => ({
+    const { member } = access;
+    const uploadHref =
+      uploadsEnabled(process.env, member.kind) && can(member.role, 'upload.create')
+        ? '/invoices/new'
+        : null;
+    const owner = can(member.role, 'masterData.write');
+    const view = await inTenant(member, async (tx) => ({
       stats: await dashboardStats(tx),
-      activity: await listRecentAudit(tx, 12),
+      activity: await listRecentAudit(tx, 40),
       master: await getMasterData(tx),
+      // Real companies only, and only people who can work in them.
+      onboarding:
+        member.kind === 'user' && can(member.role, 'invoice.write')
+          ? await onboardingState(tx)
+          : null,
       tour: {
         done: await tourDone(tx),
         // In a sandbox only when the example data is there: the tour points at it.
-        ready: access.member.kind !== 'demo' || (await demoSandbox(tx))?.seedState === 'ready',
+        ready: member.kind !== 'demo' || (await demoSandbox(tx))?.seedState === 'ready',
       },
     }));
     return (
       <>
-        {view.tour.done || !view.tour.ready ? null : (
-          <TourAutoStart person={access.member.userId} />
-        )}
+        {view.tour.done || !view.tour.ready ? null : <TourAutoStart person={member.userId} />}
         <DashboardView
           stats={{
             finalizedCount: view.stats.finalizedCount,
@@ -53,19 +66,29 @@ export default async function Page() {
             finalizedGrossCents: view.stats.finalizedGrossCents,
             inReview: view.stats.inReview,
             validationFailed: view.stats.validationFailed,
-            avgMinutes:
-              view.stats.avgUploadToFinalizedMs === null
-                ? null
-                : Math.round(view.stats.avgUploadToFinalizedMs / 60_000),
+            processing: processingTime(
+              view.stats.processedCount,
+              view.stats.avgUploadToFinalizedMs,
+            ),
           }}
           activity={view.activity.map((e) => ({ seq: e.seq, action: e.action, atMs: e.atMs }))}
           hasMasterData={view.master !== null}
-          uploadHref={
-            uploadsEnabled(process.env, access.member.kind) &&
-            can(access.member.role, 'upload.create')
-              ? '/invoices/new'
+          onboarding={
+            view.onboarding && onboardingOpen(view.onboarding)
+              ? {
+                  state: view.onboarding,
+                  links: {
+                    masterData: owner ? '/settings/company' : null,
+                    numbers: owner ? '/settings/numbers' : null,
+                    customer: can(member.role, 'customer.write') ? '/customers' : null,
+                    finalized: uploadHref ?? '/invoices',
+                    team: can(member.role, 'team.manage') ? '/settings/team' : null,
+                  },
+                  dismiss: dismissChecklistAction,
+                }
               : null
           }
+          uploadHref={uploadHref}
           locale={locale}
           nowMs={Date.now()}
         />

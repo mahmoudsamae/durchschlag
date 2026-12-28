@@ -1,8 +1,10 @@
 'use server';
 
+import { markOnboarding } from '@durchschlag/db';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { authDeps, currentCaller } from '../../lib/auth/context';
+import { authDeps, authorize, currentCaller, inTenant } from '../../lib/auth/context';
 import { createCompany } from '../../lib/auth/service';
 import { writeSessionCookie } from '../../lib/auth/session';
 
@@ -24,4 +26,12 @@ export async function createCompanyAction(
   }
   await writeSessionCookie(result.secret);
   redirect('/settings/company');
+}
+
+/** "Nicht mehr anzeigen" on the checklist: for the person of the session, in the company of the session. */
+export async function dismissChecklistAction(): Promise<void> {
+  const access = await authorize('invoice.write');
+  if (!access.ok) redirect('/login');
+  await inTenant(access.member, (tx) => markOnboarding(tx, 'dismissed'));
+  revalidatePath('/');
 }
