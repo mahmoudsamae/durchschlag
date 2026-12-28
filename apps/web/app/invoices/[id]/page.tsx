@@ -77,7 +77,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
       <AutoRefresh active={working} />
       <header className={styles['masthead']}>
         <p className={styles['kicker']}>{t('kicker')}</p>
-        <div className={styles['titleRow']}>
+        <div className={styles['titleRow']} data-tour="number">
           <h1 className={styles['title']}>{title}</h1>
           <Badge state={invoice.status} label={tStatus(invoice.status)} />
         </div>

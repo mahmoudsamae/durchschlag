@@ -84,7 +84,7 @@ export function DashboardView({
               {t('openList')}
             </Link>
             {uploadHref ? (
-              <Link href={uploadHref} className={buttonClassName()}>
+              <Link href={uploadHref} className={buttonClassName()} data-tour="upload">
                 <Icon name="upload" size="sm" />
                 {t('upload')}
               </Link>

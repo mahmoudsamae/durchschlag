@@ -73,6 +73,7 @@ import type { ValidationResult } from '../../../lib/review/validate';
 import { CustomerPanel } from './customer-panel';
 import { isDenied, type ReviewActions } from './review-actions';
 import { usePageCommands } from '../shell/page-commands';
+import { useTourPane } from '../tour/tour';
 import { StateTrack } from '../state-track';
 import { SkontoHint } from './skonto-hint';
 import { InfoRow, useWhy } from './why-note';
@@ -223,7 +224,9 @@ export function ReviewScreen({
   const verdictCount = useRef(0);
   const link = useMemo(() => ({ fromXml: xmlHover, hoverField: setFieldHover }), [xmlHover]);
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
-  const [tab, setTab] = useState<'original' | 'fields'>('fields');
+  const [chosenTab, setTab] = useState<'original' | 'fields'>('fields');
+  // While the guided tour points at a pane, that pane is open; afterwards the chosen one is back.
+  const tab = useTourPane() ?? chosenTab;
   const [announcement, setAnnouncement] = useState('');
   const narrow = useNarrow();
   const summaryHeading = useRef<HTMLHeadingElement>(null);
@@ -927,7 +930,11 @@ export function ReviewScreen({
                   runCheck();
                 }}
               >
-                <section className={styles['summary']} aria-labelledby={`${tabsId}-summary`}>
+                <section
+                  className={styles['summary']}
+                  data-tour="check"
+                  aria-labelledby={`${tabsId}-summary`}
+                >
                   <div className={styles['summaryHead']}>
                     <h2
                       id={`${tabsId}-summary`}

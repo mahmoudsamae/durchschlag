@@ -12,6 +12,7 @@ const PAGES = [
   'list-empty',
   'list-filtered',
   'dashboard',
+  'tour',
   'settings',
   'billing',
   'billing-pro',

@@ -491,7 +491,10 @@
     "commandLocaleDe": "Language: German",
     "commandLocaleEn": "Language: English",
     "accountLabel": "Account",
-    "demoStart": "Demo"
+    "demoStart": "Demo",
+    "help": "Help",
+    "commandTour": "Start the tour",
+    "commandHelp": "Help and shortcuts"
   },
   "home": {
     "metaTitle": "Home",
@@ -1506,6 +1509,60 @@
       "over": "This demo has ended.",
       "preparing": "Example data is still being added.",
       "incomplete": "Some example data is missing because a service could not be reached."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "tour": "The tour shows in seven steps how an invoice becomes an e-invoice.",
+    "startTour": "Start the tour",
+    "commands": "Search a page or command",
+    "check": "In the review: \"Check\"",
+    "checkKey": "Ctrl Enter",
+    "closeAny": "Close a window or the tour"
+  },
+  "tour": {
+    "progress": "Step {step} of {steps}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Done",
+    "close": "End the tour",
+    "source": "Source",
+    "steps": {
+      "upload": {
+        "title": "Upload an invoice",
+        "what": "Upload an invoice the way you already write it today: as Word, Excel or PDF.",
+        "why": "Between businesses in Germany the law provides for the e-invoice following the European standard; a plain PDF is not one."
+      },
+      "why": {
+        "title": "Review with \"Why?\"",
+        "what": "Durchschlag reads the fields and you check them; \"Why?\" explains what a detail is needed for.",
+        "why": "Without the time of the delivery or service, for example, a mandatory detail of the invoice is missing."
+      },
+      "check": {
+        "title": "Check and seal",
+        "what": "\"Check\" builds the e-invoice and sends it through the official KoSIT validator; the seal appears when it passes.",
+        "why": "Mistakes show up here with you, and not later with the recipient."
+      },
+      "xray": {
+        "title": "X-ray",
+        "what": "Drag the slider to the left: under the paper lies the XML that the recipient reads in.",
+        "why": "You can see for yourself that both versions say the same."
+      },
+      "number": {
+        "title": "Finalize and number",
+        "what": "Finalizing gives the invoice its number, and after that it can no longer be changed.",
+        "why": "Each number may be issued only once; later corrections are made with a cancellation invoice."
+      },
+      "files": {
+        "title": "Archive and export",
+        "what": "Download the finished files here; the export on the invoice list bundles a period.",
+        "why": "Invoices must be kept for eight years, so the files stay unchanged in the archive."
+      },
+      "incoming": {
+        "title": "Received invoice with new bank details",
+        "what": "Received e-invoices are validated and compared with earlier ones from the same sender; a new IBAN raises this warning.",
+        "why": "Fake invoices with a swapped IBAN are a common fraud: before paying, ask back on a number you already know."
+      }
     }
   }
 }

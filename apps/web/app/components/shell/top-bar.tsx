@@ -15,6 +15,8 @@ import {
 
 import type { Locale, Theme } from '../../../i18n/preferences';
 import { setLocale, setTheme } from '../../preferences-actions';
+import { useTour } from '../tour/tour';
+import { HelpDialog } from './help';
 import { LogoMark } from './logo-mark';
 import { Breadcrumb, NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { useRegisteredCommands } from './page-commands';
@@ -50,6 +52,8 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
   const pageCommands = useRegisteredCommands();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { start: startTour } = useTour();
   const mac = useSyncExternalStore(noSubscribe, isMac, () => false);
 
   useEffect(() => {
@@ -76,6 +80,28 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
     };
     return [
       ...pageCommands,
+      ...(startTour
+        ? [
+            {
+              id: 'help:tour',
+              label: t('commandTour'),
+              group: t('help'),
+              keywords: 'hilfe help tour rundgang',
+              icon: <Icon name="help" size="sm" />,
+              onSelect: startTour,
+            },
+          ]
+        : []),
+      {
+        id: 'help:open',
+        label: t('commandHelp'),
+        group: t('help'),
+        keywords: 'hilfe help tasten shortcuts',
+        icon: <Icon name="help" size="sm" />,
+        onSelect: () => {
+          setHelpOpen(true);
+        },
+      },
       ...pages.map((item) => ({
         id: `page:${item.href}`,
         label: item.label,
@@ -116,15 +142,16 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
         },
       })),
     ];
-  }, [groups, pageCommands, router, t]);
+  }, [groups, pageCommands, router, startTour, t]);
 
   return (
-    <header className={styles['topbar']}>
+    <header className={styles['topbar']} data-app-header="">
       <button
         type="button"
         className={[styles['iconButton'], styles['menuButton']].join(' ')}
         aria-label={t('menu')}
         aria-expanded={menuOpen}
+        data-tour-return=""
         onClick={() => {
           setMenuOpen(true);
         }}
@@ -157,8 +184,26 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
         <span className={styles['desktopOnly']}>
           <LocaleSwitch locale={locale} />
         </span>
+        <button
+          type="button"
+          className={[styles['iconButton'], styles['desktopOnly']].join(' ')}
+          aria-haspopup="dialog"
+          aria-label={t('help')}
+          data-tour-return=""
+          onClick={() => {
+            setHelpOpen(true);
+          }}
+        >
+          <Icon name="help" size="md" />
+        </button>
         <ThemeToggle theme={theme} />
       </div>
+
+      <HelpDialog
+        open={helpOpen}
+        onOpenChange={setHelpOpen}
+        commandKey={mac ? t('shortcutMac') : t('shortcut')}
+      />
 
       <CommandPalette
         open={paletteOpen}
@@ -185,6 +230,20 @@ export function TopBar({ groups, home, theme, locale, account }: TopBarProps) {
             setMenuOpen(false);
           }}
         />
+        <div className={styles['drawerSection']}>
+          <button
+            type="button"
+            className={styles['drawerButton']}
+            aria-haspopup="dialog"
+            onClick={() => {
+              setMenuOpen(false);
+              setHelpOpen(true);
+            }}
+          >
+            <Icon name="help" size="sm" />
+            {t('help')}
+          </button>
+        </div>
         {account ? <div className={styles['drawerSection']}>{account}</div> : null}
         <div className={styles['drawerSection']}>
           <p className={styles['navGroupLabel']} aria-hidden="true">

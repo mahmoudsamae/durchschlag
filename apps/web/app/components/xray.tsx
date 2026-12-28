@@ -104,7 +104,7 @@ export function XraySlider({
 
   return (
     <div className={styles['xray']}>
-      <div className={styles['xrayBar']}>
+      <div className={styles['xrayBar']} data-tour="xray">
         <span id={labelId} className={styles['xrayLabel']}>
           {label}
         </span>

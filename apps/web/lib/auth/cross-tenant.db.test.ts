@@ -321,6 +321,13 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'api/invoices/exports/[exportId]/route.ts::GET': TENANT(
     'signed URL of scope export bound to the session company',
   ),
+  // the guided tour
+  'components/tour/actions.ts::tourPagesAction': TENANT(
+    'invoice.read; example documents of the session’s company only',
+  ),
+  'components/tour/actions.ts::finishTourAction': USER(
+    'marks the tour as seen for the cookie’s user',
+  ),
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
   'page.tsx::default': PUBLIC(
@@ -698,6 +705,21 @@ describe('company A against company B', () => {
   };
 
   const attacks: Record<string, (w: World) => Promise<{ redirect?: string; value?: unknown }>> = {
+    'components/tour/actions.ts::tourPagesAction': async (x) => {
+      const { tourPagesAction } = await import('../../app/components/tour/actions');
+      const out = await run(() => tourPagesAction());
+      for (const id of [x.bInReview, x.bFinalized, x.bIncoming])
+        expect(JSON.stringify(out.value)).not.toContain(id);
+      // The control: company B itself is led to its own documents.
+      as(x.b);
+      const own = await tourPagesAction();
+      as(x.a);
+      expect(own).toMatchObject({
+        invoice: `/invoices/${x.bFinalized}`,
+        incoming: `/incoming/${x.bIncoming}`,
+      });
+      return out;
+    },
     'settings/team/actions.ts::inviteAction': async (x) => {
       const { inviteAction } = await import('../../app/settings/team/actions');
       // B's id offered in the form too: it is ignored, the invitation lands in A.
@@ -972,6 +994,8 @@ describe('company A against company B', () => {
       key.endsWith('::startCheckoutAction') ||
       // Takes no id at all; its attack checks that a real company gets nothing.
       key.endsWith('::advanceSeedAction') ||
+      // Takes no id either; its attack checks that nothing of B is in the answer.
+      key.endsWith('::tourPagesAction') ||
       key.endsWith('::openPortalAction') ||
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||

@@ -484,6 +484,40 @@ describe('step-up: a sign-in within the last 15 minutes for every risky action',
 
 // --- the role matrix at action level ----------------------------------------------------------------------------
 
+describe('the guided tour', () => {
+  const actions = () => import('../../app/components/tour/actions');
+  const done = async (p: Person) =>
+    (
+      await sql<{ done: boolean }>(
+        'SELECT tour_done_at IS NOT NULL AS done FROM users WHERE id = $1',
+        [p.userId],
+      )
+    ).rows[0]?.done;
+
+  it('is remembered for the person of the session, and nobody else', async () => {
+    const owner = await company();
+    const other = await company();
+    const { finishTourAction } = await actions();
+    as(null);
+    await finishTourAction();
+    expect([await done(owner), await done(other)]).toEqual([false, false]);
+    as(owner);
+    await finishTourAction();
+    expect([await done(owner), await done(other)]).toEqual([true, false]);
+  });
+
+  // That it never leads to another company is an attack in cross-tenant.db.test.ts.
+  it('leads nowhere without a session or without documents', async () => {
+    const owner = await company();
+    const { tourPagesAction } = await actions();
+    const none = { start: '/', review: null, invoice: null, incoming: null };
+    as(null);
+    expect(await tourPagesAction()).toEqual(none);
+    as(owner);
+    expect(await tourPagesAction()).toEqual(none);
+  });
+});
+
 describe('each role against each action', () => {
   const rolesToTry = ['owner', 'member', 'advisor'] as const;
   const cases = [

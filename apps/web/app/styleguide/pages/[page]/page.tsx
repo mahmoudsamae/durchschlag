@@ -15,6 +15,7 @@ import { IncomingView } from '../../../incoming/[id]/incoming-view';
 import { IncomingList } from '../../../incoming/incoming-list';
 import { InvoiceList } from '../../../invoices/invoice-list';
 import { PageFrame, PageHeader } from '../../../components/page-header';
+import { TourFixture } from '../../../components/tour/fixture';
 import { BillingView } from '../../../settings/billing/billing-view';
 import { CompanyView } from '../../../settings/company/company-view';
 import {
@@ -50,6 +51,7 @@ const PAGES = [
   'list-empty',
   'list-filtered',
   'dashboard',
+  'tour',
   'settings',
   'billing',
   'billing-pro',
@@ -133,6 +135,13 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
       return <IncomingView data={incomingInvalid(locale)} canWrite canExport />;
     case 'dashboard':
       return <DashboardView {...DASHBOARD_PROPS} locale={locale} />;
+    case 'tour':
+      return (
+        <>
+          <TourFixture />
+          <DashboardView {...DASHBOARD_PROPS} locale={locale} />
+        </>
+      );
     case 'settings':
       return (
         <CompanyView

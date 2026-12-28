@@ -49,6 +49,8 @@ export { Table, TableCell, TableHeaderCell } from './components/Table.js';
 export type { TableProps } from './components/Table.js';
 export { TextInput } from './components/TextInput.js';
 export type { TextInputProps } from './components/TextInput.js';
+export { placeCard, TourCard } from './components/TourCard.js';
+export type { TourCardLabels, TourCardProps } from './components/TourCard.js';
 export { ToastProvider, useToast } from './components/Toast.js';
 export type { ToastMessage, ToastProviderProps, ToastTone } from './components/Toast.js';
 export { CONTRAST_PAIRS } from './styles/contrast-pairs.js';

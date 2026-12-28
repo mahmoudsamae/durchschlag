@@ -1,0 +1,100 @@
+/* The page behind a step: dimmed, except for the part the step explains. */
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background-color: color-mix(in srgb, var(--overlay) 55%, transparent);
+}
+
+/* One huge shadow dims everything around the hole; the outline is the lime ring. */
+.spot {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-overlay);
+  border-radius: var(--radius);
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--space-1);
+  box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--overlay) 55%, transparent);
+  pointer-events: none;
+}
+
+/* Without a place (nothing to point at, or not measured yet) the card stands in the middle. */
+.card {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(24rem, calc(100vw - 2 * var(--space-4)));
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 2 * var(--space-4));
+  margin: auto;
+  overflow: auto;
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+}
+
+.card[data-placed] {
+  inset: auto;
+  margin: 0;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.progress {
+  padding-inline-end: var(--space-10);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.back[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Phones: a sheet at the bottom; the tour scrolls the target into the part above it. */
+@media (max-width: 60rem) {
+  .card,
+  .card[data-placed] {
+    inset: auto var(--space-3) var(--space-3);
+    inline-size: auto;
+    max-block-size: 60dvh;
+    margin: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .spot {
+    outline-color: Highlight;
+  }
+}

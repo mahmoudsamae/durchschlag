@@ -13,6 +13,7 @@ import { DemoBanner } from '../../demo/banner';
 import { SITE_NAME } from '../../site';
 import { AccountMenu } from './account-menu';
 import { LogoMark } from './logo-mark';
+import { TourProvider } from '../tour/tour';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
 import styles from './shell.module.css';
@@ -121,38 +122,40 @@ export async function AppShell({ children }: { children: ReactNode }) {
   function frame(groups: NavGroup[], home: NavItem) {
     return (
       <PageCommandsProvider>
-        <div className={styles['app']}>
-          <aside className={styles['sidebar']}>
-            <Link href="/" className={styles['logo']}>
-              <LogoMark />
-              <span>{SITE_NAME}</span>
-            </Link>
-            <NavLinks groups={groups} label={t('navLabel')} />
-            {account ? <AccountMenu account={account} /> : null}
-          </aside>
-          <div className={styles['column']}>
-            <TopBar
-              groups={groups}
-              home={home}
-              theme={theme}
-              locale={locale}
-              account={account ? <AccountMenu account={account} /> : null}
-            />
-            {account?.demo ? (
-              <DemoBanner
-                expiresAt={account.demo.expiresAt.toISOString()}
-                minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
-                ready={account.demo.ready}
-                incomplete={account.demo.incomplete}
-                siteKey={turnstileConfig().siteKey}
-                action={TURNSTILE_ACTION}
+        <TourProvider available={company !== null}>
+          <div className={styles['app']}>
+            <aside className={styles['sidebar']}>
+              <Link href="/" className={styles['logo']}>
+                <LogoMark />
+                <span>{SITE_NAME}</span>
+              </Link>
+              <NavLinks groups={groups} label={t('navLabel')} />
+              {account ? <AccountMenu account={account} /> : null}
+            </aside>
+            <div className={styles['column']}>
+              <TopBar
+                groups={groups}
+                home={home}
+                theme={theme}
+                locale={locale}
+                account={account ? <AccountMenu account={account} /> : null}
               />
-            ) : null}
-            <main id="main" className={styles['main']}>
-              {children}
-            </main>
+              {account?.demo ? (
+                <DemoBanner
+                  expiresAt={account.demo.expiresAt.toISOString()}
+                  minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
+                  ready={account.demo.ready}
+                  incomplete={account.demo.incomplete}
+                  siteKey={turnstileConfig().siteKey}
+                  action={TURNSTILE_ACTION}
+                />
+              ) : null}
+              <main id="main" className={styles['main']}>
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
+        </TourProvider>
       </PageCommandsProvider>
     );
   }
