@@ -57,7 +57,8 @@ wsl docker compose up -d --build --wait kosit mustang   # validation services on
 pnpm --filter @durchschlag/db db:seed:demo               # developer data for the list measurements; no route reaches it. The public demo makes its own sandboxes (ADR-0006)
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
 pnpm --filter @durchschlag/web dev                     # `next dev --port 3001` (`start`: `next start --port 3001`); sign-in mail in Mailpit on 127.0.0.1:8025; TRUSTED_PROXY is empty in development (no client address, ADR-0016)
-pnpm --filter @durchschlag/worker start                  # sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL in the root .env)
+pnpm --filter @durchschlag/worker start                  # needs `pnpm build`; runs the jobs and sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL)
+# The web and worker commands load the root .env themselves; a variable already set in the shell wins over the file.
 ```
 
 KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`. Gotenberg sits on the internal network only (no egress, ADR-0013); the `dev` profile adds `gotenberg-port`, the relay that publishes it on `127.0.0.1:3000` for the host-side web app, worker and services tests. Without `--profile dev` nothing on the host reaches Gotenberg.

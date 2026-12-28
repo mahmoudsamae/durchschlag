@@ -21,7 +21,8 @@ import { mailpitSender, runMailCycle } from './mail.js';
 import { createRunner } from './runner.js';
 import { createLocalStorage } from '@durchschlag/storage';
 
-// Entry point: `node dist/main.js`. Settings from the environment (see config.ts).
+// Entry point: `node dist/main.js`. Settings from the environment (see config.ts);
+// `pnpm --filter @durchschlag/worker start` loads the root .env first.
 // SIGTERM and SIGINT stop claiming, let running jobs finish for WORKER_SHUTDOWN_MS, release the rest, then exit.
 
 function main(): void {
