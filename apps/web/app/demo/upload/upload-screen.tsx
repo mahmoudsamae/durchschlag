@@ -117,8 +117,11 @@ const DEMO_ENDPOINTS: UploadEndpoints = {
 
 export function UploadScreen({
   endpoints = DEMO_ENDPOINTS,
+  demo = false,
 }: {
   readonly endpoints?: UploadEndpoints;
+  /** The visitor works with invented data: the page says so. Never for a real company. */
+  readonly demo?: boolean;
 }) {
   const t = useTranslations('upload');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
@@ -222,7 +225,7 @@ export function UploadScreen({
   return (
     <div className={styles['page']}>
       <header className={styles['masthead']}>
-        <p className={styles['kicker']}>{t('kicker')}</p>
+        <p className={styles['kicker']}>{demo ? t('kickerDemo') : t('kicker')}</p>
         <h1 className={styles['title']}>{t('title')}</h1>
         <p className={styles['intro']}>{t('intro')}</p>
       </header>

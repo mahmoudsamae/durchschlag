@@ -17,5 +17,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function UploadPage() {
   if (!uploadsEnabled(process.env)) notFound();
-  return <UploadScreen />;
+  return <UploadScreen demo />;
 }

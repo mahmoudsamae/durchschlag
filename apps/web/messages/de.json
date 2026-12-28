@@ -505,8 +505,9 @@
     "open": "Rechnung prüfen"
   },
   "upload": {
-    "metaTitle": "Rechnung hochladen (Demo)",
-    "kicker": "Demo · nur erfundene Daten",
+    "metaTitle": "Rechnung hochladen",
+    "kicker": "Neue Rechnung",
+    "kickerDemo": "Demo · nur erfundene Daten",
     "title": "Rechnung hochladen",
     "intro": "Laden Sie eine Rechnung als PDF, Word- oder Excel-Datei hoch. Wir prüfen die Datei, wandeln sie in ein PDF um und legen sie Ihnen zur Prüfung vor.",
     "dropzone": "Datei hierher ziehen",

@@ -505,8 +505,9 @@
     "open": "Check invoice"
   },
   "upload": {
-    "metaTitle": "Upload an invoice (demo)",
-    "kicker": "Demo · fictitious data only",
+    "metaTitle": "Upload an invoice",
+    "kicker": "New invoice",
+    "kickerDemo": "Demo · fictitious data only",
     "title": "Upload an invoice",
     "intro": "Upload an invoice as a PDF, Word or Excel file. We check the file, convert it to PDF and put it in front of you for review.",
     "dropzone": "Drop a file here",
