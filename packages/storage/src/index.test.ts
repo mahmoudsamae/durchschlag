@@ -1,4 +1,13 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -12,6 +21,7 @@ import {
   isStorageKey,
   keyPath,
   originalKey,
+  removeTenantFiles,
   reviewPdfKey,
 } from './index.js';
 
@@ -85,4 +95,34 @@ describe('local disk storage', () => {
     await storage.write(artifactKey(T, SHA, 'pdf'), Buffer.from('y'));
     expect(readdirSync(join(root, T, 'artifacts'))).toEqual([`${SHA}.pdf`]);
   });
+});
+
+describe('removeTenantFiles', () => {
+  const OTHER = '22222222-2222-4222-8222-222222222222';
+
+  it('removes one tenant and nothing else, does not follow links, and may run twice', async () => {
+    const root = mkdtempSync(join(dir, 'remove-'));
+    const store = createLocalStorage(root);
+    for (const t of [T, OTHER]) {
+      await store.write(originalKey(t, SHA), new Uint8Array([1]));
+      await store.write(artifactKey(t, SHA, 'pdf'), new Uint8Array([1]));
+    }
+    // A link inside the folder that points at the other tenant (a junction needs no special right on Windows).
+    symlinkSync(join(root, OTHER), join(root, T, 'exports'), 'junction');
+    await removeTenantFiles(root, T);
+    await removeTenantFiles(root, T);
+    expect(readdirSync(root)).toEqual([OTHER]);
+    expect(readdirSync(join(root, OTHER)).sort()).toEqual([SHA, 'artifacts']);
+    expect(existsSync(keyPath(root, artifactKey(OTHER, SHA, 'pdf')))).toBe(true);
+  });
+
+  it.each(['', '.', '..', `${T}/..`, `../${T}`, `${T}/artifacts`, 'artifacts', `${T} `])(
+    'refuses %j',
+    async (name) => {
+      const root = mkdtempSync(join(dir, 'refuse-'));
+      mkdirSync(join(root, 'artifacts'));
+      await expect(removeTenantFiles(root, name)).rejects.toThrow(TypeError);
+      expect(readdirSync(root)).toEqual(['artifacts']);
+    },
+  );
 });
