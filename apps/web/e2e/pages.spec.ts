@@ -21,6 +21,10 @@ const PAGES = [
   'incoming-detail',
   'incoming-bank',
   'incoming-invalid',
+  'demo-start',
+  'demo-running',
+  'demo-prepare',
+  'demo-busy',
 ] as const;
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 768;
@@ -189,4 +193,23 @@ test('the settings page has the same header as the other pages and a labelled fo
   // Every field has a visible label: axe checks the names, this checks the form is reachable by Tab.
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toBeVisible();
+});
+
+test('the demo start contacts nobody before the click, and the old demo addresses lead to it', async ({
+  page,
+}) => {
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname !== '127.0.0.1') foreign.push(request.url());
+  });
+  await openPath(page, '/styleguide/pages/demo-start');
+  await expect(page.getByRole('button', { name: 'Demo starten' })).toBeEnabled();
+  await page.waitForLoadState('networkidle');
+  expect(foreign).toEqual([]);
+
+  for (const path of ['/demo/review/baeckerei', '/demo/upload']) {
+    const response = await page.request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers()['location']).toBe('/demo');
+  }
 });

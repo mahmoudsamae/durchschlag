@@ -34,7 +34,7 @@ export function draftInvoice(demoId: unknown, input: unknown): DraftInvoice {
 }
 
 /**
- * The same for a subject the SERVER resolved (a demo or an upload, lib/intake/review.ts). Never pass an object
+ * The same for a subject the SERVER resolved (lib/invoices/subject.ts). Never pass an object
  * from the request here: the subject carries the master data, and that must not come from the browser.
  */
 export function draftInvoiceFor(demo: ReviewSubject | undefined, input: unknown): DraftInvoice {

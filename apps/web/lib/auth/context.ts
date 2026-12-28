@@ -19,6 +19,10 @@ export interface Caller {
   readonly tenantId: string | null;
   readonly role: Role | null;
   readonly authenticatedAt: Date;
+  /** `demo`: the visitor of a sandbox (ADR-0006). Same code and rights; limits and mail-confirmed actions ask this. */
+  readonly kind: 'user' | 'demo';
+  /** The absolute end of the session (of the sandbox, for a demo). */
+  readonly expiresAt: Date;
   /** The session secret of the request (for rotation and sign-out). Never put it in a response body or a log. */
   readonly secret: string;
 }

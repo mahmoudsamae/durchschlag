@@ -119,7 +119,7 @@ export default async function InvoicesPage({
           firstPage: after ? href({ after: '' }) : null,
           nextPage: page.next ? href({ after: page.next }) : null,
           upload:
-            uploadsEnabled(process.env) && can(member.role, 'upload.create')
+            uploadsEnabled(process.env, member.kind) && can(member.role, 'upload.create')
               ? '/invoices/new'
               : null,
         }}

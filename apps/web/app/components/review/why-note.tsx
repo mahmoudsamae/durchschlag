@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState, type ReactNode } from 'react';
 
-import { legalNote, type LegalNoteId } from '../../../../content/legal-notes';
+import { legalNote, type LegalNoteId } from '../../../content/legal-notes';
 import styles from './review.module.css';
 
 // "Warum?": a disclosure button and the note it opens. Content comes from content/legal-notes.ts only; a note that

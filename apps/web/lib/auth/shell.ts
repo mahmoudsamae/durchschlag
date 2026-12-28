@@ -9,6 +9,7 @@ import { currentCaller } from './context';
 
 export interface AccountView {
   readonly email: string;
+  readonly kind: 'user' | 'demo';
   readonly tenantId: string | null;
   readonly role: Role | null;
   readonly companies: readonly MyTenant[];
@@ -26,6 +27,7 @@ export async function accountView(): Promise<AccountView | null> {
     const companies = await sharedDb().withUser(caller.userId, (tx) => myTenants(tx));
     return {
       email: caller.email,
+      kind: caller.kind,
       tenantId: caller.tenantId,
       role: caller.role,
       companies,

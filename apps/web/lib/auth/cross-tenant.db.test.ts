@@ -4,14 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  DEMO_MASTER_DATA,
-  DEMO_TENANT_ID,
-  DEMO_USER_ID,
-  createMailDb,
-  hashToken,
-  type MailDb,
-} from '@durchschlag/db';
+import { DEMO_MASTER_DATA, createMailDb, hashToken, type MailDb } from '@durchschlag/db';
 import { parseIncomingXml, readIncomingInvoice } from '@durchschlag/einvoice';
 import { incomingXml } from '@durchschlag/einvoice/testing';
 import pg from 'pg';
@@ -143,7 +136,7 @@ async function run<T>(fn: () => Promise<T>): Promise<{ redirect?: string; value?
 
 // --- 1. the registry ---------------------------------------------------------------------------------------------
 
-type Scope = 'public' | 'user' | 'tenant' | 'demo';
+type Scope = 'public' | 'user' | 'tenant' | 'fixture';
 interface Entry {
   readonly scope: Scope;
   readonly why: string;
@@ -151,7 +144,7 @@ interface Entry {
 const PUBLIC = (why: string): Entry => ({ scope: 'public', why });
 const USER = (why: string): Entry => ({ scope: 'user', why });
 const TENANT = (why: string): Entry => ({ scope: 'tenant', why });
-const DEMO = (why: string): Entry => ({ scope: 'demo', why });
+const FIXTURE = (why: string): Entry => ({ scope: 'fixture', why });
 
 const REGISTRY: Readonly<Record<string, Entry>> = {
   // sign-in
@@ -320,24 +313,30 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'api/invoices/exports/[exportId]/route.ts::GET': TENANT(
     'signed URL of scope export bound to the session company',
   ),
-  // the public demo: the demo tenant, no session, no real data
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
   'page.tsx::default': PUBLIC(
-    'demo home when signed out; dashboard of the session company when signed in',
+    'a fixed text when signed out; dashboard of the session company when signed in',
   ),
   'styleguide/page.tsx::default': PUBLIC('design system page'),
   'styleguide/pages/[page]/page.tsx::default': PUBLIC(
     'fictitious fixtures, no database; 404 with DEPLOY_ENV=production (lib/fixtures/guard.ts)',
   ),
-  'demo/review/[id]/page.tsx::default': DEMO('demo cases and uploads of the demo tenant'),
-  'demo/review/[id]/actions.ts::xrayXml': DEMO('demo tenant only'),
-  'demo/review/[id]/actions.ts::checkDraft': DEMO('demo tenant only'),
-  'demo/review/[id]/actions.ts::rememberTemplate': DEMO('demo tenant only'),
-  'demo/upload/page.tsx::default': DEMO('upload into the demo tenant'),
-  'api/uploads/route.ts::POST': DEMO('upload into the demo tenant'),
-  'api/uploads/[documentId]/route.ts::GET': DEMO('status of an upload of the demo tenant'),
-  'api/files/[documentId]/route.ts::GET': DEMO('signed URL, bound to a tenant and a document'),
+  // the public demo (ADR-0006): a sandbox of one's own, on the ordinary code
+  'demo/page.tsx::default': PUBLIC('the start button; shows nothing of any company'),
+  'demo/busy/page.tsx::default': PUBLIC('a fixed text'),
+  'demo/prepare/page.tsx::default': USER('only for a demo session; shows nothing but progress'),
+  'demo/actions.ts::startDemoAction': PUBLIC(
+    'Turnstile confirmed by the server, then one new sandbox; refused with a real session',
+  ),
+  'demo/actions.ts::advanceSeedAction': TENANT(
+    'only for a demo session; fills the sandbox of that session, takes no input',
+  ),
+  // browser test fixtures: exist only with the fake pipeline, which production refuses (lib/pipeline/mode.ts)
+  'styleguide/review/[id]/page.tsx::default': FIXTURE('fictitious case, no database'),
+  'styleguide/review/[id]/actions.ts::xrayFixture': FIXTURE('fictitious case, no database'),
+  'styleguide/review/[id]/actions.ts::checkFixture': FIXTURE('fake pipeline, no service is called'),
+  'styleguide/review/[id]/actions.ts::rememberFixture': FIXTURE('does nothing'),
 };
 
 const APP = fileURLToPath(new URL('../../app', import.meta.url));
@@ -376,11 +375,15 @@ describe('the registry of entry points', () => {
     expect(discover()).toEqual(Object.keys(REGISTRY).sort());
   });
 
-  it('keeps the demo entry points away from sessions: they never read the cookie or import the account code', () => {
+  it('fixtures are locked, and never read the cookie, the account code or the database', () => {
     for (const [key, entry] of Object.entries(REGISTRY)) {
-      if (entry.scope !== 'demo') continue;
+      if (entry.scope !== 'fixture') continue;
       const file = join(APP, key.split('::')[0] ?? '');
-      expect(readFileSync(file, 'utf8'), key).not.toMatch(/lib\/auth|SESSION_COOKIE|currentCaller/);
+      const source = readFileSync(file, 'utf8');
+      expect(source, key).toMatch(/fakePipelineOn/);
+      expect(source, key).not.toMatch(
+        /lib\/auth|SESSION_COOKIE|currentCaller|durchschlag\/db|lib\/intake\/server/,
+      );
     }
   });
 
@@ -405,11 +408,17 @@ describe('the registry of entry points', () => {
     }
   });
 
-  it('the demo helpers always answer with the demo tenant, session or not', async () => {
-    const { requestTenant } = await import('../intake/server');
-    expect(requestTenant()).toEqual({ tenantId: DEMO_TENANT_ID, userId: DEMO_USER_ID });
-    hoisted.jar.set(SESSION_COOKIE, 'x'.repeat(43));
-    expect(requestTenant()).toEqual({ tenantId: DEMO_TENANT_ID, userId: DEMO_USER_ID });
+  it('nothing in the app or its libraries addresses the shared demo tenant of the developer seed', () => {
+    const lib = fileURLToPath(new URL('..', import.meta.url));
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) return walk(path);
+        return /\.tsx?$/.test(name) && !/\.test\.ts$/.test(name) ? [path] : [];
+      });
+    for (const path of [...walk(APP), ...walk(lib)]) {
+      expect(readFileSync(path, 'utf8'), path).not.toMatch(/DEMO_TENANT_ID|DEMO_USER_ID/);
+    }
   });
 });
 
@@ -852,6 +861,13 @@ describe('company A against company B', () => {
     },
   };
 
+  attacks['demo/actions.ts::advanceSeedAction'] = async () => {
+    const { advanceSeedAction } = await import('../../app/demo/actions');
+    const out = await run(() => advanceSeedAction());
+    // A real company is never filled with example data.
+    expect(out.value).toBeNull();
+    return out;
+  };
   attacks['incoming/actions.ts::viewedIncomingAction'] = async (x) => {
     const { viewedIncomingAction } = await import('../../app/incoming/actions');
     return run(() => viewedIncomingAction(x.bIncoming));
@@ -892,6 +908,8 @@ describe('company A against company B', () => {
     const ownCompany =
       key.endsWith('::inviteAction') ||
       key.endsWith('::startCheckoutAction') ||
+      // Takes no id at all; its attack checks that a real company gets nothing.
+      key.endsWith('::advanceSeedAction') ||
       key.endsWith('::openPortalAction') ||
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||

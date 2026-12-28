@@ -4,7 +4,7 @@ import type { SkontoLevel } from '@durchschlag/core';
 import { Button, Icon } from '@durchschlag/ui';
 import { useTranslations } from 'next-intl';
 
-import { type SkontoForm, skontoForm } from '../../../../lib/review/model';
+import { type SkontoForm, skontoForm } from '../../../lib/review/model';
 import styles from './review.module.css';
 
 // "Skonto auf dem Original gefunden" (ADR-0021): what the rules read on the uploaded document, offered beside the

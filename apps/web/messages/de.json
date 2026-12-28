@@ -465,17 +465,13 @@
   },
   "shell": {
     "overview": "Übersicht",
-    "demoGroup": "Demo",
-    "demoUpload": "Demo-Upload",
     "uploadShort": "Hochladen",
     "navLabel": "Hauptnavigation",
     "home": "Start",
-    "demos": "Demo-Rechnungen",
+    "demos": "Start",
     "system": "System",
     "styleguide": "Gestaltungssystem",
     "breadcrumb": "Sie sind hier",
-    "demoBadge": "Demo-Modus",
-    "demoNote": "Erfundene Beispieldaten. Keine echte Rechnung wird versendet.",
     "menu": "Menü öffnen",
     "menuTitle": "Menü",
     "search": "Suchen oder Befehl",
@@ -494,15 +490,16 @@
     "commandThemeSystem": "Darstellung: wie System",
     "commandLocaleDe": "Sprache: Deutsch",
     "commandLocaleEn": "Sprache: Englisch",
-    "upload": "Rechnung hochladen",
-    "accountLabel": "Konto"
+    "accountLabel": "Konto",
+    "demoStart": "Demo"
   },
   "home": {
     "metaTitle": "Start",
     "kicker": "Durchschlag",
     "title": "Aus Word und Excel wird eine E-Rechnung.",
-    "intro": "Drei erfundene Rechnungen zum Ausprobieren. Öffnen Sie eine, prüfen Sie die erkannten Felder und lassen Sie das Ergebnis gegen EN 16931 prüfen.",
-    "open": "Rechnung prüfen"
+    "intro": "Starten Sie eine eigene Demo-Firma: Rechnungen prüfen, festschreiben und gegen EN 16931 prüfen lassen.",
+    "demo": "Demo öffnen",
+    "demoNote": "Erfundene Daten, ohne Anmeldung, nach 24 Stunden gelöscht."
   },
   "upload": {
     "metaTitle": "Rechnung hochladen",
@@ -1429,6 +1426,60 @@
       "vatGroup": "Steuergruppe {n}: {label}",
       "seller": "Lieferant: {label}",
       "buyer": "Rechnungsempfänger: {label}"
+    }
+  },
+  "demo": {
+    "metaTitle": "Demo starten",
+    "kicker": "Demo",
+    "title": "Durchschlag ausprobieren",
+    "intro": "Sie bekommen eine eigene Demo-Firma mit erfundenen Daten. Ohne Anmeldung und ohne E-Mail-Adresse.",
+    "cards": {
+      "none": "Ihre Demo",
+      "demo": "Ihre Demo läuft",
+      "user": "Sie sind angemeldet"
+    },
+    "signedIn": "Sie sind mit einem echten Konto angemeldet. Bitte melden Sie sich zuerst ab, dann können Sie die Demo starten.",
+    "signOut": "Abmelden",
+    "running": "Sie haben bereits eine Demo-Firma.",
+    "continue": "Weiter zur Demo",
+    "points": {
+      "content": "Kunden, Rechnungen, ein Storno und empfangene E-Rechnungen sind schon angelegt.",
+      "try": "Sie können Rechnungen prüfen, festschreiben und eigene Beispieldateien hochladen. Bitte keine echten Rechnungen.",
+      "gone": "Nach {hours, plural, one {# Stunde} other {# Stunden}} wird alles gelöscht. Es werden keine E-Mails verschickt."
+    },
+    "privacy": "Beim Start prüft Cloudflare Turnstile, ob ein Mensch die Demo öffnet. Erst mit dem Klick werden dafür Daten an Cloudflare übertragen.",
+    "start": {
+      "button": "Demo starten",
+      "restart": "Neu starten",
+      "checking": "Kurze Sicherheitsprüfung …",
+      "starting": "Ihre Demo-Firma wird angelegt …",
+      "errors": {
+        "signed-in": "Sie sind mit einem echten Konto angemeldet. Bitte melden Sie sich zuerst ab.",
+        "check-failed": "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "check-unavailable": "Die Sicherheitsprüfung ist gerade nicht erreichbar. Bitte versuchen Sie es in ein paar Minuten erneut.",
+        "too-many": "Von Ihrem Anschluss wurden gerade mehrere Demos gestartet. Bitte versuchen Sie es in einer Stunde erneut.",
+        "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.",
+        "blocked": "Die Sicherheitsprüfung konnte nicht geladen werden. Möglicherweise blockiert ein Werbeblocker challenges.cloudflare.com."
+      }
+    },
+    "busy": {
+      "kicker": "Demo",
+      "title": "Die Demo ist gerade ausgelastet",
+      "intro": "Bitte in ein paar Minuten erneut versuchen.",
+      "why": "Warum?",
+      "explain": "Jeder Besucher bekommt eine eigene Demo-Firma, und es gibt höchstens {max} gleichzeitig. Sobald eine abgelaufene gelöscht ist, wird ein Platz frei.",
+      "again": "Erneut versuchen"
+    },
+    "prepare": {
+      "metaTitle": "Demo wird vorbereitet",
+      "title": "Ihre Demo wird vorbereitet",
+      "intro": "Wir legen Kunden und Rechnungen an. Jede Rechnung läuft dabei durch die echte Prüfung.",
+      "card": "Fortschritt",
+      "waiting": "Gerade werden andere Demos vorbereitet. Ihre ist gleich an der Reihe.",
+      "seeding": "{done} von {total} Schritten fertig",
+      "enter": "Schon umsehen",
+      "note": "Der Rest wird im Hintergrund fertig, solange die Demo geöffnet ist.",
+      "retrying": "Das dauert länger als erwartet. Wir versuchen es weiter."
     }
   }
 }

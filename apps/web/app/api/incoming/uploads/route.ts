@@ -2,7 +2,7 @@ import { INTAKE_LIMITS } from '@durchschlag/core';
 
 import { authorize } from '../../../../lib/auth/context';
 import { acceptIncoming } from '../../../../lib/incoming/upload';
-import { uploadsEnabled } from '../../../../lib/intake/config';
+import { uploadsEnabled, uploadsRequested } from '../../../../lib/intake/config';
 import { crossSite, json, notFound } from '../../../../lib/intake/server';
 import { memberDeps } from '../../../../lib/invoices/deps';
 
@@ -14,12 +14,13 @@ import { memberDeps } from '../../../../lib/invoices/deps';
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request): Promise<Response> {
-  if (!uploadsEnabled(process.env)) return notFound();
+  if (!uploadsRequested(process.env)) return notFound();
   if (crossSite(request)) return json({ error: 'cross_site' }, 403);
   const access = await authorize('incoming.write');
   if (!access.ok) {
     return json({ error: access.reason }, access.reason === 'unauthenticated' ? 401 : 403);
   }
+  if (!uploadsEnabled(process.env, access.member.kind)) return notFound();
   const declared = Number(request.headers.get('content-length') ?? NaN);
   if (Number.isFinite(declared) && declared > INTAKE_LIMITS.maxUploadBytes) {
     return json({ error: 'file_too_large' }, 413);

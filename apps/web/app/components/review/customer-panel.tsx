@@ -23,8 +23,8 @@ import {
   preselected,
   type Proposal,
   type ProposalPath,
-} from '../../../../lib/review/customer';
-import type { ReviewForm } from '../../../../lib/review/model';
+} from '../../../lib/review/customer';
+import type { ReviewForm } from '../../../lib/review/model';
 import styles from './review.module.css';
 import type { ReviewActions } from './review-actions';
 

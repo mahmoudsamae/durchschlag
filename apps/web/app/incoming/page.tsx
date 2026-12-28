@@ -78,7 +78,7 @@ export default async function IncomingPage({
           firstPage: after ? href(null) : null,
           nextPage: page.next ? href(page.next) : null,
           upload:
-            uploadsEnabled(process.env) && can(member.role, 'incoming.write')
+            uploadsEnabled(process.env, member.kind) && can(member.role, 'incoming.write')
               ? '/incoming/new'
               : null,
         }}

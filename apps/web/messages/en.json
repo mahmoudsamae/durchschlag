@@ -465,17 +465,13 @@
   },
   "shell": {
     "overview": "Overview",
-    "demoGroup": "Demo",
-    "demoUpload": "Demo upload",
     "uploadShort": "Upload",
     "navLabel": "Main navigation",
     "home": "Home",
-    "demos": "Demo invoices",
+    "demos": "Start",
     "system": "System",
     "styleguide": "Design system",
     "breadcrumb": "You are here",
-    "demoBadge": "Demo mode",
-    "demoNote": "Fictitious sample data. No real invoice is sent.",
     "menu": "Open menu",
     "menuTitle": "Menu",
     "search": "Search or command",
@@ -494,15 +490,16 @@
     "commandThemeSystem": "Appearance: like the system",
     "commandLocaleDe": "Language: German",
     "commandLocaleEn": "Language: English",
-    "upload": "Upload an invoice",
-    "accountLabel": "Account"
+    "accountLabel": "Account",
+    "demoStart": "Demo"
   },
   "home": {
     "metaTitle": "Home",
     "kicker": "Durchschlag",
     "title": "Word and Excel invoices become e-invoices.",
-    "intro": "Three fictitious invoices to try. Open one, check the recognised fields and have the result checked against EN 16931.",
-    "open": "Check invoice"
+    "intro": "Start your own demo company: review invoices, finalize them and have them checked against EN 16931.",
+    "demo": "Open the demo",
+    "demoNote": "Fictitious data, no sign-in, deleted after 24 hours."
   },
   "upload": {
     "metaTitle": "Upload an invoice",
@@ -1429,6 +1426,60 @@
       "vatGroup": "VAT group {n}: {label}",
       "seller": "Seller: {label}",
       "buyer": "Buyer: {label}"
+    }
+  },
+  "demo": {
+    "metaTitle": "Start the demo",
+    "kicker": "Demo",
+    "title": "Try Durchschlag",
+    "intro": "You get your own demo company with fictitious data. No sign-in, no email address.",
+    "cards": {
+      "none": "Your demo",
+      "demo": "Your demo is running",
+      "user": "You are signed in"
+    },
+    "signedIn": "You are signed in with a real account. Please sign out first, then you can start the demo.",
+    "signOut": "Sign out",
+    "running": "You already have a demo company.",
+    "continue": "Continue to the demo",
+    "points": {
+      "content": "Customers, invoices, a cancellation and received e-invoices are already there.",
+      "try": "You can review and finalize invoices and upload your own sample files. Please no real invoices.",
+      "gone": "Everything is deleted after {hours, plural, one {# hour} other {# hours}}. No email is sent."
+    },
+    "privacy": "At the start, Cloudflare Turnstile checks that a person opens the demo. Data goes to Cloudflare for this only once you click.",
+    "start": {
+      "button": "Start demo",
+      "restart": "Start over",
+      "checking": "Short security check …",
+      "starting": "Creating your demo company …",
+      "errors": {
+        "signed-in": "You are signed in with a real account. Please sign out first.",
+        "check-failed": "The security check failed. Please try again.",
+        "check-unavailable": "The security check cannot be reached right now. Please try again in a few minutes.",
+        "too-many": "Several demos were just started from your connection. Please try again in an hour.",
+        "failed": "Something went wrong. Please try again later.",
+        "blocked": "The security check could not be loaded. An ad blocker may be blocking challenges.cloudflare.com."
+      }
+    },
+    "busy": {
+      "kicker": "Demo",
+      "title": "The demo is busy right now",
+      "intro": "Please try again in a few minutes.",
+      "why": "Why?",
+      "explain": "Every visitor gets their own demo company, and at most {max} exist at a time. A place becomes free as soon as an expired one is deleted.",
+      "again": "Try again"
+    },
+    "prepare": {
+      "metaTitle": "Preparing the demo",
+      "title": "Your demo is being prepared",
+      "intro": "We are adding customers and invoices. Every invoice goes through the real validation.",
+      "card": "Progress",
+      "waiting": "Other demos are being prepared right now. Yours is next.",
+      "seeding": "{done} of {total} steps done",
+      "enter": "Look around already",
+      "note": "The rest finishes in the background while the demo is open.",
+      "retrying": "This is taking longer than expected. We keep trying."
     }
   }
 }

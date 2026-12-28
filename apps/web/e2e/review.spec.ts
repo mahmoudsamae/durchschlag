@@ -12,7 +12,7 @@ import {
   waitForPdf,
 } from './helpers';
 
-// Review screen with demo data (/demo/review/[id]): live checks, field <-> original link, "Warum?" notes,
+// Review screen with demo data (/styleguide/review/[id]): live checks, field <-> original link, "Warum?" notes,
 // keyboard flow, accessibility. Runs in the desktop and the mobile project.
 
 /** A computed total: the digits run to the value (display only), screen readers get it at once. */
@@ -25,7 +25,7 @@ async function expectTotal(page: Page, key: string, text: string): Promise<void>
 test('is not indexed and unknown demos are a 404', async ({ page }) => {
   await open(page);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-  const res = await page.goto('/demo/review/unbekannt');
+  const res = await page.goto('/styleguide/review/unbekannt');
   expect(res?.status()).toBe(404);
 });
 

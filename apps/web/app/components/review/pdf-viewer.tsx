@@ -3,7 +3,7 @@
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
 
-import type { Box, TextItem } from '../../../../lib/review/locate';
+import type { Box, TextItem } from '../../../lib/review/locate';
 import styles from './review.module.css';
 
 // The original, drawn by PDF.js onto canvases. Loaded with next/dynamic, and PDF.js itself is imported inside the

@@ -1,5 +1,5 @@
-// Fictitious RECEIVED e-invoices for tests, eval and screenshots (`@durchschlag/einvoice/testing`; never used in
-// production). Generated from one typed invoice by @e-invoice-eu/core in each syntax; IBANs are published
+// Fictitious RECEIVED e-invoices for tests, eval, screenshots and the example data of a demo sandbox (ADR-0006;
+// `@durchschlag/einvoice/testing`). Never for a real company. Generated from one typed invoice by @e-invoice-eu/core in each syntax; IBANs are published
 // documentation examples, not real accounts.
 
 import { computeTotals, type Invoice, type InvoiceInput, InvoiceSchema } from '@durchschlag/core';

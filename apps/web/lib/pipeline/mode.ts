@@ -18,6 +18,10 @@ type Env = Readonly<Record<string, string | undefined>>;
 const fakeRequested = (env: Env): boolean => env[FAKE_PIPELINE_ENV] === '1';
 const isProductionDeployment = (env: Env): boolean => env['DEPLOY_ENV'] === 'production';
 
+/** The server runs with the fake pipeline: the review fixtures of the browser tests exist only then. */
+export const fakePipelineOn = (env: Env): boolean =>
+  fakeRequested(env) && !isProductionDeployment(env);
+
 /** Throws when the fake pipeline is switched on in a production deployment. */
 export function assertPipelineConfig(env: Env): void {
   if (fakeRequested(env) && isProductionDeployment(env)) {
@@ -32,6 +36,6 @@ export function assertPipelineConfig(env: Env): void {
  * started with the fake pipeline and is not a production deployment.
  */
 export function fakeOutcome(env: Env, cookie: string | undefined): FakeOutcome | undefined {
-  if (!fakeRequested(env) || isProductionDeployment(env)) return undefined;
+  if (!fakePipelineOn(env)) return undefined;
   return FAKE_OUTCOMES.find((o) => o === cookie);
 }

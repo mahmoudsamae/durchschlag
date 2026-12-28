@@ -98,7 +98,7 @@ function send(
   });
 }
 
-/** Where the screen talks to: the demo's routes by default, a real company's when the page says so (ADR-0017). */
+/** Where the screen talks to (ADR-0017). */
 export interface UploadEndpoints {
   readonly upload: string;
   /** Status of a document is `${status}/${documentId}`. */
@@ -108,18 +108,11 @@ export interface UploadEndpoints {
   readonly reviewAfter: string;
 }
 
-const DEMO_ENDPOINTS: UploadEndpoints = {
-  upload: '/api/uploads',
-  status: '/api/uploads',
-  reviewBefore: '/demo/review/',
-  reviewAfter: '',
-};
-
 export function UploadScreen({
-  endpoints = DEMO_ENDPOINTS,
+  endpoints,
   demo = false,
 }: {
-  readonly endpoints?: UploadEndpoints;
+  readonly endpoints: UploadEndpoints;
   /** The visitor works with invented data: the page says so. Never for a real company. */
   readonly demo?: boolean;
 }) {

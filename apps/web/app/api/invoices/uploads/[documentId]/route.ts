@@ -1,7 +1,7 @@
 import { getIntakeStatus } from '@durchschlag/db';
 
 import { authorize, inTenant } from '../../../../../lib/auth/context';
-import { uploadsEnabled } from '../../../../../lib/intake/config';
+import { uploadsRequested } from '../../../../../lib/intake/config';
 import { json, notFound } from '../../../../../lib/intake/server';
 import { intakeView } from '../../../../../lib/intake/service';
 
@@ -16,7 +16,7 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ documentId: string }> },
 ): Promise<Response> {
-  if (!uploadsEnabled(process.env)) return notFound();
+  if (!uploadsRequested(process.env)) return notFound();
   const access = await authorize('invoice.read');
   if (!access.ok) {
     return json({ error: access.reason }, access.reason === 'unauthenticated' ? 401 : 403);

@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { readDocument } from '@durchschlag/db';
 
 import { authorize, inTenant } from '../../../../../lib/auth/context';
-import { uploadsEnabled } from '../../../../../lib/intake/config';
+import { uploadsRequested } from '../../../../../lib/intake/config';
 import { intakeStorage, notFound } from '../../../../../lib/intake/server';
 import { fileUrlSecret, verifyFileToken } from '../../../../../lib/intake/signing';
 import { reviewPdfKey } from '../../../../../lib/intake/storage';
@@ -30,7 +30,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ documentId: string }> },
 ): Promise<Response> {
-  if (!uploadsEnabled(process.env)) return notFound();
+  if (!uploadsRequested(process.env)) return notFound();
   const access = await authorize('invoice.read');
   if (!access.ok) return refused();
   const { documentId } = await params;

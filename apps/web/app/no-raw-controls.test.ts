@@ -22,7 +22,7 @@ const RAW: ReadonlyArray<readonly [string, RegExp, RegExp?]> = [
   ['a raw <select> (use Select)', /<select[\s>]/],
   ['<input type="date"> (use DateInput)', /type=["']date["']/],
   ['<input type="checkbox"> (use Checkbox)', /type=["']checkbox["']/],
-  ['a raw <table> (use Table)', /<table[\s>]/, /^demo\/review\//],
+  ['a raw <table> (use Table)', /<table[\s>]/, /^components\/review\//],
 ];
 
 describe('apps/web/app uses the design system components', () => {

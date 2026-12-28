@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewIncomingPage() {
-  if (!uploadsEnabled(process.env)) notFound();
-  await requireMember('incoming.write');
+  const member = await requireMember('incoming.write');
+  if (!uploadsEnabled(process.env, member.kind)) notFound();
   const t = await getTranslations('incoming.upload');
   return (
     <PageFrame width="form">

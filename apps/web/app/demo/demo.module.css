@@ -1,0 +1,36 @@
+/* Demo start, preparation and busy page (ADR-0006), design v2 (ADR-0011). Tokens only. */
+
+.start {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.status {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-danger);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.note {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.progress {
+  inline-size: 100%;
+  accent-color: var(--accent);
+}

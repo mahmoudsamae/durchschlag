@@ -7,10 +7,8 @@ import type { ReactNode } from 'react';
 import { parseLocale, parseTheme, THEME_COOKIE } from '../../../i18n/preferences';
 import { uploadsEnabled } from '../../../lib/intake/config';
 import { accountView } from '../../../lib/auth/shell';
-import { DEMO_CASES } from '../../../lib/review/demo';
 import { SITE_NAME } from '../../site';
 import { AccountMenu } from './account-menu';
-import { DemoNotice } from './demo-notice';
 import { LogoMark } from './logo-mark';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
@@ -29,19 +27,14 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const account = await accountView();
   const tAccount = await getTranslations('account');
 
-  const uploads = uploadsEnabled(process.env);
+  const uploads = account !== null && uploadsEnabled(process.env, account.kind);
   const company = account !== null && account.tenantId !== null ? account : null;
-  const demoItems = DEMO_CASES.map((demo) => ({
-    href: `/demo/review/${demo.id}`,
-    label: demo.master.seller.name,
-    icon: 'invoice' as const,
-  }));
   const system: NavGroup = {
     label: t('system'),
     items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
   };
 
-  // Signed in with a company: the company's own pages first, the demo invoices closed behind "Demo".
+  // With a company (a real one or a demo sandbox): the same navigation for both.
   if (company) {
     const home: NavItem = { href: '/', label: t('overview'), icon: 'home' };
     const all: NavGroup[] = [
@@ -94,16 +87,6 @@ export async function AppShell({ children }: { children: ReactNode }) {
             : []),
         ],
       },
-      {
-        label: t('demoGroup'),
-        collapsible: true,
-        items: [
-          ...(uploads
-            ? [{ href: '/demo/upload', label: t('demoUpload'), icon: 'upload' as const }]
-            : []),
-          ...demoItems,
-        ],
-      },
       system,
     ];
     return frame(
@@ -112,18 +95,14 @@ export async function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  // Signed out, or signed in without a company yet: unchanged.
+  // Signed out, or signed in without a company yet.
   const home: NavItem = { href: '/', label: t('home'), icon: 'home' };
   const groups: NavGroup[] = [
     {
       label: t('demos'),
       items: [
         home,
-        // Only while uploads are switched on (ADR-0013): no link to a route that answers 404.
-        ...(uploads
-          ? [{ href: '/demo/upload', label: t('upload'), icon: 'document' as const }]
-          : []),
-        ...demoItems,
+        ...(account ? [] : [{ href: '/demo', label: t('demoStart'), icon: 'invoice' as const }]),
       ],
     },
     {
@@ -147,7 +126,6 @@ export async function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <NavLinks groups={groups} label={t('navLabel')} />
             {account ? <AccountMenu account={account} /> : null}
-            <DemoNotice badge={t('demoBadge')} note={t('demoNote')} />
           </aside>
           <div className={styles['column']}>
             <TopBar

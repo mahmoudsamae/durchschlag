@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
+import { TEST_KEYS, TURNSTILE_ACTION } from '../../../../lib/demo/turnstile';
 import { guardFixtures } from '../../../../lib/fixtures/guard';
 import { valuesOf } from '../../../../lib/settings/company-form';
 import { CustomerListView } from '../../../customers/customer-list';
 import { CustomerView } from '../../../customers/customer-view';
 import { DashboardView } from '../../../dashboard-view';
+import { BusyView, DemoView } from '../../../demo/demo-view';
+import { PrepareView } from '../../../demo/prepare/prepare-view';
 import { IncomingView } from '../../../incoming/[id]/incoming-view';
 import { IncomingList } from '../../../incoming/incoming-list';
 import { InvoiceList } from '../../../invoices/invoice-list';
@@ -55,6 +58,10 @@ const PAGES = [
   'incoming-detail',
   'incoming-bank',
   'incoming-invalid',
+  'demo-start',
+  'demo-running',
+  'demo-prepare',
+  'demo-busy',
 ] as const;
 
 export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
@@ -67,6 +74,19 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
   const tIncoming = await getTranslations('incoming.list');
 
   switch (page) {
+    case 'demo-start':
+    case 'demo-running':
+      return (
+        <DemoView
+          visitor={page === 'demo-running' ? 'demo' : 'none'}
+          siteKey={TEST_KEYS.sitePasses}
+          action={TURNSTILE_ACTION}
+        />
+      );
+    case 'demo-prepare':
+      return <PrepareView active={false} />;
+    case 'demo-busy':
+      return <BusyView />;
     case 'incoming':
       return (
         <PageFrame width="wide">

@@ -10,7 +10,7 @@ import type {
   CompanyField,
   CompanyValues,
 } from '../../../lib/settings/company-form';
-import { useWhy } from '../../demo/review/[id]/why-note';
+import { useWhy } from '../../components/review/why-note';
 import styles from '../../account.module.css';
 import { saveCompanyAction, type CompanyState } from './actions';
 

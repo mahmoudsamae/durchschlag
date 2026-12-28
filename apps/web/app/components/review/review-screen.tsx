@@ -50,11 +50,11 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import type { LegalNoteId } from '../../../../content/legal-notes';
-import { locateFields } from '../../../../lib/review/anchors';
-import { type CustomerChoice, type ProposalPath, valueAt } from '../../../../lib/review/customer';
-import type { ReviewSubject } from '../../../../lib/review/demo';
-import type { Box, TextItem } from '../../../../lib/review/locate';
+import type { LegalNoteId } from '../../../content/legal-notes';
+import { locateFields } from '../../../lib/review/anchors';
+import { type CustomerChoice, type ProposalPath, valueAt } from '../../../lib/review/customer';
+import type { ReviewSubject } from '../../../lib/review/demo';
+import type { Box, TextItem } from '../../../lib/review/locate';
 import {
   type AdjustmentForm,
   confidences,
@@ -67,14 +67,13 @@ import {
   notOnOriginal,
   type PrintedKey,
   type ReviewForm,
-} from '../../../../lib/review/model';
+} from '../../../lib/review/model';
 import styles from './review.module.css';
-import type { ValidationResult } from '../../../../lib/review/validate';
-import * as demoActions from './actions';
+import type { ValidationResult } from '../../../lib/review/validate';
 import { CustomerPanel } from './customer-panel';
 import { isDenied, type ReviewActions } from './review-actions';
-import { usePageCommands } from '../../../components/shell/page-commands';
-import { StateTrack } from '../../../components/state-track';
+import { usePageCommands } from '../shell/page-commands';
+import { StateTrack } from '../state-track';
 import { SkontoHint } from './skonto-hint';
 import { InfoRow, useWhy } from './why-note';
 
@@ -164,13 +163,12 @@ function ReviewField({ path, label, flag, error, why, children }: ReviewFieldPro
 
 export function ReviewScreen({
   demo,
-  actions,
+  actions: act,
 }: {
   readonly demo: ReviewSubject;
-  /** The demo's server actions unless the page of a real company passes its own (ADR-0017). */
-  readonly actions?: ReviewActions;
+  /** Those of the session's company, or of the test fixtures (ADR-0017). */
+  readonly actions: ReviewActions;
 }) {
-  const act: ReviewActions = actions ?? demoActions;
   const router = useRouter();
   const t = useTranslations('review');
   const tStatus = useTranslations('status');
@@ -1081,7 +1079,7 @@ export function ReviewScreen({
                         <p className={styles['verdictText']}>
                           {t('verdict.locked')}{' '}
                           {/* A full page load: a fresh draft, back in review. */}
-                          <a href={`/demo/review/${demo.id}`} className={styles['restart']}>
+                          <a href={`/styleguide/review/${demo.id}`} className={styles['restart']}>
                             {t('verdict.restart')}
                           </a>
                         </p>

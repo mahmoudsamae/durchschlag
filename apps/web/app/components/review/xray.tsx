@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import type { ReviewForm } from '../../../../lib/review/model';
-import { annotateXml, type XmlLine } from '../../../../lib/review/xray-map';
-import type { DraftXmlResult } from '../../../../lib/review/server';
-import { scrollToXmlField, XmlCode, XrayNote, XraySlider } from '../../../components/xray';
+import type { ReviewForm } from '../../../lib/review/model';
+import { annotateXml, type XmlLine } from '../../../lib/review/xray-map';
+import type { DraftXmlResult } from '../../../lib/review/server';
+import { scrollToXmlField, XmlCode, XrayNote, XraySlider } from '../xray';
 import type { Denied } from './review-actions';
 
 // The X-ray of the review: the carbon copy underneath is the EN 16931 XML of the CURRENT draft, generated on the
