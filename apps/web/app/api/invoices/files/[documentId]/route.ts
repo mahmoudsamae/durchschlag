@@ -10,7 +10,7 @@ import { fileUrlSecret, verifyFileToken } from '../../../../../lib/intake/signin
 import { reviewPdfKey } from '../../../../../lib/intake/storage';
 
 // GET /api/invoices/files/<documentId>?e=<expiry>&s=<signature>: the review PDF of a document of the signed-in
-// member's company, only with a valid signed URL made for that company (ADR-0013). Same fixed response as the demo's.
+// member's company, only with a valid signed URL made for that company (ADR-0013).
 
 export const dynamic = 'force-dynamic';
 

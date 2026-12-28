@@ -839,7 +839,8 @@
         "of": "{used} of {limit}",
         "ofMoney": "{used} of {limit}",
         "help": "Invoice corrections do not count. When the AI budget is used up, we go on reading without AI.",
-        "demoInvoices": "Your own finalized invoices in this demo"
+        "demoInvoices": "Your own finalized invoices in this demo",
+        "demoHelp": "Corrections do not count. The demo reads invoices without AI."
       },
       "compareTitle": "Plans compared",
       "compare": {

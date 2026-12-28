@@ -120,9 +120,9 @@ export function DemoStart({
   };
 
   return (
-    <div className={styles['start']}>
+    <div className={styles['launch']}>
       <Button
-        variant="primary"
+        variant={restart ? 'secondary' : 'primary'}
         disabled={phase !== 'idle'}
         onClick={() => {
           void start();
@@ -130,7 +130,7 @@ export function DemoStart({
       >
         {restart ? t('restart') : t('button')}
       </Button>
-      <div ref={box} />
+      <div ref={box} className={styles['widget']} />
       <div role="status" aria-live="polite" className={styles['status']}>
         {phase === 'checking' && <p>{t('checking')}</p>}
         {phase === 'starting' && <p>{t('starting')}</p>}

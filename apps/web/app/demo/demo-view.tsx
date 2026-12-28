@@ -33,7 +33,7 @@ export async function DemoView({
             </Button>
           </form>
         ) : (
-          <>
+          <div className={styles['start']}>
             {visitor === 'demo' ? (
               <p>
                 {t('running')} <Link href="/">{t('continue')}</Link>
@@ -47,7 +47,7 @@ export async function DemoView({
             )}
             <DemoStart siteKey={siteKey} action={action} restart={visitor === 'demo'} />
             <p className={styles['note']}>{t('privacy')}</p>
-          </>
+          </div>
         )}
       </Card>
     </PageFrame>
@@ -60,10 +60,10 @@ export async function BusyView() {
     <PageFrame width="form">
       <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
       <Card title={t('why')}>
-        <p>{t('explain', { max: DEMO_LIMITS.maxLive })}</p>
-        <p>
+        <div className={styles['start']}>
+          <p>{t('explain', { max: DEMO_LIMITS.maxLive })}</p>
           <Link href="/demo">{t('again')}</Link>
-        </p>
+        </div>
       </Card>
     </PageFrame>
   );

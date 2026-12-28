@@ -140,16 +140,18 @@ export function BillingView(props: BillingViewProps) {
             max={current.seats}
             text={t('usage.of', { used: usage.seats, limit: current.seats })}
           />
-          <Meter
-            label={t('usage.ai')}
-            value={usage.aiMicros}
-            max={usage.aiCapMicros}
-            text={t('usage.ofMoney', {
-              used: formatCentsDe(microsToCents(usage.aiMicros)),
-              limit: formatCentsDe(microsToCents(usage.aiCapMicros)),
-            })}
-          />
-          <p className={account['muted']}>{t('usage.help')}</p>
+          {demo ? null : (
+            <Meter
+              label={t('usage.ai')}
+              value={usage.aiMicros}
+              max={usage.aiCapMicros}
+              text={t('usage.ofMoney', {
+                used: formatCentsDe(microsToCents(usage.aiMicros)),
+                limit: formatCentsDe(microsToCents(usage.aiCapMicros)),
+              })}
+            />
+          )}
+          <p className={account['muted']}>{t(demo ? 'usage.demoHelp' : 'usage.help')}</p>
         </div>
       </Card>
 

@@ -839,7 +839,8 @@
         "of": "{used} von {limit}",
         "ofMoney": "{used} von {limit}",
         "help": "Rechnungskorrekturen zählen nicht mit. Ist das KI-Budget verbraucht, lesen wir ohne KI weiter.",
-        "demoInvoices": "Eigene festgeschriebene Rechnungen in dieser Demo"
+        "demoInvoices": "Eigene festgeschriebene Rechnungen in dieser Demo",
+        "demoHelp": "Rechnungskorrekturen zählen nicht mit. In der Demo lesen wir Rechnungen ohne KI."
       },
       "compareTitle": "Tarife im Vergleich",
       "compare": {

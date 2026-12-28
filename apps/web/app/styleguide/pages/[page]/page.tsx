@@ -91,14 +91,23 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
       return <BusyView />;
     case 'demo-banner':
       return (
-        <DemoBanner
-          expiresAt="2099-01-01T00:00:00Z"
-          minutesLeft={23 * 60 + 12}
-          ready
-          incomplete={false}
-          siteKey={TEST_KEYS.sitePasses}
-          action={TURNSTILE_ACTION}
-        />
+        <>
+          <DemoBanner
+            expiresAt="2099-01-01T00:00:00Z"
+            minutesLeft={23 * 60 + 12}
+            ready
+            incomplete={false}
+            siteKey={TEST_KEYS.sitePasses}
+            action={TURNSTILE_ACTION}
+          />
+          <PageFrame width="wide">
+            <PageHeader
+              kicker={tIncoming('kicker')}
+              title={tIncoming('title')}
+              intro={tIncoming('intro')}
+            />
+          </PageFrame>
+        </>
       );
     case 'incoming':
       return (

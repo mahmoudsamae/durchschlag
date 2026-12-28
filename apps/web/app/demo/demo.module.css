@@ -6,6 +6,17 @@
   justify-items: start;
 }
 
+/* The button with what appears below it. Both places are empty at first and then take no room. */
+.launch {
+  display: grid;
+  justify-items: start;
+}
+
+.widget:not(:empty),
+.launch .status:not(:empty) {
+  margin-block-start: var(--space-3);
+}
+
 .status {
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -30,9 +41,27 @@
   font-size: var(--text-sm);
 }
 
+/* The look of the Meter component; `progress` because this one moves. */
 .progress {
+  appearance: none;
+  overflow: hidden;
   inline-size: 100%;
-  accent-color: var(--accent);
+  block-size: var(--space-2);
+  border: var(--border-width) solid var(--border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--surface-sunken);
+}
+
+.progress::-webkit-progress-bar {
+  background-color: var(--surface-sunken);
+}
+
+.progress::-webkit-progress-value {
+  background-color: var(--text-accent);
+}
+
+.progress::-moz-progress-bar {
+  background-color: var(--text-accent);
 }
 
 /* On every page of a sandbox. */
