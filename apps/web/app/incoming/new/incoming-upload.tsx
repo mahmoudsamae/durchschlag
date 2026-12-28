@@ -1,12 +1,18 @@
 'use client';
 
-import { INCOMING_MAX_XML_BYTES, INTAKE_LIMITS, isIncomingRefusalCode } from '@durchschlag/core';
+import {
+  DEMO_LIMITS,
+  INCOMING_MAX_XML_BYTES,
+  INTAKE_LIMITS,
+  isIncomingRefusalCode,
+} from '@durchschlag/core';
 import { Button, buttonClassName, Card, formatDateText, Icon } from '@durchschlag/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
+import { DEMO_NUMBERS, isDemoUploadCode } from '../../../lib/demo/limits';
 import styles from '../incoming.module.css';
 
 // One file, sent and then followed until the worker has recorded it, found it to be a repeat, or refused it.
@@ -38,7 +44,7 @@ async function read(response: Response): Promise<Answer> {
   }
 }
 
-export function IncomingUpload() {
+export function IncomingUpload({ demo = false }: { readonly demo?: boolean }) {
   const t = useTranslations('incoming.upload');
   const locale = useLocale() === 'en' ? 'en' : 'de';
   const router = useRouter();
@@ -58,6 +64,10 @@ export function IncomingUpload() {
   };
 
   const send = async (file: File): Promise<void> => {
+    if (demo && file.size > DEMO_LIMITS.uploadMaxBytes) {
+      fail('demo_too_large');
+      return;
+    }
     if (file.size > Math.max(INTAKE_LIMITS.maxUploadBytes, INCOMING_MAX_XML_BYTES)) {
       fail('file_too_large');
       return;
@@ -109,7 +119,12 @@ export function IncomingUpload() {
   };
 
   const known = (code: string): string =>
-    isIncomingRefusalCode(code) || code === 'network' || code === 'timeout' ? code : 'internal';
+    isIncomingRefusalCode(code) ||
+    isDemoUploadCode(code) ||
+    code === 'network' ||
+    code === 'timeout'
+      ? code
+      : 'internal';
 
   return (
     <Card title={t('cardTitle')}>
@@ -144,7 +159,7 @@ export function IncomingUpload() {
             e.target.value = '';
           }}
         />
-        <p className={styles['sub']}>{t('limits')}</p>
+        <p className={styles['sub']}>{demo ? t('limitsDemo', DEMO_NUMBERS) : t('limits')}</p>
       </div>
 
       <div role="status">
@@ -162,7 +177,7 @@ export function IncomingUpload() {
         ) : null}
         {phase.kind === 'failed' ? (
           <p className={styles['notice']} data-tone="problem">
-            {t(`errors.${known(phase.code)}` as 'errors.internal')}
+            {t(`errors.${known(phase.code)}` as 'errors.demo_limit', DEMO_NUMBERS)}
           </p>
         ) : null}
       </div>

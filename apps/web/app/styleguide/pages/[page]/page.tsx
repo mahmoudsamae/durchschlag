@@ -8,6 +8,7 @@ import { valuesOf } from '../../../../lib/settings/company-form';
 import { CustomerListView } from '../../../customers/customer-list';
 import { CustomerView } from '../../../customers/customer-view';
 import { DashboardView } from '../../../dashboard-view';
+import { DemoBanner } from '../../../demo/banner';
 import { BusyView, DemoView } from '../../../demo/demo-view';
 import { PrepareView } from '../../../demo/prepare/prepare-view';
 import { IncomingView } from '../../../incoming/[id]/incoming-view';
@@ -62,6 +63,7 @@ const PAGES = [
   'demo-running',
   'demo-prepare',
   'demo-busy',
+  'demo-banner',
 ] as const;
 
 export default async function FixturePage({ params }: { params: Promise<{ page: string }> }) {
@@ -87,6 +89,17 @@ export default async function FixturePage({ params }: { params: Promise<{ page: 
       return <PrepareView active={false} />;
     case 'demo-busy':
       return <BusyView />;
+    case 'demo-banner':
+      return (
+        <DemoBanner
+          expiresAt="2099-01-01T00:00:00Z"
+          minutesLeft={23 * 60 + 12}
+          ready
+          incomplete={false}
+          siteKey={TEST_KEYS.sitePasses}
+          action={TURNSTILE_ACTION}
+        />
+      );
     case 'incoming':
       return (
         <PageFrame width="wide">

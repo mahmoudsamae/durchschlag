@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import pg from 'pg';
 import { inject } from 'vitest';
@@ -55,6 +55,23 @@ export async function seedTenant(name = 'Bäckerei Muster GmbH'): Promise<Seeded
     [tenantId, userId],
   );
   return { tenantId, userId };
+}
+
+/** Makes a new demo sandbox (ADR-0006) through the function the web app uses. */
+export async function seedSandbox(): Promise<Seeded> {
+  const r = await sql<{ result: string }>(
+    env.appUrl,
+    `SELECT auth.start_demo($1, $2, $3, NULL, 'Bäckerei Muster GmbH', 3, 3600, 86400, 200) AS result`,
+    [randomBytes(32), `d:${randomUUID()}`, randomBytes(32)],
+  );
+  if (r.rows[0]?.result !== 'started') throw new Error('no sandbox');
+  const made = await sql<{ tenant_id: string; user_id: string }>(
+    env.migratorUrl,
+    'SELECT tenant_id, user_id FROM demo_sandboxes ORDER BY created_at DESC LIMIT 1',
+  );
+  const row = made.rows[0];
+  if (!row) throw new Error('no sandbox');
+  return { tenantId: row.tenant_id, userId: row.user_id };
 }
 
 /** The queue is global to the database: every test starts with an empty one. */

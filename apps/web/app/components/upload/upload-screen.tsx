@@ -1,11 +1,17 @@
 'use client';
 
-import { INTAKE_LIMITS, isIntakeErrorCode, type IntakeErrorCode } from '@durchschlag/core';
+import {
+  DEMO_LIMITS,
+  INTAKE_LIMITS,
+  isIntakeErrorCode,
+  type IntakeErrorCode,
+} from '@durchschlag/core';
 import { Button, Card, Icon } from '@durchschlag/ui';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { DEMO_NUMBERS, isDemoUploadCode, type DemoUploadCode } from '../../../lib/demo/limits';
 import styles from './upload.module.css';
 
 // Upload screen (ADR-0013): drop zone and file button, a quick check in the browser (the server decides), upload
@@ -14,7 +20,7 @@ import styles from './upload.module.css';
 
 const STEPS = ['uploaded', 'checked', 'converted', 'ready'] as const;
 type Step = (typeof STEPS)[number];
-type Failure = IntakeErrorCode | 'network' | 'internal' | 'timeout';
+type Failure = IntakeErrorCode | DemoUploadCode | 'network' | 'internal' | 'timeout';
 
 type Phase =
   | { readonly kind: 'idle' }
@@ -35,8 +41,9 @@ const POLL_MS = 1000;
 const POLL_LIMIT_MS = 120_000;
 
 /** The browser's quick check: size and the first bytes (PDF or ZIP). The server checks everything again. */
-async function precheck(file: File): Promise<IntakeErrorCode | null> {
+async function precheck(file: File, demo: boolean): Promise<Failure | null> {
   if (file.size === 0) return 'file_empty';
+  if (demo && file.size > DEMO_LIMITS.uploadMaxBytes) return 'demo_too_large';
   if (file.size > INTAKE_LIMITS.maxUploadBytes) return 'file_too_large';
   const head = new Uint8Array(await file.slice(0, 5).arrayBuffer());
   const pdf = [0x25, 0x50, 0x44, 0x46, 0x2d].every((b, i) => head[i] === b);
@@ -91,7 +98,9 @@ function send(
           ...(typeof data.invoiceId === 'string' ? { invoiceId: data.invoiceId } : {}),
         });
       } else {
-        resolve(isIntakeErrorCode(data.error) ? data.error : 'internal');
+        resolve(
+          isIntakeErrorCode(data.error) || isDemoUploadCode(data.error) ? data.error : 'internal',
+        );
       }
     };
     xhr.send(file);
@@ -123,7 +132,7 @@ export function UploadScreen({
 
   const start = useCallback(
     async (file: File) => {
-      const early = await precheck(file);
+      const early = await precheck(file, demo);
       if (early) {
         setPhase({ kind: 'failed', name: file.name, at: 'checked', code: early });
         return;
@@ -147,7 +156,7 @@ export function UploadScreen({
         ...(result.invoiceId ? { duplicateInvoiceId: result.invoiceId } : {}),
       });
     },
-    [endpoints.upload],
+    [endpoints.upload, demo],
   );
 
   // Polls the intake status while a document is on its way.
@@ -243,7 +252,9 @@ export function UploadScreen({
         >
           <Icon name="document" size="lg" weight="thin" />
           <p className={styles['dropTitle']}>{t('dropzone')}</p>
-          <p className={styles['allowed']}>{t('allowed')}</p>
+          <p className={styles['allowed']}>
+            {demo ? t('allowedDemo', DEMO_NUMBERS) : t('allowed')}
+          </p>
           <input
             ref={input}
             id="upload-file"
@@ -352,7 +363,9 @@ function Progress({
         {phase.kind === 'failed' && (
           <p className={styles['error']}>
             <Icon name="warning" size="sm" />
-            {isIntakeErrorCode(phase.code) ? t(`errors.${phase.code}`) : t(`failure.${phase.code}`)}
+            {isIntakeErrorCode(phase.code)
+              ? t(`errors.${phase.code}`)
+              : t(`failure.${phase.code}`, DEMO_NUMBERS)}
           </p>
         )}
       </div>

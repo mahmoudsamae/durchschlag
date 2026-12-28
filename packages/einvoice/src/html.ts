@@ -103,7 +103,8 @@ ${ids.map((s) => `<div class="small">${s}</div>`).join('\n')}
 </div>`;
 }
 
-export function renderInvoiceHtml(invoice: Invoice, totals: Totals): string {
+/** `watermark`: text across every page (fixed content repeats per page in print). Solid grey, no transparency. */
+export function renderInvoiceHtml(invoice: Invoice, totals: Totals, watermark?: string): string {
   const title = TITLES[invoice.documentType];
   const meta: [string, string][] = [
     ['Nummer', invoice.number ?? '(Entwurf)'],
@@ -224,10 +225,16 @@ tr.adj td { color: #444; font-size: 8.5pt; border-bottom: none; }
 .totals { width: 55%; margin-left: auto; margin-top: 4mm; }
 .totals tr.grand td { font-weight: bold; border-top: 1px solid #111; }
 .note { margin-top: 6mm; }
-</style>
+${
+  watermark === undefined
+    ? ''
+    : `.watermark { position: fixed; top: 115mm; left: -10mm; width: 194mm; text-align: center; transform: rotate(-35deg); z-index: -1; font-size: 27pt; font-weight: bold; color: #dcdcdc; }
+.note { white-space: pre-line; }
+`
+}</style>
 </head>
 <body>
-<div class="parties">
+${watermark === undefined ? '' : `<div class="watermark">${escape(watermark)}</div>\n`}<div class="parties">
 ${partyBlock(invoice.seller, 'Rechnungssteller')}
 ${partyBlock(invoice.buyer, 'Rechnungsempfänger')}
 </div>

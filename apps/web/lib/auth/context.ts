@@ -88,14 +88,17 @@ export const isFresh = (
   now: number = Date.now(),
 ): boolean => now - caller.authenticatedAt.getTime() <= STEP_UP_SECONDS * 1000;
 
-export type StepUp = { readonly ok: true } | { readonly ok: false; readonly reason: 'step-up' };
+export type StepUp =
+  { readonly ok: true } | { readonly ok: false; readonly reason: 'step-up' | 'demo' };
 
 /**
  * Risky actions (changing IBAN or BIC, inviting, changing roles, removing members) need a recent sign-in. If the
  * last one is older, nothing happens, a fresh link goes to the user's own address (it returns to `returnTo`), and the
- * action answers "step-up": the page says "Bitte bestätigen Sie sich erneut".
+ * action answers "step-up": the page says "Bitte bestätigen Sie sich erneut". The demo sends no mail, so there these
+ * actions do nothing at all, however recent the start is: the page explains why (ADR-0006).
  */
 export async function requireFresh(member: Caller, returnTo: string): Promise<StepUp> {
+  if (member.kind === 'demo') return { ok: false, reason: 'demo' };
   if (isFresh(member)) return { ok: true };
   await requestSignIn(authDeps(), { email: member.email, next: returnTo, ip: await clientIp() });
   return { ok: false, reason: 'step-up' };

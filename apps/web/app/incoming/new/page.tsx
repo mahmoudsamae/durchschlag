@@ -23,7 +23,7 @@ export default async function NewIncomingPage() {
   return (
     <PageFrame width="form">
       <PageHeader kicker={t('kicker')} title={t('title')} intro={t('intro')} />
-      <IncomingUpload />
+      <IncomingUpload demo={member.kind === 'demo'} />
     </PageFrame>
   );
 }

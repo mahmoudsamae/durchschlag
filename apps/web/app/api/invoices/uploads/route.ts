@@ -1,6 +1,5 @@
-import { INTAKE_LIMITS } from '@durchschlag/core';
-
 import { authorize } from '../../../../lib/auth/context';
+import { limitUpload, uploadStatus } from '../../../../lib/demo/upload-limit';
 import { uploadsEnabled, uploadsRequested } from '../../../../lib/intake/config';
 import { crossSite, json, notFound } from '../../../../lib/intake/server';
 import { acceptUpload } from '../../../../lib/intake/service';
@@ -8,7 +7,7 @@ import { memberDeps } from '../../../../lib/invoices/deps';
 
 // POST /api/invoices/uploads: an upload into the session's company (ADR-0013, ADR-0017): the raw file as the body, its
 // name URI-encoded in X-File-Name (display only).
-// 202 { documentId, jobId, duplicate } | 401 | 403 | 413/422 { error: <code> } | 404 while the feature flag is off.
+// 202 { documentId, jobId, duplicate } | 401 | 403 | 413/422/429 { error: <code> } | 404 while the feature flag is off.
 
 export const dynamic = 'force-dynamic';
 
@@ -20,18 +19,19 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: access.reason }, access.reason === 'unauthenticated' ? 401 : 403);
   }
   if (!uploadsEnabled(process.env, access.member.kind)) return notFound();
-  const declared = Number(request.headers.get('content-length') ?? NaN);
-  if (Number.isFinite(declared) && declared > INTAKE_LIMITS.maxUploadBytes) {
-    return json({ error: 'file_too_large' }, 413);
-  }
   try {
-    const result = await acceptUpload(
-      memberDeps(access.member),
-      request.body,
-      request.headers.get('x-file-name'),
+    const result = await limitUpload(
+      access.member,
+      request.headers.get('content-length'),
+      (maxBytes) =>
+        acceptUpload(
+          memberDeps(access.member),
+          request.body,
+          request.headers.get('x-file-name'),
+          maxBytes,
+        ),
     );
-    if (!result.ok)
-      return json({ error: result.code }, result.code === 'file_too_large' ? 413 : 422);
+    if (!result.ok) return json({ error: result.code }, uploadStatus(result.code));
     return json(
       {
         documentId: result.documentId,

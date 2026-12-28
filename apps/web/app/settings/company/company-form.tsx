@@ -46,10 +46,7 @@ export function CompanyForm({
   const [state, action, pending] = useActionState<CompanyState, FormData>(saveCompanyAction, {
     status: 'idle',
   });
-  const values: CompanyValues =
-    state.status === 'error' || state.status === 'step-up' || state.status === 'saved'
-      ? state.values
-      : initial;
+  const values: CompanyValues = state.status === 'idle' ? initial : state.values;
   const errors: CompanyErrors = state.status === 'error' ? state.errors : {};
 
   const text = (
@@ -91,6 +88,7 @@ export function CompanyForm({
         </p>
       ) : null}
       {state.status === 'step-up' ? <MarginNote>{t('stepUp')}</MarginNote> : null}
+      {state.status === 'demo' ? <MarginNote>{t('demo')}</MarginNote> : null}
       <fieldset className={styles['fieldset']} disabled={!editable || pending}>
         <Card title={t('sections.company')}>
           <div className={styles['grid']}>

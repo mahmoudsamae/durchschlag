@@ -38,7 +38,16 @@ import type { Builder } from './invoice-build.js';
 import type { Logger } from './log.js';
 import { createRenderHandler } from './render.js';
 import { createRunner, type Runner } from './runner.js';
-import { clearQueue, env, jobRow, seedTenant, sql, waitFor, type Seeded } from './test-support.js';
+import {
+  clearQueue,
+  env,
+  jobRow,
+  seedSandbox,
+  seedTenant,
+  sql,
+  waitFor,
+  type Seeded,
+} from './test-support.js';
 import { createValidateHandler } from './validate.js';
 
 // Jobs `validate` and `render_artifacts` (ADR-0017) against a real PostgreSQL, with a fake builder in place of KoSIT,
@@ -111,10 +120,12 @@ interface Script {
 }
 
 /** XML from the real generator (so the number and the seller are really in it); a stand-in PDF with the same facts. */
-function fakeBuilder(script: Script = {}): { build: Builder; seen: Invoice[] } {
+function fakeBuilder(script: Script = {}): { build: Builder; seen: Invoice[]; demo: unknown[] } {
   const seen: Invoice[] = [];
-  const build: Builder = async (invoice, format: EInvoiceFormat) => {
+  const demo: unknown[] = [];
+  const build: Builder = async (invoice, format: EInvoiceFormat, options) => {
     seen.push(invoice);
+    demo.push(options.demo);
     const answer = script[format] ?? 'ok';
     if (answer === 'unavailable') {
       return {
@@ -155,7 +166,7 @@ function fakeBuilder(script: Script = {}): { build: Builder; seen: Invoice[] } {
       } as unknown as EInvoiceResult,
     };
   };
-  return { build, seen };
+  return { build, seen, demo };
 }
 
 const silent: Logger = () => undefined;
@@ -445,6 +456,39 @@ describe('render_artifacts', () => {
     await finalized();
     const probe = await sql<{ n: string }>(env.workerUrl, 'SELECT count(*) AS n FROM invoices');
     expect(probe.rows[0]?.n).toBe('0');
+  });
+});
+
+describe('a demo sandbox (ADR-0006)', () => {
+  it('is marked in the check and in the final files; a real company never is', async () => {
+    const real = tenant;
+    const run = async (): Promise<unknown[]> => {
+      const { build, demo } = fakeBuilder();
+      const runner = start({
+        validate: createValidateHandler({ build, services: localServices() }),
+        render_artifacts: createRenderHandler({ build, services: localServices(), storage }),
+      });
+      const id = await reviewed();
+      expect(await settled((await enqueue('validate', id)).id)).toMatchObject({ status: 'done' });
+      expect(await asTenant((tx) => finalizeInvoice(tx, id))).not.toBeNull();
+      expect(await settled((await enqueue('render_artifacts', id)).id)).toMatchObject({
+        status: 'done',
+      });
+      await runner.stop();
+      return demo;
+    };
+    expect(await run()).toEqual([false, false, false, false]);
+    try {
+      tenant = await seedSandbox();
+      await sql(
+        env.migratorUrl,
+        'INSERT INTO tenant_master_data (tenant_id, master) VALUES ($1, $2)',
+        [tenant.tenantId, JSON.stringify(MASTER)],
+      );
+      expect(await run()).toEqual([true, true, true, true]);
+    } finally {
+      tenant = real;
+    }
   });
 });
 

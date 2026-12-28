@@ -1,5 +1,6 @@
-import { effectivePlan, PLANS, type Plan, type PlanId } from '@durchschlag/core';
+import { DEMO_LIMITS, effectivePlan, PLANS, type Plan, type PlanId } from '@durchschlag/core';
 import {
+  demoSandbox,
   finalizedThisMonth,
   getInvoice,
   getSubscription,
@@ -21,6 +22,8 @@ export interface PlanLimit {
   readonly plan: PlanId;
   /** A bigger plan has more of it. */
   readonly canUpgrade: boolean;
+  /** The limit of a demo sandbox, which has no plan to change. */
+  readonly demo?: true;
 }
 
 export const currentPlan = async (tx: Tx): Promise<Plan> =>
@@ -35,6 +38,14 @@ export async function invoiceLimit(tx: Tx, id: string): Promise<PlanLimit | null
   const invoice = await getInvoice(tx, id);
   if (invoice?.status !== 'validated' || invoice.documentType !== '380') return null;
   const plan = await currentPlan(tx);
+  // A sandbox counts what its visitor finalized, not the prepared invoices (ADR-0006).
+  const demo = await demoSandbox(tx);
+  if (demo) {
+    const limit = DEMO_LIMITS.finalizedInvoices;
+    return demo.ownInvoices < limit
+      ? null
+      : { limit, plan: plan.id, canUpgrade: false, demo: true };
+  }
   if ((await finalizedThisMonth(tx)) < plan.invoicesPerMonth) return null;
   await recordBillingEvent(tx, 'limit_invoices', plan.id);
   return {

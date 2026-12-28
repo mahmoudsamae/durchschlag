@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { DEMO_NUMBERS } from '../../lib/demo/limits';
 import { downloadExportAction, requestExportAction } from './actions';
 import type { ListExport } from './list-types';
 import styles from './list.module.css';
@@ -67,6 +68,7 @@ function ExportBody({
       router.refresh();
     } else if (result.status === 'empty') setMessage(t('exportEmpty'));
     else if (result.status === 'too_large') setMessage(t('exportTooLarge'));
+    else if (result.status === 'demo_limit') setMessage(t('exportDemoLimit', DEMO_NUMBERS));
     else setMessage(t('exportFailed'));
   };
 

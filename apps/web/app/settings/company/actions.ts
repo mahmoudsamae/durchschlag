@@ -19,7 +19,7 @@ import {
 export type CompanyState =
   | { readonly status: 'idle' }
   | { readonly status: 'saved'; readonly values: CompanyValues }
-  | { readonly status: 'step-up'; readonly values: CompanyValues }
+  | { readonly status: 'step-up' | 'demo'; readonly values: CompanyValues }
   | { readonly status: 'error'; readonly errors: CompanyErrors; readonly values: CompanyValues };
 
 export async function saveCompanyAction(
@@ -33,7 +33,7 @@ export async function saveCompanyAction(
   const stored = await inTenant(member, (tx) => getMasterData(tx));
   if (paymentChanged(stored, parsed.master)) {
     const step = await requireFresh(member, '/settings/company');
-    if (!step.ok) return { status: 'step-up', values: parsed.values };
+    if (!step.ok) return { status: step.reason, values: parsed.values };
   }
   await inTenant(member, (tx) => saveMasterData(tx, parsed.master));
   // The page was rendered before the save: render it again, and show what was saved.

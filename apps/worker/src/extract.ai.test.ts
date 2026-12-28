@@ -35,7 +35,15 @@ import { readTextModel } from './extract/text-model.js';
 import type { LogFields, Logger } from './log.js';
 import { createRunner, type Runner } from './runner.js';
 import { createLocalStorage } from '@durchschlag/storage';
-import { clearQueue, env, seedTenant, sql, waitFor, type Seeded } from './test-support.js';
+import {
+  clearQueue,
+  env,
+  seedSandbox,
+  seedTenant,
+  sql,
+  waitFor,
+  type Seeded,
+} from './test-support.js';
 
 // The AI tiers inside the extract job (ADR-0015), against a real PostgreSQL. No key and no network: the providers are the
 // disabled one and the recorded one, whose answers are written by hand. They test the pipeline (budget, storage, reuse,
@@ -264,6 +272,26 @@ describe('without a model', () => {
     expect(invoice?.extraction?.lines).toEqual([]);
     expect(calls).toEqual([]);
     expect(await budget()).toEqual({ reserved: 0, spent: 0 });
+  });
+
+  it('a demo sandbox never reaches a model, also where one is configured and has the answer (ADR-0006)', async () => {
+    const real = tenant;
+    try {
+      tenant = await seedSandbox();
+      const bytes = messyDocx();
+      const id = await upload(bytes);
+      const small = new RecordedProvider(
+        SMALL,
+        new Map([[await keyFor(bytes, SMALL), recording(GOOD)]]),
+      );
+      start(deps(small, new RecordedProvider(LARGE, new Map())));
+      const { extraction, calls } = await inReview(id);
+      expect(extraction?.provenance.code).toBe('ai_unavailable');
+      expect(small.totalCalls).toBe(0);
+      expect(calls).toEqual([]);
+    } finally {
+      tenant = real;
+    }
   });
 
   it('a complete deterministic result makes no model call at all', async () => {

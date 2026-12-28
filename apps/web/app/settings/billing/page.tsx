@@ -1,6 +1,7 @@
 import { isLive } from '@durchschlag/billing';
-import { can, effectivePlan, graceEndsAt } from '@durchschlag/core';
+import { can, DEMO_LIMITS, effectivePlan, graceEndsAt } from '@durchschlag/core';
 import {
+  demoSandbox,
   finalizedThisMonth,
   getStripeCustomer,
   getSubscription,
@@ -39,6 +40,7 @@ export default async function BillingPage({
       hasCustomer: (await getStripeCustomer(tx)) !== null,
       invoices: await finalizedThisMonth(tx),
       seats: await seatsUsed(tx),
+      demo: await demoSandbox(tx),
       aiMicros: ai.reservedMicros + ai.spentMicros,
     };
   });
@@ -62,6 +64,7 @@ export default async function BillingPage({
       available={billingGateway() !== undefined}
       hasCustomer={data.hasCustomer}
       live={data.subscription !== null && isLive(data.subscription.status)}
+      demo={data.demo && { invoices: data.demo.ownInvoices, limit: DEMO_LIMITS.finalizedInvoices }}
       actions={{ checkout: startCheckoutAction, portal: openPortalAction }}
       locale={(await getLocale()) === 'en' ? 'en' : 'de'}
     />

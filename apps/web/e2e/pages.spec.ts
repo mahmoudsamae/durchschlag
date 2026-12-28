@@ -25,6 +25,7 @@ const PAGES = [
   'demo-running',
   'demo-prepare',
   'demo-busy',
+  'demo-banner',
 ] as const;
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 768;

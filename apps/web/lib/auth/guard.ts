@@ -16,6 +16,7 @@ export const NOTICES = [
   'left',
   'saved',
   'step-up',
+  'demo',
   'forbidden',
   'not-found',
   'invalid',
@@ -51,5 +52,5 @@ export async function memberOrRedirect(action: Action, back: string): Promise<Me
 /** Risky actions: a recent sign-in, or a fresh link is sent and the action does not run (see requireFresh). */
 export async function freshOrRedirect(member: Member, back: string): Promise<void> {
   const step = await requireFresh(member, back);
-  if (!step.ok) redirect(`${back}?notice=step-up`);
+  if (!step.ok) redirect(`${back}?notice=${step.reason}`);
 }

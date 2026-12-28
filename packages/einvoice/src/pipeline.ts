@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto';
 
-import { computeTotals, type Finding, type Invoice, runChecks } from '@durchschlag/core';
+import {
+  computeTotals,
+  DEMO_WATERMARK,
+  type Finding,
+  type Invoice,
+  runChecks,
+} from '@durchschlag/core';
 
 import { checkFormat, type FormatFinding } from './format-checks.js';
 import { type EInvoiceFormat, FORMAT_SPECS } from './formats.js';
@@ -38,6 +44,11 @@ export interface BuildOptions {
   /** Seller contact (BG-6) from tenant master data; required for XRechnung (BR-DE-2). */
   readonly sellerContact?: SellerContact;
   readonly services: EInvoiceServices;
+  /**
+   * An invoice of a demo sandbox (ADR-0006): "DEMO – keine gültige Rechnung" across every page of the PDF and as the
+   * first line of the note (BT-22) in the XML. The worker decides it from the tenant.
+   */
+  readonly demo?: boolean;
 }
 
 export interface EInvoiceArtifact {
@@ -87,11 +98,18 @@ const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes)
 const artifact = (bytes: Uint8Array): EInvoiceArtifact => ({ bytes, sha256: sha256(bytes) });
 const unique = (ids: readonly string[]): string[] => [...new Set(ids)];
 
+/** The mark goes into the data before anything is built, so every check runs on what the file will say. */
+const markDemo = (invoice: Invoice): Invoice => ({
+  ...invoice,
+  note: invoice.note === undefined ? DEMO_WATERMARK : `${DEMO_WATERMARK}\n${invoice.note}`,
+});
+
 export async function buildEInvoice(
-  invoice: Invoice,
+  source: Invoice,
   format: EInvoiceFormat,
   options: BuildOptions,
 ): Promise<{ ok: true; value: EInvoiceResult } | { ok: false; error: BuildError }> {
+  const invoice = options.demo ? markDemo(source) : source;
   const mapping = { sellerContact: options.sellerContact };
 
   // 1. Deterministic checks: core rules (errors only block; warnings are KoSIT's to judge) and format rules.
@@ -135,7 +153,7 @@ export async function buildEInvoice(
 
   // 4. Gotenberg builds the PDF/A-3b with the accepted XML embedded; residual must be 0.
   const rendered = await renderFacturX(
-    renderInvoiceHtml(invoice, totals),
+    renderInvoiceHtml(invoice, totals, options.demo ? DEMO_WATERMARK : undefined),
     xml.value,
     invoice.issueDate,
     options.services.gotenberg,

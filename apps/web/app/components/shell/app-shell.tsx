@@ -7,6 +7,9 @@ import type { ReactNode } from 'react';
 import { parseLocale, parseTheme, THEME_COOKIE } from '../../../i18n/preferences';
 import { uploadsEnabled } from '../../../lib/intake/config';
 import { accountView } from '../../../lib/auth/shell';
+import { minutesLeft } from '../../../lib/demo/limits';
+import { TURNSTILE_ACTION, turnstileConfig } from '../../../lib/demo/turnstile';
+import { DemoBanner } from '../../demo/banner';
 import { SITE_NAME } from '../../site';
 import { AccountMenu } from './account-menu';
 import { LogoMark } from './logo-mark';
@@ -135,6 +138,16 @@ export async function AppShell({ children }: { children: ReactNode }) {
               locale={locale}
               account={account ? <AccountMenu account={account} /> : null}
             />
+            {account?.demo ? (
+              <DemoBanner
+                expiresAt={account.demo.expiresAt.toISOString()}
+                minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
+                ready={account.demo.ready}
+                incomplete={account.demo.incomplete}
+                siteKey={turnstileConfig().siteKey}
+                action={TURNSTILE_ACTION}
+              />
+            ) : null}
             <main id="main" className={styles['main']}>
               {children}
             </main>

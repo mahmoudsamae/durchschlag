@@ -70,8 +70,9 @@ export async function acceptIncoming(
   deps: IntakeDeps,
   body: ReadableStream<Uint8Array> | null,
   fileNameHeader: string | null,
+  maxBytes: number = INTAKE_LIMITS.maxUploadBytes,
 ): Promise<IncomingUpload> {
-  const received = await receiveUpload(body, { maxBytes: INTAKE_LIMITS.maxUploadBytes });
+  const received = await receiveUpload(body, { maxBytes });
   if (!received.ok) return received;
   try {
     const checked = await checkIncomingFile(received.path, received.size);

@@ -1,6 +1,6 @@
 'use server';
 
-import { ExportRefusedError, getExport, requestExport } from '@durchschlag/db';
+import { ExportRefusedError, getExport, requestExport, takeDemoSlot } from '@durchschlag/db';
 
 import { authorize, inTenant } from '../../lib/auth/context';
 import { exportUrl } from '../../lib/invoices/urls';
@@ -10,7 +10,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export type ExportActionResult =
   | { readonly status: 'ok'; readonly id: string }
-  | { readonly status: 'empty' | 'too_large' | 'forbidden' | 'invalid' | 'failed' };
+  | { readonly status: 'empty' | 'too_large' | 'demo_limit' | 'forbidden' | 'invalid' | 'failed' };
 
 export async function requestExportAction(input: {
   readonly kind: string;
@@ -27,15 +27,18 @@ export async function requestExportAction(input: {
   const to = input.to && ISO_DATE.test(input.to) ? input.to : undefined;
   if (ids.length === 0 && (!from || !to)) return { status: 'invalid' };
   try {
-    const id = await inTenant(access.member, (tx) =>
-      requestExport(tx, {
-        kind,
-        ...(from ? { from } : {}),
-        ...(to ? { to } : {}),
-        ...(ids.length > 0 ? { ids } : {}),
-      }),
+    // One transaction: an export that is refused gives its place back (only a demo sandbox has a limit, ADR-0006).
+    const id = await inTenant(access.member, async (tx) =>
+      (await takeDemoSlot(tx, 'export'))
+        ? requestExport(tx, {
+            kind,
+            ...(from ? { from } : {}),
+            ...(to ? { to } : {}),
+            ...(ids.length > 0 ? { ids } : {}),
+          })
+        : null,
     );
-    return { status: 'ok', id };
+    return id === null ? { status: 'demo_limit' } : { status: 'ok', id };
   } catch (error) {
     if (error instanceof ExportRefusedError) return { status: error.code };
     return { status: 'failed' };
