@@ -1,16 +1,17 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  DEMO_MASTER_DATA,
-  DEMO_TENANT_ID,
-  DEMO_USER_ID,
+  createDb,
   createMailDb,
+  DEMO_MASTER_DATA,
   hashToken,
   type MailDb,
+  newToken,
+  startDemo,
 } from '@durchschlag/db';
 import { parseIncomingXml, readIncomingInvoice } from '@durchschlag/einvoice';
 import { incomingXml } from '@durchschlag/einvoice/testing';
@@ -143,7 +144,7 @@ async function run<T>(fn: () => Promise<T>): Promise<{ redirect?: string; value?
 
 // --- 1. the registry ---------------------------------------------------------------------------------------------
 
-type Scope = 'public' | 'user' | 'tenant' | 'demo';
+type Scope = 'public' | 'user' | 'tenant' | 'fixture';
 interface Entry {
   readonly scope: Scope;
   readonly why: string;
@@ -151,7 +152,7 @@ interface Entry {
 const PUBLIC = (why: string): Entry => ({ scope: 'public', why });
 const USER = (why: string): Entry => ({ scope: 'user', why });
 const TENANT = (why: string): Entry => ({ scope: 'tenant', why });
-const DEMO = (why: string): Entry => ({ scope: 'demo', why });
+const FIXTURE = (why: string): Entry => ({ scope: 'fixture', why });
 
 const REGISTRY: Readonly<Record<string, Entry>> = {
   // sign-in
@@ -320,24 +321,30 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'api/invoices/exports/[exportId]/route.ts::GET': TENANT(
     'signed URL of scope export bound to the session company',
   ),
-  // the public demo: the demo tenant, no session, no real data
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
   'page.tsx::default': PUBLIC(
-    'demo home when signed out; dashboard of the session company when signed in',
+    'a fixed text when signed out; dashboard of the session company when signed in',
   ),
   'styleguide/page.tsx::default': PUBLIC('design system page'),
   'styleguide/pages/[page]/page.tsx::default': PUBLIC(
     'fictitious fixtures, no database; 404 with DEPLOY_ENV=production (lib/fixtures/guard.ts)',
   ),
-  'demo/review/[id]/page.tsx::default': DEMO('demo cases and uploads of the demo tenant'),
-  'demo/review/[id]/actions.ts::xrayXml': DEMO('demo tenant only'),
-  'demo/review/[id]/actions.ts::checkDraft': DEMO('demo tenant only'),
-  'demo/review/[id]/actions.ts::rememberTemplate': DEMO('demo tenant only'),
-  'demo/upload/page.tsx::default': DEMO('upload into the demo tenant'),
-  'api/uploads/route.ts::POST': DEMO('upload into the demo tenant'),
-  'api/uploads/[documentId]/route.ts::GET': DEMO('status of an upload of the demo tenant'),
-  'api/files/[documentId]/route.ts::GET': DEMO('signed URL, bound to a tenant and a document'),
+  // the public demo (ADR-0006): a sandbox of one's own, on the ordinary code
+  'demo/page.tsx::default': PUBLIC('the start button; shows nothing of any company'),
+  'demo/busy/page.tsx::default': PUBLIC('a fixed text'),
+  'demo/prepare/page.tsx::default': USER('only for a demo session; shows nothing but progress'),
+  'demo/actions.ts::startDemoAction': PUBLIC(
+    'Turnstile confirmed by the server, then one new sandbox; refused with a real session',
+  ),
+  'demo/actions.ts::advanceSeedAction': TENANT(
+    'only for a demo session; fills the sandbox of that session, takes no input',
+  ),
+  // browser test fixtures: exist only with the fake pipeline, which production refuses (lib/pipeline/mode.ts)
+  'styleguide/review/[id]/page.tsx::default': FIXTURE('fictitious case, no database'),
+  'styleguide/review/[id]/actions.ts::xrayFixture': FIXTURE('fictitious case, no database'),
+  'styleguide/review/[id]/actions.ts::checkFixture': FIXTURE('fake pipeline, no service is called'),
+  'styleguide/review/[id]/actions.ts::rememberFixture': FIXTURE('does nothing'),
 };
 
 const APP = fileURLToPath(new URL('../../app', import.meta.url));
@@ -376,11 +383,15 @@ describe('the registry of entry points', () => {
     expect(discover()).toEqual(Object.keys(REGISTRY).sort());
   });
 
-  it('keeps the demo entry points away from sessions: they never read the cookie or import the account code', () => {
+  it('fixtures are locked, and never read the cookie, the account code or the database', () => {
     for (const [key, entry] of Object.entries(REGISTRY)) {
-      if (entry.scope !== 'demo') continue;
+      if (entry.scope !== 'fixture') continue;
       const file = join(APP, key.split('::')[0] ?? '');
-      expect(readFileSync(file, 'utf8'), key).not.toMatch(/lib\/auth|SESSION_COOKIE|currentCaller/);
+      const source = readFileSync(file, 'utf8');
+      expect(source, key).toMatch(/fakePipelineOn/);
+      expect(source, key).not.toMatch(
+        /lib\/auth|SESSION_COOKIE|currentCaller|durchschlag\/db|lib\/intake\/server/,
+      );
     }
   });
 
@@ -405,11 +416,17 @@ describe('the registry of entry points', () => {
     }
   });
 
-  it('the demo helpers always answer with the demo tenant, session or not', async () => {
-    const { requestTenant } = await import('../intake/server');
-    expect(requestTenant()).toEqual({ tenantId: DEMO_TENANT_ID, userId: DEMO_USER_ID });
-    hoisted.jar.set(SESSION_COOKIE, 'x'.repeat(43));
-    expect(requestTenant()).toEqual({ tenantId: DEMO_TENANT_ID, userId: DEMO_USER_ID });
+  it('nothing in the app or its libraries addresses the shared demo tenant of the developer seed', () => {
+    const lib = fileURLToPath(new URL('..', import.meta.url));
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) return walk(path);
+        return /\.tsx?$/.test(name) && !/\.test\.ts$/.test(name) ? [path] : [];
+      });
+    for (const path of [...walk(APP), ...walk(lib)]) {
+      expect(readFileSync(path, 'utf8'), path).not.toMatch(/DEMO_TENANT_ID|DEMO_USER_ID/);
+    }
   });
 });
 
@@ -472,6 +489,40 @@ interface World {
   bCustomer: string;
   /** A received invoice of company B. */
   bIncoming: string;
+  /** The attacker is the visitor of a demo sandbox: mail-confirmed actions and billing are closed for them. */
+  demo?: true;
+}
+
+/** The visitor of a demo sandbox (ADR-0006) whose example data is complete. */
+async function visitor(): Promise<Person> {
+  const secret = newToken();
+  const db = createDb(env.appUrl, { max: 1 });
+  try {
+    const result = await db.withAnonymous((tx) =>
+      startDemo(tx, {
+        tokenHash: randomBytes(32),
+        ipBucket: `d:${randomUUID()}`,
+        sessionHash: hashToken(secret),
+        previousHash: null,
+        companyName: 'Bäckerei Muster GmbH',
+      }),
+    );
+    if (result !== 'started') throw new Error(result);
+  } finally {
+    await db.close();
+  }
+  const s = await sql<{ user_id: string; tenant_id: string; email: string }>(
+    'SELECT s.user_id, s.tenant_id, u.email FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = $1',
+    [hashToken(secret)],
+  );
+  const row = s.rows[0];
+  if (!row) throw new Error('no session');
+  await sql('INSERT INTO tenant_master_data (tenant_id, master) VALUES ($1, $2)', [
+    row.tenant_id,
+    JSON.stringify(DEMO_MASTER_DATA),
+  ]);
+  await sql(`UPDATE demo_sandboxes SET seed_state = 'ready' WHERE tenant_id = $1`, [row.tenant_id]);
+  return { email: row.email, userId: row.user_id, secret, tenantId: row.tenant_id };
 }
 
 /** A recorded received invoice, inserted directly (lib/incoming and the worker tests cover how one gets there). */
@@ -531,7 +582,16 @@ async function world(): Promise<World> {
   const bInviteId =
     (await sql<{ id: string }>('SELECT id FROM invites WHERE email = $1', [bInviteEmail])).rows[0]
       ?.id ?? '';
-  // B's invoices, in the states the new actions work on (inserted directly: the database tests cover how they get there).
+  return { a, b, bMember, bInviteId, bInviteEmail, bName, ...(await fill(b)) };
+}
+
+type Filled = Pick<
+  World,
+  'bInReview' | 'bFinalized' | 'bArtifact' | 'bCancelled' | 'bIncoming' | 'bCustomer'
+>;
+
+/** B's invoices, in the states the actions work on (inserted directly: the database tests cover how they get there). */
+async function fill(b: Person): Promise<Filled> {
   const draft = JSON.stringify({
     documentType: '380',
     issueDate: '2026-12-01',
@@ -584,12 +644,6 @@ async function world(): Promise<World> {
   ]);
   return {
     bCustomer,
-    a,
-    b,
-    bMember,
-    bInviteId,
-    bInviteEmail,
-    bName,
     bInReview,
     bFinalized,
     bArtifact,
@@ -624,11 +678,24 @@ async function snapshotOfB(w: World): Promise<string> {
   return JSON.stringify(rows.rows[0]);
 }
 
+const render = (element: ReactElement): string =>
+  renderToStaticMarkup(
+    createElement(NextIntlClientProvider, { locale: 'de', messages: de, children: element }),
+  );
+
 describe('company A against company B', () => {
   let w: World;
   beforeAll(async () => {
     w = await world();
   });
+
+  const closedForDemo = async (action: () => Promise<void>) => {
+    const before = stripe.calls.length;
+    const out = await run(() => action());
+    expect(out.redirect).toBe('/settings/billing?notice=demo');
+    expect(stripe.calls.length).toBe(before);
+    return out;
+  };
 
   const attacks: Record<string, (w: World) => Promise<{ redirect?: string; value?: unknown }>> = {
     'settings/team/actions.ts::inviteAction': async (x) => {
@@ -650,7 +717,7 @@ describe('company A against company B', () => {
         'SELECT tenant_id FROM invites WHERE email = $1',
         [email],
       );
-      expect(landed.rows.map((r) => r.tenant_id)).toEqual([x.a.tenantId]);
+      expect(landed.rows.map((r) => r.tenant_id)).toEqual(x.demo ? [] : [x.a.tenantId]);
       await deliver(mail);
       return out;
     },
@@ -788,8 +855,8 @@ describe('company A against company B', () => {
       const id = randomUUID();
       await sql(
         `INSERT INTO templates (tenant_id, id, fingerprint, mapping, engine_version)
-         VALUES ($1, $2, repeat('b', 64), '{}'::jsonb, 'rules-1')`,
-        [x.b.tenantId, id],
+         VALUES ($1, $2, $3, '{}'::jsonb, 'rules-1')`,
+        [x.b.tenantId, id, randomBytes(32).toString('hex')],
       );
       return run(() => deleteTemplateAction(form({ id })));
     },
@@ -823,8 +890,9 @@ describe('company A against company B', () => {
       expect(mine.rows[0]?.n).toBe('1');
       return out;
     },
-    'settings/billing/actions.ts::startCheckoutAction': async () => {
+    'settings/billing/actions.ts::startCheckoutAction': async (x) => {
       const { startCheckoutAction } = await import('../../app/settings/billing/actions');
+      if (x.demo) return closedForDemo(startCheckoutAction);
       // A has no subscription for this one, so a Checkout really starts: for A's customer.
       await sql('DELETE FROM subscriptions WHERE tenant_id = $1', [w.a.tenantId]);
       const out = await run(() => startCheckoutAction());
@@ -837,8 +905,9 @@ describe('company A against company B', () => {
       expect(JSON.stringify(stripe.calls)).not.toContain('cus_CompanyB');
       return out;
     },
-    'settings/billing/actions.ts::openPortalAction': async () => {
+    'settings/billing/actions.ts::openPortalAction': async (x) => {
       const { openPortalAction } = await import('../../app/settings/billing/actions');
+      if (x.demo) return closedForDemo(openPortalAction);
       const out = await run(() => openPortalAction());
       expect(out.redirect).toBe('https://portal.stripe.test/session');
       expect(stripe.calls.at(-1)?.input).toMatchObject({ customerId: 'cus_CompanyA' });
@@ -852,6 +921,14 @@ describe('company A against company B', () => {
     },
   };
 
+  attacks['demo/actions.ts::advanceSeedAction'] = async (x) => {
+    const { advanceSeedAction } = await import('../../app/demo/actions');
+    const out = await run(() => advanceSeedAction());
+    // A real company is never filled with example data; a visitor only ever gets their own sandbox.
+    if (x.demo) expect(out.value).toMatchObject({ state: 'ready' });
+    else expect(out.value).toBeNull();
+    return out;
+  };
   attacks['incoming/actions.ts::viewedIncomingAction'] = async (x) => {
     const { viewedIncomingAction } = await import('../../app/incoming/actions');
     return run(() => viewedIncomingAction(x.bIncoming));
@@ -880,7 +957,8 @@ describe('company A against company B', () => {
     );
   });
 
-  it.each(Object.keys(attacks))('%s: A’s owner cannot read or change B through it', async (key) => {
+  /** Runs one attack with `w.a` as the caller, and checks that it was refused and that B did not move. */
+  const refused = async (w: World, key: string): Promise<void> => {
     const before = await snapshotOfB(w);
     as(w.a);
     // Fresh sign-in, so a refusal is not a step-up refusal.
@@ -892,6 +970,8 @@ describe('company A against company B', () => {
     const ownCompany =
       key.endsWith('::inviteAction') ||
       key.endsWith('::startCheckoutAction') ||
+      // Takes no id at all; its attack checks that a real company gets nothing.
+      key.endsWith('::advanceSeedAction') ||
       key.endsWith('::openPortalAction') ||
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||
@@ -917,7 +997,8 @@ describe('company A against company B', () => {
           'too_large',
           'failed',
         ].includes(answer?.status ?? '');
-      if (!refusedAsValue) expect(out.redirect ?? '', key).toMatch(/notice=(not-found|forbidden)$/);
+      if (!refusedAsValue)
+        expect(out.redirect ?? '', key).toMatch(/notice=(not-found|forbidden|demo)$/);
     }
     expect(await snapshotOfB(w), key).toBe(before);
     // A's session still points at A.
@@ -929,6 +1010,67 @@ describe('company A against company B', () => {
     await deliver(mail);
     // The session may have been rotated by the action (switch); restore the cookie for the next case.
     hoisted.jar.set(SESSION_COOKIE, w.a.secret);
+  };
+
+  it.each(Object.keys(attacks))('%s: A’s owner cannot read or change B through it', (key) =>
+    refused(w, key),
+  );
+
+  describe('the visitor of a demo sandbox (ADR-0006)', () => {
+    let real: World;
+    let other: World;
+    let mine: World;
+    beforeAll(async () => {
+      const me = await visitor();
+      real = { ...w, a: me, demo: true };
+      const b = await visitor();
+      const own = {
+        a: me,
+        b,
+        bMember: b,
+        bInviteId: randomUUID(),
+        bInviteEmail: b.email,
+        bName: 'Bäckerei Muster GmbH',
+        ...(await fill(b)),
+      };
+      other = { ...own, demo: true };
+      mine = { ...own, a: w.a };
+    });
+
+    it.each(Object.keys(attacks))(
+      '%s: reaches neither a real company nor another sandbox',
+      async (key) => {
+        await refused(real, key);
+        await refused(other, key);
+      },
+    );
+
+    it.each(Object.keys(attacks))('%s: a real company does not reach a sandbox', (key) =>
+      refused(mine, key),
+    );
+
+    it('pages and lists show the visitor nothing of either', async () => {
+      const { default: InvoicePage } = await import('../../app/invoices/[id]/page');
+      const { default: InvoiceList } = await import('../../app/invoices/(list)/page');
+      const { default: CustomerPage } = await import('../../app/customers/[id]/page');
+      const { default: CustomerList } = await import('../../app/customers/page');
+      const { default: IncomingList } = await import('../../app/incoming/page');
+      const search = Promise.resolve({});
+      as(real.a);
+      for (const x of [real, other]) {
+        const params = (id: string) => ({ params: Promise.resolve({ id }), searchParams: search });
+        expect((await run(() => InvoicePage(params(x.bFinalized)))).redirect).toBe('/404');
+        expect((await run(() => CustomerPage(params(x.bCustomer)))).redirect).toBe('/404');
+      }
+      const html = [
+        await InvoiceList({ searchParams: search }),
+        await CustomerList({ searchParams: search }),
+        await IncomingList({ searchParams: search }),
+      ]
+        .map((page) => render(page as ReactElement))
+        .join('');
+      expect(html).not.toMatch(/RE-2026-0001|Fremder|Mehlwerk/);
+    });
   });
 
   it('a signed artifact URL of company B opens nothing for A, whoever holds it', async () => {
@@ -1028,10 +1170,6 @@ describe('company A against company B', () => {
   });
 
   describe('pages', () => {
-    const render = (element: ReactElement): string =>
-      renderToStaticMarkup(
-        createElement(NextIntlClientProvider, { locale: 'de', messages: de, children: element }),
-      );
     const search = Promise.resolve({});
 
     it('A sees nothing B received, on the list or by id', async () => {

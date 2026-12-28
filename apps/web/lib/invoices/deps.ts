@@ -3,8 +3,8 @@ import { inTenant } from '../auth/context';
 import { intakeStorage } from '../intake/server';
 import type { IntakeDeps } from '../intake/service';
 
-// The intake of a real company: the same use cases as the demo's (lib/intake/service.ts), working in the session's
-// tenant instead of the demo tenant. Files are stored under the tenant's own prefix (ADR-0013, security T2).
+// The intake of the company of the session, a real one or a demo sandbox: the use cases of lib/intake/service.ts.
+// Files are stored under the tenant's own prefix (ADR-0013, security T2).
 export const memberDeps = (member: Member): IntakeDeps => ({
   tenantId: member.tenantId,
   storage: intakeStorage(),

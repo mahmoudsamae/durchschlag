@@ -7,6 +7,7 @@ import {
 import {
   acceptInvite,
   createTenant,
+  endDemo,
   hashToken,
   isTokenShaped,
   newToken,
@@ -24,6 +25,9 @@ import { emailBucket, ipBucket } from './buckets';
 
 // The sign-in use cases (ADR-0016), free of Next.js: each takes the database handle and the secret it needs, so a
 // test can run them against a real PostgreSQL. The server actions are thin wrappers (cookies in, cookies out).
+//
+// A demo session (ADR-0006) and a real account never share a browser: signing in, accepting an invitation and signing
+// out end the sandbox in the same transaction. A link that does not work leaves it running.
 
 export interface AuthDeps {
   readonly db: Db;
@@ -93,14 +97,16 @@ export async function confirmSignIn(
   const email = parseEmail(input.email);
   if (!isTokenShaped(input.token) || email === null) return { ok: false };
   const secret = newToken();
-  const result = await deps.db.withAnonymous((tx) =>
-    signIn(tx, {
+  const result = await deps.db.withAnonymous(async (tx) => {
+    const signedIn = await signIn(tx, {
       tokenHash: hashToken(input.token as string),
       email,
       sessionHash: hashToken(secret),
       absoluteSeconds: SESSION_ABSOLUTE_SECONDS,
-    }),
-  );
+    });
+    if (signedIn && input.previousSecret) await endDemo(tx, hashToken(input.previousSecret));
+    return signedIn;
+  });
   if (!result) return { ok: false };
   const info = await deps.db.withAnonymous(async (tx) => {
     if (input.previousSecret) await revokeSession(tx, hashToken(input.previousSecret));
@@ -127,14 +133,16 @@ export async function acceptInvitation(
   if (!isTokenShaped(input.token) || email === null) return { ok: false, reason: 'invalid' };
   const secret = newToken();
   try {
-    const result = await deps.db.withAnonymous((tx) =>
-      acceptInvite(tx, {
+    const result = await deps.db.withAnonymous(async (tx) => {
+      const accepted = await acceptInvite(tx, {
         tokenHash: hashToken(input.token as string),
         email,
         sessionHash: hashToken(secret),
         absoluteSeconds: SESSION_ABSOLUTE_SECONDS,
-      }),
-    );
+      });
+      if (accepted && input.previousSecret) await endDemo(tx, hashToken(input.previousSecret));
+      return accepted;
+    });
     if (!result) return { ok: false, reason: 'invalid' };
   } catch (error) {
     if ((error as { code?: string }).code === '55000')
@@ -209,8 +217,12 @@ export async function switchCompany(
 }
 
 export const signOut = (deps: AuthDeps, secret: string): Promise<void> =>
-  deps.db.withAnonymous((tx) => revokeSession(tx, hashToken(secret)));
+  deps.db.withAnonymous(async (tx) => {
+    if (!(await endDemo(tx, hashToken(secret)))) await revokeSession(tx, hashToken(secret));
+  });
 
 /** Ends every session of the user behind this one. */
 export const signOutEverywhere = (deps: AuthDeps, secret: string): Promise<number> =>
-  deps.db.withAnonymous((tx) => revokeAllSessions(tx, hashToken(secret)));
+  deps.db.withAnonymous(async (tx) =>
+    (await endDemo(tx, hashToken(secret))) ? 1 : revokeAllSessions(tx, hashToken(secret)),
+  );

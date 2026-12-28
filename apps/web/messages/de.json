@@ -465,17 +465,13 @@
   },
   "shell": {
     "overview": "Übersicht",
-    "demoGroup": "Demo",
-    "demoUpload": "Demo-Upload",
     "uploadShort": "Hochladen",
     "navLabel": "Hauptnavigation",
     "home": "Start",
-    "demos": "Demo-Rechnungen",
+    "demos": "Start",
     "system": "System",
     "styleguide": "Gestaltungssystem",
     "breadcrumb": "Sie sind hier",
-    "demoBadge": "Demo-Modus",
-    "demoNote": "Erfundene Beispieldaten. Keine echte Rechnung wird versendet.",
     "menu": "Menü öffnen",
     "menuTitle": "Menü",
     "search": "Suchen oder Befehl",
@@ -494,19 +490,21 @@
     "commandThemeSystem": "Darstellung: wie System",
     "commandLocaleDe": "Sprache: Deutsch",
     "commandLocaleEn": "Sprache: Englisch",
-    "upload": "Rechnung hochladen",
-    "accountLabel": "Konto"
+    "accountLabel": "Konto",
+    "demoStart": "Demo"
   },
   "home": {
     "metaTitle": "Start",
     "kicker": "Durchschlag",
     "title": "Aus Word und Excel wird eine E-Rechnung.",
-    "intro": "Drei erfundene Rechnungen zum Ausprobieren. Öffnen Sie eine, prüfen Sie die erkannten Felder und lassen Sie das Ergebnis gegen EN 16931 prüfen.",
-    "open": "Rechnung prüfen"
+    "intro": "Starten Sie eine eigene Demo-Firma: Rechnungen prüfen, festschreiben und gegen EN 16931 prüfen lassen.",
+    "demo": "Demo öffnen",
+    "demoNote": "Erfundene Daten, ohne Anmeldung, nach 24 Stunden gelöscht."
   },
   "upload": {
-    "metaTitle": "Rechnung hochladen (Demo)",
-    "kicker": "Demo · nur erfundene Daten",
+    "metaTitle": "Rechnung hochladen",
+    "kicker": "Neue Rechnung",
+    "kickerDemo": "Demo · nur erfundene Daten",
     "title": "Rechnung hochladen",
     "intro": "Laden Sie eine Rechnung als PDF, Word- oder Excel-Datei hoch. Wir prüfen die Datei, wandeln sie in ein PDF um und legen sie Ihnen zur Prüfung vor.",
     "dropzone": "Datei hierher ziehen",
@@ -534,7 +532,9 @@
     "failure": {
       "network": "Die Verbindung ist abgebrochen. Bitte versuchen Sie es erneut.",
       "internal": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.",
-      "timeout": "Die Umwandlung dauert länger als erwartet. Bitte laden Sie die Seite später neu."
+      "timeout": "Die Umwandlung dauert länger als erwartet. Bitte laden Sie die Seite später neu.",
+      "demo_limit": "In der Demo sind {files} eigene Dateien möglich, und die sind verbraucht. Mit „Neu starten“ beginnen Sie eine neue Demo.",
+      "demo_too_large": "In der Demo darf eine Datei höchstens {mb} MB groß sein."
     },
     "errors": {
       "file_empty": "Die Datei ist leer.",
@@ -556,7 +556,8 @@
       "convert_failed": "Die Datei konnte nicht in ein PDF umgewandelt werden. Bitte versuchen Sie es mit einem PDF."
     },
     "duplicateOn": "Bereits am {date} hochgeladen.",
-    "duplicateOpen": "Zur Rechnung"
+    "duplicateOpen": "Zur Rechnung",
+    "allowedDemo": "PDF, Word (DOCX) oder Excel (XLSX). In der Demo höchstens {files} Dateien mit je {mb} MB."
   },
   "login": {
     "metaTitle": "Anmelden",
@@ -633,7 +634,9 @@
     "templates": "Vorlagen",
     "billing": "Tarif",
     "customers": "Kunden",
-    "incoming": "Eingang"
+    "incoming": "Eingang",
+    "demoVisitor": "Demo-Besucher",
+    "endDemo": "Demo beenden"
   },
   "settings": {
     "roles": {
@@ -663,7 +666,8 @@
       "already-subscribed": "Ihr Unternehmen hat schon ein Abo. Verwalten Sie es hier.",
       "no-customer": "Es gibt noch kein Abo, das Sie verwalten könnten.",
       "checkout-done": "Danke. Ihr Tarif ist jetzt Pro.",
-      "checkout-cancelled": "Der Kauf wurde abgebrochen. Es hat sich nichts geändert."
+      "checkout-cancelled": "Der Kauf wurde abgebrochen. Es hat sich nichts geändert.",
+      "demo": "Das geht in der Demo nicht. Dafür würden wir einen Bestätigungslink per E-Mail schicken, und die Demo verschickt keine E-Mails. Es wurde nichts geändert."
     },
     "team": {
       "metaTitle": "Team",
@@ -694,7 +698,9 @@
       "resend": "Erneut senden",
       "withdraw": "Zurückziehen",
       "readOnly": "Nur Inhaber:innen laden ein und ändern Rollen.",
-      "stepUpNote": "Einladen, Rollen ändern und Entfernen verlangen eine Anmeldung in den letzten 15 Minuten."
+      "stepUpNote": "Einladen, Rollen ändern und Entfernen verlangen eine Anmeldung in den letzten 15 Minuten.",
+      "demoVisitor": "Demo-Besucher",
+      "demoNote": "Einladen und Rollen ändern gibt es in der Demo nicht: Beides läuft über E-Mails, und die Demo verschickt keine. In einem echten Unternehmen laden Inhaber:innen hier weitere Personen ein."
     },
     "company": {
       "metaTitle": "Stammdaten",
@@ -757,7 +763,8 @@
         "from": "Vorher",
         "to": "Nachher",
         "at": "Wann"
-      }
+      },
+      "demo": "IBAN und BIC lassen sich in der Demo nicht ändern: Dafür würden wir einen Bestätigungslink per E-Mail schicken, und die Demo verschickt keine E-Mails. Es wurde nichts gespeichert."
     },
     "numbers": {
       "metaTitle": "Nummernkreise",
@@ -831,7 +838,9 @@
         "ai": "KI-Budget im Monat",
         "of": "{used} von {limit}",
         "ofMoney": "{used} von {limit}",
-        "help": "Rechnungskorrekturen zählen nicht mit. Ist das KI-Budget verbraucht, lesen wir ohne KI weiter."
+        "help": "Rechnungskorrekturen zählen nicht mit. Ist das KI-Budget verbraucht, lesen wir ohne KI weiter.",
+        "demoInvoices": "Eigene festgeschriebene Rechnungen in dieser Demo",
+        "demoHelp": "Rechnungskorrekturen zählen nicht mit. In der Demo lesen wir Rechnungen ohne KI."
       },
       "compareTitle": "Tarife im Vergleich",
       "compare": {
@@ -841,7 +850,8 @@
         "always": "immer"
       },
       "archiveNote": "Festgeschriebene Rechnungen können Sie immer lesen, herunterladen und exportieren: in jedem Tarif, auch nach einer Kündigung oder bei offener Zahlung.",
-      "toPlans": "Zu Tarif und Verbrauch"
+      "toPlans": "Zu Tarif und Verbrauch",
+      "demo": "In der Demo ist diese Seite nur zum Ansehen: Es wird kein Tarif gekauft und nichts an Stripe übertragen."
     }
   },
   "invoice": {
@@ -903,7 +913,8 @@
       "consequenceFilesPdf": "Das ZUGFeRD-PDF wird erzeugt, nochmals geprüft und archiviert.",
       "limitUpgrade": "Ihr Tarif enthält {limit, plural, one {# festgeschriebene Rechnung im Monat, und die ist verbraucht} other {# festgeschriebene Rechnungen im Monat, und die sind verbraucht}}. Die Rechnung bleibt gespeichert. Mit Pro können Sie sofort weitermachen, sonst im nächsten Monat. Den Tarif ändern Inhaber:innen.",
       "limitTop": "Ihr Tarif enthält {limit, plural, one {# festgeschriebene Rechnung im Monat, und die ist verbraucht} other {# festgeschriebene Rechnungen im Monat, und die sind verbraucht}}. Die Rechnung bleibt gespeichert; im nächsten Monat geht es weiter.",
-      "toPlans": "Zu Tarif und Verbrauch"
+      "toPlans": "Zu Tarif und Verbrauch",
+      "limitDemo": "In der Demo können Sie {limit, plural, one {# eigene Rechnung} other {# eigene Rechnungen}} festschreiben, und das haben Sie getan. Die Rechnung bleibt gespeichert."
     },
     "storno": {
       "title": "Rechnung stornieren",
@@ -1065,7 +1076,8 @@
     "exportSelectionNeeded": "Wählen Sie zuerst Rechnungen in der Liste aus.",
     "exportRecent": "Letzte Exporte",
     "aiLimit": "Das KI-Budget Ihres Tarifs ist für diesen Monat verbraucht. Diese Rechnung wurde ohne KI gelesen: Bitte ergänzen Sie, was fehlt.",
-    "aiLimitLink": "Zu Tarif und Verbrauch"
+    "aiLimitLink": "Zu Tarif und Verbrauch",
+    "exportDemoLimit": "In der Demo sind {exports, plural, one {# Export} other {# Exporte}} möglich, und die sind verbraucht."
   },
   "dashboard": {
     "metaTitle": "Übersicht",
@@ -1257,8 +1269,11 @@
         "processing_failed": "Die Verarbeitung ist fehlgeschlagen. Bitte laden Sie die Datei erneut hoch.",
         "network": "Die Verbindung ist abgebrochen.",
         "timeout": "Die Verarbeitung dauert zu lange. Sehen Sie später in der Liste nach.",
-        "internal": "Das hat nicht geklappt. Bitte versuchen Sie es erneut."
-      }
+        "internal": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+        "demo_limit": "In der Demo sind {files} eigene Dateien möglich, und die sind verbraucht. Mit „Neu starten“ beginnen Sie eine neue Demo.",
+        "demo_too_large": "In der Demo darf eine Datei höchstens {mb} MB groß sein."
+      },
+      "limitsDemo": "XML oder PDF. In der Demo höchstens {files} Dateien mit je {mb} MB."
     },
     "detail": {
       "metaTitle": "Eingangsrechnung",
@@ -1428,6 +1443,69 @@
       "vatGroup": "Steuergruppe {n}: {label}",
       "seller": "Lieferant: {label}",
       "buyer": "Rechnungsempfänger: {label}"
+    }
+  },
+  "demo": {
+    "metaTitle": "Demo starten",
+    "kicker": "Demo",
+    "title": "Durchschlag ausprobieren",
+    "intro": "Sie bekommen eine eigene Demo-Firma mit erfundenen Daten. Ohne Anmeldung und ohne E-Mail-Adresse.",
+    "cards": {
+      "none": "Ihre Demo",
+      "demo": "Ihre Demo läuft",
+      "user": "Sie sind angemeldet"
+    },
+    "signedIn": "Sie sind mit einem echten Konto angemeldet. Bitte melden Sie sich zuerst ab, dann können Sie die Demo starten.",
+    "signOut": "Abmelden",
+    "running": "Sie haben bereits eine Demo-Firma.",
+    "continue": "Weiter zur Demo",
+    "points": {
+      "content": "Kunden, Rechnungen, ein Storno und empfangene E-Rechnungen sind schon angelegt.",
+      "try": "Sie können Rechnungen prüfen, festschreiben und eigene Beispieldateien hochladen. Bitte keine echten Rechnungen.",
+      "gone": "Nach {hours, plural, one {# Stunde} other {# Stunden}} wird alles gelöscht. Es werden keine E-Mails verschickt."
+    },
+    "privacy": "Beim Start prüft Cloudflare Turnstile, ob ein Mensch die Demo öffnet. Erst mit dem Klick werden dafür Daten an Cloudflare übertragen.",
+    "start": {
+      "button": "Demo starten",
+      "restart": "Neu starten",
+      "checking": "Kurze Sicherheitsprüfung …",
+      "starting": "Ihre Demo-Firma wird angelegt …",
+      "errors": {
+        "signed-in": "Sie sind mit einem echten Konto angemeldet. Bitte melden Sie sich zuerst ab.",
+        "check-failed": "Die Sicherheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "check-unavailable": "Die Sicherheitsprüfung ist gerade nicht erreichbar. Bitte versuchen Sie es in ein paar Minuten erneut.",
+        "too-many": "Von Ihrem Anschluss wurden gerade mehrere Demos gestartet. Bitte versuchen Sie es in einer Stunde erneut.",
+        "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es später erneut.",
+        "blocked": "Die Sicherheitsprüfung konnte nicht geladen werden. Möglicherweise blockiert ein Werbeblocker challenges.cloudflare.com."
+      }
+    },
+    "busy": {
+      "kicker": "Demo",
+      "title": "Die Demo ist gerade ausgelastet",
+      "intro": "Bitte in ein paar Minuten erneut versuchen.",
+      "why": "Warum?",
+      "explain": "Jeder Besucher bekommt eine eigene Demo-Firma, und es gibt höchstens {max} gleichzeitig. Sobald eine abgelaufene gelöscht ist, wird ein Platz frei.",
+      "again": "Erneut versuchen"
+    },
+    "prepare": {
+      "metaTitle": "Demo wird vorbereitet",
+      "title": "Ihre Demo wird vorbereitet",
+      "intro": "Wir legen Kunden und Rechnungen an. Jede Rechnung läuft dabei durch die echte Prüfung.",
+      "card": "Fortschritt",
+      "waiting": "Gerade werden andere Demos vorbereitet. Ihre ist gleich an der Reihe.",
+      "seeding": "{done} von {total} Schritten fertig",
+      "enter": "Schon umsehen",
+      "note": "Der Rest wird im Hintergrund fertig, solange die Demo geöffnet ist.",
+      "retrying": "Das dauert länger als erwartet. Wir versuchen es weiter."
+    },
+    "banner": {
+      "label": "Demo",
+      "text": "Demo – erfundene Daten, wird nach 24 Stunden gelöscht.",
+      "hours": "Noch {hours, plural, one {# Stunde} other {# Stunden}}.",
+      "minutes": "Noch {minutes, plural, one {# Minute} other {# Minuten}}.",
+      "over": "Diese Demo ist abgelaufen.",
+      "preparing": "Beispieldaten werden noch angelegt.",
+      "incomplete": "Einige Beispieldaten fehlen, weil ein Dienst nicht erreichbar war."
     }
   }
 }

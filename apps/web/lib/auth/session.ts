@@ -25,10 +25,13 @@ export async function readSessionSecret(): Promise<string | null> {
   return isTokenShaped(value) ? value : null;
 }
 
-export async function writeSessionCookie(secret: string): Promise<void> {
+export async function writeSessionCookie(
+  secret: string,
+  maxAge: number = SESSION_ABSOLUTE_SECONDS,
+): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, secret, {
     ...ATTRIBUTES,
-    maxAge: SESSION_ABSOLUTE_SECONDS,
+    maxAge,
   });
 }
 

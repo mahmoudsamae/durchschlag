@@ -1,5 +1,5 @@
 import { can } from '@durchschlag/core';
-import { myTenants, sharedDb, type MyTenant, type Role } from '@durchschlag/db';
+import { demoSandbox, myTenants, sharedDb, type MyTenant, type Role } from '@durchschlag/db';
 
 import { currentCaller } from './context';
 
@@ -9,9 +9,16 @@ import { currentCaller } from './context';
 
 export interface AccountView {
   readonly email: string;
+  readonly kind: 'user' | 'demo';
   readonly tenantId: string | null;
   readonly role: Role | null;
   readonly companies: readonly MyTenant[];
+  /** Only for the visitor of a demo sandbox (ADR-0006). */
+  readonly demo: {
+    readonly expiresAt: Date;
+    readonly ready: boolean;
+    readonly incomplete: boolean;
+  } | null;
   /** What the role may open in the settings area. */
   readonly canReadTeam: boolean;
   readonly canReadCompany: boolean;
@@ -24,11 +31,22 @@ export async function accountView(): Promise<AccountView | null> {
     const caller = await currentCaller();
     if (caller === null) return null;
     const companies = await sharedDb().withUser(caller.userId, (tx) => myTenants(tx));
+    const { tenantId, userId } = caller;
+    const sandbox =
+      caller.kind === 'demo' && tenantId !== null
+        ? await sharedDb().withTenant({ tenantId, userId }, demoSandbox)
+        : null;
     return {
       email: caller.email,
+      kind: caller.kind,
       tenantId: caller.tenantId,
       role: caller.role,
       companies,
+      demo: sandbox && {
+        expiresAt: sandbox.expiresAt,
+        ready: sandbox.seedState === 'ready',
+        incomplete: sandbox.seedIncomplete,
+      },
       canReadTeam: can(caller.role, 'team.read'),
       canReadCompany: can(caller.role, 'masterData.read'),
       canReadBilling: can(caller.role, 'billing.read'),

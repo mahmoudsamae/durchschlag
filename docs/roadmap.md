@@ -37,7 +37,7 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 
 ## Phase 4: Production readiness
 
-- Queue with leases, kill-a-worker drill, k6 load test, observability dashboard, public demo with nightly reset
+- Queue with leases, kill-a-worker drill, k6 load test, observability dashboard, public demo with one sandbox per visitor (done in session 8.1, [ADR-0006](adr/0006-demo-sandbox-per-visitor.md))
 
 **Done when:** throughput number and recovery drill in `docs/evidence.md`.
 
@@ -53,8 +53,13 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 - **Receiving by email or Peppol**: today a received invoice is uploaded by hand.
 - **PDF/A check of a received ZUGFeRD file and a comparison of its printed page with the XML**: not done; the XML is what counts.
 
+## Session 8.2
+
+- Guided tour and onboarding checklist in the demo; monitoring, with an alert when many sandboxes are live or the cleanup fails.
+
 ## Session 9
 
+- **Demo in production**: real Turnstile keys, `TRUSTED_PROXY`, the privacy notice for Turnstile **[VERIFY]**, and opening uploads for real companies ([ADR-0006](adr/0006-demo-sandbox-per-visitor.md)).
 - **PDF attachment parser in its own container**: no network, read-only file system. Today it is a child process with an empty environment and memory and time limits, which is not a sandbox ([ADR-0021](adr/0021-incoming-e-invoices.md)).
 - **[VERIFY] MINIMUM and BASIC-WL**: read the BMF letters of 15 Oct 2024 and 15 Oct 2025 and confirm the warning on received files ([compliance-de.md](compliance-de.md), section 1).
 

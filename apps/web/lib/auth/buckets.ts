@@ -11,5 +11,9 @@ const hmac = (secret: string, label: string, value: string): string =>
 export const emailBucket = (secret: string, email: string): string =>
   hmac(secret, 'e', email.trim().toLowerCase());
 
+/** Starts of a demo sandbox. The prefix `d:` also makes the row go as soon as its hour is over (migration 0021). */
+export const demoBucket = (secret: string, ip: string | null): string =>
+  hmac(secret, 'd', ipBucketId(ip));
+
 export const ipBucket = (secret: string, ip: string | null): string =>
   hmac(secret, 'i', ipBucketId(ip));

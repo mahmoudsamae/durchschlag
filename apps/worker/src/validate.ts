@@ -6,6 +6,7 @@ import {
   type ValidationFinding,
 } from '@durchschlag/core';
 import {
+  demoSandbox,
   getInvoice,
   readMasterForValidation,
   recordValidation,
@@ -42,6 +43,7 @@ export function createValidateHandler(deps: ValidateDeps): JobHandler {
     const loaded = await context.withJob(async (tx) => ({
       invoice: await getInvoice(tx, invoiceId),
       master: await readMasterForValidation(tx),
+      demo: (await demoSandbox(tx)) !== null,
     }));
     const { invoice, master } = loaded;
     // Gone, or already settled by an earlier attempt: nothing to do (idempotent).
@@ -80,6 +82,7 @@ export function createValidateHandler(deps: ValidateDeps): JobHandler {
       for (const format of formats) {
         const built = await deps.build(full, format, {
           services: deps.services,
+          demo: loaded.demo,
           ...(parsed.data.contact ? { sellerContact: parsed.data.contact } : {}),
         });
         if (built.ok) continue;

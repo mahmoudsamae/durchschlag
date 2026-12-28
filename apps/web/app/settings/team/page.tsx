@@ -31,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const WARNINGS: readonly Notice[] = [
   'step-up',
+  'demo',
   'forbidden',
   'not-found',
   'invalid',
@@ -52,7 +53,9 @@ export default async function TeamPage({
   const required = (await getTranslations('common'))('required');
   const locale = await getLocale();
   const member = await requireMember('team.read');
-  const manage = can(member.role, 'team.manage');
+  // The demo has one visitor and sends no mail: the page explains the team instead of offering it (ADR-0006).
+  const demo = member.kind === 'demo';
+  const manage = can(member.role, 'team.manage') && !demo;
   const notice = parseNotice((await searchParams)['notice']);
 
   const { members, invites, company } = await inTenant(member, async (tx) => ({
@@ -103,7 +106,8 @@ export default async function TeamPage({
               return (
                 <tr key={m.userId}>
                   <TableCell>
-                    {m.email} {self ? <span className={styles['muted']}>({t('you')})</span> : null}
+                    {demo ? t('demoVisitor') : m.email}{' '}
+                    {self ? <span className={styles['muted']}>({t('you')})</span> : null}
                   </TableCell>
                   <TableCell>{roles(m.role)}</TableCell>
                   <TableCell>{date.format(m.since)}</TableCell>
@@ -140,14 +144,16 @@ export default async function TeamPage({
             })}
           </tbody>
         </Table>
-        <form action={leaveAction} className={styles['stack']}>
-          <p className={styles['muted']}>{t('leaveHelp')}</p>
-          <div className={styles['actions']}>
-            <Button type="submit" variant="secondary" size="sm">
-              {t('leave')}
-            </Button>
-          </div>
-        </form>
+        {demo ? null : (
+          <form action={leaveAction} className={styles['stack']}>
+            <p className={styles['muted']}>{t('leaveHelp')}</p>
+            <div className={styles['actions']}>
+              <Button type="submit" variant="secondary" size="sm">
+                {t('leave')}
+              </Button>
+            </div>
+          </form>
+        )}
       </Card>
 
       {manage ? (
@@ -207,7 +213,7 @@ export default async function TeamPage({
           </Card>
         </>
       ) : (
-        <p className={styles['muted']}>{t('readOnly')}</p>
+        <p className={styles['muted']}>{demo ? t('demoNote') : t('readOnly')}</p>
       )}
     </PageFrame>
   );

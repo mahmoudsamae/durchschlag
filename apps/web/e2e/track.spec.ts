@@ -55,7 +55,7 @@ async function fakePipeline(page: Page, outcome: 'pass' | 'reject' | 'down'): Pr
 }
 
 test('review: the sheet moves only along core transitions', async ({ page }) => {
-  await open(page, '/demo/review/baeckerei');
+  await open(page, '/styleguide/review/baeckerei');
   const track = page.getByTestId('state-track');
   const check = () => page.getByRole('button', { name: /^Prüfen/ }).click();
   await expect(track).toHaveAttribute('data-state', 'in_review');

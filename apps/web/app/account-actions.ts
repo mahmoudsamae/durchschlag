@@ -12,7 +12,7 @@ export async function signOutAction(): Promise<void> {
   const caller = await currentCaller();
   if (caller) await signOut(authDeps(), caller.secret);
   await clearSessionCookie();
-  redirect('/login');
+  redirect(caller?.kind === 'demo' ? '/demo' : '/login');
 }
 
 export async function signOutEverywhereAction(): Promise<void> {

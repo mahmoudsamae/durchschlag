@@ -57,7 +57,7 @@ for (const theme of THEMES) {
   });
 
   test(`command palette passes axe while open (${theme})`, async ({ page }) => {
-    await open(page, '/demo/review/baeckerei', theme);
+    await open(page, '/styleguide/review/baeckerei', theme);
     await page.getByRole('button', { name: 'Suchen oder Befehl' }).click();
     await expect(palette(page)).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
@@ -65,7 +65,7 @@ for (const theme of THEMES) {
 
   test(`mobile menu passes axe while open (${theme})`, async ({ page }) => {
     test.skip(!isMobile(page), 'the menu button exists below the breakpoint only');
-    await open(page, '/demo/review/baeckerei', theme);
+    await open(page, '/styleguide/review/baeckerei', theme);
     await page.getByRole('button', { name: 'Menü öffnen' }).click();
     await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
@@ -157,15 +157,15 @@ test('theme and language switch without JavaScript', async ({ browser, baseURL }
 
 test('desktop: the sidebar marks the current page', async ({ page }) => {
   test.skip(isMobile(page), 'the sidebar is hidden on phones');
-  await open(page, '/demo/review/fliesen');
+  await open(page, '/styleguide');
   const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
   await expect(nav).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Fliesen Muster GmbH' })).toHaveAttribute(
+  await expect(nav.getByRole('link', { name: 'Gestaltungssystem' })).toHaveAttribute(
     'aria-current',
     'page',
   );
   await expect(page.getByRole('navigation', { name: 'Sie sind hier' })).toContainText(
-    'Fliesen Muster GmbH',
+    'Gestaltungssystem',
   );
   await expect(page.getByRole('button', { name: 'Menü öffnen' })).toBeHidden();
 });
@@ -204,7 +204,7 @@ test('mobile: the theme choice in the menu offers "like the system"', async ({ p
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
 });
 
-for (const path of ['/', '/demo/review/baeckerei']) {
+for (const path of ['/', '/styleguide/review/baeckerei']) {
   test(`${path} never scrolls sideways`, async ({ page }) => {
     await open(page, path);
     const overflow = await page.evaluate(

@@ -1,16 +1,7 @@
-import { DEMO_TENANT_ID, DEMO_USER_ID, type Tx, withTenant } from '@durchschlag/db';
-
-import type { IntakeDeps } from './service';
 import { fileUrl, fileUrlSecret, signFileToken } from './signing';
 import { createLocalStorage, defaultStorageRoot, type StorageAdapter } from './storage';
 
-// Wiring of the intake for the route handlers. Until accounts exist (session 7) every request works in the demo
-// tenant that `db:seed:demo` creates; this file is the one place that changes when a session supplies the tenant.
-
-export const requestTenant = (): { tenantId: string; userId: string } => ({
-  tenantId: DEMO_TENANT_ID,
-  userId: DEMO_USER_ID,
-});
+// What the route handlers share. The tenant always comes from the session (lib/invoices/deps.ts).
 
 let storage: StorageAdapter | undefined;
 
@@ -19,15 +10,6 @@ export function intakeStorage(): StorageAdapter {
     fileUrl(signFileToken(fileUrlSecret(), input, Math.floor(Date.now() / 1000), ttlSeconds)),
   );
   return storage;
-}
-
-export function intakeDeps(): IntakeDeps {
-  const context = requestTenant();
-  return {
-    tenantId: context.tenantId,
-    storage: intakeStorage(),
-    withTenant: <T>(fn: (tx: Tx) => Promise<T>) => withTenant(context, fn),
-  };
 }
 
 /** JSON without caching; error bodies carry a code only. */

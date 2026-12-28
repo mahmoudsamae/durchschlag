@@ -1,3 +1,4 @@
+import { DEMO_WATERMARK } from '@durchschlag/core';
 import { describe, expect, it } from 'vitest';
 
 import { FORMAT_SPECS } from './formats.js';
@@ -110,4 +111,14 @@ describe('what KoSIT proves about the Skonto syntax', () => {
       }
     },
   );
+});
+
+// The mark of a demo sandbox (ADR-0006) must not cost validity: KoSIT and Mustang accept the marked files.
+describe.each(FIXTURE_NAMES)('marked as demo: %s', (name) => {
+  it.each(FIXTURE_FORMATS[name])('%s is still accepted', async (format) => {
+    const r = await buildEInvoice(fixture(name), format, { ...options, demo: true });
+    if (!r.ok) throw new Error(JSON.stringify({ ...r.error, report: undefined }));
+    expect(Buffer.from(r.value.xml.bytes).toString('utf8')).toContain(DEMO_WATERMARK);
+    if (format === 'zugferd') expect(r.value.reports.mustang?.pdfaProfile).toBe('PDF/A-3b');
+  });
 });

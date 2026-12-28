@@ -1,13 +1,12 @@
 import { can } from '@durchschlag/core';
 import { dashboardStats, getMasterData, listRecentAudit } from '@durchschlag/db';
-import { Icon } from '@durchschlag/ui';
+import { buttonClassName, Icon } from '@durchschlag/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { authorize, inTenant } from '../lib/auth/context';
 import { uploadsEnabled } from '../lib/intake/config';
-import { DEMO_CASES } from '../lib/review/demo';
 import { DashboardView } from './dashboard-view';
 import styles from './home.module.css';
 
@@ -46,7 +45,8 @@ export default async function Page() {
         activity={view.activity.map((e) => ({ seq: e.seq, action: e.action, atMs: e.atMs }))}
         hasMasterData={view.master !== null}
         uploadHref={
-          uploadsEnabled(process.env) && can(access.member.role, 'upload.create')
+          uploadsEnabled(process.env, access.member.kind) &&
+          can(access.member.role, 'upload.create')
             ? '/invoices/new'
             : null
         }
@@ -62,22 +62,13 @@ export default async function Page() {
       <p className={styles['kicker']}>{t('kicker')}</p>
       <h1 className={styles['title']}>{t('title')}</h1>
       <p className={styles['intro']}>{t('intro')}</p>
-      <ul className={styles['demos']}>
-        {DEMO_CASES.map((demo) => (
-          <li key={demo.id}>
-            <Link href={`/demo/review/${demo.id}`} className={styles['demo']}>
-              <span className={styles['demoIcon']}>
-                <Icon name="invoice" size="md" />
-              </span>
-              <span className={styles['demoName']}>{demo.master.seller.name}</span>
-              <span className={styles['demoAction']}>
-                {t('open')}
-                <Icon name="arrowRight" size="sm" />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <p>
+        <Link href="/demo" className={buttonClassName()}>
+          {t('demo')}
+          <Icon name="arrowRight" size="sm" />
+        </Link>
+      </p>
+      <p className={styles['note']}>{t('demoNote')}</p>
     </div>
   );
 }

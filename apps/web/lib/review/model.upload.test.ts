@@ -1,7 +1,7 @@
 import { ExtractionResultSchema } from '@durchschlag/core';
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_TENANT_MASTER } from '../intake/review';
+import { DEMO_MASTER_DATA } from '@durchschlag/db';
 import type { ReviewSubject } from './demo';
 import { confidences, evaluate, formFromDemo, notOnOriginal } from './model';
 import { draftInvoiceFor } from './server';
@@ -11,8 +11,8 @@ import { draftInvoiceFor } from './server';
 const upload: ReviewSubject = {
   id: '11111111-1111-4111-8111-111111111111',
   regime: 'standard',
-  pdf: '/api/files/x',
-  master: DEMO_TENANT_MASTER,
+  pdf: '/api/invoices/files/x',
+  master: DEMO_MASTER_DATA,
   exemptions: [],
   printed: {
     lineTotal: null,

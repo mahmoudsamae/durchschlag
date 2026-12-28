@@ -31,7 +31,7 @@ if (!existsSync(WORKER_TARGET)) {
 }
 
 // Refuses `next build` and `next start` when the browser-test pipeline seam is switched on in production, and when
-// uploads are switched on in production (session 8 adds the abuse limits) or without FILE_URL_SECRET.
+// uploads are switched on without FILE_URL_SECRET.
 assertPipelineConfig(process.env);
 assertUploadConfig(process.env);
 // Refuses a Stripe key that is not a test key (ADR-0019).
@@ -44,6 +44,16 @@ const config: NextConfig = {
   // The e-invoice library reads files and spawns processes in some code paths: Node's require, not the bundler.
   // pg loads optional native bindings at runtime; it stays a plain Node require as well.
   serverExternalPackages: ['@e-invoice-eu/core', 'pg'],
+  /** The pages of the old demo with its one shared company (before ADR-0006). */
+  redirects() {
+    return Promise.resolve(
+      ['/demo/review/:path*', '/demo/upload'].map((source) => ({
+        source,
+        destination: '/demo',
+        permanent: false,
+      })),
+    );
+  },
   // Pages whose URL carries a secret (a sign-in or invitation link): the secret must not travel in a Referer header,
   // and the page must not be cached. Mail scanners open links without a click on the button (ADR-0016).
   headers() {

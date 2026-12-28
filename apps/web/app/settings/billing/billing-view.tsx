@@ -41,6 +41,8 @@ export interface BillingViewProps {
   readonly hasCustomer: boolean;
   /** There is a subscription that is not over: it is managed, not bought again. */
   readonly live: boolean;
+  /** A demo sandbox: the page is only for reading, and the invoices of the visitor have their own limit (ADR-0006). */
+  readonly demo?: { readonly invoices: number; readonly limit: number } | null;
   readonly actions: {
     readonly checkout: () => Promise<void>;
     readonly portal: () => Promise<void>;
@@ -54,7 +56,8 @@ const GOOD: readonly Notice[] = ['checkout-done', 'checkout-cancelled'];
 const microsToCents = (micros: number) => cents(Math.round(micros / 10_000));
 
 export function BillingView(props: BillingViewProps) {
-  const { notice, plan, subscription, usage, canManage, available, live, locale } = props;
+  const { notice, plan, subscription, usage, canManage, available, live, demo, locale } = props;
+  const invoices = demo ?? { invoices: usage.invoices, limit: PLANS[plan].invoicesPerMonth };
   const t = useTranslations('settings.billing');
   const notices = useTranslations('settings.notices');
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Europe/Berlin' });
@@ -93,7 +96,7 @@ export function BillingView(props: BillingViewProps) {
       <Card title={t('planTitle')} meta={<strong>{t(`plans.${plan}`)}</strong>}>
         <div className={account['stack']}>
           <p>{status}</p>
-          {canManage ? (
+          {canManage && !demo ? (
             <div className={account['actions']}>
               {live ? null : (
                 <form action={props.actions.checkout}>
@@ -112,7 +115,13 @@ export function BillingView(props: BillingViewProps) {
             </div>
           ) : null}
           <p className={account['muted']}>
-            {!canManage ? t('askOwner') : available ? t('stepUpNote') : t('unavailable')}
+            {demo
+              ? t('demo')
+              : !canManage
+                ? t('askOwner')
+                : available
+                  ? t('stepUpNote')
+                  : t('unavailable')}
           </p>
         </div>
       </Card>
@@ -120,10 +129,10 @@ export function BillingView(props: BillingViewProps) {
       <Card title={t('usageTitle')}>
         <div className={account['stack']}>
           <Meter
-            label={t('usage.invoices')}
-            value={usage.invoices}
-            max={current.invoicesPerMonth}
-            text={t('usage.of', { used: usage.invoices, limit: current.invoicesPerMonth })}
+            label={demo ? t('usage.demoInvoices') : t('usage.invoices')}
+            value={invoices.invoices}
+            max={invoices.limit}
+            text={t('usage.of', { used: invoices.invoices, limit: invoices.limit })}
           />
           <Meter
             label={t('usage.seats')}
@@ -131,16 +140,18 @@ export function BillingView(props: BillingViewProps) {
             max={current.seats}
             text={t('usage.of', { used: usage.seats, limit: current.seats })}
           />
-          <Meter
-            label={t('usage.ai')}
-            value={usage.aiMicros}
-            max={usage.aiCapMicros}
-            text={t('usage.ofMoney', {
-              used: formatCentsDe(microsToCents(usage.aiMicros)),
-              limit: formatCentsDe(microsToCents(usage.aiCapMicros)),
-            })}
-          />
-          <p className={account['muted']}>{t('usage.help')}</p>
+          {demo ? null : (
+            <Meter
+              label={t('usage.ai')}
+              value={usage.aiMicros}
+              max={usage.aiCapMicros}
+              text={t('usage.ofMoney', {
+                used: formatCentsDe(microsToCents(usage.aiMicros)),
+                limit: formatCentsDe(microsToCents(usage.aiCapMicros)),
+              })}
+            />
+          )}
+          <p className={account['muted']}>{t(demo ? 'usage.demoHelp' : 'usage.help')}</p>
         </div>
       </Card>
 

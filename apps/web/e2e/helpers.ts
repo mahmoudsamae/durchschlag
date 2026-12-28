@@ -32,7 +32,7 @@ export async function shellReady(page: Page): Promise<void> {
 
 /** A review demo. */
 export const openReview = (page: Page, id = 'baeckerei', theme = 'light', locale = 'de') =>
-  openPath(page, `/demo/review/${id}`, theme, locale);
+  openPath(page, `/styleguide/review/${id}`, theme, locale);
 
 /** Picks what the fake pipeline answers to "Prüfen" (the test server runs with DURCHSCHLAG_FAKE_PIPELINE=1). */
 export async function fakePipeline(page: Page, outcome: 'pass' | 'reject' | 'down'): Promise<void> {

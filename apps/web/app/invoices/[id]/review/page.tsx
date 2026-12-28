@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 import { inTenant, requireMember } from '../../../../lib/auth/context';
 import { tenantSubject } from '../../../../lib/invoices/subject';
-import { ReviewScreen } from '../../../demo/review/[id]/review-screen';
+import { ReviewScreen } from '../../../components/review/review-screen';
 import {
   checkDraftAction,
   confirmReviewAction,
@@ -17,7 +17,7 @@ import {
   xrayXmlAction,
 } from '../actions';
 
-// The review screen of an invoice of a real company (ADR-0017): the same screen as the demo's, with this company's
+// The review screen of an invoice of a real company (ADR-0017): the screen with this company's
 // server actions, its master data and its number range. The browser sends only an id and the form; seller and
 // payment come from the database. An invoice that is not in review goes back to its own page.
 

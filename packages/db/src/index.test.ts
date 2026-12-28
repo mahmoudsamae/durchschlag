@@ -7,6 +7,13 @@ describe('@durchschlag/db public API', () => {
     expect(Object.keys(api).sort()).toEqual(
       [
         'APP_ROLE',
+        'demoSandbox',
+        'endDemo',
+        'finishDemoSeed',
+        'releaseDemoUpload',
+        'startDemo',
+        'takeDemoSlot',
+        'takeSeedSlot',
         'enqueueIncomingValidate',
         'findRecordedInvoice',
         'getIncoming',

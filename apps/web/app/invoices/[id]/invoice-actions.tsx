@@ -251,9 +251,16 @@ function FinalizeDialog({
       } else if (r.status === 'refused') {
         setError(t(`finalize.refused.${r.code}`));
       } else if (r.status === 'limit') {
-        setLimited(true);
+        setLimited(!r.demo);
         setError(
-          t(r.canUpgrade ? 'finalize.limitUpgrade' : 'finalize.limitTop', { limit: r.limit }),
+          t(
+            r.demo
+              ? 'finalize.limitDemo'
+              : r.canUpgrade
+                ? 'finalize.limitUpgrade'
+                : 'finalize.limitTop',
+            { limit: r.limit },
+          ),
         );
       } else if (r.status === 'not_validated') {
         setError(t('finalize.notValidated'));

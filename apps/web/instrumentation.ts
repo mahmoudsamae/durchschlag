@@ -9,6 +9,9 @@ export async function register(): Promise<void> {
   // Imported here, not at the top: the file is also compiled for the Edge runtime, which has no node:crypto.
   const { assertAuthConfig } = await import('./lib/auth/config');
   assertAuthConfig(process.env);
+  // The bot check of the demo (ADR-0006): production needs real Turnstile keys, never the published test keys.
+  const { turnstileConfig } = await import('./lib/demo/turnstile');
+  turnstileConfig(process.env);
   // Stripe in test mode only (ADR-0019): any other key stops the server here.
   const { assertBillingConfig } = await import('@durchschlag/billing');
   assertBillingConfig(process.env);

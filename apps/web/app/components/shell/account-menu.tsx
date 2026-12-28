@@ -16,7 +16,7 @@ export async function AccountMenu({ account }: { account: AccountView }) {
       <div>
         <p className={styles['accountLabel']}>{t('signedInAs')}</p>
         <p className={styles['accountEmail']} data-testid="account-email">
-          {account.email}
+          {account.demo ? t('demoVisitor') : account.email}
         </p>
       </div>
       {account.companies.length > 0 ? (
@@ -45,17 +45,19 @@ export async function AccountMenu({ account }: { account: AccountView }) {
         <li>
           <form action={signOutAction}>
             <button type="submit" className={styles['accountButton']}>
-              {t('signOut')}
+              {account.demo ? t('endDemo') : t('signOut')}
             </button>
           </form>
         </li>
-        <li>
-          <form action={signOutEverywhereAction}>
-            <button type="submit" className={styles['accountButton']}>
-              {t('signOutEverywhere')}
-            </button>
-          </form>
-        </li>
+        {account.demo ? null : (
+          <li>
+            <form action={signOutEverywhereAction}>
+              <button type="submit" className={styles['accountButton']}>
+                {t('signOutEverywhere')}
+              </button>
+            </form>
+          </li>
+        )}
       </ul>
     </section>
   );

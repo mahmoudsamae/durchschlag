@@ -1,6 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import { createReadStream, type ReadStream } from 'node:fs';
-import { copyFile, link, mkdir, open, readdir, stat, unlink, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  link,
+  mkdir,
+  open,
+  readdir,
+  rm,
+  stat,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 
@@ -124,6 +134,16 @@ export interface StoredFile {
 }
 
 const TENANT_DIR = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Deletes everything stored for one tenant. Only for an expired demo sandbox (ADR-0006); the caller has claimed it. The
+ * name must be exactly a tenant id, so the path cannot leave the root, and a link is removed, never followed. Nothing
+ * there is fine: a repeated run changes nothing.
+ */
+export async function removeTenantFiles(root: string, tenantId: string): Promise<void> {
+  if (!TENANT_DIR.test(tenantId)) throw new TypeError('not a tenant id');
+  await rm(join(resolve(root), tenantId), { recursive: true, force: true, maxRetries: 3 });
+}
 
 /** Every storage key under `root`, with its modification time. Unknown names are skipped. */
 export async function walkStorageKeys(root: string): Promise<StoredFile[]> {

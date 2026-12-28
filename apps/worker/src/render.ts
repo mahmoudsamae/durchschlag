@@ -1,5 +1,6 @@
 import { buildInvoice } from '@durchschlag/core';
 import {
+  demoSandbox,
   getInvoice,
   insertArtifact,
   type InvoiceRecord,
@@ -38,7 +39,10 @@ export function createRenderHandler(deps: RenderDeps): JobHandler {
     const invoiceId = context.payload['invoiceId'];
     if (invoiceId === undefined) throw new JobError('no_invoice_id', false);
 
-    const invoice = await context.withJob((tx) => getInvoice(tx, invoiceId));
+    const { invoice, demo } = await context.withJob(async (tx) => ({
+      invoice: await getInvoice(tx, invoiceId),
+      demo: (await demoSandbox(tx)) !== null,
+    }));
     if (!invoice || invoice.artifactsStatus !== 'pending') return; // done by an earlier attempt, or not ours
 
     const giveUp = async (): Promise<void> => {
@@ -46,7 +50,7 @@ export function createRenderHandler(deps: RenderDeps): JobHandler {
     };
 
     try {
-      const stored = await renderBoth(invoice, context.tenantId, deps);
+      const stored = await renderBoth(invoice, context.tenantId, demo, deps);
       // The validation passed before finalization and the data is frozen: a rejection now is a defect, not a reason
       // to retry. The invoice keeps its number; a person decides ("Erneut erzeugen" runs the job again).
       if (stored === 'rejected') throw new JobError('artifact_rejected', false);
@@ -76,6 +80,7 @@ interface Stored {
 async function renderBoth(
   invoice: InvoiceRecord,
   tenantId: string,
+  demo: boolean,
   deps: RenderDeps,
 ): Promise<Stored[] | 'unavailable' | 'rejected'> {
   const { draft, sellerSnapshot, invoiceNumber } = invoice;
@@ -86,6 +91,7 @@ async function renderBoth(
   const full = { ...buildInvoice(draft, sellerSnapshot), number: invoiceNumber };
   const options = {
     services: deps.services,
+    demo,
     ...(sellerSnapshot.contact ? { sellerContact: sellerSnapshot.contact } : {}),
   };
 

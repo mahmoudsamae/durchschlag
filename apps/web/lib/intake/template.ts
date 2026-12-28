@@ -4,7 +4,6 @@ import { getInvoice, latestExtraction, saveTemplate } from '@durchschlag/db';
 
 import type { ReviewSubject } from '../review/demo';
 import { draftInvoiceFor } from '../review/server';
-import { intakeDeps } from './server';
 import type { IntakeDeps } from './service';
 
 // "Als Vorlage merken" (ADR-0014): after a person confirmed a review, the layout of the uploaded document is
@@ -52,8 +51,8 @@ export function confirmedExtraction(invoice: Invoice): ExtractionResult {
 export async function rememberTemplateFor(
   subject: ReviewSubject | undefined,
   form: unknown,
-  /** The transaction of the caller's tenant; the demo tenant when omitted. */
-  withTenant: IntakeDeps['withTenant'] = (fn) => intakeDeps().withTenant(fn),
+  /** The transaction of the caller's tenant. */
+  withTenant: IntakeDeps['withTenant'],
 ): Promise<RememberResult> {
   if (!subject?.upload || !subject.provenance?.canRemember) return { status: 'unavailable' };
   const draft = draftInvoiceFor(subject, form);

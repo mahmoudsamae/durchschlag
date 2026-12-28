@@ -1,7 +1,7 @@
 import { ExtractionResultSchema } from '@durchschlag/core';
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_TENANT_MASTER } from './review';
+import { DEMO_MASTER_DATA } from '@durchschlag/db';
 import type { ReviewSubject } from '../review/demo';
 import { draftInvoiceFor } from '../review/server';
 import { formFromDemo } from '../review/model';
@@ -12,8 +12,8 @@ const field = (value: string) => ({ value, confidence: 0.9 });
 const upload: ReviewSubject = {
   id: '11111111-1111-4111-8111-111111111111',
   regime: 'standard',
-  pdf: '/api/files/x',
-  master: DEMO_TENANT_MASTER,
+  pdf: '/api/invoices/files/x',
+  master: DEMO_MASTER_DATA,
   exemptions: [],
   printed: {
     lineTotal: null,
@@ -44,6 +44,9 @@ const upload: ReviewSubject = {
   provenance: { tier: 'rules', fields: { issueDate: 'rule' }, canRemember: true },
 };
 
+/** Each refusal comes before any query. */
+const noDatabase = () => Promise.reject(new Error('no query expected'));
+
 describe('template learning input', () => {
   it('is the confirmed invoice as values only, with no seller or payment data', () => {
     const draft = draftInvoiceFor(upload, formFromDemo(upload));
@@ -53,23 +56,26 @@ describe('template learning input', () => {
     expect(confirmed.issueDate).toEqual({ value: '2026-12-14', confidence: 1 });
     expect(confirmed.lines[0]?.unitPrice?.value).toBe('4.50');
     const text = JSON.stringify(confirmed);
-    expect(text).not.toContain(DEMO_TENANT_MASTER.payment.iban);
-    expect(text).not.toContain(DEMO_TENANT_MASTER.seller.name);
+    expect(text).not.toContain(DEMO_MASTER_DATA.payment.iban);
+    expect(text).not.toContain(DEMO_MASTER_DATA.seller.name);
   });
 
   it('is refused for demos, for layouts without a fingerprint and for an incomplete form', async () => {
     const demoLike = Object.fromEntries(
       Object.entries(upload).filter(([key]) => key !== 'upload' && key !== 'provenance'),
     ) as unknown as ReviewSubject;
-    expect(await rememberTemplateFor(demoLike, formFromDemo(upload))).toEqual({
+    expect(await rememberTemplateFor(demoLike, formFromDemo(upload), noDatabase)).toEqual({
       status: 'unavailable',
     });
     expect(
       await rememberTemplateFor(
         { ...upload, provenance: { tier: 'manual', fields: {}, canRemember: false } },
         {},
+        noDatabase,
       ),
     ).toEqual({ status: 'unavailable' });
-    expect(await rememberTemplateFor(upload, { nonsense: true })).toEqual({ status: 'incomplete' });
+    expect(await rememberTemplateFor(upload, { nonsense: true }, noDatabase)).toEqual({
+      status: 'incomplete',
+    });
   });
 });

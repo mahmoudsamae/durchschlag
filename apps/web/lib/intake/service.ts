@@ -1,4 +1,4 @@
-import { isIntakeErrorCode, type IntakeErrorCode } from '@durchschlag/core';
+import { INTAKE_LIMITS, isIntakeErrorCode, type IntakeErrorCode } from '@durchschlag/core';
 import {
   convertDedupeKey,
   documentUploadInfo,
@@ -44,8 +44,9 @@ export async function acceptUpload(
   deps: IntakeDeps,
   body: ReadableStream<Uint8Array> | null,
   fileNameHeader: string | null,
+  maxBytes: number = INTAKE_LIMITS.maxUploadBytes,
 ): Promise<UploadResult> {
-  const received = await receiveUpload(body);
+  const received = await receiveUpload(body, { maxBytes });
   if (!received.ok) return received;
   try {
     const verdict = await validateUpload(received.path, received.size);

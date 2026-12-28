@@ -1,5 +1,6 @@
 import {
   type AiRun,
+  DisabledProvider,
   emptyExtraction,
   ENGINE_VERSION,
   type ExtractionProvider,
@@ -19,6 +20,7 @@ import {
   transition,
 } from '@durchschlag/core';
 import {
+  demoSandbox,
   findTemplate,
   insertExtraction,
   intakeInvoiceOf,
@@ -76,6 +78,8 @@ export interface ExtractDeps {
   readonly log?: Logger;
 }
 
+const NO_AI = new DisabledProvider();
+
 function nextEvent(state: InvoiceState) {
   switch (state) {
     case 'extracting':
@@ -98,6 +102,7 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
       document: await readDocument(tx, documentId),
       invoice: await intakeInvoiceOf(tx, documentId),
       cached: await latestExtraction(tx, documentId, { withTextModel: true }),
+      demo: (await demoSandbox(tx)) !== null,
     }));
     if (!found.document) throw new JobError('document_missing', false);
     if (!found.invoice) throw new JobError('invoice_missing', false);
@@ -145,8 +150,9 @@ export function createExtractHandler(deps: ExtractDeps): JobHandler {
       if (model && deps.ai && !aborted()) {
         const ai = deps.ai;
         aiRun = await runAiTiers(extraction, model, {
-          small: ai.small,
-          large: ai.large,
+          // A demo sandbox never reaches a model, whatever this installation is configured for (ADR-0006).
+          small: found.demo ? NO_AI : ai.small,
+          large: found.demo ? NO_AI : ai.large,
           prompt: ai.prompt,
           maxInputChars: ai.limits.maxInputChars,
           maxOutputTokens: ai.limits.maxOutputTokens,

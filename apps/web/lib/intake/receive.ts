@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,6 +7,9 @@ import { INTAKE_LIMITS } from '@durchschlag/core';
 
 // The upload stream goes to a temporary file with a hard byte cap, hashed while it streams. The whole file is never
 // held in memory: one chunk at a time. One byte over the cap stops reading and deletes the partial file.
+//
+// The file is opened before the first read and closed before it is deleted. A createWriteStream opens in the
+// background: under load the delete ran first, and the file appeared afterwards and stayed (session 8.1).
 
 export type Received =
   | {
@@ -32,39 +34,33 @@ export async function receiveUpload(
   const cleanup = () => rm(path, { force: true });
 
   const hash = createHash('sha256');
-  const out = createWriteStream(path, { flags: 'wx' });
+  const out = await open(path, 'wx');
   const reader = body.getReader();
   let size = 0;
+  let tooLarge = false;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
       if (size > maxBytes) {
+        tooLarge = true;
         await reader.cancel();
-        out.destroy();
-        await cleanup();
-        return { ok: false, code: 'file_too_large' };
+        break;
       }
       hash.update(value);
-      if (!out.write(value)) {
-        await new Promise<void>((resolve) => {
-          out.once('drain', () => {
-            resolve();
-          });
-        });
-      }
+      // On a handle, writeFile continues at the current position and writes the whole chunk.
+      await out.writeFile(value);
     }
-    await new Promise<void>((resolve, reject) => {
-      out.end((error?: Error | null) => {
-        if (error) reject(error);
-        else resolve();
-      });
-    });
+    await out.close();
   } catch (error) {
-    out.destroy();
+    await out.close().catch(() => undefined);
     await cleanup();
     throw error;
+  }
+  if (tooLarge) {
+    await cleanup();
+    return { ok: false, code: 'file_too_large' };
   }
   if (size === 0) {
     await cleanup();

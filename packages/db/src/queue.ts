@@ -150,6 +150,17 @@ export interface WorkerDb {
   withJob<T>(context: JobContext, fn: (tx: Tx) => Promise<T>): Promise<T>;
   /** Housekeeping without a tenant job: true when any tenant still points at this storage key. */
   storageKeyReferenced(key: string): Promise<boolean>;
+  /**
+   * Claims one demo sandbox that expired at least `graceSeconds` ago, ends its sessions and drops its jobs. Null:
+   * nothing to do. After a crash the lease runs out and the sandbox is claimed again.
+   */
+  claimExpiredDemo(
+    workerId: string,
+    leaseSeconds: number,
+    graceSeconds: number,
+  ): Promise<string | null>;
+  /** Deletes the sandbox this worker has claimed. The database refuses every other tenant (55000). */
+  purgeDemoSandbox(tenantId: string, workerId: string): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -251,6 +262,16 @@ export function createWorkerDb(connectionString: string, options: { max?: number
         key,
       ]);
       return r.rows[0]?.ok === true;
+    },
+    async claimExpiredDemo(workerId, leaseSeconds, graceSeconds) {
+      const r = await pool.query<{ id: string | null }>(
+        'SELECT app.claim_expired_demo($1, $2, $3) AS id',
+        [workerId, leaseSeconds, graceSeconds],
+      );
+      return r.rows[0]?.id ?? null;
+    },
+    async purgeDemoSandbox(tenantId, workerId) {
+      await pool.query('SELECT app.purge_demo_sandbox($1, $2)', [tenantId, workerId]);
     },
     close: () => pool.end(),
   };

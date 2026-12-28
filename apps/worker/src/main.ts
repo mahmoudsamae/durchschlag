@@ -13,6 +13,7 @@ import { createIncomingValidateHandler } from './incoming-validate.js';
 import { createReceiveHandler } from './receive.js';
 import { stdoutLogger } from './log.js';
 import { cleanupMode, runStorageCleanup } from './cleanup.js';
+import { runDemoCleanup } from './demo-cleanup.js';
 import { createExportHandler } from './export.js';
 import { createRenderHandler } from './render.js';
 import { createValidateHandler } from './validate.js';
@@ -139,6 +140,26 @@ function main(): void {
     10 * 60 * 1000,
   );
 
+  // Expired demo sandboxes (ADR-0006): always on, there is no other way they end. One round at a time.
+  let demoRound: Promise<unknown> | undefined;
+  const demoTimer = setInterval(() => {
+    demoRound ??= runDemoCleanup({
+      db,
+      root: config.storageDir,
+      workerId: config.workerId,
+      log: stdoutLogger,
+    })
+      .catch((error: unknown) => {
+        stdoutLogger('error', 'demo cleanup failed', {
+          worker_id: config.workerId,
+          code: error instanceof Error ? error.name : 'Error',
+        });
+      })
+      .finally(() => {
+        demoRound = undefined;
+      });
+  }, 60 * 1000);
+
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
     if (shuttingDown) return;
@@ -147,8 +168,10 @@ function main(): void {
     clearInterval(mailTimer);
     clearInterval(purgeTimer);
     clearInterval(cleanupTimer);
+    clearInterval(demoTimer);
     void runner
       .stop()
+      .then(() => demoRound)
       .then(() => Promise.all([db.close(), mailDb.close()]))
       .then(() => {
         process.exitCode = 0;

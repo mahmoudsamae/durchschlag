@@ -143,6 +143,16 @@ export type {
   SessionInfo,
   TeamMember,
 } from './auth.js';
+export {
+  demoSandbox,
+  endDemo,
+  finishDemoSeed,
+  releaseDemoUpload,
+  startDemo,
+  takeDemoSlot,
+  takeSeedSlot,
+} from './demo.js';
+export type { DemoSandbox, SeedSlot, StartDemoResult } from './demo.js';
 export { hashToken, isTokenShaped, newToken } from './tokens.js';
 export { createMailDb } from './outbox.js';
 export type { MailDb, OutboxMail } from './outbox.js';

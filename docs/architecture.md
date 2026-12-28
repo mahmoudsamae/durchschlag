@@ -35,7 +35,7 @@ browser <--link-- mailbox      GET /login/confirm shows a button; POST signs in:
 - The web app's database role has no privilege on `users`, `login_tokens`, `sessions`, `rate_limits` or `email_outbox`; it calls narrow `SECURITY DEFINER` functions of schema `auth`. The worker role can only claim and send mail.
 - Every page, server action and route handler of a real company resolves the user and the membership on the server from the session cookie (`apps/web/lib/auth/context.ts`); the tenant is the session's, a tenant id from a request is only a choice checked against the memberships.
 - The client address for the rate limits comes only from the one header of our proxy named in `TRUSTED_PROXY`; in production the server refuses to start without it (`instrumentation.ts`). Next.js runs as `next dev` / `next start`, so the Docker image can use standalone output.
-- Seller identity and payment details come from `tenant_master_data` (owner writes, every role reads). `/demo` and the upload routes still run as the demo tenant without a session until the sandbox of session 8.
+- Seller identity and payment details come from `tenant_master_data` (owner writes, every role reads). A visitor of the demo gets a company of their own with a session of kind `demo`; it is an ordinary tenant with limits, deleted after 24 hours ([ADR-0006](adr/0006-demo-sandbox-per-visitor.md)).
 
 ## Customers and payment terms
 
@@ -66,11 +66,11 @@ finalized ──► (only) cancelled by a Stornorechnung, never edited
 
 ## Asynchronous pipeline
 
-- Upload (`POST /api/uploads`) checks the file by content, stores it write-once under `<tenant>/<sha256>`, registers the document and enqueues job `convert` in one transaction, and returns `202 Accepted` with `documentId` and `jobId`. The upload screen polls `GET /api/uploads/<documentId>` every second for the steps Hochgeladen → Geprüft → Umgewandelt → Bereit zur Prüfung ([ADR-0013](adr/0013-safe-intake.md)).
+- Upload (`POST /api/invoices/uploads`) checks the file by content, stores it write-once under `<tenant>/<sha256>`, registers the document and enqueues job `convert` in one transaction, and returns `202 Accepted` with `documentId` and `jobId`. The upload screen polls `GET /api/invoices/uploads/<documentId>` every second for the steps Hochgeladen → Geprüft → Umgewandelt → Bereit zur Prüfung ([ADR-0013](adr/0013-safe-intake.md)).
 - Job `convert`: DOCX/XLSX → PDF in Gotenberg (LibreOffice, no egress), PDF passes through; page count and encryption are read by Gotenberg; then the invoice is created, moved `uploaded → extracting`, and job `extract` is enqueued in the same transaction (`app.enqueue_extract()`, the only job the worker may create). Files are served only through 5-minute signed URLs bound to tenant and document.
 - Job `extract` ([ADR-0014](adr/0014-deterministic-extraction.md)): the stored original is read into a text model (DOCX/XLSX through `packages/ooxml`, PDF text in a child process with an empty environment), then cache → template → rules; the result, its provenance, timings and the text model are appended to `extractions`, and the invoice moves `extracting → extracted → in_review`. A document nothing could be read from still reaches review, empty, with its code. The printed invoice number is stored on `invoices.printed_number` for duplicate warnings only; it never becomes BT-1 ([ADR-0018](adr/0018-lists-exports-duplicates.md)).
 - Job `export` ([ADR-0018](adr/0018-lists-exports-duplicates.md)): builds a GoBD ZIP or an accounting CSV for one tenant. Payload `{ exportId }`. Advisors may request it through `app.request_export`.
-- Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` inside `app.claim_jobs`. No Redis is needed at this scale. Details and the access model: [ADR-0012](adr/0012-job-queue.md).
+- Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` inside `app.claim_jobs`. Jobs of real companies come before jobs of demo sandboxes. No Redis is needed at this scale. Details and the access model: [ADR-0012](adr/0012-job-queue.md).
 - Each job has a **lease**. The worker renews it while the job runs. If a worker dies, the lease expires and another worker picks the job up; the old holder is fenced out by `(job, worker, attempt)`, so a late result is discarded. A worker that cannot renew stops its own handler.
 - **Idempotency:** `UNIQUE (tenant_id, sha256)` on `documents` makes a duplicate upload the same document; `UNIQUE (tenant_id, type, dedupe_key)` on `jobs` makes enqueueing idempotent. Delivery is at least once, so each side effect (email sent) is recorded once and handlers are idempotent.
 - Retries use exponential backoff with equal jitter (`min(base · 2^(attempt−1), 1 h) · [0.5, 1)`). After `max_attempts` the job is `dead` (dead letter) with a short error code; `failed` only means a retry is scheduled. An admin view is not built yet.
@@ -108,7 +108,7 @@ Amounts are stored as integer cents (or `numeric`), never floating point. In Jav
 - A `trace_id` follows each invoice from upload to archive, across the app, the worker, n8n and the validator.
 - Structured JSON logs with ids only, no invoice content.
 - Metrics: queue depth, p95 processing time per step, validation failure rate, AI cost per invoice, tier distribution.
-- Heartbeats (Healthchecks) for the worker, the backups and the nightly demo reset.
+- Heartbeats (Healthchecks) for the worker, the backups and the cleanup of demo sandboxes.
 
 ## Testing strategy
 

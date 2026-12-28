@@ -125,6 +125,7 @@ describe('every table is protected', () => {
       { table_name: 'audit_log', is_nullable: 'NO' },
       { table_name: 'billing_customers', is_nullable: 'NO' },
       { table_name: 'customers', is_nullable: 'NO' },
+      { table_name: 'demo_sandboxes', is_nullable: 'NO' },
       { table_name: 'documents', is_nullable: 'NO' },
       { table_name: 'export_incoming', is_nullable: 'NO' },
       { table_name: 'export_invoices', is_nullable: 'NO' },

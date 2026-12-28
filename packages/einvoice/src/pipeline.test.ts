@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- tests index into arrays under noUncheckedIndexedAccess; a missing element fails the test anyway */
 import { createHash } from 'node:crypto';
 
-import type { InvoiceInput } from '@durchschlag/core';
+import { DEMO_WATERMARK, type InvoiceInput } from '@durchschlag/core';
 import { describe, expect, it } from 'vitest';
 
 import type { FetchFn } from './http.js';
@@ -269,5 +269,39 @@ describe('buildEInvoice: failures are typed, complete and early', () => {
       services: garbage.services,
     });
     expect(!g.ok && g.error.stage === 'mustang' && g.error.reason).toBe('unavailable');
+  });
+});
+
+describe('an invoice of a demo sandbox (ADR-0006)', () => {
+  const build = async (demo: boolean, note?: string) => {
+    const { services, bodies } = fakeServices('zugferd');
+    const invoice = variant('spike-mixed-vat', (d) => {
+      if (note === undefined) delete d.note;
+      else d.note = note;
+    });
+    const r = await buildEInvoice(invoice, 'zugferd', {
+      services,
+      sellerContact: SELLER_CONTACT,
+      demo,
+    });
+    if (!r.ok) throw new Error(r.error.stage);
+    const html = (bodies['gotenberg'] as FormData).get('files');
+    return {
+      xml: new TextDecoder().decode(r.value.xml.bytes),
+      html: html instanceof Blob ? await html.text() : '',
+    };
+  };
+
+  it('carries the mark on the page and in the note of the XML, in front of the own note', async () => {
+    const { xml, html } = await build(true, 'Danke für Ihren Einkauf.');
+    expect(html).toContain(`<div class="watermark">${DEMO_WATERMARK}</div>`);
+    expect(xml).toContain(`${DEMO_WATERMARK}\nDanke für Ihren Einkauf.`);
+    expect((await build(true)).xml).toContain(DEMO_WATERMARK);
+  });
+
+  it('a real invoice says nothing of it', async () => {
+    const { xml, html } = await build(false, 'Danke für Ihren Einkauf.');
+    expect(xml + html).not.toContain('DEMO');
+    expect(html).not.toContain('watermark');
   });
 });

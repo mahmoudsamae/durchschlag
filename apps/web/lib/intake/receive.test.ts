@@ -1,11 +1,24 @@
 import { createHash } from 'node:crypto';
+import type * as FsPromises from 'node:fs/promises';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { displayName, receiveUpload } from './receive';
+
+// Every open is slow, as on a busy disk: a file that is deleted before it is open would appear afterwards and stay.
+vi.mock('node:fs/promises', async (original) => {
+  const real = await original<typeof FsPromises>();
+  return {
+    ...real,
+    open: async (...args: Parameters<typeof real.open>) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      return real.open(...args);
+    },
+  };
+});
 
 const dir = mkdtempSync(join(tmpdir(), 'durchschlag-receive-'));
 afterAll(() => {
@@ -41,18 +54,25 @@ describe('receiveUpload', () => {
 
   it('oversized upload: stops one chunk after the cap and leaves no file behind', async () => {
     const { body, pulled } = stream(100, 1000);
-    // The previous test's temp file is removed asynchronously: let the directory settle before counting (this test
-    // failed under load without it, never in the code under test).
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
-    await settle();
-    const before = readdirSync(dir).length;
     expect(await receiveUpload(body, { dir, maxBytes: 2500 })).toEqual({
       ok: false,
       code: 'file_too_large',
     });
     expect(pulled()).toBeLessThanOrEqual(4);
-    await settle();
-    expect(readdirSync(dir).length).toBe(before);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it('a connection that breaks leaves no file behind', async () => {
+    let chunks = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunks += 1;
+        if (chunks > 2) controller.error(new Error('connection lost'));
+        else controller.enqueue(new Uint8Array(1000));
+      },
+    });
+    await expect(receiveUpload(body, { dir })).rejects.toThrow('connection lost');
+    expect(readdirSync(dir)).toEqual([]);
   });
 
   it('an empty or missing body', async () => {
