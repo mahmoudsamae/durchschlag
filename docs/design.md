@@ -127,7 +127,7 @@ Geist for interface and headings, Geist Mono for amounts, dates, rule IDs and XM
 
 ## App shell
 
-- **Desktop:** brand sidebar (logo mark: two offset sheets, the original and its carbon copy), navigation with a lime bar on the current page, a "Demo-Modus" card. A sticky top bar with breadcrumb, "Suchen oder Befehl" (Ctrl/Cmd+K), DE|EN and one theme toggle. A quiet dot grid on the ground.
+- **Desktop:** brand sidebar (logo mark: two offset sheets, the original and its carbon copy), navigation with a lime bar on the current page. A sticky top bar with breadcrumb, "Suchen oder Befehl" (Ctrl/Cmd+K), DE|EN and one theme toggle. A quiet dot grid on the ground.
 - **Phones (below 60 rem):** no sidebar; logo, menu, search and theme in the top bar. The menu is a drawer with the same navigation, the three-way theme ("Wie System", "Tag", "Nachtschicht") and the language.
 - **Navigation lists only routes that exist.**
 - **Command palette:** pages, appearance, language, and the commands of the current page. Combobox and listbox semantics; Escape returns focus to where it was.
@@ -144,7 +144,7 @@ Screenshot: `docs/screenshots/palette-{light,dark}-{desktop,mobile}.jpg`.
 
 ## Review screen
 
-Route `/demo/review/[id]` (noindex, fictitious demo data). Screenshots: `docs/screenshots/review-{light,dark}-{desktop,mobile}.jpg`, `review-xray-*`, `review-seal-{approved,rejected}-*`, `review-track-*`.
+Route `/invoices/[id]/review`; with fixtures `/styleguide/review/[id]` (browser tests only). Screenshots: `docs/screenshots/review-{light,dark}-{desktop,mobile}.jpg`, `review-xray-*`, `review-seal-{approved,rejected}-*`, `review-track-*`.
 
 - **Layout:** two cards from 64 rem, "Original" (PDF.js, sticky) and "Erkannte Felder" with an error count; below 64 rem two tabs.
 - **Field and original:** focusing a field marks its value on the PDF; clicking a mark focuses the field.
@@ -161,7 +161,7 @@ Route `/demo/review/[id]` (noindex, fictitious demo data). Screenshots: `docs/sc
 Polish 14 brought the pages of sessions 7.1 to 7.3 onto the same components. Before and after screenshots (light and dark, desktop and 390 px): `docs/screenshots/polish-14/`.
 
 - **One frame, one header.** `PageFrame` (width `narrow` 30 rem for sign-in, `form` 48 rem for settings, `wide` 72 rem for list, dashboard and team) and `PageHeader` (kicker, title row with the page's actions, intro) in `apps/web/app/components/page-header.tsx`. No page styles its own masthead.
-- **Sidebar when signed in with a company:** Unternehmen (Übersicht, Rechnungen, Hochladen), Einstellungen (Stammdaten, Nummernkreise, Vorlagen, Team), then the demo invoices in a collapsed "Demo" group (it opens by itself while one of its pages is open), then System. "Rechnung hochladen" appears once. Signed out, or signed in without a company: unchanged.
+- **Sidebar when signed in with a company:** Unternehmen (Übersicht, Rechnungen, Hochladen), Einstellungen (Stammdaten, Nummernkreise, Vorlagen, Team), then System. A demo sandbox has the same sidebar; a banner above every page says that the data is invented, how much time is left, and offers a fresh start ([ADR-0006](adr/0006-demo-sandbox-per-visitor.md)). "Rechnung hochladen" appears once. Signed out, or signed in without a company: unchanged.
 - **One primary action per view.** The list has "Rechnung hochladen" (lime) and a secondary "Exportieren"; the export dialog has its own primary "Export erstellen". Navigation to a page is a link in the look of a button (`buttonClassName`), never a button inside a link.
 - **Invoice list:** one toolbar (search, status, type, from, to, format) as a GET form; below 48 rem the filters sit in a `Drawer` behind one "Filter" button. Dates are our `DateInput` (14.12.2026 / 14/12/2026) and travel as ISO. Sorting is a link in the header cell of number, date and total with `aria-sort`. Money is right-aligned in Geist Mono (`formatCentsDe` already carries the euro sign), status is a `Badge`, the number a link; the header is sticky inside the table frame; rows have `Checkbox`es and a selection bar with a count and bulk actions. Empty and loading states (`Skeleton`).
 - **Export:** one "Exportieren" button opens a `Dialog`: range (two dates) or the selection, GoBD-ZIP or CSV; the honest CSV label ("DATEV-ähnlich, kein zertifiziertes DATEV-Format") stays next to the choice; recent exports and their download are inside.
