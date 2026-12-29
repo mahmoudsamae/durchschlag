@@ -1109,16 +1109,17 @@ describe('company A against company B', () => {
       refused(mine, key),
     );
 
-    it('the operator page exists for the operator only: not for owners, members or a demo', async () => {
+    it('the operator page exists for the operator only: not for owners, members, advisors or a demo', async () => {
       const { default: OperatorPage } = await import('../../app/operator/page');
       const open = async () => (await run(() => OperatorPage())).redirect;
       const operator = w.b;
+      const advisor = await member(w.a, 'advisor');
       try {
         for (const list of ['', operator.email]) {
           process.env['OPERATOR_EMAILS'] = list;
           hoisted.jar.clear();
           expect(await open(), 'signed out').toBe('/404');
-          for (const person of [w.a, w.bMember, real.a]) {
+          for (const person of [w.a, w.bMember, advisor, real.a]) {
             as(person);
             expect(await open(), person.email).toBe('/404');
           }

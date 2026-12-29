@@ -19,12 +19,12 @@ Constraints that shape the choice:
 
 **A library.** Checked against the criteria of the session: fits our model, small attack surface, exact pinned version at least 14 days old.
 
-| Option | Verdict |
-|---|---|
+| Option                            | Verdict                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth.js with a PostgreSQL adapter | The adapter wants its own pool with read and write on its own `users`, `sessions` and `verification_token` tables, outside any tenant or user context. Under forced RLS that means either giving the app role broad table rights it must not have, or a second privileged connection. It also brings OAuth, JWT and cookie machinery we do not use. |
-| Better Auth | Owns its schema and its migrations and expects a direct pool: the same conflict, plus a large plugin surface. |
-| Lucia | Deprecated; its own documentation now tells people to build sessions themselves. |
-| Supabase Auth (the earlier plan) | Needs the hosted database, which ADR-0008 dropped. |
+| Better Auth                       | Owns its schema and its migrations and expects a direct pool: the same conflict, plus a large plugin surface.                                                                                                                                                                                                                                       |
+| Lucia                             | Deprecated; its own documentation now tells people to build sessions themselves.                                                                                                                                                                                                                                                                    |
+| Supabase Auth (the earlier plan)  | Needs the hosted database, which ADR-0008 dropped.                                                                                                                                                                                                                                                                                                  |
 
 **Our own implementation** on `node:crypto` and a handful of SQL functions, following the OWASP Session Management and Forgot Password cheat sheets. About 400 lines of application code. No new runtime dependency, so no age question.
 
@@ -84,12 +84,13 @@ What replaces it:
 - **New session id** on sign-in, on creating a company, on switching company and on accepting an invitation (OWASP: renew the id after any privilege change). A step-up sign-in ends the session that came with it: one browser, one session. A role change or a removal cannot rotate the other person's cookie, so it **ends their sessions in that company** (a database trigger); they sign in again and get a new id.
 - **Timeouts:**
 
-  | | Value | Reason |
-  |---|---|---|
-  | Idle | 2 hours | Decided by the owner of the project. |
+  |          | Value    | Reason                                                                                                     |
+  | -------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+  | Idle     | 2 hours  | Decided by the owner of the project.                                                                       |
   | Absolute | 12 hours | Decided by the owner of the project: one working day and a margin. Never extended, not even by a rotation. |
 
   OWASP's examples are shorter: idle 15 to 30 minutes for low-risk applications, an absolute timeout of 4 to 8 hours; NIST SP 800-63B-4 suggests at most 1 hour of inactivity at assurance level 2 and 24 hours overall. Our idle time is **above** those examples. What compensates: sign-in costs a click on a mail, not a password to remember, so a short timeout would be paid in daily friction; and the actions that matter most do not rely on the long session at all (step-up, next section). To be revisited with real use.
+
 - **Sliding:** `last_seen_at` is updated at most once a minute.
 - **Sign out, and "sign out everywhere"** (every session of the user).
 - **Resolved on the server for every page, server action and route handler.** The tenant is the one of the session; a tenant id from a request is only ever a **choice**, checked against the memberships by the database (`auth.switch_session`). The role is read from the memberships on every request, so a removed member or an expired advisor loses access on the next click even if a session row still points at the company.
@@ -113,7 +114,7 @@ The runtime roles have **no privilege** on `users`, `login_tokens`, `sessions`, 
 ## Consequences
 
 - Sign-in works with no external service beyond a mail transport. Development uses Mailpit (`--profile dev`, bound to `127.0.0.1`); tests use an in-memory sender. A real provider comes with the deployment (session 9). With no sender configured nothing is sent and nobody can sign in: there is no fallback that prints a link.
-- The web app runs with `next dev` and `next start` on port 3001 (the Gotenberg relay holds 3000 in the dev profile); standalone output stays possible for the Docker image.
+- The web app runs with `next dev` and `next start` on port 3001, bound to `127.0.0.1` (the Gotenberg relay holds 3000 in the dev profile); standalone output stays possible for the Docker image.
 - Seller data now comes from `tenant_master_data`; the review reads it from the database. The demo tenant is seeded by `db:seed:demo` with master data and a user whose address (`.invalid`) cannot receive mail.
 - Anyone who can read the mailbox can sign in. That is the model of every magic link; step-up and the IBAN log narrow what a stolen mailbox buys. Two-factor sign-in (TOTP for owners) is on the roadmap, not built.
 - The outbox is at-least-once: a crash between mailing and recording sends the mail again with a new link, and the new link replaces the old one, so never two working links.

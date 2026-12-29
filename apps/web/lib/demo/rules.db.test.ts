@@ -270,6 +270,34 @@ describe('the request id (ADR-0022)', () => {
     }
     hoisted.headers.delete('x-request-id');
   });
+
+  it('of an export is the trace id of its job: the action has it from the header of proxy.ts', async () => {
+    const { requestExportAction } = await import('../../app/invoices/actions');
+    const me = await visitor();
+    const { finalizeAction } = await import('../../app/invoices/[id]/actions');
+    const invoiceId = await validated(me.tenantId);
+    expect((await finalizeAction(invoiceId)).status).toBe('finalized');
+    // The worker's part: an export takes invoices whose files are archived.
+    const sha = 'c'.repeat(64);
+    await sql(
+      `INSERT INTO invoice_artifacts (tenant_id, id, invoice_id, kind, format, sha256, size_bytes, storage_key)
+       VALUES ($1, $2, $3, 'pdf', 'zugferd', $4, 10, $5)`,
+      [me.tenantId, randomUUID(), invoiceId, sha, `${me.tenantId}/artifacts/${sha}`],
+    );
+    await sql(`UPDATE invoices SET artifacts_status = 'ready' WHERE id = $1`, [invoiceId]);
+    const id = 'a1'.repeat(16);
+    hoisted.headers.set('x-request-id', id);
+    try {
+      const result = await requestExportAction({
+        kind: 'gobd',
+        ids: [invoiceId],
+      });
+      expect(result.status).toBe('ok');
+    } finally {
+      hoisted.headers.delete('x-request-id');
+    }
+    expect(await traces(me.tenantId, 'export')).toEqual([id]);
+  });
 });
 
 describe('uploads of a sandbox', () => {
