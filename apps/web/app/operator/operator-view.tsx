@@ -74,7 +74,9 @@ export function OperatorView({ metrics, queue, maxSandboxes, locale }: OperatorV
             <tbody>
               {types.map((type) => (
                 <tr key={type}>
-                  <TableHeaderCell scope="row">{type}</TableHeaderCell>
+                  <TableCell>
+                    <code>{type}</code>
+                  </TableCell>
                   {STATES.map((state) => (
                     <TableCell key={state} numeric>
                       {number.format(countOf(type, state))}
@@ -104,7 +106,9 @@ export function OperatorView({ metrics, queue, maxSandboxes, locale }: OperatorV
             <tbody>
               {metrics.failures.map((f) => (
                 <tr key={`${f.type}-${f.status}-${f.code}`}>
-                  <TableHeaderCell scope="row">{f.type}</TableHeaderCell>
+                  <TableCell>
+                    <code>{f.type}</code>
+                  </TableCell>
                   <TableCell>{t(`state.${f.status}`)}</TableCell>
                   <TableCell>
                     <code>{f.code}</code>
@@ -134,7 +138,9 @@ export function OperatorView({ metrics, queue, maxSandboxes, locale }: OperatorV
             <tbody>
               {metrics.durations.map((d) => (
                 <tr key={d.type}>
-                  <TableHeaderCell scope="row">{d.type}</TableHeaderCell>
+                  <TableCell>
+                    <code>{d.type}</code>
+                  </TableCell>
                   <TableCell numeric>{number.format(d.jobs)}</TableCell>
                   <TableCell numeric>{number.format(d.p50Ms)} ms</TableCell>
                   <TableCell numeric>{number.format(d.p95Ms)} ms</TableCell>

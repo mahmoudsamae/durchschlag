@@ -142,6 +142,17 @@ Screenshot: `docs/screenshots/palette-{light,dark}-{desktop,mobile}.jpg`.
 3. **Totals that count:** the computed totals run to their new value after an edit (display only, integer cents, exact last frame).
 4. **The state track:** the core states as progress bars; passed segments filled, the current one filling up in the accent, failure branches below their station.
 
+## Guided tour and first steps
+
+Screenshots: `docs/screenshots/{tour-1-start,tour-3-check,onboarding-checklist,demo-banner-scrolled,operator}-{light,dark}.png`.
+
+- **Tour:** seven steps on the real pages, each with one sentence on the law or on safety; four link the legal note. The target keeps its light, the rest is dimmed, the card sits beside it; on phones the card is a sheet at the bottom. A missing target gives a centred card, never a dead end.
+- **Starts once**, in a new sandbox or after the first sign-in. Finish, Escape and the cross all count as done, stored per user on the server. Again from "Hilfe" in the top bar or from the command palette.
+- **Keyboard and screen reader:** a dialog with a focus trap, arrow keys to move, the step is announced, focus returns to where it was. Reduced motion: the card and the page jump instead of sliding.
+- **Checklist:** real companies only. Items tick from the data, not from clicks; "Team einladen" is optional. What a role cannot do has no link. It disappears when everything is done or dismissed.
+- **Demo banner:** one sticky block with the top bar. Its measured height is `--header-height`, so nothing with focus hides behind it.
+- **Honest figures:** the time KPI needs five invoices of the month and leaves out prepared demo invoices. Events of the same minute form one group with one time; the audit chain is untouched.
+
 ## Review screen
 
 Route `/invoices/[id]/review`; with fixtures `/styleguide/review/[id]` (browser tests only). Screenshots: `docs/screenshots/review-{light,dark}-{desktop,mobile}.jpg`, `review-xray-*`, `review-seal-{approved,rejected}-*`, `review-track-*`.

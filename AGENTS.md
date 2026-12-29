@@ -14,9 +14,9 @@ The single source of rules for every AI coding agent on this repository (Claude 
 
 | Path | Purpose |
 |------|---------|
-| `apps/web` | Next.js (App Router): UI and API routes |
+| `apps/web` | Next.js (App Router): UI and API routes. Every API route goes through `withRequest`, no `console.*` (ADR-0022). `load/`: k6 load test on a throwaway local installation, never against a server |
 | `apps/worker` | Node worker: queue consumer, invoice pipeline |
-| `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
+| `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts, the allow list of the logs (ADR-0022). No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
 | `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files; reads received CII and UBL (ADR-0021) |
 | `packages/ai` | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O |
 | `packages/ooxml` | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers |
@@ -58,6 +58,7 @@ pnpm --filter @durchschlag/db db:seed:demo               # developer data for th
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
 pnpm --filter @durchschlag/web dev                     # `next dev --port 3001` (`start`: `next start --port 3001`); sign-in mail in Mailpit on 127.0.0.1:8025; TRUSTED_PROXY is empty in development (no client address, ADR-0016)
 pnpm --filter @durchschlag/worker start                  # needs `pnpm build`; runs the jobs and sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL)
+node apps/web/load/run.mjs <k6 binary>                  # load test, needs `pnpm build` and the stack; k6 is not a dependency
 # The web and worker commands load the root .env themselves; a variable already set in the shell wins over the file.
 ```
 
