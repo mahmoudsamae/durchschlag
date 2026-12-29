@@ -433,6 +433,31 @@ describe('graceful shutdown', () => {
   });
 });
 
+describe('contact to the queue (for the heartbeat)', () => {
+  it('is renewed by every claim, and ages when the database is gone', async () => {
+    let gone = false;
+    const db = createWorkerDb(env.workerUrl, { max: 2 });
+    dbs.push(db);
+    const runner = runnerFor(
+      'w-contact',
+      {},
+      {
+        db: {
+          ...db,
+          claimJobs: (...args) =>
+            gone ? Promise.reject(new Error('gone')) : db.claimJobs(...args),
+        },
+      },
+    );
+    runner.start();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(runner.sinceContact()).toBeLessThan(400);
+    gone = true;
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(runner.sinceContact()).toBeGreaterThan(400);
+  });
+});
+
 describe('logs', () => {
   it('are JSON lines with ids and codes only: no payload, no file name, no error message', async () => {
     const documentId = '7c9e6679-7425-40de-944b-e07fc1f90ae7';

@@ -73,7 +73,7 @@ finalized ──► (only) cancelled by a Stornorechnung, never edited
 - Postgres is the queue: `SELECT … FOR UPDATE SKIP LOCKED` inside `app.claim_jobs`. Jobs of real companies come before jobs of demo sandboxes. No Redis is needed at this scale. Details and the access model: [ADR-0012](adr/0012-job-queue.md).
 - Each job has a **lease**. The worker renews it while the job runs. If a worker dies, the lease expires and another worker picks the job up; the old holder is fenced out by `(job, worker, attempt)`, so a late result is discarded. A worker that cannot renew stops its own handler.
 - **Idempotency:** `UNIQUE (tenant_id, sha256)` on `documents` makes a duplicate upload the same document; `UNIQUE (tenant_id, type, dedupe_key)` on `jobs` makes enqueueing idempotent. Delivery is at least once, so each side effect (email sent) is recorded once and handlers are idempotent.
-- Retries use exponential backoff with equal jitter (`min(base · 2^(attempt−1), 1 h) · [0.5, 1)`). After `max_attempts` the job is `dead` (dead letter) with a short error code; `failed` only means a retry is scheduled. An admin view is not built yet.
+- Retries use exponential backoff with equal jitter (`min(base · 2^(attempt−1), 1 h) · [0.5, 1)`). After `max_attempts` the job is `dead` (dead letter) with a short error code; `failed` only means a retry is scheduled. The operator sees both on `/operator` ([ADR-0022](adr/0022-observability.md)).
 - The worker reads tenant data only inside `withJob`, and only while it holds the lease of a job of that tenant (RLS asks the database). It has its own role, `durchschlag_worker`, with no privilege to change a table.
 - Concurrency limits: at most 2 conversions at a time on 1 OCPU (`WORKER_CONCURRENCY`, default 2); the UI shows the queue position.
 - Defaults from measured job durations (docs/evidence.md): poll 500 ms, lease 15 s, renewal every 5 s; lease timers use a monotonic clock.
@@ -105,10 +105,14 @@ Amounts are stored as integer cents (or `numeric`), never floating point. In Jav
 
 ## Observability
 
-- A `trace_id` follows each invoice from upload to archive, across the app, the worker, n8n and the validator.
-- Structured JSON logs with ids only, no invoice content.
-- Metrics: queue depth, p95 processing time per step, validation failure rate, AI cost per invoice, tier distribution.
-- Heartbeats (Healthchecks) for the worker, the backups and the cleanup of demo sandboxes.
+[ADR-0022](adr/0022-observability.md).
+
+- **Request id:** made for every request, returned as `X-Request-Id`, and the `trace_id` of every job the request creates. Pages and actions get it in `apps/web/proxy.ts`, API routes from `withRequest`.
+- **Logs:** JSON lines from the web app and the worker through one allow list (`packages/core` `log-fields.ts`): ids, codes, route patterns and durations, never content.
+- **Health:** `/api/health/live` (the process answers; for restarts) and `/api/health/ready` (database, queue, KoSIT, Mustang, Gotenberg; 503 with what is down; for monitoring).
+- **Heartbeat:** the worker calls `WORKER_HEARTBEAT_URL` every minute while it reaches its queue. Heartbeats of the backups come with session 9.
+- **Operator page:** `/operator` for `OPERATOR_EMAILS` only: jobs by state, failures, p50/p95 per job type, AI cost today, live demos.
+- **Tour and first steps:** "tour done" is stored per user (`users.tour_done_at`). The checklist of a real company is computed from its data; only "number range is fine" and "do not show again" are stored (`onboarding_marks`).
 
 ## Testing strategy
 

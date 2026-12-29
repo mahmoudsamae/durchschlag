@@ -181,6 +181,11 @@ export interface DashboardStats {
   readonly finalizedGrossCents: number;
   readonly inReview: number;
   readonly validationFailed: number;
+  /**
+   * Invoices (380) of the month behind the average below. A correction is made and finalized in one go and says nothing
+   * about the work, and the prepared invoices of a demo sandbox were finalized by a program: neither counts.
+   */
+  readonly processedCount: number;
   readonly avgUploadToFinalizedMs: number | null;
 }
 
@@ -192,6 +197,7 @@ export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
     finalized_gross: string | null;
     in_review: string;
     validation_failed: string;
+    processed_count: string;
     avg_ms: string | null;
   }>(
     `WITH month AS (
@@ -213,20 +219,23 @@ export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
                AND a.action = 'invoice.finalized'
                AND to_timestamp(a.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
           )
+     ), processed AS (
+       SELECT EXTRACT(EPOCH FROM (to_timestamp(fin.at_ms / 1000.0) - i.created_at)) * 1000 AS ms
+         FROM invoices i
+         JOIN audit_log fin ON fin.target_type = 'invoice' AND fin.target_id = i.id
+                           AND fin.action = 'invoice.finalized'
+         CROSS JOIN month m
+        WHERE i.document_type = '380' AND to_timestamp(fin.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
+        ORDER BY fin.seq DESC
+        -- A sandbox: only the visitor's own, which are the latest. No row (a real company) means no limit.
+        LIMIT (SELECT own_invoices FROM app.demo_sandbox())
      )
      SELECT
        f.finalized_count, f.correction_count, f.finalized_gross,
        (SELECT count(*) FROM invoices WHERE status = 'in_review') AS in_review,
        (SELECT count(*) FROM invoices WHERE status = 'validation_failed') AS validation_failed,
-       (SELECT avg(EXTRACT(EPOCH FROM (
-            to_timestamp(fin.at_ms / 1000.0) - i.created_at
-          )) * 1000)
-          FROM invoices i
-          JOIN audit_log fin ON fin.target_type = 'invoice' AND fin.target_id = i.id
-                            AND fin.action = 'invoice.finalized'
-          CROSS JOIN month m
-         WHERE to_timestamp(fin.at_ms / 1000.0) AT TIME ZONE 'Europe/Berlin' >= m.start
-       ) AS avg_ms
+       (SELECT count(*) FROM processed) AS processed_count,
+       (SELECT avg(ms) FROM processed) AS avg_ms
      FROM f`,
   );
   const row = r.rows[0];
@@ -236,6 +245,7 @@ export async function dashboardStats(tx: Tx): Promise<DashboardStats> {
     finalizedGrossCents: Number(row?.finalized_gross ?? 0),
     inReview: Number(row?.in_review ?? 0),
     validationFailed: Number(row?.validation_failed ?? 0),
+    processedCount: Number(row?.processed_count ?? 0),
     avgUploadToFinalizedMs: row?.avg_ms == null ? null : Math.round(Number(row.avg_ms)),
   };
 }

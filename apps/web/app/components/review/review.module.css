@@ -100,8 +100,8 @@
      `position: relative` whatever order the stylesheets load in. */
   .split .originalPane {
     position: sticky;
-    top: calc(var(--topbar-height) + var(--space-4));
-    max-block-size: calc(100dvh - var(--topbar-height) - var(--space-8));
+    top: calc(var(--header-height) + var(--space-4));
+    max-block-size: calc(100dvh - var(--header-height) - var(--space-8));
     overflow: auto;
   }
 }

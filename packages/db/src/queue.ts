@@ -1,5 +1,3 @@
-import { randomBytes } from 'node:crypto';
-
 import { JobPayloadSchema, type JobPayload, type JobType } from '@durchschlag/core';
 import pg from 'pg';
 
@@ -17,7 +15,7 @@ export interface EnqueueInput {
   /** Ids only (JobPayloadSchema). */
   readonly payload?: JobPayload;
   readonly maxAttempts?: number;
-  /** 32 hex characters (W3C trace id). Generated if absent. */
+  /** 32 hex characters (W3C trace id). Absent: the one of the transaction (`withTenant`), or else a new one. */
   readonly traceId?: string;
 }
 
@@ -32,7 +30,7 @@ export async function enqueueJob(tx: Tx, input: EnqueueInput): Promise<EnqueueRe
   const payload = JobPayloadSchema.parse(input.payload ?? {});
   const inserted = await tx.query<{ id: string }>(
     `INSERT INTO jobs (tenant_id, type, dedupe_key, payload, max_attempts, trace_id)
-     VALUES (app.current_tenant_id(), $1, $2, $3, COALESCE($4, 5), $5)
+     VALUES (app.current_tenant_id(), $1, $2, $3, COALESCE($4, 5), COALESCE($5, app.new_trace_id()))
      ON CONFLICT (tenant_id, type, dedupe_key) DO NOTHING
      RETURNING id`,
     [
@@ -40,7 +38,7 @@ export async function enqueueJob(tx: Tx, input: EnqueueInput): Promise<EnqueueRe
       input.dedupeKey,
       JSON.stringify(payload),
       input.maxAttempts ?? null,
-      input.traceId ?? randomBytes(16).toString('hex'),
+      input.traceId ?? null,
     ],
   );
   const row = inserted.rows[0];

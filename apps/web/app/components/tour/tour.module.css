@@ -1,0 +1,8 @@
+.whyLine {
+  color: var(--text-muted);
+}
+
+.norm {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

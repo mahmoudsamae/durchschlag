@@ -89,7 +89,7 @@ describe('the account functions', () => {
     const rows = await asRole<{ proname: string }>(
       env.migratorUrl,
       `SELECT p.proname FROM pg_proc p
-        WHERE p.pronamespace IN ('auth'::regnamespace) AND EXISTS (
+        WHERE p.pronamespace IN ('auth'::regnamespace, 'ops'::regnamespace) AND EXISTS (
           SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE a.grantee = 0)`,
     );
     expect(rows.rows).toEqual([]);
@@ -99,7 +99,7 @@ describe('the account functions', () => {
     const rows = await asRole<{ fn: string; owner: string; config: string[] | null }>(
       env.migratorUrl,
       `SELECT p.pronamespace::regnamespace || '.' || p.proname AS fn, pg_get_userbyid(p.proowner) AS owner, p.proconfig AS config
-         FROM pg_proc p WHERE p.prosecdef AND p.pronamespace IN ('auth'::regnamespace, 'app'::regnamespace)`,
+         FROM pg_proc p WHERE p.prosecdef AND p.pronamespace IN ('auth'::regnamespace, 'app'::regnamespace, 'ops'::regnamespace)`,
     );
     expect(rows.rowCount).toBeGreaterThan(20);
     const bad = rows.rows.filter(

@@ -55,10 +55,12 @@ Each phase ends with evidence in `docs/evidence.md` (numbers, screenshots, test 
 
 ## Session 8.2
 
-- Guided tour and onboarding checklist in the demo; monitoring, with an alert when many sandboxes are live or the cleanup fails.
+- Done: guided tour, onboarding checklist for real companies, logs with a request id, health checks, worker heartbeat, operator page, k6 load test ([ADR-0022](adr/0022-observability.md)).
+- **Session 9 or later:** alerts by mail (dead jobs, many live sandboxes, a failing cleanup) and a public status page. Until then the heartbeat service raises the alarm and the operator page shows the rest.
 
 ## Session 9
 
+- **Monitoring in production**: set `HEALTH_TOKEN`, `WORKER_HEARTBEAT_URL` and `OPERATOR_EMAILS`; container restarts use `/api/health/live`, the outside monitor `/api/health/ready`; the container chooses its own `--hostname`: the local commands bind to `127.0.0.1`, and without the option Next.js listens on every interface.
 - **Demo in production**: real Turnstile keys, `TRUSTED_PROXY`, the privacy notice for Turnstile **[VERIFY]**, and opening uploads for real companies ([ADR-0006](adr/0006-demo-sandbox-per-visitor.md)).
 - **PDF attachment parser in its own container**: no network, read-only file system. Today it is a child process with an empty environment and memory and time limits, which is not a sandbox ([ADR-0021](adr/0021-incoming-e-invoices.md)).
 - **[VERIFY] MINIMUM and BASIC-WL**: read the BMF letters of 15 Oct 2024 and 15 Oct 2025 and confirm the warning on received files ([compliance-de.md](compliance-de.md), section 1).

@@ -87,7 +87,12 @@ export function IncomingView({ data, canWrite, canExport }: IncomingViewProps) {
       </header>
 
       {bank ? (
-        <div className={styles['alarm']} role="alert" data-testid="bank-warning">
+        <div
+          className={styles['alarm']}
+          role="alert"
+          data-testid="bank-warning"
+          data-tour="bank-warning"
+        >
           <Icon name="warning" size="lg" />
           <div>
             <p className={styles['alarmTitle']}>{tWarn('bank_changed')}</p>

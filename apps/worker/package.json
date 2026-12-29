@@ -17,7 +17,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "start": "node dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "test": "tsc -p tsconfig.build.json && vitest run",
     "test:services": "vitest run --config vitest.services.config.ts"
   },

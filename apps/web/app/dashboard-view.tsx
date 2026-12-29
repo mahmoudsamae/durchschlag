@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 
 import { PageFrame, PageHeader } from './components/page-header';
 import styles from './dashboard.module.css';
+import { type ActivityEvent, groupActivity, type ProcessingTime } from './activity';
 import { Money } from './money';
+import { OnboardingCard, type OnboardingCardProps } from './onboarding-card';
 
 // The signed-in start page (ADR-0018) as one view. Plain props in, so the page and the /styleguide/pages
 // fixtures render the same component.
@@ -19,15 +21,13 @@ export interface DashboardProps {
     readonly finalizedGrossCents: number;
     readonly inReview: number;
     readonly validationFailed: number;
-    readonly avgMinutes: number | null;
+    readonly processing: ProcessingTime;
   };
-  readonly activity: ReadonlyArray<{
-    readonly seq: number;
-    /** The audit action, e.g. "invoice.finalized". */
-    readonly action: string;
-    readonly atMs: number;
-  }>;
+  /** Newest first. */
+  readonly activity: readonly ActivityEvent[];
   readonly hasMasterData: boolean;
+  /** The checklist of a new company; null when there is nothing left to do, in the demo, and for advisors. */
+  readonly onboarding: OnboardingCardProps | null;
   readonly uploadHref: string | null;
   readonly locale: 'de' | 'en';
   /** "Now" in milliseconds, for the relative times (a parameter, so tests and fixtures are stable). */
@@ -45,6 +45,9 @@ const ICON_BY_AREA: Readonly<Record<string, IconName>> = {
   masterdata: 'building',
   range: 'settings',
 };
+
+/** Lines of the event list; events of the same minute share one time. */
+const ACTIVITY_LINES = 12;
 
 const UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
   ['day', 86_400_000],
@@ -64,6 +67,7 @@ export function DashboardView({
   stats,
   activity,
   hasMasterData,
+  onboarding,
   uploadHref,
   locale,
   nowMs,
@@ -84,7 +88,7 @@ export function DashboardView({
               {t('openList')}
             </Link>
             {uploadHref ? (
-              <Link href={uploadHref} className={buttonClassName()}>
+              <Link href={uploadHref} className={buttonClassName()} data-tour="upload">
                 <Icon name="upload" size="sm" />
                 {t('upload')}
               </Link>
@@ -93,7 +97,9 @@ export function DashboardView({
         }
       />
 
-      {hasMasterData ? null : (
+      {onboarding ? <OnboardingCard {...onboarding} /> : null}
+
+      {hasMasterData || onboarding ? null : (
         <Card>
           <div className={styles['hint']} role="status">
             <Icon name="info" size="md" tone="muted" />
@@ -132,10 +138,12 @@ export function DashboardView({
           </p>
         </Card>
         <Card title={t('avg')}>
-          <p className={styles['avg']}>
-            {stats.avgMinutes === null
-              ? t('avgNone')
-              : t('avgValue', { minutes: stats.avgMinutes })}
+          <p className={styles['avg']} data-testid="processing-time">
+            {stats.processing.kind === 'too-few'
+              ? t('avgTooFew', { missing: stats.processing.missing })
+              : stats.processing.kind === 'under-a-minute'
+                ? t('avgUnderMinute')
+                : t('avgValue', { minutes: stats.processing.minutes })}
           </p>
         </Card>
       </section>
@@ -144,29 +152,41 @@ export function DashboardView({
         {activity.length === 0 ? (
           <p className={styles['muted']}>{t('activityNone')}</p>
         ) : (
-          <ol className={styles['activity']}>
-            {activity.map((e) => {
-              const area = e.action.split('.')[0] ?? '';
-              const failed = /failed|rejected|errored|cancelled/.test(e.action);
-              return (
-                <li key={e.seq}>
-                  <span
-                    className={styles['activityIcon']}
-                    data-tone={failed ? 'problem' : undefined}
-                  >
-                    <Icon name={failed ? 'warning' : (ICON_BY_AREA[area] ?? 'info')} size="sm" />
-                  </span>
-                  <span>{tAudit(e.action.replace('.', '_') as 'review_confirmed')}</span>
-                  <time
-                    className={styles['when']}
-                    dateTime={new Date(e.atMs).toISOString()}
-                    title={absolute.format(e.atMs)}
-                  >
-                    {relativeTime(e.atMs, nowMs, locale)}
-                  </time>
-                </li>
-              );
-            })}
+          <ol className={styles['activity']} data-testid="activity">
+            {groupActivity(activity, ACTIVITY_LINES).map((group) => (
+              <li key={group.key}>
+                <ul className={styles['activityEvents']}>
+                  {group.items.map(({ action, count }) => {
+                    const area = action.split('.')[0] ?? '';
+                    const failed = /failed|rejected|errored|cancelled/.test(action);
+                    return (
+                      <li key={action}>
+                        <span
+                          className={styles['activityIcon']}
+                          data-tone={failed ? 'problem' : undefined}
+                        >
+                          <Icon
+                            name={failed ? 'warning' : (ICON_BY_AREA[area] ?? 'info')}
+                            size="sm"
+                          />
+                        </span>
+                        <span>
+                          {count > 1 ? `${String(count)} × ` : ''}
+                          {tAudit(action.replace('.', '_') as 'review_confirmed')}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <time
+                  className={styles['when']}
+                  dateTime={new Date(group.atMs).toISOString()}
+                  title={absolute.format(group.atMs)}
+                >
+                  {relativeTime(group.atMs, nowMs, locale)}
+                </time>
+              </li>
+            ))}
           </ol>
         )}
       </Card>

@@ -7,6 +7,8 @@ import pg from 'pg';
 export interface TenantContext {
   readonly tenantId: string;
   readonly userId: string;
+  /** The id of the request (32 hex characters): jobs made in this transaction carry it. Anything else is ignored. */
+  readonly traceId?: string | undefined;
 }
 
 /** The transaction handle passed to the callback. It refuses to work once the transaction has ended. */
@@ -25,7 +27,7 @@ export interface Db {
    */
   withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>): Promise<T>;
   /** A transaction with no user and no tenant: sign-in, invitation and session lookup (`auth.*` functions only). */
-  withAnonymous<T>(fn: (tx: Tx) => Promise<T>): Promise<T>;
+  withAnonymous<T>(fn: (tx: Tx) => Promise<T>, traceId?: string): Promise<T>;
   close(): Promise<void>;
 }
 
@@ -90,6 +92,7 @@ export function createDb(connectionString: string, options: { max?: number } = {
         [
           ['app.tenant_id', context.tenantId],
           ['app.user_id', context.userId],
+          ['app.trace_id', context.traceId ?? ''],
         ],
         fn,
       );
@@ -106,12 +109,13 @@ export function createDb(connectionString: string, options: { max?: number } = {
         fn,
       );
     },
-    withAnonymous<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+    withAnonymous<T>(fn: (tx: Tx) => Promise<T>, traceId?: string): Promise<T> {
       return inTransaction(
         pool,
         [
           ['app.tenant_id', ''],
           ['app.user_id', ''],
+          ['app.trace_id', traceId ?? ''],
         ],
         fn,
       );

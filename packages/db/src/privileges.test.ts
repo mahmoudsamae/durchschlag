@@ -144,6 +144,7 @@ describe('every table is protected', () => {
       { table_name: 'memberships', is_nullable: 'NO' },
       { table_name: 'number_range_prefixes', is_nullable: 'NO' },
       { table_name: 'number_range_starts', is_nullable: 'NO' },
+      { table_name: 'onboarding_marks', is_nullable: 'NO' },
       // The one deliberate exception: a session exists before a company is chosen (accounts-schema.test.ts).
       { table_name: 'sessions', is_nullable: 'YES' },
       { table_name: 'stripe_events', is_nullable: 'NO' },

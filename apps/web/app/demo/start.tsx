@@ -123,6 +123,7 @@ export function DemoStart({
     <div className={styles['launch']}>
       <Button
         variant={restart ? 'secondary' : 'primary'}
+        size={restart ? 'sm' : 'md'}
         disabled={phase !== 'idle'}
         onClick={() => {
           void start();

@@ -491,7 +491,11 @@
     "commandLocaleDe": "Language: German",
     "commandLocaleEn": "Language: English",
     "accountLabel": "Account",
-    "demoStart": "Demo"
+    "demoStart": "Demo",
+    "help": "Help",
+    "commandTour": "Start the tour",
+    "commandHelp": "Help and shortcuts",
+    "operator": "Operations"
   },
   "home": {
     "metaTitle": "Home",
@@ -791,7 +795,10 @@
         "invalid": "Please check your input: prefix of capital letters and digits, four-digit year, start number from 1.",
         "numbers_exist": "A number has already been issued in this year. Choose the next year.",
         "same_prefix": "Invoices and corrective invoices need different prefixes."
-      }
+      },
+      "confirm": "Number ranges are fine",
+      "confirmHelp": "Ticks the step in the checklist. You can still change them until the first number is issued.",
+      "checked": "Number ranges checked."
     },
     "templates": {
       "metaTitle": "Templates",
@@ -991,7 +998,16 @@
       "customer_created": "Customer created",
       "customer_updated": "Customer changed",
       "customer_archived": "Customer archived",
-      "customer_restored": "Customer restored"
+      "customer_restored": "Customer restored",
+      "incoming_received": "Incoming invoice received",
+      "incoming_duplicate": "Incoming invoice received again",
+      "incoming_validated": "Incoming invoice validated",
+      "incoming_viewed": "Incoming invoice viewed",
+      "incoming_checked": "Incoming invoice marked as checked",
+      "incoming_bank_confirmed": "New bank details confirmed",
+      "incoming_paid": "Incoming invoice marked as paid",
+      "incoming_payment_reverted": "Payment of an incoming invoice taken back",
+      "incoming_downloaded": "Incoming invoice downloaded"
     },
     "actor": {
       "user": "by a person",
@@ -1088,7 +1104,6 @@
     "inReview": "To review",
     "validationFailed": "Validation failed",
     "avg": "Time from creation to finalizing",
-    "avgNone": "No invoice finalized this month yet.",
     "avgValue": "{minutes, plural, one {# minute} other {# minutes}} on average",
     "masterHint": "Company master data is still missing.",
     "masterLink": "Open master data",
@@ -1098,7 +1113,9 @@
     "upload": "Upload invoice",
     "kpiLabel": "Key figures this month",
     "countInvoices": "{count, plural, one {# invoice} other {# invoices}}",
-    "countCorrections": "{count, plural, one {# correction} other {# corrections}}"
+    "countCorrections": "{count, plural, one {# correction} other {# corrections}}",
+    "avgTooFew": "Not enough data yet: {missing, plural, one {# invoice is} other {# invoices are}} missing.",
+    "avgUnderMinute": "Under 1 minute on average"
   },
   "customers": {
     "metaTitle": "Customers",
@@ -1505,7 +1522,123 @@
       "minutes": "{minutes, plural, one {# minute} other {# minutes}} left.",
       "over": "This demo has ended.",
       "preparing": "Example data is still being added.",
-      "incomplete": "Some example data is missing because a service could not be reached."
+      "incomplete": "Some example data is missing because a service could not be reached.",
+      "short": "Demo."
+    }
+  },
+  "help": {
+    "title": "Help",
+    "tour": "The tour shows in seven steps how an invoice becomes an e-invoice.",
+    "startTour": "Start the tour",
+    "commands": "Search a page or command",
+    "check": "In the review: \"Check\"",
+    "checkKey": "Ctrl Enter",
+    "closeAny": "Close a window or the tour"
+  },
+  "tour": {
+    "progress": "Step {step} of {steps}",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Done",
+    "close": "End the tour",
+    "source": "Source",
+    "steps": {
+      "upload": {
+        "title": "Upload an invoice",
+        "what": "Upload an invoice the way you already write it today: as Word, Excel or PDF.",
+        "why": "Between businesses in Germany the law provides for the e-invoice following the European standard; a plain PDF is not one."
+      },
+      "why": {
+        "title": "Review with \"Why?\"",
+        "what": "Durchschlag reads the fields and you check them; \"Why?\" explains what a detail is needed for.",
+        "why": "Without the time of the delivery or service, for example, a mandatory detail of the invoice is missing."
+      },
+      "check": {
+        "title": "Check and seal",
+        "what": "\"Check\" builds the e-invoice and sends it through the official KoSIT validator; the seal appears when it passes.",
+        "why": "Mistakes show up here with you, and not later with the recipient."
+      },
+      "xray": {
+        "title": "X-ray",
+        "what": "Drag the slider to the left: under the paper lies the XML that the recipient reads in.",
+        "why": "You can see for yourself that both versions say the same."
+      },
+      "number": {
+        "title": "Finalize and number",
+        "what": "Finalizing gives the invoice its number, and after that it can no longer be changed.",
+        "why": "Each number may be issued only once; later corrections are made with a cancellation invoice."
+      },
+      "files": {
+        "title": "Archive and export",
+        "what": "Download the finished files here; the export on the invoice list bundles a period.",
+        "why": "Invoices must be kept for eight years, so the files stay unchanged in the archive."
+      },
+      "incoming": {
+        "title": "Received invoice with new bank details",
+        "what": "Received e-invoices are validated and compared with earlier ones from the same sender; a new IBAN raises this warning.",
+        "why": "Fake invoices with a swapped IBAN are a common fraud: before paying, ask back on a number you already know."
+      }
+    }
+  },
+  "onboardingCard": {
+    "title": "First steps",
+    "progress": "{done} of {total} done",
+    "optional": "(optional)",
+    "done": "Done.",
+    "open": "Open.",
+    "ownerOnly": "Only for the role owner.",
+    "dismiss": "Do not show again",
+    "items": {
+      "masterData": {
+        "title": "Complete the company data",
+        "text": "Name, address, tax number and bank details are on every invoice."
+      },
+      "numbers": {
+        "title": "Check the number range",
+        "text": "Prefix and first number can only be changed before the first invoice."
+      },
+      "customer": {
+        "title": "Add the first customer",
+        "text": "Afterwards you take over their data in every review with one click."
+      },
+      "finalized": {
+        "title": "Finalize the first invoice",
+        "text": "Upload, review, finalize: then it is an e-invoice."
+      },
+      "team": {
+        "title": "Invite the team",
+        "text": "Employees and tax advisors work with their own access."
+      }
+    }
+  },
+  "operator": {
+    "kicker": "System",
+    "title": "Operations",
+    "intro": "Figures of the whole installation. Without companies, people and documents.",
+    "now": "Now",
+    "waiting": "Waiting jobs",
+    "oldest": "Oldest waits for",
+    "seconds": "{seconds} s",
+    "ai": "AI cost today (UTC)",
+    "aiReserved": "reserved in addition: {amount}",
+    "sandboxes": "Live demos",
+    "sandboxesMax": "at most {max}",
+    "jobs": "Jobs by state",
+    "failures": "Failed and given up",
+    "failuresNone": "No failures.",
+    "durations": "Run time of the last 24 hours",
+    "none": "No jobs yet.",
+    "type": "Type",
+    "stateLabel": "State",
+    "code": "Error code",
+    "count": "Count",
+    "last": "Last",
+    "state": {
+      "queued": "Waiting",
+      "running": "Running",
+      "failed": "Will be retried",
+      "dead": "Given up",
+      "done": "Done"
     }
   }
 }

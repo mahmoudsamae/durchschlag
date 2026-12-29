@@ -9,6 +9,8 @@ import { startSandbox, type StartRefusal } from '../../lib/demo/service';
 import { advanceDemoSeed, type SeedProgress } from '../../lib/demo/seed';
 import { turnstileConfig } from '../../lib/demo/turnstile';
 import { memberDeps } from '../../lib/invoices/deps';
+import { logFailure } from '../../lib/observability/log';
+import { requestId } from '../../lib/observability/request';
 
 export type StartState = { readonly error: Exclude<StartRefusal, 'busy'> | 'failed' };
 
@@ -24,7 +26,7 @@ export async function startDemoAction(token: unknown): Promise<StartState> {
       { token, ip: await clientIp(), previousSecret: await readSessionSecret() },
     );
   } catch (error) {
-    console.error(`demo start: ${error instanceof Error ? error.name : 'Error'}`);
+    logFailure('demo start failed', error, { trace_id: await requestId() });
     return { error: 'failed' };
   }
   if (outcome.ok) {
@@ -45,7 +47,7 @@ export async function advanceSeedAction(): Promise<SeedProgress | null> {
   try {
     return await advanceDemoSeed(access.member, memberDeps(access.member));
   } catch (error) {
-    console.error(`demo seed: ${error instanceof Error ? error.name : 'Error'}`);
+    logFailure('demo seed failed', error, { trace_id: await requestId() });
     return null;
   }
 }

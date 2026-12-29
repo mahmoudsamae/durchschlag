@@ -12,6 +12,8 @@ import { redirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 
 import { inTenant, type Member } from '../../../lib/auth/context';
+import { log } from '../../../lib/observability/log';
+import { requestId } from '../../../lib/observability/request';
 import { freshOrRedirect, memberOrRedirect, type Notice } from '../../../lib/auth/guard';
 import { currentPlan } from '../../../lib/billing/limits';
 import { billingGateway } from '../../../lib/billing/server';
@@ -35,7 +37,7 @@ async function withStripe(work: (stripe: BillingGateway) => Promise<Outcome>): P
   } catch (error) {
     const code =
       error instanceof BillingError ? error.code : error instanceof Error ? error.name : 'Error';
-    console.error(`billing: ${code}`);
+    log('error', 'billing failed', { trace_id: await requestId(), code });
     return { notice: code === 'missing_setup' ? 'billing-setup' : 'billing-failed' };
   }
 }

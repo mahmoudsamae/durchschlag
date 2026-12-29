@@ -153,18 +153,21 @@
   min-inline-size: 0;
 }
 
-.topbar {
+.stickyHeader {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-sticky);
+  background-color: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.topbar {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-block-size: var(--topbar-height);
   padding-inline: var(--space-8);
   border-block-end: var(--border-width) solid var(--border-hairline);
-  background-color: color-mix(in srgb, var(--surface-page) 88%, transparent);
-  backdrop-filter: blur(10px);
 }
 
 .topbarLogo {
@@ -326,6 +329,53 @@
   flex: 1;
   justify-content: center;
   white-space: nowrap;
+}
+
+.drawerButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-on-brand-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.drawerButton:hover {
+  color: var(--text-on-brand);
+}
+
+.shortcuts {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-4) 0;
+}
+
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.shortcuts dd {
+  flex: none;
+  margin: 0;
+}
+
+.shortcuts kbd {
+  padding: 0.125rem var(--space-2);
+  border: var(--border-width) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-sunken);
+  color: var(--text);
+  font-size: var(--text-xs);
 }
 
 .drawerSection {

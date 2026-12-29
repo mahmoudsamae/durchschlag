@@ -491,7 +491,11 @@
     "commandLocaleDe": "Sprache: Deutsch",
     "commandLocaleEn": "Sprache: Englisch",
     "accountLabel": "Konto",
-    "demoStart": "Demo"
+    "demoStart": "Demo",
+    "help": "Hilfe",
+    "commandTour": "Rundgang starten",
+    "commandHelp": "Hilfe und Tasten",
+    "operator": "Betrieb"
   },
   "home": {
     "metaTitle": "Start",
@@ -791,7 +795,10 @@
         "invalid": "Bitte prüfen Sie Ihre Eingabe: Präfix aus Großbuchstaben und Ziffern, Jahr vierstellig, Startnummer ab 1.",
         "numbers_exist": "In diesem Jahr ist schon eine Nummer vergeben. Wählen Sie das Folgejahr.",
         "same_prefix": "Rechnungen und Rechnungskorrekturen brauchen verschiedene Präfixe."
-      }
+      },
+      "confirm": "Nummernkreise passen so",
+      "confirmHelp": "Hakt den Schritt in der Checkliste ab. Änderungen bleiben möglich, bis die erste Nummer vergeben ist.",
+      "checked": "Nummernkreise geprüft."
     },
     "templates": {
       "metaTitle": "Vorlagen",
@@ -991,7 +998,16 @@
       "customer_created": "Kunde angelegt",
       "customer_updated": "Kunde geändert",
       "customer_archived": "Kunde archiviert",
-      "customer_restored": "Kunde wiederhergestellt"
+      "customer_restored": "Kunde wiederhergestellt",
+      "incoming_received": "Eingangsrechnung empfangen",
+      "incoming_duplicate": "Eingangsrechnung erneut empfangen",
+      "incoming_validated": "Eingangsrechnung validiert",
+      "incoming_viewed": "Eingangsrechnung angesehen",
+      "incoming_checked": "Eingangsrechnung als geprüft markiert",
+      "incoming_bank_confirmed": "Neue Bankverbindung bestätigt",
+      "incoming_paid": "Eingangsrechnung als bezahlt markiert",
+      "incoming_payment_reverted": "Zahlung einer Eingangsrechnung zurückgenommen",
+      "incoming_downloaded": "Eingangsrechnung heruntergeladen"
     },
     "actor": {
       "user": "durch eine Person",
@@ -1088,7 +1104,6 @@
     "inReview": "Zu prüfen",
     "validationFailed": "Validierung fehlgeschlagen",
     "avg": "Zeit vom Anlegen bis zum Festschreiben",
-    "avgNone": "Noch keine festgeschriebene Rechnung in diesem Monat.",
     "avgValue": "{minutes, plural, one {# Minute} other {# Minuten}} im Mittel",
     "masterHint": "Die Stammdaten fehlen noch.",
     "masterLink": "Stammdaten öffnen",
@@ -1098,7 +1113,9 @@
     "upload": "Rechnung hochladen",
     "kpiLabel": "Kennzahlen dieses Monats",
     "countInvoices": "{count, plural, one {# Rechnung} other {# Rechnungen}}",
-    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}"
+    "countCorrections": "{count, plural, one {# Korrektur} other {# Korrekturen}}",
+    "avgTooFew": "Noch zu wenig Daten: Es {missing, plural, one {fehlt # Rechnung} other {fehlen # Rechnungen}}.",
+    "avgUnderMinute": "Unter 1 Minute im Mittel"
   },
   "customers": {
     "metaTitle": "Kunden",
@@ -1505,7 +1522,123 @@
       "minutes": "Noch {minutes, plural, one {# Minute} other {# Minuten}}.",
       "over": "Diese Demo ist abgelaufen.",
       "preparing": "Beispieldaten werden noch angelegt.",
-      "incomplete": "Einige Beispieldaten fehlen, weil ein Dienst nicht erreichbar war."
+      "incomplete": "Einige Beispieldaten fehlen, weil ein Dienst nicht erreichbar war.",
+      "short": "Demo."
+    }
+  },
+  "help": {
+    "title": "Hilfe",
+    "tour": "Der Rundgang zeigt in sieben Schritten, wie aus einer Rechnung eine E-Rechnung wird.",
+    "startTour": "Rundgang starten",
+    "commands": "Seite oder Befehl suchen",
+    "check": "In der Prüfung: „Prüfen“",
+    "checkKey": "Strg Enter",
+    "closeAny": "Fenster oder Rundgang schließen"
+  },
+  "tour": {
+    "progress": "Schritt {step} von {steps}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "finish": "Fertig",
+    "close": "Rundgang beenden",
+    "source": "Quelle",
+    "steps": {
+      "upload": {
+        "title": "Rechnung hochladen",
+        "what": "Hier laden Sie eine Rechnung hoch, wie Sie sie heute schon schreiben: als Word, Excel oder PDF.",
+        "why": "Zwischen Unternehmern im Inland ist die E-Rechnung nach der europäischen Norm vorgesehen; ein einfaches PDF ist keine."
+      },
+      "why": {
+        "title": "Prüfen mit „Warum?“",
+        "what": "Durchschlag liest die Felder aus, Sie prüfen sie; „Warum?“ erklärt, wozu eine Angabe nötig ist.",
+        "why": "Fehlt zum Beispiel der Zeitpunkt der Leistung, fehlt der Rechnung eine Pflichtangabe."
+      },
+      "check": {
+        "title": "Prüfen und Siegel",
+        "what": "„Prüfen“ erzeugt die E-Rechnung und schickt sie durch den amtlichen KoSIT-Prüfer; besteht sie, erscheint das Siegel.",
+        "why": "Fehler fallen damit bei Ihnen auf und nicht erst beim Empfänger."
+      },
+      "xray": {
+        "title": "Durchleuchten",
+        "what": "Ziehen Sie den Regler nach links: Unter dem Papier liegt das XML, das der Empfänger einliest.",
+        "why": "So sehen Sie selbst, dass beide Fassungen dasselbe sagen."
+      },
+      "number": {
+        "title": "Festschreiben und Nummer",
+        "what": "Beim Festschreiben bekommt die Rechnung ihre Nummer und lässt sich danach nicht mehr ändern.",
+        "why": "Jede Nummer darf nur einmal vergeben werden; korrigiert wird später mit einer Stornorechnung."
+      },
+      "files": {
+        "title": "Archiv und Export",
+        "what": "Hier laden Sie die fertigen Dateien herunter; der Export in der Rechnungsliste fasst einen Zeitraum zusammen.",
+        "why": "Rechnungen sind acht Jahre aufzubewahren, deshalb bleiben die Dateien unverändert im Archiv."
+      },
+      "incoming": {
+        "title": "Eingangsrechnung mit neuer Bankverbindung",
+        "what": "Empfangene E-Rechnungen werden geprüft und mit früheren desselben Absenders verglichen; eine neue IBAN löst diese Warnung aus.",
+        "why": "Gefälschte Rechnungen mit ausgetauschter IBAN sind ein häufiger Betrug: Fragen Sie vor der Zahlung unter einer bekannten Nummer nach."
+      }
+    }
+  },
+  "onboardingCard": {
+    "title": "Erste Schritte",
+    "progress": "{done} von {total} erledigt",
+    "optional": "(freiwillig)",
+    "done": "Erledigt.",
+    "open": "Offen.",
+    "ownerOnly": "Nur für die Rolle Inhaber:in.",
+    "dismiss": "Nicht mehr anzeigen",
+    "items": {
+      "masterData": {
+        "title": "Stammdaten vervollständigen",
+        "text": "Name, Anschrift, Steuernummer und Bankverbindung stehen auf jeder Rechnung."
+      },
+      "numbers": {
+        "title": "Nummernkreis prüfen",
+        "text": "Präfix und erste Nummer lassen sich nur vor der ersten Rechnung ändern."
+      },
+      "customer": {
+        "title": "Ersten Kunden anlegen",
+        "text": "Seine Daten übernehmen Sie danach in jeder Prüfung mit einem Klick."
+      },
+      "finalized": {
+        "title": "Erste Rechnung festschreiben",
+        "text": "Hochladen, prüfen, festschreiben: Dann ist sie eine E-Rechnung."
+      },
+      "team": {
+        "title": "Team einladen",
+        "text": "Mitarbeitende und Steuerberatung arbeiten mit eigenem Zugang."
+      }
+    }
+  },
+  "operator": {
+    "kicker": "System",
+    "title": "Betrieb",
+    "intro": "Zahlen der ganzen Installation. Ohne Firmen, Personen und Dokumente.",
+    "now": "Jetzt",
+    "waiting": "Wartende Aufträge",
+    "oldest": "Ältester wartet seit",
+    "seconds": "{seconds} s",
+    "ai": "KI-Kosten heute (UTC)",
+    "aiReserved": "zusätzlich reserviert: {amount}",
+    "sandboxes": "Aktive Demos",
+    "sandboxesMax": "höchstens {max}",
+    "jobs": "Aufträge nach Zustand",
+    "failures": "Fehlgeschlagen und aufgegeben",
+    "failuresNone": "Keine Fehler.",
+    "durations": "Laufzeit der letzten 24 Stunden",
+    "none": "Noch keine Aufträge.",
+    "type": "Art",
+    "stateLabel": "Zustand",
+    "code": "Fehlercode",
+    "count": "Anzahl",
+    "last": "Zuletzt",
+    "state": {
+      "queued": "Wartet",
+      "running": "Läuft",
+      "failed": "Neuer Versuch folgt",
+      "dead": "Aufgegeben",
+      "done": "Fertig"
     }
   }
 }

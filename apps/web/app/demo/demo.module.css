@@ -84,3 +84,39 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+.bannerShort {
+  display: none;
+}
+
+/* Phones: it sticks with the top bar, so it takes one line. The long text stays for screen readers. */
+@media (max-width: 60rem) {
+  .banner {
+    flex-wrap: nowrap;
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .bannerText {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .bannerText p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bannerLong {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bannerShort {
+    display: inline;
+  }
+}

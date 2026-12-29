@@ -108,7 +108,7 @@ export function InvoiceActions(props: InvoiceActionsProps) {
     canWrite && status === 'cancelled' && props.documentType === '380' && !props.hasReissue;
 
   return (
-    <div className={styles['actions']}>
+    <div className={styles['actions']} data-tour="files">
       {status === 'in_review' && canWrite ? (
         <Link className={styles['primaryLink']} href={`/invoices/${id}/review`}>
           <Icon name="check" size="sm" /> {t('actions.continueReview')}

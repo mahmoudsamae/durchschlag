@@ -12,23 +12,23 @@ The single source of rules for every AI coding agent on this repository (Claude 
 
 ## Repo map
 
-| Path | Purpose |
-|------|---------|
-| `apps/web` | Next.js (App Router): UI and API routes |
-| `apps/worker` | Node worker: queue consumer, invoice pipeline |
-| `packages/core` | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts. No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change |
-| `packages/einvoice` | Typed invoice to EN 16931 / XRechnung CII XML, golden files; reads received CII and UBL (ADR-0021) |
-| `packages/ai` | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O |
-| `packages/ooxml` | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers |
-| `packages/db` | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`, numbering and finalize, number ranges, the append-only archive and audit chain (ADR-0017). No pool is exported (ADR-0008). Tests need a running database (see its README) |
-| `packages/billing` | The only code that talks to Stripe, **test mode only**: key check, webhook verification, gateway, retries, setup script (ADR-0019). `@durchschlag/billing/testing`: a Stripe in memory. CI never calls Stripe |
-| `packages/storage` | The one place that knows where files live: storage keys (upload, PDF rendition, final artifacts) and the write-once local store, shared by `apps/web` and `apps/worker` (ADR-0013, ADR-0017) |
-| `packages/ui` | Design tokens and components |
-| `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here |
-| `compose.yaml` | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang, and Mailpit (profile `dev`, catches sign-in mail). Ports on `127.0.0.1` only, memory limits for the 4 GB server |
-| `eval/` | Workspace package `@durchschlag/eval`: generated extraction fixtures, expected results, runner and CI baseline (`eval:check`). Never lower `baseline.json` to pass |
-| `docs/` | Architecture, security, compliance, ADRs, spike reports, evidence |
-| `spikes/` | Historical evidence. **Read-only**, outside the workspace, lint and CI |
+| Path                  | Purpose                                                                                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web`            | Next.js (App Router): UI and API routes. Every API route goes through `withRequest`, no `console.*` (ADR-0022). `load/`: k6 load test on a throwaway local installation, never against a server                                                                                      |
+| `apps/worker`         | Node worker: queue consumer, invoice pipeline                                                                                                                                                                                                                                        |
+| `packages/core`       | Pure domain: money (integer cents), VAT, totals, pre-validation checks, state machine, zod contracts, the allow list of the logs (ADR-0022). No I/O; `zod` is its only runtime dependency (ADR-0007). Public API frozen: add, never change                                           |
+| `packages/einvoice`   | Typed invoice to EN 16931 / XRechnung CII XML, golden files; reads received CII and UBL (ADR-0021)                                                                                                                                                                                   |
+| `packages/ai`         | Extraction tiers (deterministic rules and templates since session 6, ADR-0014), later prompts, schemas, budgets. Pure: no I/O                                                                                                                                                        |
+| `packages/ooxml`      | The one reader for untrusted DOCX/XLSX (upload check and text extraction). `@durchschlag/ooxml/testing`: deterministic fixture writers                                                                                                                                               |
+| `packages/db`         | PostgreSQL 17, server side only: numbered SQL migrations, roles, RLS (enabled and forced), `withTenant()`, numbering and finalize, number ranges, the append-only archive and audit chain (ADR-0017). No pool is exported (ADR-0008). Tests need a running database (see its README) |
+| `packages/billing`    | The only code that talks to Stripe, **test mode only**: key check, webhook verification, gateway, retries, setup script (ADR-0019). `@durchschlag/billing/testing`: a Stripe in memory. CI never calls Stripe                                                                        |
+| `packages/storage`    | The one place that knows where files live: storage keys (upload, PDF rendition, final artifacts) and the write-once local store, shared by `apps/web` and `apps/worker` (ADR-0013, ADR-0017)                                                                                         |
+| `packages/ui`         | Design tokens and components                                                                                                                                                                                                                                                         |
+| `services/java-tools` | One image, two containers: KoSIT validator daemon (8081) and the Mustang validation wrapper (8082, Java, plain `javac`). Mustang only validates; PDFs come from Gotenberg (ADR-0009). Test fixtures and the route benchmark live here                                                |
+| `compose.yaml`        | Local stack: includes `packages/db`, adds Gotenberg, KoSIT, Mustang, and Mailpit (profile `dev`, catches sign-in mail). Ports on `127.0.0.1` only, memory limits for the 4 GB server                                                                                                 |
+| `eval/`               | Workspace package `@durchschlag/eval`: generated extraction fixtures, expected results, runner and CI baseline (`eval:check`). Never lower `baseline.json` to pass                                                                                                                   |
+| `docs/`               | Architecture, security, compliance, ADRs, spike reports, evidence                                                                                                                                                                                                                    |
+| `spikes/`             | Historical evidence. **Read-only**, outside the workspace, lint and CI                                                                                                                                                                                                               |
 
 ## Commands
 
@@ -56,8 +56,10 @@ wsl docker compose --profile dev up -d --build --wait   # whole local stack from
 wsl docker compose up -d --build --wait kosit mustang   # validation services only
 pnpm --filter @durchschlag/db db:seed:demo               # developer data for the list measurements; no route reaches it. The public demo makes its own sandboxes (ADR-0006)
 node services/java-tools/bench/compare-routes.mjs       # route benchmark (ADR-0009), needs the stack
-pnpm --filter @durchschlag/web dev                     # `next dev --port 3001` (`start`: `next start --port 3001`); sign-in mail in Mailpit on 127.0.0.1:8025; TRUSTED_PROXY is empty in development (no client address, ADR-0016)
-pnpm --filter @durchschlag/worker start                  # sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL in the root .env)
+pnpm --filter @durchschlag/web dev                     # `next dev` on 127.0.0.1:3001 only (`start`: `next start`, the same); sign-in mail in Mailpit on 127.0.0.1:8025; TRUSTED_PROXY is empty in development (no client address, ADR-0016)
+pnpm --filter @durchschlag/worker start                  # needs `pnpm build`; runs the jobs and sends the sign-in mail (EMAIL_SENDER=mailpit, APP_BASE_URL, WORKER_DATABASE_URL)
+node apps/web/load/run.mjs <k6 binary>                  # load test, needs `pnpm build` and the stack; k6 is not a dependency
+# The web and worker commands load the root .env themselves; a variable already set in the shell wins over the file.
 ```
 
 KoSIT, the Mustang wrapper and Gotenberg have no authentication: never publish them beyond `127.0.0.1`. Gotenberg sits on the internal network only (no egress, ADR-0013); the `dev` profile adds `gotenberg-port`, the relay that publishes it on `127.0.0.1:3000` for the host-side web app, worker and services tests. Without `--profile dev` nothing on the host reaches Gotenberg.

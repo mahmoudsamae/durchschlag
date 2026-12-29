@@ -24,6 +24,8 @@ export interface Runner {
    * the rest (back to `queued`, no failure counted). Resolves when the loop and all jobs are settled.
    */
   stop(): Promise<void>;
+  /** Milliseconds since the queue last answered a claim or a lease renewal (for the heartbeat). */
+  readonly sinceContact: () => number;
 }
 
 type JobState = 'running' | 'lost' | 'released';
@@ -49,6 +51,7 @@ export function createRunner(options: RunnerOptions): Runner {
   const { db, handlers, log, workerId, concurrency, pollMs, leaseSeconds } = options;
   const running = new Map<string, RunningJob>();
   let stopping = false;
+  let lastContact = monotonicNow();
   // A function, so that the compiler does not narrow the flag across the `await`s of the loop.
   const isStopping = (): boolean => stopping;
   /** Claimed jobs that wait for an older attempt of themselves to settle before they start. */
@@ -113,6 +116,7 @@ export function createRunner(options: RunnerOptions): Runner {
         if (entry.state !== 'running') return;
         const askedAt = monotonicNow();
         const held = await db.renewLease(lease(job), leaseSeconds);
+        lastContact = monotonicNow();
         if (!held) {
           entry.state = 'lost';
           log('warn', 'lease lost', fields({ code: 'lease_lost' }));
@@ -232,6 +236,7 @@ export function createRunner(options: RunnerOptions): Runner {
         try {
           const claimedAt = monotonicNow();
           const claimed = await db.claimJobs(workerId, free, leaseSeconds);
+          lastContact = monotonicNow();
           if (isStopping()) {
             // Shutdown began while claiming: give these back at once.
             for (const job of claimed) await db.releaseJob(lease(job)).catch(() => false);
@@ -272,6 +277,7 @@ export function createRunner(options: RunnerOptions): Runner {
   }
 
   return {
+    sinceContact: () => monotonicNow() - lastContact,
     start() {
       if (loop) throw new Error('the runner is already started');
       log('info', 'worker started', { worker_id: workerId });

@@ -7,6 +7,7 @@ import { authSecret } from './config';
 import { readClientIp } from './client-ip';
 import { readSessionSecret } from './session';
 import { requestSignIn, type AuthDeps } from './service';
+import { requestId } from '../observability/request';
 
 // Who is asking, and may they? Resolved on the server from the session cookie for EVERY page, server action and
 // route handler of a real tenant (ADR-0016). Nothing about the user or the tenant is taken from a request body: the
@@ -71,8 +72,11 @@ export async function requireUser(): Promise<Caller> {
 }
 
 /** A transaction in the tenant and as the user of the session. The only way tenant data is touched by pages and actions. */
-export const inTenant = <T>(member: Member, fn: (tx: Tx) => Promise<T>): Promise<T> =>
-  sharedDb().withTenant({ tenantId: member.tenantId, userId: member.userId }, fn);
+export async function inTenant<T>(member: Member, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  // The request id goes along: every job this transaction creates carries it (ADR-0022).
+  const traceId = await requestId();
+  return sharedDb().withTenant({ tenantId: member.tenantId, userId: member.userId, traceId }, fn);
+}
 
 /** The client address from the trusted proxy header, or null: development, or no usable header (lib/auth/client-ip.ts). */
 export async function clientIp(): Promise<string | null> {

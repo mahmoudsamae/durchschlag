@@ -175,6 +175,9 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'a choice, checked against the memberships by the database',
   ),
   'onboarding/actions.ts::createCompanyAction': USER('creates a company for the cookie’s user'),
+  'operator/page.tsx::default': USER(
+    'only an address in OPERATOR_EMAILS, never a role or a demo; counts and codes without any company',
+  ),
   'onboarding/page.tsx::default': USER('needs a session, no company yet'),
   // inside a company
   'settings/team/actions.ts::inviteAction': TENANT('owner only; the company is the session’s'),
@@ -270,6 +273,12 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'settings/numbers/actions.ts::savePrefixAction': TENANT(
     'owner only; the company is the session’s',
   ),
+  'settings/numbers/actions.ts::confirmNumbersAction': TENANT(
+    'owner only; marks the ranges of the session’s company as checked',
+  ),
+  'onboarding/actions.ts::dismissChecklistAction': TENANT(
+    'invoice.write; hides the checklist for the session’s user in the session’s company',
+  ),
   'settings/numbers/actions.ts::saveStartAction': TENANT(
     'owner only; the company is the session’s',
   ),
@@ -282,6 +291,10 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   ),
   'settings/billing/actions.ts::openPortalAction': TENANT(
     'owner only, step-up; takes nothing from the request, the customer is the session company’s',
+  ),
+  'api/health/live/route.ts::GET': PUBLIC('the process answers; touches nothing'),
+  'api/health/ready/route.ts::GET': PUBLIC(
+    'up or down per service; numbers of the installation only with HEALTH_TOKEN, never of a company',
   ),
   'api/stripe/webhook/route.ts::POST': PUBLIC(
     'the signature of Stripe is the credential; can only queue a re-fetch for the company of a known customer',
@@ -320,6 +333,13 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   ),
   'api/invoices/exports/[exportId]/route.ts::GET': TENANT(
     'signed URL of scope export bound to the session company',
+  ),
+  // the guided tour
+  'components/tour/actions.ts::tourPagesAction': TENANT(
+    'invoice.read; example documents of the session’s company only',
+  ),
+  'components/tour/actions.ts::finishTourAction': USER(
+    'marks the tour as seen for the cookie’s user',
   ),
   'preferences-actions.ts::setTheme': PUBLIC('a cookie for the look of the page'),
   'preferences-actions.ts::setLocale': PUBLIC('a cookie for the language'),
@@ -697,7 +717,31 @@ describe('company A against company B', () => {
     return out;
   };
 
+  /** Who marked what; nothing may ever land in company B. */
+  const marks = async (x: World): Promise<string[]> => {
+    const r = await sql<{ tenant_id: string; user_id: string; kind: string }>(
+      'SELECT tenant_id, user_id, kind FROM onboarding_marks WHERE tenant_id = ANY ($1::uuid[])',
+      [[x.a.tenantId, x.b.tenantId]],
+    );
+    expect(r.rows.filter((m) => m.tenant_id === x.b.tenantId)).toEqual([]);
+    return r.rows.map((m) => `${m.tenant_id} ${m.user_id} ${m.kind}`);
+  };
   const attacks: Record<string, (w: World) => Promise<{ redirect?: string; value?: unknown }>> = {
+    'components/tour/actions.ts::tourPagesAction': async (x) => {
+      const { tourPagesAction } = await import('../../app/components/tour/actions');
+      const out = await run(() => tourPagesAction());
+      for (const id of [x.bInReview, x.bFinalized, x.bIncoming])
+        expect(JSON.stringify(out.value)).not.toContain(id);
+      // The control: company B itself is led to its own documents.
+      as(x.b);
+      const own = await tourPagesAction();
+      as(x.a);
+      expect(own).toMatchObject({
+        invoice: `/invoices/${x.bFinalized}`,
+        incoming: `/incoming/${x.bIncoming}`,
+      });
+      return out;
+    },
     'settings/team/actions.ts::inviteAction': async (x) => {
       const { inviteAction } = await import('../../app/settings/team/actions');
       // B's id offered in the form too: it is ignored, the invitation lands in A.
@@ -875,6 +919,18 @@ describe('company A against company B', () => {
       expect(mine.rows[0]?.n).toBe('1'); // A's own range, saved to A
       return out;
     },
+    'settings/numbers/actions.ts::confirmNumbersAction': async (x) => {
+      const { confirmNumbersAction } = await import('../../app/settings/numbers/actions');
+      const out = await run(() => confirmNumbersAction());
+      expect(await marks(x)).toContain(`${x.a.tenantId} ${x.a.userId} numbers_confirmed`);
+      return out;
+    },
+    'onboarding/actions.ts::dismissChecklistAction': async (x) => {
+      const { dismissChecklistAction } = await import('../../app/onboarding/actions');
+      const out = await run(() => dismissChecklistAction());
+      expect(await marks(x)).toContain(`${x.a.tenantId} ${x.a.userId} dismissed`);
+      return out;
+    },
     'settings/numbers/actions.ts::saveStartAction': async (x) => {
       const { saveStartAction } = await import('../../app/settings/numbers/actions');
       const out = await run(() =>
@@ -972,11 +1028,15 @@ describe('company A against company B', () => {
       key.endsWith('::startCheckoutAction') ||
       // Takes no id at all; its attack checks that a real company gets nothing.
       key.endsWith('::advanceSeedAction') ||
+      // Takes no id either; its attack checks that nothing of B is in the answer.
+      key.endsWith('::tourPagesAction') ||
       key.endsWith('::openPortalAction') ||
       key.endsWith('::saveCompanyAction') ||
       key.endsWith('::leaveAction') ||
       key.endsWith('::savePrefixAction') ||
       key.endsWith('::saveStartAction') ||
+      key.endsWith('::confirmNumbersAction') ||
+      key.endsWith('::dismissChecklistAction') ||
       key.endsWith('::searchCustomersAction');
     if (!ownCompany) {
       // A refusal is a redirect with a notice (team and company actions) or an answer that says nothing happened
@@ -1048,6 +1108,32 @@ describe('company A against company B', () => {
     it.each(Object.keys(attacks))('%s: a real company does not reach a sandbox', (key) =>
       refused(mine, key),
     );
+
+    it('the operator page exists for the operator only: not for owners, members, advisors or a demo', async () => {
+      const { default: OperatorPage } = await import('../../app/operator/page');
+      const open = async () => (await run(() => OperatorPage())).redirect;
+      const operator = w.b;
+      const advisor = await member(w.a, 'advisor');
+      try {
+        for (const list of ['', operator.email]) {
+          process.env['OPERATOR_EMAILS'] = list;
+          hoisted.jar.clear();
+          expect(await open(), 'signed out').toBe('/404');
+          for (const person of [w.a, w.bMember, advisor, real.a]) {
+            as(person);
+            expect(await open(), person.email).toBe('/404');
+          }
+          as(operator);
+          expect(await open()).toBe(list === '' ? '/404' : undefined);
+        }
+        // The address of a sandbox user in the list does not help either.
+        process.env['OPERATOR_EMAILS'] = real.a.email;
+        as(real.a);
+        expect(await open()).toBe('/404');
+      } finally {
+        delete process.env['OPERATOR_EMAILS'];
+      }
+    });
 
     it('pages and lists show the visitor nothing of either', async () => {
       const { default: InvoicePage } = await import('../../app/invoices/[id]/page');

@@ -1,5 +1,6 @@
 import { EMPTY_CUSTOMER, type CustomerValues } from '../../../lib/customers/form';
 import type { DashboardProps } from '../../dashboard-view';
+import type { OperatorViewProps } from '../../operator/operator-view';
 import type { InvoiceListProps } from '../../invoices/invoice-list';
 import type { BillingViewProps } from '../../settings/billing/billing-view';
 import { fixtureAction } from './fixture-action';
@@ -133,9 +134,12 @@ export const DASHBOARD_PROPS: DashboardProps = {
     finalizedGrossCents: 2_364_500,
     inReview: 2,
     validationFailed: 1,
-    avgMinutes: 14,
+    processing: { kind: 'minutes', minutes: 14 },
   },
   activity: [
+    { seq: 10, action: 'invoice.finalized', atMs: minutes(12) },
+    { seq: 9, action: 'invoice.finalized', atMs: minutes(12) },
+    { seq: 8, action: 'validation.passed', atMs: minutes(12) },
     { seq: 7, action: 'invoice.finalized', atMs: minutes(12) },
     { seq: 6, action: 'validation.passed', atMs: minutes(35) },
     { seq: 5, action: 'review.confirmed', atMs: minutes(41) },
@@ -144,9 +148,82 @@ export const DASHBOARD_PROPS: DashboardProps = {
     { seq: 2, action: 'masterdata.changed', atMs: minutes(60 * 24 * 3) },
   ],
   hasMasterData: false,
+  onboarding: null,
   uploadHref: '/invoices/new',
   locale: 'de',
   nowMs: NOW_MS,
+};
+
+export const OPERATOR_PROPS: Omit<OperatorViewProps, 'locale'> = {
+  queue: { waiting: 3, oldestSeconds: 4 },
+  maxSandboxes: 200,
+  metrics: {
+    counts: [
+      { type: 'convert', status: 'done', jobs: 412 },
+      { type: 'convert', status: 'queued', jobs: 2 },
+      { type: 'extract', status: 'done', jobs: 398 },
+      { type: 'extract', status: 'failed', jobs: 1 },
+      { type: 'render_artifacts', status: 'dead', jobs: 2 },
+      { type: 'render_artifacts', status: 'done', jobs: 120 },
+    ],
+    failures: [
+      {
+        type: 'extract',
+        status: 'failed',
+        code: 'timeout',
+        jobs: 1,
+        lastAt: new Date(minutes(2)),
+      },
+      {
+        type: 'render_artifacts',
+        status: 'dead',
+        code: 'gotenberg_unavailable',
+        jobs: 2,
+        lastAt: new Date(minutes(60 * 3)),
+      },
+    ],
+    durations: [
+      { type: 'convert', jobs: 412, p50Ms: 104, p95Ms: 390 },
+      { type: 'extract', jobs: 398, p50Ms: 61, p95Ms: 1_840 },
+      { type: 'render_artifacts', jobs: 120, p50Ms: 1_210, p95Ms: 2_950 },
+    ],
+    aiSpentMicros: 41_230,
+    aiReservedMicros: 0,
+    liveSandboxes: 12,
+  },
+};
+
+/** A company on its first day. */
+export const DASHBOARD_NEW: DashboardProps = {
+  ...DASHBOARD_PROPS,
+  stats: {
+    finalizedCount: 0,
+    correctionCount: 0,
+    finalizedGrossCents: 0,
+    inReview: 1,
+    validationFailed: 0,
+    processing: { kind: 'too-few', missing: 5 },
+  },
+  activity: [{ seq: 1, action: 'masterdata.changed', atMs: minutes(0) }],
+  hasMasterData: true,
+  onboarding: {
+    state: {
+      masterData: true,
+      numbers: false,
+      customer: false,
+      finalized: false,
+      team: false,
+      dismissed: false,
+    },
+    links: {
+      masterData: '/settings/company',
+      numbers: '/settings/numbers',
+      customer: '/customers',
+      finalized: '/invoices/new',
+      team: null,
+    },
+    dismiss: fixtureAction,
+  },
 };
 
 export const AUDIT_ROWS = [

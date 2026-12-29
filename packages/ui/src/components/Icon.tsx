@@ -22,6 +22,7 @@ import {
   MoonIcon,
   PaletteIcon,
   PenNibIcon,
+  QuestionIcon,
   ReceiptIcon,
   SealCheckIcon,
   SparkleIcon,
@@ -74,6 +75,7 @@ const ICONS = {
   upload: UploadSimpleIcon,
   users: UsersIcon,
   customers: AddressBookIcon,
+  help: QuestionIcon,
 } as const satisfies Record<string, PhosphorIcon>;
 
 export type IconName = keyof typeof ICONS;

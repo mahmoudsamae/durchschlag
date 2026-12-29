@@ -13,9 +13,11 @@ import { DemoBanner } from '../../demo/banner';
 import { SITE_NAME } from '../../site';
 import { AccountMenu } from './account-menu';
 import { LogoMark } from './logo-mark';
+import { TourProvider } from '../tour/tour';
 import { NavLinks, type NavGroup, type NavItem } from './nav-links';
 import { PageCommandsProvider } from './page-commands';
 import styles from './shell.module.css';
+import { StickyHeader } from './sticky-header';
 import { TopBar } from './top-bar';
 
 // App frame (ADR-0011): dark brand sidebar on desktop, sticky top bar with breadcrumb, command palette,
@@ -34,7 +36,12 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const company = account !== null && account.tenantId !== null ? account : null;
   const system: NavGroup = {
     label: t('system'),
-    items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
+    items: [
+      ...(account?.operator
+        ? [{ href: '/operator', label: t('operator'), icon: 'system' as const }]
+        : []),
+      { href: '/styleguide', label: t('styleguide'), icon: 'palette' },
+    ],
   };
 
   // With a company (a real one or a demo sandbox): the same navigation for both.
@@ -121,38 +128,42 @@ export async function AppShell({ children }: { children: ReactNode }) {
   function frame(groups: NavGroup[], home: NavItem) {
     return (
       <PageCommandsProvider>
-        <div className={styles['app']}>
-          <aside className={styles['sidebar']}>
-            <Link href="/" className={styles['logo']}>
-              <LogoMark />
-              <span>{SITE_NAME}</span>
-            </Link>
-            <NavLinks groups={groups} label={t('navLabel')} />
-            {account ? <AccountMenu account={account} /> : null}
-          </aside>
-          <div className={styles['column']}>
-            <TopBar
-              groups={groups}
-              home={home}
-              theme={theme}
-              locale={locale}
-              account={account ? <AccountMenu account={account} /> : null}
-            />
-            {account?.demo ? (
-              <DemoBanner
-                expiresAt={account.demo.expiresAt.toISOString()}
-                minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
-                ready={account.demo.ready}
-                incomplete={account.demo.incomplete}
-                siteKey={turnstileConfig().siteKey}
-                action={TURNSTILE_ACTION}
-              />
-            ) : null}
-            <main id="main" className={styles['main']}>
-              {children}
-            </main>
+        <TourProvider available={company !== null}>
+          <div className={styles['app']}>
+            <aside className={styles['sidebar']}>
+              <Link href="/" className={styles['logo']}>
+                <LogoMark />
+                <span>{SITE_NAME}</span>
+              </Link>
+              <NavLinks groups={groups} label={t('navLabel')} />
+              {account ? <AccountMenu account={account} /> : null}
+            </aside>
+            <div className={styles['column']}>
+              <StickyHeader>
+                <TopBar
+                  groups={groups}
+                  home={home}
+                  theme={theme}
+                  locale={locale}
+                  account={account ? <AccountMenu account={account} /> : null}
+                />
+                {account?.demo ? (
+                  <DemoBanner
+                    expiresAt={account.demo.expiresAt.toISOString()}
+                    minutesLeft={minutesLeft(account.demo.expiresAt, new Date())}
+                    ready={account.demo.ready}
+                    incomplete={account.demo.incomplete}
+                    siteKey={turnstileConfig().siteKey}
+                    action={TURNSTILE_ACTION}
+                  />
+                ) : null}
+              </StickyHeader>
+              <main id="main" className={styles['main']}>
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
+        </TourProvider>
       </PageCommandsProvider>
     );
   }

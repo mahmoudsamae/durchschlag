@@ -290,3 +290,5 @@ export { checkIncomingTotals, incomingCents, parseSkontoTerms } from './incoming
 export type { IncomingTotalDifference, IncomingTotalsCheck } from './incoming-checks.js';
 export { incomingIbans, incomingWarnings } from './incoming-warnings.js';
 export type { IncomingContext } from './incoming-warnings.js';
+export { errorName, LOG_FIELD_NAMES, logLine, safeLogFields } from './log-fields.js';
+export type { LogFields, LogLevel } from './log-fields.js';
