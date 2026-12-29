@@ -237,6 +237,41 @@ async function send(route: keyof typeof ROUTES, bytes: Uint8Array): Promise<[num
 }
 const pdf = () => pdfBytes({ extra: `% ${randomUUID()}\n` });
 
+describe('the request id (ADR-0022)', () => {
+  const traces = async (tenantId: string, type: string) =>
+    (
+      await sql<{ trace_id: string }>(
+        'SELECT trace_id FROM jobs WHERE tenant_id = $1 AND type = $2',
+        [tenantId, type],
+      )
+    ).rows.map((r) => r.trace_id);
+
+  it('of an upload or a received file is the trace id of its job, and in the answer', async () => {
+    const me = await visitor();
+    // What the client sends is not used.
+    hoisted.headers.set('x-request-id', 'f'.repeat(32));
+    for (const [route, type] of [
+      ['upload', 'convert'],
+      ['receive', 'receive'],
+    ] as const) {
+      const { POST } = await ROUTES[route]();
+      const response = await POST(
+        new Request('http://localhost/api', {
+          method: 'POST',
+          body: Buffer.from(pdf()),
+          headers: { 'x-file-name': 'rechnung.pdf', 'x-request-id': 'f'.repeat(32) },
+        }),
+      );
+      expect(response.status).toBe(202);
+      const id = response.headers.get('x-request-id');
+      expect(id).toMatch(/^[0-9a-f]{32}$/);
+      expect(id).not.toBe('f'.repeat(32));
+      expect(await traces(me.tenantId, type)).toEqual([id]);
+    }
+    hoisted.headers.delete('x-request-id');
+  });
+});
+
 describe('uploads of a sandbox', () => {
   it('twice the allowed number at once, over both routes: exactly the limit gets through', async () => {
     const me = await visitor();

@@ -997,7 +997,16 @@
       "customer_created": "Customer created",
       "customer_updated": "Customer changed",
       "customer_archived": "Customer archived",
-      "customer_restored": "Customer restored"
+      "customer_restored": "Customer restored",
+      "incoming_received": "Incoming invoice received",
+      "incoming_duplicate": "Incoming invoice received again",
+      "incoming_validated": "Incoming invoice validated",
+      "incoming_viewed": "Incoming invoice viewed",
+      "incoming_checked": "Incoming invoice marked as checked",
+      "incoming_bank_confirmed": "New bank details confirmed",
+      "incoming_paid": "Incoming invoice marked as paid",
+      "incoming_payment_reverted": "Payment of an incoming invoice taken back",
+      "incoming_downloaded": "Incoming invoice downloaded"
     },
     "actor": {
       "user": "by a person",

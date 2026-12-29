@@ -289,6 +289,10 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
   'settings/billing/actions.ts::openPortalAction': TENANT(
     'owner only, step-up; takes nothing from the request, the customer is the session company’s',
   ),
+  'api/health/live/route.ts::GET': PUBLIC('the process answers; touches nothing'),
+  'api/health/ready/route.ts::GET': PUBLIC(
+    'up or down per service; numbers of the installation only with HEALTH_TOKEN, never of a company',
+  ),
   'api/stripe/webhook/route.ts::POST': PUBLIC(
     'the signature of Stripe is the credential; can only queue a re-fetch for the company of a known customer',
   ),

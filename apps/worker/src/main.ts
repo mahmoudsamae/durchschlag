@@ -9,6 +9,7 @@ import { readConfig } from './config.js';
 import { createConvertHandler } from './convert.js';
 import { createExtractHandler } from './extract.js';
 import { defaultHandlers } from './handlers.js';
+import { beat } from './heartbeat.js';
 import { createIncomingValidateHandler } from './incoming-validate.js';
 import { createReceiveHandler } from './receive.js';
 import { stdoutLogger } from './log.js';
@@ -161,6 +162,24 @@ function main(): void {
       });
   }, 60 * 1000);
 
+  // Dead man's switch (ADR-0022): once shortly after the start, then every minute.
+  const { heartbeatUrl } = config;
+  stdoutLogger('info', 'heartbeat', {
+    worker_id: config.workerId,
+    status: heartbeatUrl ? 'enabled' : 'disabled',
+  });
+  const callHome = (): void => {
+    if (heartbeatUrl)
+      void beat({
+        url: heartbeatUrl,
+        sinceContact: runner.sinceContact,
+        workerId: config.workerId,
+        log: stdoutLogger,
+      });
+  };
+  const firstBeat = setTimeout(callHome, 5_000);
+  const beatTimer = setInterval(callHome, 60_000);
+
   let shuttingDown = false;
   const shutdown = (signal: string): void => {
     if (shuttingDown) return;
@@ -170,6 +189,8 @@ function main(): void {
     clearInterval(purgeTimer);
     clearInterval(cleanupTimer);
     clearInterval(demoTimer);
+    clearTimeout(firstBeat);
+    clearInterval(beatTimer);
     void runner
       .stop()
       .then(() => demoRound)

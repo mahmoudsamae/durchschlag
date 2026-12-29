@@ -264,7 +264,14 @@ describe('the webhook', () => {
   it('stores a verified event and queues one sync; a replay changes nothing', async () => {
     const p = await company();
     const e = signedEvent({ type: TYPE, customer: await customer(p) });
-    for (let i = 0; i < 3; i += 1) expect((await post(e.body, e.signature)).status).toBe(200);
+    const first = await post(e.body, e.signature);
+    expect(first.status).toBe(200);
+    for (let i = 0; i < 2; i += 1) expect((await post(e.body, e.signature)).status).toBe(200);
+    // The job carries the id of the request that brought the event (ADR-0022).
+    const job = await sql<{ trace_id: string }>('SELECT trace_id FROM jobs WHERE tenant_id = $1', [
+      p.tenantId,
+    ]);
+    expect(job.rows).toEqual([{ trace_id: first.headers.get('x-request-id') }]);
     expect([await stored(p), await jobs(p)]).toEqual([1, 1]);
     // It never talks to Stripe and changes no plan itself.
     expect(stripe.calls).toEqual([]);
@@ -415,11 +422,13 @@ describe('Checkout and portal', () => {
   });
 
   it('a failure of Stripe is a notice, and the log line has no message in it', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const log = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     as(await company());
     stripe.failWith = new Error('secret detail rk_test_abc');
     expect((await checkout()).redirect).toBe('/settings/billing?notice=billing-failed');
-    expect(log.mock.calls).toEqual([['billing: Error']]);
+    const written = log.mock.calls.map(([chunk]) => String(chunk)).join('');
+    expect(JSON.parse(written)).toMatchObject({ msg: 'billing failed', code: 'Error' });
+    expect(written).not.toMatch(/secret|rk_test/);
     log.mockRestore();
   });
 });

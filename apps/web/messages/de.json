@@ -997,7 +997,16 @@
       "customer_created": "Kunde angelegt",
       "customer_updated": "Kunde geändert",
       "customer_archived": "Kunde archiviert",
-      "customer_restored": "Kunde wiederhergestellt"
+      "customer_restored": "Kunde wiederhergestellt",
+      "incoming_received": "Eingangsrechnung empfangen",
+      "incoming_duplicate": "Eingangsrechnung erneut empfangen",
+      "incoming_validated": "Eingangsrechnung validiert",
+      "incoming_viewed": "Eingangsrechnung angesehen",
+      "incoming_checked": "Eingangsrechnung als geprüft markiert",
+      "incoming_bank_confirmed": "Neue Bankverbindung bestätigt",
+      "incoming_paid": "Eingangsrechnung als bezahlt markiert",
+      "incoming_payment_reverted": "Zahlung einer Eingangsrechnung zurückgenommen",
+      "incoming_downloaded": "Eingangsrechnung heruntergeladen"
     },
     "actor": {
       "user": "durch eine Person",

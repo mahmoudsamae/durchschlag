@@ -52,6 +52,8 @@ export interface WorkerConfig {
   readonly mail: MailConfig;
   /** Stripe TEST key for the re-fetch of subscriptions (ADR-0019). Non-enumerable, like the AI key. */
   readonly stripeKey: string | undefined;
+  /** `WORKER_HEARTBEAT_URL` (ADR-0022): called every minute. A secret, so non-enumerable as well. Unset: off. */
+  readonly heartbeatUrl: string | undefined;
 }
 
 /** Mail of the outbox (ADR-0016). `sender: 'none'` = nothing is sent: nobody can sign in. */
@@ -166,7 +168,18 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
     mail: mailConfig(env),
   };
   Object.defineProperty(config, 'stripeKey', { value: workerKey(env), enumerable: false });
+  Object.defineProperty(config, 'heartbeatUrl', { value: heartbeatUrl(env), enumerable: false });
   return config as WorkerConfig;
+}
+
+function heartbeatUrl(env: NodeJS.ProcessEnv): string | undefined {
+  const raw = env['WORKER_HEARTBEAT_URL'];
+  if (!raw) return undefined;
+  const url = URL.canParse(raw) ? new URL(raw) : undefined;
+  const local = url?.hostname === '127.0.0.1' || url?.hostname === 'localhost';
+  if (url?.protocol !== 'https:' && !(local && url.protocol === 'http:'))
+    throw new Error('WORKER_HEARTBEAT_URL must be an https URL');
+  return raw;
 }
 
 function mailConfig(env: NodeJS.ProcessEnv): MailConfig {
