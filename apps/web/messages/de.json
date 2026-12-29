@@ -494,7 +494,8 @@
     "demoStart": "Demo",
     "help": "Hilfe",
     "commandTour": "Rundgang starten",
-    "commandHelp": "Hilfe und Tasten"
+    "commandHelp": "Hilfe und Tasten",
+    "operator": "Betrieb"
   },
   "home": {
     "metaTitle": "Start",
@@ -1585,7 +1586,7 @@
     "optional": "(freiwillig)",
     "done": "Erledigt.",
     "open": "Offen.",
-    "ownerOnly": "Das kann nur ein Inhaber erledigen.",
+    "ownerOnly": "Nur für die Rolle Inhaber:in.",
     "dismiss": "Nicht mehr anzeigen",
     "items": {
       "masterData": {
@@ -1608,6 +1609,36 @@
         "title": "Team einladen",
         "text": "Mitarbeitende und Steuerberatung arbeiten mit eigenem Zugang."
       }
+    }
+  },
+  "operator": {
+    "kicker": "System",
+    "title": "Betrieb",
+    "intro": "Zahlen der ganzen Installation. Ohne Firmen, Personen und Dokumente.",
+    "now": "Jetzt",
+    "waiting": "Wartende Aufträge",
+    "oldest": "Ältester wartet seit",
+    "seconds": "{seconds} s",
+    "ai": "KI-Kosten heute (UTC)",
+    "aiReserved": "zusätzlich reserviert: {amount}",
+    "sandboxes": "Aktive Demos",
+    "sandboxesMax": "höchstens {max}",
+    "jobs": "Aufträge nach Zustand",
+    "failures": "Fehlgeschlagen und aufgegeben",
+    "failuresNone": "Keine Fehler.",
+    "durations": "Laufzeit der letzten 24 Stunden",
+    "none": "Noch keine Aufträge.",
+    "type": "Art",
+    "stateLabel": "Zustand",
+    "code": "Fehlercode",
+    "count": "Anzahl",
+    "last": "Zuletzt",
+    "state": {
+      "queued": "Wartet",
+      "running": "Läuft",
+      "failed": "Neuer Versuch folgt",
+      "dead": "Aufgegeben",
+      "done": "Fertig"
     }
   }
 }

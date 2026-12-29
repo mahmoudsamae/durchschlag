@@ -175,6 +175,9 @@ const REGISTRY: Readonly<Record<string, Entry>> = {
     'a choice, checked against the memberships by the database',
   ),
   'onboarding/actions.ts::createCompanyAction': USER('creates a company for the cookie’s user'),
+  'operator/page.tsx::default': USER(
+    'only an address in OPERATOR_EMAILS, never a role or a demo; counts and codes without any company',
+  ),
   'onboarding/page.tsx::default': USER('needs a session, no company yet'),
   // inside a company
   'settings/team/actions.ts::inviteAction': TENANT('owner only; the company is the session’s'),
@@ -1105,6 +1108,31 @@ describe('company A against company B', () => {
     it.each(Object.keys(attacks))('%s: a real company does not reach a sandbox', (key) =>
       refused(mine, key),
     );
+
+    it('the operator page exists for the operator only: not for owners, members or a demo', async () => {
+      const { default: OperatorPage } = await import('../../app/operator/page');
+      const open = async () => (await run(() => OperatorPage())).redirect;
+      const operator = w.b;
+      try {
+        for (const list of ['', operator.email]) {
+          process.env['OPERATOR_EMAILS'] = list;
+          hoisted.jar.clear();
+          expect(await open(), 'signed out').toBe('/404');
+          for (const person of [w.a, w.bMember, real.a]) {
+            as(person);
+            expect(await open(), person.email).toBe('/404');
+          }
+          as(operator);
+          expect(await open()).toBe(list === '' ? '/404' : undefined);
+        }
+        // The address of a sandbox user in the list does not help either.
+        process.env['OPERATOR_EMAILS'] = real.a.email;
+        as(real.a);
+        expect(await open()).toBe('/404');
+      } finally {
+        delete process.env['OPERATOR_EMAILS'];
+      }
+    });
 
     it('pages and lists show the visitor nothing of either', async () => {
       const { default: InvoicePage } = await import('../../app/invoices/[id]/page');

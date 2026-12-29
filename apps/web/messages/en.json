@@ -494,7 +494,8 @@
     "demoStart": "Demo",
     "help": "Help",
     "commandTour": "Start the tour",
-    "commandHelp": "Help and shortcuts"
+    "commandHelp": "Help and shortcuts",
+    "operator": "Operations"
   },
   "home": {
     "metaTitle": "Home",
@@ -1585,7 +1586,7 @@
     "optional": "(optional)",
     "done": "Done.",
     "open": "Open.",
-    "ownerOnly": "Only an owner can do this.",
+    "ownerOnly": "Only for the role owner.",
     "dismiss": "Do not show again",
     "items": {
       "masterData": {
@@ -1608,6 +1609,36 @@
         "title": "Invite the team",
         "text": "Employees and tax advisors work with their own access."
       }
+    }
+  },
+  "operator": {
+    "kicker": "System",
+    "title": "Operations",
+    "intro": "Figures of the whole installation. Without companies, people and documents.",
+    "now": "Now",
+    "waiting": "Waiting jobs",
+    "oldest": "Oldest waits for",
+    "seconds": "{seconds} s",
+    "ai": "AI cost today (UTC)",
+    "aiReserved": "reserved in addition: {amount}",
+    "sandboxes": "Live demos",
+    "sandboxesMax": "at most {max}",
+    "jobs": "Jobs by state",
+    "failures": "Failed and given up",
+    "failuresNone": "No failures.",
+    "durations": "Run time of the last 24 hours",
+    "none": "No jobs yet.",
+    "type": "Type",
+    "stateLabel": "State",
+    "code": "Error code",
+    "count": "Count",
+    "last": "Last",
+    "state": {
+      "queued": "Waiting",
+      "running": "Running",
+      "failed": "Will be retried",
+      "dead": "Given up",
+      "done": "Done"
     }
   }
 }

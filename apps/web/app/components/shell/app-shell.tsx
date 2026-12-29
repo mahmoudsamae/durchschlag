@@ -36,7 +36,12 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const company = account !== null && account.tenantId !== null ? account : null;
   const system: NavGroup = {
     label: t('system'),
-    items: [{ href: '/styleguide', label: t('styleguide'), icon: 'palette' }],
+    items: [
+      ...(account?.operator
+        ? [{ href: '/operator', label: t('operator'), icon: 'system' as const }]
+        : []),
+      { href: '/styleguide', label: t('styleguide'), icon: 'palette' },
+    ],
   };
 
   // With a company (a real one or a demo sandbox): the same navigation for both.

@@ -1,6 +1,7 @@
 import { can } from '@durchschlag/core';
 import { demoSandbox, myTenants, sharedDb, type MyTenant, type Role } from '@durchschlag/db';
 
+import { isOperator } from '../observability/operator';
 import { currentCaller } from './context';
 
 // What the app shell shows about the signed-in user. A database problem must not take every page down, so a failure
@@ -24,6 +25,8 @@ export interface AccountView {
   readonly canReadCompany: boolean;
   readonly canReadBilling: boolean;
   readonly canReadCustomers: boolean;
+  /** Runs this installation (OPERATOR_EMAILS): sees the figures on /operator. */
+  readonly operator: boolean;
 }
 
 export async function accountView(): Promise<AccountView | null> {
@@ -51,6 +54,7 @@ export async function accountView(): Promise<AccountView | null> {
       canReadCompany: can(caller.role, 'masterData.read'),
       canReadBilling: can(caller.role, 'billing.read'),
       canReadCustomers: can(caller.role, 'customer.read'),
+      operator: isOperator(caller, process.env),
     };
   } catch {
     return null;

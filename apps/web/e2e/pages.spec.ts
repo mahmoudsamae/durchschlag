@@ -13,6 +13,7 @@ const PAGES = [
   'list-filtered',
   'dashboard',
   'dashboard-new',
+  'operator',
   'tour',
   'settings',
   'billing',
@@ -202,7 +203,7 @@ test('a new company sees its checklist, and no average made of nothing', async (
   );
   // What the role cannot do is explained, not linked.
   await expect(list.getByRole('link', { name: 'Team einladen' })).toHaveCount(0);
-  await expect(list).toContainText('Das kann nur ein Inhaber erledigen.');
+  await expect(list).toContainText('Nur für die Rolle Inhaber:in.');
   await expect(page.getByTestId('processing-time')).toContainText('Noch zu wenig Daten');
 });
 

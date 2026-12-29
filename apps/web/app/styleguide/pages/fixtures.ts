@@ -1,5 +1,6 @@
 import { EMPTY_CUSTOMER, type CustomerValues } from '../../../lib/customers/form';
 import type { DashboardProps } from '../../dashboard-view';
+import type { OperatorViewProps } from '../../operator/operator-view';
 import type { InvoiceListProps } from '../../invoices/invoice-list';
 import type { BillingViewProps } from '../../settings/billing/billing-view';
 import { fixtureAction } from './fixture-action';
@@ -151,6 +152,45 @@ export const DASHBOARD_PROPS: DashboardProps = {
   uploadHref: '/invoices/new',
   locale: 'de',
   nowMs: NOW_MS,
+};
+
+export const OPERATOR_PROPS: Omit<OperatorViewProps, 'locale'> = {
+  queue: { waiting: 3, oldestSeconds: 4 },
+  maxSandboxes: 200,
+  metrics: {
+    counts: [
+      { type: 'convert', status: 'done', jobs: 412 },
+      { type: 'convert', status: 'queued', jobs: 2 },
+      { type: 'extract', status: 'done', jobs: 398 },
+      { type: 'extract', status: 'failed', jobs: 1 },
+      { type: 'render_artifacts', status: 'dead', jobs: 2 },
+      { type: 'render_artifacts', status: 'done', jobs: 120 },
+    ],
+    failures: [
+      {
+        type: 'extract',
+        status: 'failed',
+        code: 'timeout',
+        jobs: 1,
+        lastAt: new Date(minutes(2)),
+      },
+      {
+        type: 'render_artifacts',
+        status: 'dead',
+        code: 'gotenberg_unavailable',
+        jobs: 2,
+        lastAt: new Date(minutes(60 * 3)),
+      },
+    ],
+    durations: [
+      { type: 'convert', jobs: 412, p50Ms: 104, p95Ms: 390 },
+      { type: 'extract', jobs: 398, p50Ms: 61, p95Ms: 1_840 },
+      { type: 'render_artifacts', jobs: 120, p50Ms: 1_210, p95Ms: 2_950 },
+    ],
+    aiSpentMicros: 41_230,
+    aiReservedMicros: 0,
+    liveSandboxes: 12,
+  },
 };
 
 /** A company on its first day. */

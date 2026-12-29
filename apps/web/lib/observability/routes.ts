@@ -21,6 +21,7 @@ export const PAGE_ROUTES: readonly string[] = [
   '/login',
   '/login/confirm',
   '/onboarding',
+  '/operator',
   '/settings/billing',
   '/settings/company',
   '/settings/numbers',
